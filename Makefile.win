@@ -1,0 +1,159 @@
+# Project: Legacy
+# Makefile created by Dev-C++ 4.9.9.2
+
+CPP  = g++.exe
+CC   = gcc.exe
+WINDRES = windres.exe
+RES  = 
+OBJ  = fmopl.o wl_text.o id_ca.o id_in.o id_pm.o id_us_1.o id_vh.o id_vl.o signon.o wl_act1.o wl_act2.o wl_agent.o wl_debug.o wl_draw.o wl_game.o wl_inter.o wl_main.o wl_menu.o wl_play.o wl_state.o sdl_winmain.o wl_shade.o wl_dir3dspr.o wl_floorceiling.o wl_parallax.o lw_anytool.o lw_colorremap.o lw_edit.o lw_font.o lw_fs.o lw_gl.o lw_img.o lw_keys.o lw_maptool.o lw_misc.o lw_palette.o lw_screen.o lw_tileviewer.o lw_timer.o lw_vec.o asmcomp.o wl_ed.o wl_atmos.o vieasm.o $(RES)
+LINKOBJ  = fmopl.o wl_text.o id_ca.o id_in.o id_pm.o id_us_1.o id_vh.o id_vl.o signon.o wl_act1.o wl_act2.o wl_agent.o wl_debug.o wl_draw.o wl_game.o wl_inter.o wl_main.o wl_menu.o wl_play.o wl_state.o sdl_winmain.o wl_shade.o wl_dir3dspr.o wl_floorceiling.o wl_parallax.o lw_anytool.o lw_colorremap.o lw_edit.o lw_font.o lw_fs.o lw_gl.o lw_img.o lw_keys.o lw_maptool.o lw_misc.o lw_palette.o lw_screen.o lw_tileviewer.o lw_timer.o lw_vec.o asmcomp.o wl_ed.o wl_atmos.o vieasm.o $(RES)
+LIBS =  -L"C:/Dev-Cpp/lib" -mwindows -lmingw32 -lSDL -lSDL_mixer -lglu32 -lopengl32  
+INCS =  -I"C:/Dev-Cpp/include"  -I"C:/Dev-Cpp/include/SDL" 
+CXXINCS =  -I"C:/Dev-Cpp/lib/gcc/mingw32/3.4.2/include"  -I"C:/Dev-Cpp/include/c++/3.4.2/backward"  -I"C:/Dev-Cpp/include/c++/3.4.2/mingw32"  -I"C:/Dev-Cpp/include/c++/3.4.2"  -I"C:/Dev-Cpp/include"  -I"C:/Dev-Cpp/include/SDL" 
+BIN  = games/wolf3d_legacy/Legacy.exe
+CXXFLAGS = $(CXXINCS)  
+CFLAGS = $(INCS) -Dmain=SDL_main  
+RM = rm -f
+
+.PHONY: all all-before all-after clean clean-custom
+
+all: all-before games/wolf3d_legacy/Legacy.exe all-after
+
+
+clean: clean-custom
+	${RM} $(OBJ) $(BIN)
+
+$(BIN): $(OBJ)
+	$(CPP) $(LINKOBJ) -o "games\wolf3d_legacy\Legacy.exe" $(LIBS)
+
+fmopl.o: fmopl.cpp
+	$(CPP) -c fmopl.cpp -o fmopl.o $(CXXFLAGS)
+
+wl_text.o: wl_text.cpp
+	$(CPP) -c wl_text.cpp -o wl_text.o $(CXXFLAGS)
+
+id_ca.o: id_ca.cpp
+	$(CPP) -c id_ca.cpp -o id_ca.o $(CXXFLAGS)
+
+id_in.o: id_in.cpp
+	$(CPP) -c id_in.cpp -o id_in.o $(CXXFLAGS)
+
+id_pm.o: id_pm.cpp
+	$(CPP) -c id_pm.cpp -o id_pm.o $(CXXFLAGS)
+
+id_us_1.o: id_us_1.cpp
+	$(CPP) -c id_us_1.cpp -o id_us_1.o $(CXXFLAGS)
+
+id_vh.o: id_vh.cpp
+	$(CPP) -c id_vh.cpp -o id_vh.o $(CXXFLAGS)
+
+id_vl.o: id_vl.cpp
+	$(CPP) -c id_vl.cpp -o id_vl.o $(CXXFLAGS)
+
+signon.o: signon.cpp
+	$(CPP) -c signon.cpp -o signon.o $(CXXFLAGS)
+
+wl_act1.o: wl_act1.cpp
+	$(CPP) -c wl_act1.cpp -o wl_act1.o $(CXXFLAGS)
+
+wl_act2.o: wl_act2.cpp
+	$(CPP) -c wl_act2.cpp -o wl_act2.o $(CXXFLAGS)
+
+wl_agent.o: wl_agent.cpp
+	$(CPP) -c wl_agent.cpp -o wl_agent.o $(CXXFLAGS)
+
+wl_debug.o: wl_debug.cpp
+	$(CPP) -c wl_debug.cpp -o wl_debug.o $(CXXFLAGS)
+
+wl_draw.o: wl_draw.cpp
+	$(CPP) -c wl_draw.cpp -o wl_draw.o $(CXXFLAGS)
+
+wl_game.o: wl_game.cpp
+	$(CPP) -c wl_game.cpp -o wl_game.o $(CXXFLAGS)
+
+wl_inter.o: wl_inter.cpp
+	$(CPP) -c wl_inter.cpp -o wl_inter.o $(CXXFLAGS)
+
+wl_main.o: wl_main.cpp
+	$(CPP) -c wl_main.cpp -o wl_main.o $(CXXFLAGS)
+
+wl_menu.o: wl_menu.cpp
+	$(CPP) -c wl_menu.cpp -o wl_menu.o $(CXXFLAGS)
+
+wl_play.o: wl_play.cpp
+	$(CPP) -c wl_play.cpp -o wl_play.o $(CXXFLAGS)
+
+wl_state.o: wl_state.cpp
+	$(CPP) -c wl_state.cpp -o wl_state.o $(CXXFLAGS)
+
+sdl_winmain.o: sdl_winmain.cpp
+	$(CPP) -c sdl_winmain.cpp -o sdl_winmain.o $(CXXFLAGS)
+
+wl_shade.o: wl_shade.cpp
+	$(CPP) -c wl_shade.cpp -o wl_shade.o $(CXXFLAGS)
+
+wl_dir3dspr.o: wl_dir3dspr.cpp
+	$(CPP) -c wl_dir3dspr.cpp -o wl_dir3dspr.o $(CXXFLAGS)
+
+wl_floorceiling.o: wl_floorceiling.cpp
+	$(CPP) -c wl_floorceiling.cpp -o wl_floorceiling.o $(CXXFLAGS)
+
+wl_parallax.o: wl_parallax.cpp
+	$(CPP) -c wl_parallax.cpp -o wl_parallax.o $(CXXFLAGS)
+
+lw_anytool.o: lw_anytool.cpp
+	$(CPP) -c lw_anytool.cpp -o lw_anytool.o $(CXXFLAGS)
+
+lw_colorremap.o: lw_colorremap.cpp
+	$(CPP) -c lw_colorremap.cpp -o lw_colorremap.o $(CXXFLAGS)
+
+lw_edit.o: lw_edit.cpp
+	$(CPP) -c lw_edit.cpp -o lw_edit.o $(CXXFLAGS)
+
+lw_font.o: lw_font.cpp
+	$(CPP) -c lw_font.cpp -o lw_font.o $(CXXFLAGS)
+
+lw_fs.o: lw_fs.cpp
+	$(CPP) -c lw_fs.cpp -o lw_fs.o $(CXXFLAGS)
+
+lw_gl.o: lw_gl.cpp
+	$(CPP) -c lw_gl.cpp -o lw_gl.o $(CXXFLAGS)
+
+lw_img.o: lw_img.cpp
+	$(CPP) -c lw_img.cpp -o lw_img.o $(CXXFLAGS)
+
+lw_keys.o: lw_keys.cpp
+	$(CPP) -c lw_keys.cpp -o lw_keys.o $(CXXFLAGS)
+
+lw_maptool.o: lw_maptool.cpp
+	$(CPP) -c lw_maptool.cpp -o lw_maptool.o $(CXXFLAGS)
+
+lw_misc.o: lw_misc.cpp
+	$(CPP) -c lw_misc.cpp -o lw_misc.o $(CXXFLAGS)
+
+lw_palette.o: lw_palette.cpp
+	$(CPP) -c lw_palette.cpp -o lw_palette.o $(CXXFLAGS)
+
+lw_screen.o: lw_screen.cpp
+	$(CPP) -c lw_screen.cpp -o lw_screen.o $(CXXFLAGS)
+
+lw_tileviewer.o: lw_tileviewer.cpp
+	$(CPP) -c lw_tileviewer.cpp -o lw_tileviewer.o $(CXXFLAGS)
+
+lw_timer.o: lw_timer.cpp
+	$(CPP) -c lw_timer.cpp -o lw_timer.o $(CXXFLAGS)
+
+lw_vec.o: lw_vec.cpp
+	$(CPP) -c lw_vec.cpp -o lw_vec.o $(CXXFLAGS)
+
+asmcomp.o: asmcomp.cpp
+	$(CPP) -c asmcomp.cpp -o asmcomp.o $(CXXFLAGS)
+
+wl_ed.o: wl_ed.cpp
+	$(CPP) -c wl_ed.cpp -o wl_ed.o $(CXXFLAGS)
+
+wl_atmos.o: wl_atmos.cpp
+	$(CPP) -c wl_atmos.cpp -o wl_atmos.o $(CXXFLAGS)
+
+vieasm.o: vieasm.cpp
+	$(CPP) -c vieasm.cpp -o vieasm.o $(CXXFLAGS)

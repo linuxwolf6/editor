@@ -1,0 +1,2424 @@
+/*************************************************************************
+** Wolf3D Legacy
+** Copyright (C) 2012 by LinuxWolf - Team RayCAST
+**
+** This program is free software; you can redistribute it and/or
+** modify it under the terms of the GNU General Public License
+** as published by the Free Software Foundation; either version 2
+** of the License, or (at your option) any later version.
+**
+** This program is distributed in the hope that it will be useful,
+** but WITHOUT ANY WARRANTY; without even the implied warranty of
+** MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+** GNU General Public License for more details.
+**************************************************************************
+** LinuxWolf Library for Wolf3D Legacy
+*************************************************************************/
+
+#include <map>
+#include <string>
+#include <sstream>
+#include <iomanip>
+#include <iostream>
+#include <sys/types.h>
+#if defined _WIN32
+	#include <io.h>
+#else
+	#include <sys/uio.h>
+	#include <unistd.h>
+#endif
+#include "lw_maptool.h"
+#include "lw_timer.h"
+#include "lw_command.h"
+#include "wl_def.h"
+using namespace lwlib;
+
+//#define LWLIB_MAPTOOL_EDITORID "LWMTv1.0"
+#define LWLIB_MAPTOOL_EDITORID "CE1.27:3P:FF:Mapfile was edited with ChaosEdit (www.chaos-software.de.vu)"
+#define LWLIB_MAPTOOL_RED 4
+#define LWLIB_MAPTOOL_ORANGE 6
+#define LWLIB_MAPTOOL_BLUE 7
+#define LWLIB_MAPTOOL_WHITE 8
+#define LWLIB_MAPTOOL_OTHER 9
+
+#define lwlib_MapTool_FileFormat(name) LWLIB_MAPTOOL_FILEFORMAT_ ## name
+
+#ifdef MAPSPOT
+#undef MAPSPOT
+#endif
+#define MAPSPOT(x, y, plane) map->planes[plane][(y) * MAPSIZE + (x)]
+#define CURMAPSPOT(plane) MAPSPOT(lwlib_X(priv.tilePos), \
+	lwlib_Y(priv.tilePos), plane)
+
+#define CURMAPSPOT_ISSOLID() MAPSPOT_ISSOLID(lwlib_X(priv.tilePos), \
+	lwlib_Y(priv.tilePos))
+
+#ifdef SDL_TRUE_COLOR
+#define BOX_USE_LINES false
+#else
+#define BOX_USE_LINES true
+#endif
+
+lwlib_EnumStr(
+	MapTool_FileFormat,
+	"Game",
+	"Raw",
+);
+
+lwlib_EnumStr(
+	MapTool_YankMode,
+	"Wall",
+	"Actor",
+	"Floor",
+	"WallPatch",
+	"Picker",
+	"TileBox",
+);
+
+void MapTool::map_UpdateEdit(Edit *edit)
+{
+	int i;
+	int type;
+	word maptile;
+	ED_Spawn_t *spawn;
+	MapTool_Map_t *map;
+	lwlib_String_t tmpStr;
+
+	map = &priv.maps[priv.mapIndex];
+
+	edit->addItem_short("width", (short *)&map->width);
+	edit->addItem_short("height", (short *)&map->height);
+	edit->addItem_string("name", map->name, sizeof(map->name));
+	
+	edit->addItem_int("mapX", &lwlib_X(priv.tilePos));
+	edit->addItem_int("mapY", &lwlib_Y(priv.tilePos));
+
+	for (i = 0; i < MAPPLANES; i++)
+	{
+		lwlib_Snprintf(tmpStr, "tile[%d]", i);
+		edit->addItem_short(tmpStr, (short *)&CURMAPSPOT(i));
+	}
+#ifdef USE_FLOORCEILINGTEX
+	edit->addItem_uchar("floor", &((unsigned char *)&CURMAPSPOT(2))[0]);
+	edit->addItem_uchar("ceiling", &((unsigned char *)&CURMAPSPOT(2))[1]);
+#endif
+#ifdef USE_DIAGWALLS
+	edit->addItem_uchar("walltile", &((unsigned char *)&CURMAPSPOT(0))[0]);
+	edit->addItem_uchar("diagtile", &((unsigned char *)&CURMAPSPOT(0))[1]);
+#endif
+
+	maptile = CURMAPSPOT(1);
+
+	type = ED_ActorStatInfo(ed, maptile);
+	if (type != -1)
+	{
+		edit->addItem_string("statInfo.name", 
+			ED_STATINFO[type].name, sizeof(ED_STATINFO[type].name));
+	}
+
+	spawn = ED_ActorSpawn(ed, maptile);
+	if (spawn != NULL)
+	{
+		edit->addItem_string("spawn.enemyName", 
+			spawn->enemyName, sizeof(spawn->enemyName));
+	}
+
+	edit->addItem_int("secretLevelIndex", &map->secretLevelIndex);
+}
+
+int MapTool::map_ComputeSecretLevel(MapTool_Map_t *map)
+{
+	int x, y;
+
+	for (x = 0; x < MAPSIZE; x++)
+	{
+		for (y = 0; y < MAPSIZE; y++)
+		{
+			if (MAPSPOT(x, y, 0) == 0 && 
+				MAPSPOT(x, y, 1) == ENDLEVELTILE)
+			{
+				return MAPSPOT(0, 3, 0);
+			}
+		}
+	}
+
+	return 0;
+}
+
+void CAL_SetupMapFile (void);
+
+void MapTool::loadMaps_FileFormatGame()
+{
+	int i, j;
+	maptype *mapheader;
+	MapTool_Map_t *map;
+
+	CAL_SetupMapFile ();
+
+	memset(priv.maps, 0, sizeof(priv.maps));
+
+	for (i = 0; i < NUMMAPS; i++)
+	{
+		map = &priv.maps[i];
+		mapheader = mapheaderseg[i];
+		if (mapheader == NULL)
+		{
+			continue;
+		}
+
+		if (!(mapheader->width == NATIVEMAPSIZE && mapheader->height == NATIVEMAPSIZE))
+		{
+			continue;
+		}
+
+		map->width = MAPSIZE;
+		map->height = MAPSIZE;
+		lwlib_Copy(map->name, mapheader->name);
+
+		CA_CacheMap(i);
+		for (j=0; j < MAPPLANES; j++)
+		{
+			memcpy(map->planes[j], mapsegs[j], maparea * 2);
+		}
+
+		map->secretLevelIndex = map_ComputeSecretLevel(map);
+	}
+}
+
+void MapTool::loadMaps_FileFormatRaw()
+{
+	int i, j;
+	FILE *fp;
+	MapTool_Map_t *map;
+	char tmpStr[32];
+
+	fp = fopen(priv.rawFileName, "rb");
+	if (fp == NULL)
+	{
+		return;
+	}
+
+	for (i = 0; i < NUMMAPS; i++)
+	{
+		map = &priv.maps[i];
+		fread(tmpStr, 32, 1, fp);
+		fread(&map->width, sizeof(map->width), 1, fp);
+		fread(&map->height, sizeof(map->height), 1, fp);
+		fread(map->name, sizeof(map->name), 1, fp);
+		for (j = 0; j < MAPPLANES; j++)
+		{
+			fread(tmpStr, 32, 1, fp);
+			fread(map->planes[j], sizeof(map->planes[j]), 1, fp);
+		}
+	}
+
+	fclose(fp);
+}
+
+void MapTool::loadMaps()
+{
+
+	switch (priv.fileFormat)
+	{
+	case MapTool_FileFormat::Game:
+		loadMaps_FileFormatGame();
+		break;
+	case MapTool_FileFormat::Raw:
+		loadMaps_FileFormatRaw();
+		break;
+	}
+}
+
+void MapTool::updateMapChecksums()
+{
+	int i;
+	MapTool_Map_t *map;
+
+	for (i = 0; i < NUMMAPS; i++)
+	{
+		map = &priv.maps[i];
+		if (!(map->width == MAPSIZE && map->height == MAPSIZE))
+		{
+			continue;
+		}
+
+		const int32_t checksum = DoChecksum((byte *)map->planes, sizeof(map->planes), 0);
+		if (checksum != mapchecksums[i])
+		{
+			std::cerr << "map[" << i << "] checksum 0x" <<
+				std::hex << std::setw(8) << std::setfill('0') <<
+				mapchecksums[i] <<
+				" -> 0x" <<
+				std::hex << std::setw(8) << std::setfill('0') <<
+				checksum << std::dec << 
+				std::endl;
+			mapchecksums[i] = checksum;
+		}
+	}
+}
+
+int MapTool::saveMapHead()
+{
+	int i;
+	int off;
+	int handle;
+	char fname[13];
+	int32_t length;
+	mapfiletype tinf;
+	MapTool_Map_t *map;
+
+	strcpy(fname,mheadname);
+	strcat(fname,extension);
+
+	handle = open(fname, O_RDWR | O_BINARY);
+	if (handle == -1)
+		CA_CannotOpen(fname);
+
+	lwlib_Zero(tinf);
+	tinf.RLEWtag = RLEWtag;
+
+	off = strlen(LWLIB_MAPTOOL_EDITORID);
+
+	for (i = 0; i < NUMMAPS; i++)
+	{
+		map = &priv.maps[i];
+		if (!(map->width == MAPSIZE && map->height == MAPSIZE))
+		{
+			tinf.headeroffsets[i] = -1;
+			continue;
+		}
+
+		tinf.headeroffsets[i] = off;
+		off += sizeof(maptype);
+	}
+
+	memcpy(&tinf.mapchecksums, mapchecksums, sizeof(tinf.mapchecksums));
+
+	length = NUMMAPS * 4 + 2;
+	length += NUMMAPS * 4; // mapchecksums
+	write(handle, &tinf, length);
+	
+	close(handle);
+
+	return off;
+}
+
+lwlib_Byte_t *MapTool::mapPlaneOnDisk(int mapNum, int planeNum,
+	int *onDiskSize)
+{
+	int expanded, rlew_size, compressed;
+	byte *planeseg, *rlew_planeseg;
+	MapTool_Map_t *map;
+
+	map = &priv.maps[mapNum];
+
+	expanded = maparea * 2;
+	rlew_planeseg = lwlib_CallocMany(byte, expanded + 2);
+	rlew_size = CA_RLEWCompress(map->planes[planeNum], expanded,
+		((word *)rlew_planeseg) + 1, RLEWtag);
+	*((word *)rlew_planeseg) = (word)expanded;
+
+	expanded = rlew_size + 2; 
+	planeseg = lwlib_CallocMany(byte, (expanded * 3 / 2) + 2);
+	compressed = CAL_CarmackCompress((word *)rlew_planeseg, expanded,
+		((word *)planeseg) + 1);
+	*((word *)planeseg) = (word)expanded;
+
+	free(rlew_planeseg);
+
+	if (onDiskSize != NULL)
+	{
+		*onDiskSize = compressed + 2;
+	}
+	return planeseg;
+}
+
+int MapTool::mapPlaneSizeOnDisk(int mapNum, int planeNum)
+{
+	int onDiskSize;
+	byte *planeseg;
+
+	planeseg = mapPlaneOnDisk(mapNum, planeNum, &onDiskSize);
+	free(planeseg);
+
+	return onDiskSize;
+}
+
+void MapTool::saveMapHeaders(int handle, int off)
+{
+	int i, j;
+	int size;
+	MapTool_Map_t *map;
+	maptype mapheader;
+
+	for (i = 0; i < NUMMAPS; i++)
+	{
+		map = &priv.maps[i];
+		if (!(map->width == MAPSIZE && map->height == MAPSIZE))
+		{
+			continue;
+		}
+
+		lwlib_Zero(mapheader);
+		for (j = 0; j < 3; j++)
+		{
+			size = mapPlaneSizeOnDisk(i, j);
+			mapheader.planestart[j] = off;
+			mapheader.planelength[j] = size;
+			off += size;
+		}
+		mapheader.width = mapheader.height = MAPSIZE;
+		lwlib_Copy(mapheader.name, map->name);
+
+		write(handle, &mapheader, sizeof(mapheader));
+	}
+}
+
+void MapTool::saveMapPlanes(int handle)
+{
+	int i, j;
+	int onDiskSize;
+	byte *planeseg;
+	MapTool_Map_t *map;
+
+	for (i = 0; i < NUMMAPS; i++)
+	{
+		map = &priv.maps[i];
+		if (!(map->width == MAPSIZE && map->height == MAPSIZE))
+		{
+			continue;
+		}
+
+		for (j = 0; j < 3; j++)
+		{
+			planeseg = mapPlaneOnDisk(i, j, &onDiskSize);
+			write(handle, planeseg, onDiskSize);
+			free(planeseg);
+		}
+	}
+}
+
+void MapTool::saveMaps_FileFormatGame()
+{
+	int off;
+	int handle;
+	char fname[13];
+
+	updateMapChecksums();
+
+	off = saveMapHead();
+
+	strcpy(fname, "gamemaps.");
+	strcat(fname, extension);
+
+	handle = open(fname, O_RDWR | O_BINARY);
+	if (handle == -1)
+	{
+		CA_CannotOpen(fname);
+	}
+
+	write(handle, LWLIB_MAPTOOL_EDITORID, strlen(LWLIB_MAPTOOL_EDITORID));
+
+	saveMapHeaders(handle, off);
+	saveMapPlanes(handle);
+
+	close(handle);
+}
+
+void MapTool::saveMaps_FileFormatRaw()
+{
+	int i, j;
+	FILE *fp;
+	MapTool_Map_t *map;
+	lwlib_String_t tmpStr;
+
+	fp = fopen(priv.rawFileName, "wb");
+	if (fp == NULL)
+	{
+		return;
+	}
+
+	for (i = 0; i < NUMMAPS; i++)
+	{
+		map = &priv.maps[i];
+		lwlib_Zero(tmpStr);
+		fwrite(lwlib_VaString(tmpStr, "MAP%d", i), 32, 1, fp);
+		fwrite(&map->width, sizeof(map->width), 1, fp);
+		fwrite(&map->height, sizeof(map->height), 1, fp);
+		fwrite(map->name, sizeof(map->name), 1, fp);
+		for (j = 0; j < MAPPLANES; j++)
+		{
+			#if 0
+			if (j == 2)
+			{
+				int k;
+				unsigned top, bot;
+
+				for (k = 0; k < maparea; k++)
+				{
+					top = map->planes[j][k] >> 8;
+					bot = map->planes[j][k] & 0xff;
+					top += (top != 0 ? 3 : 0);
+					bot += (bot != 0 ? 3 : 0);
+					map->planes[j][k] = (top << 8) + bot;
+				}
+			}
+			#endif
+			lwlib_Zero(tmpStr);
+			fwrite(lwlib_VaString(tmpStr, "MAP%d,PLANE%d", i, j), 32, 1, fp);
+			fwrite(map->planes[j], sizeof(map->planes[j]), 1, fp);
+		}
+	}
+
+	fclose(fp);
+}
+
+void MapTool::saveMaps()
+{
+
+	switch (priv.fileFormat)
+	{
+	case MapTool_FileFormat::Game:
+		saveMaps_FileFormatGame();
+		break;
+	case MapTool_FileFormat::Raw:
+		saveMaps_FileFormatRaw();
+		break;
+	}
+}
+
+void MapTool::tilePosMotion()
+{
+	int i;
+	bool panning;
+	Point2i mouseMove;
+
+	panning = priv.commandSet.panView->pending();
+
+	mouseMove = priv.mouse->getMove();
+	for (i = 0; i < 2; i++)
+	{
+		if (lwlib_C(mouseMove, i) == 0)
+		{
+			continue;
+		}
+
+		lwlib_C(priv.tileMove, i) += (double)lwlib_C(mouseMove, i) *
+			priv.tileMoveSensitivity;
+		while (lwlib_C(priv.tileMove, i) >= 1.0)
+		{
+			lwlib_C(priv.tilePos, i)++;
+			if (panning)
+			{
+				lwlib_C(priv.pan, i) -= priv.grid;
+			}
+
+			lwlib_C(priv.tileMove, i) -= 1.0;
+		}
+		while (lwlib_C(priv.tileMove, i) < 0.0)
+		{
+			lwlib_C(priv.tilePos, i)--;
+			if (panning)
+			{
+				lwlib_C(priv.pan, i) += priv.grid;
+			}
+
+			lwlib_C(priv.tileMove, i) += 1.0;
+		}
+	}
+}
+
+void MapTool::panMotion()
+{
+	int i;
+	Point2i glDims;
+
+	glDims = priv.gl->getDims();
+
+	for (i = 0; i < 2; i++)
+	{
+		if (lwlib_C(priv.tilePos, i) * priv.grid < 
+			-lwlib_C(priv.pan, i))
+		{
+			lwlib_C(priv.pan, i) = -lwlib_C(priv.tilePos, i) * 
+				priv.grid;
+		}
+		else if ((lwlib_C(priv.tilePos, i) + 1) * priv.grid > 
+			-lwlib_C(priv.pan, i) + lwlib_C(glDims, i))
+		{
+			lwlib_C(priv.pan, i) = lwlib_C(glDims, i) - 
+				((lwlib_C(priv.tilePos, i) + 1) * priv.grid);
+		}
+	}
+
+	if (priv.commandSet.zoomIn->pending())
+	{
+		priv.grid += 16;
+		if (priv.grid > 128)
+		{
+			priv.grid = 128;
+		}
+	}
+
+	if (priv.commandSet.zoomOut->pending())
+	{
+		priv.grid -= 16;
+		if (priv.grid <= 0)
+		{
+			priv.grid = 16;
+		}
+	}
+}
+
+void MapTool::setAreaTile(Point2i pos)
+{
+	int i;
+	int x, y;
+	Point2i neigh;
+	MapTool_Map_t *map;
+
+	map = &priv.maps[priv.mapIndex];
+
+	x = lwlib_X(pos);
+	y = lwlib_Y(pos);
+
+	if (MAPSPOT_ISSOLID(x, y) || 
+		priv.areaTileVisit[y * MAPSIZE + x] ||
+		MAPSPOT(x,y,0) >= 256)
+	{
+		return;
+	}
+	priv.areaTileVisit[y * MAPSIZE + x] = true;
+
+	if (MAPSPOT(x, y, 0) == 0 || MAPSPOT(x, y, 0) >= AREATILE)
+	{
+		MAPSPOT(x, y, 0) = priv.areaCode + AREATILE;
+	}
+
+	for (i = 0; i < 4; i++)
+	{
+		neigh = pos;
+		lwlib_C(neigh, i / 2) += (i % 2) * 2 - 1;
+		setAreaTile(neigh);
+	}
+}
+
+void MapTool::removeSolidWall()
+{
+	int x, y;
+	MapTool_Map_t *map;
+
+	map = &priv.maps[priv.mapIndex];
+
+	x = lwlib_X(priv.tilePos);
+	y = lwlib_Y(priv.tilePos);
+	if (!MAPSPOT_ISSOLID(x - 1, y))
+	{
+		CURMAPSPOT(0) = MAPSPOT(x - 1, y, 0);
+		CURMAPSPOT(1) = 0;
+#ifdef USE_FLOORCEILINGTEX
+		CURMAPSPOT(2) = MAPSPOT(x - 1, y, 2);
+#endif
+	}
+	if (!MAPSPOT_ISSOLID(x + 1, y))
+	{
+		CURMAPSPOT(0) = MAPSPOT(x + 1, y, 0);
+		CURMAPSPOT(1) = 0;
+#ifdef USE_FLOORCEILINGTEX
+		CURMAPSPOT(2) = MAPSPOT(x + 1, y, 2);
+#endif
+	}
+	if (!MAPSPOT_ISSOLID(x, y - 1))
+	{
+		CURMAPSPOT(0) = MAPSPOT(x, y - 1, 0);
+		CURMAPSPOT(1) = 0;
+#ifdef USE_FLOORCEILINGTEX
+		CURMAPSPOT(2) = MAPSPOT(x, y - 1, 2);
+#endif
+	}
+	if (!MAPSPOT_ISSOLID(x, y + 1))
+	{
+		CURMAPSPOT(0) = MAPSPOT(x, y + 1, 0);
+		CURMAPSPOT(1) = 0;
+#ifdef USE_FLOORCEILINGTEX
+		CURMAPSPOT(2) = MAPSPOT(x, y + 1, 2);
+#endif
+	}
+
+	// fix up floor/ceil on walls revealed
+	{
+		int i;
+		int dxdy[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
+		int x0 = x, y0 = y;
+
+		if (TILEINMAP(x0, y0))
+		{
+			for (i = 0; i < 4; i++)
+			{
+				const int x = x0 + dxdy[i][0];
+				const int y = y0 + dxdy[i][1];
+				if (TILEINMAP(x, y) && MAPSPOT_ISSOLID(x, y))
+					MAPSPOT(x, y, 2) = fixUpFloorCeil(vec2(x, y));
+			}
+		}
+	}
+}
+
+void MapTool::setYankMode(MapTool_YankMode::e yankMode)
+{
+	priv.yank.mode = yankMode;
+	if (yankMode != MapTool_YankMode::TileBox)
+	{
+		priv.yank.tileBoxForming = false;
+		lwlib_Zero(priv.yank.tileBox);
+	}
+}
+
+void MapTool::yankTile()
+{
+	Point2i pos;
+	Vector2i span;
+	MapTool_Map_t *map;
+	lwlib_MapTool_Yank_t *yank;
+
+	map = &priv.maps[priv.mapIndex];
+	yank = &priv.yank;
+
+	if (yank->mode == MapTool_YankMode::TileBox)
+	{
+		if (yank->tileBoxForming)
+		{
+			lwlib_box_upper(yank->tileBox) = priv.tilePos;
+			yank->tileBox = box_normalize(yank->tileBox);
+			yank->tileBoxForming = false;
+		}
+
+		pos = lwlib_box_lower(yank->tileBox);
+		span = box_span(yank->tileBox);
+
+		CA_CopyPlanes(yank->planes, 0, 0, map->planes, lwlib_X(pos), 
+			lwlib_Y(pos), lwlib_X(span) + 1, lwlib_Y(span) + 1);
+	}
+	else if (CURMAPSPOT_ISSOLID())
+	{
+#ifdef USE_FLOORCEILINGTEX
+		int tile = CURMAPSPOT(1);
+		if (ED_ActorIsWallPatch(ed, tile))
+		{
+			setYankMode(MapTool_YankMode::WallPatch);
+			priv.yank.wall = CURMAPSPOT(0);
+			priv.yank.wallPatch = tile;
+		}
+		else
+#endif
+		{
+			setYankMode(MapTool_YankMode::Wall);
+			priv.yank.wall = CURMAPSPOT(0);
+#ifdef USE_FLOORCEILINGTEX
+			priv.yank.floorceil = CURMAPSPOT(2);
+#endif
+		}
+	}
+	else if (CURMAPSPOT(1) != 0)
+	{
+		setYankMode(MapTool_YankMode::Actor);
+		priv.yank.actor = CURMAPSPOT(1);
+		priv.yank.wall = CURMAPSPOT(0);
+	}
+	else
+	{
+#ifdef USE_FLOORCEILINGTEX
+		if (disp.floor)
+			priv.yank.floorceil = CURMAPSPOT(2) & 0xff;
+		else if (disp.ceil)
+			priv.yank.floorceil = (CURMAPSPOT(2) >> 8) & 0xff;
+#endif
+		setYankMode(MapTool_YankMode::FloorCeil);
+		priv.yank.wall = CURMAPSPOT(0);
+	}
+}
+
+lwlib_Word_t MapTool::fixUpFloorCeil(Point2i tilePos)
+{
+	int i;
+	word maxfloorceil = 0;
+	int dxdy[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
+	int x0, y0;
+	MapTool_Map_t *map;
+
+	map = &priv.maps[priv.mapIndex];
+
+	vec2_get(tilePos, x0, y0);
+	if (!TILEINMAP(x0, y0))
+		return 0;
+
+	for (i = 0; i < 4; i++)
+	{
+		const int x = x0 + dxdy[i][0];
+		const int y = y0 + dxdy[i][1];
+		if (TILEINMAP(x, y) && MAPSPOT(x, y, 2) > maxfloorceil)
+		{
+			maxfloorceil = MAPSPOT(x, y, 2);
+		}
+	}
+
+	return maxfloorceil;
+}
+
+void MapTool::insertPicked()
+{
+	int x, y;
+	int tile;
+	int vertical;
+	MapTool_Map_t *map;
+	Picker_ObjType::e pickerObjType;
+
+	map = &priv.maps[priv.mapIndex];
+
+	tile = priv.picker->tileSelector();
+	pickerObjType = priv.picker->getObjType();
+
+	switch (pickerObjType)
+	{
+	case Picker_ObjType::Wall:
+		CURMAPSPOT(0) = tile;
+		CURMAPSPOT(1) = 0;
+#ifdef USE_FLOORCEILINGTEX
+		//CURMAPSPOT(2) = 0;
+		CURMAPSPOT(2) = fixUpFloorCeil(priv.tilePos);
+#endif
+		break;
+	case Picker_ObjType::Floor:
+	case Picker_ObjType::Ceiling:
+		if (CURMAPSPOT_ISSOLID())
+		{
+			removeSolidWall();
+		}
+
+#ifdef USE_FLOORCEILINGTEX
+		if (pickerObjType == Picker_ObjType::Floor)
+		{
+			CURMAPSPOT(2) = (CURMAPSPOT(2) & 0xff00) + tile;
+		}
+		else
+		{
+			CURMAPSPOT(2) = (CURMAPSPOT(2) & 0xff) + (tile << 8);
+		}
+#endif
+		break;
+#ifdef USE_FLOORCEILINGTEX
+	case Picker_ObjType::WallPatch:
+		if (CURMAPSPOT_ISSOLID())
+		{
+			CURMAPSPOT(1) = tile + 
+				ED_GetTileInfo(ed)->firstWallPatchActor;
+			CURMAPSPOT(2) = 0;
+		}
+		break;
+#endif
+	case Picker_ObjType::StatActor:
+		if (!CURMAPSPOT_ISSOLID())
+		{
+			CURMAPSPOT(1) = ED_STATINFO[tile].actor;
+		}
+		break;
+	case Picker_ObjType::EnemyActor:
+		if (!CURMAPSPOT_ISSOLID())
+		{
+			CURMAPSPOT(1) = vec_at(ED_Spawns(ed), tile).actor;
+		}
+		break;
+	case Picker_ObjType::Door:
+		x = lwlib_X(priv.tilePos);
+		y = lwlib_Y(priv.tilePos);
+
+		vertical = -1;
+		if (MAPSPOT_ISSOLID(x + 1, y) && MAPSPOT_ISSOLID(x - 1, y))
+		{
+			vertical = 1;
+		}
+		else if (MAPSPOT_ISSOLID(x, y + 1) && 
+			MAPSPOT_ISSOLID(x, y - 1))
+		{
+			vertical = 0;
+		}
+
+		if (vertical != -1)
+		{
+			if (CURMAPSPOT_ISSOLID())
+			{
+				removeSolidWall();
+			}
+
+			CURMAPSPOT(0) = (tile * 2) + DOORTILE_FIRST + vertical;
+			CURMAPSPOT(1) = 0;
+		}
+		break;
+	case Picker_ObjType::Area:
+		if (!CURMAPSPOT_ISSOLID())
+		{
+			CURMAPSPOT(0) = tile + AREATILE;
+		}
+		break;
+	default:
+		break;
+	}
+}
+
+void MapTool::pasteTileBox()
+{
+	Point2i pos;
+	Vector2i span;
+	MapTool_Map_t *map;
+	lwlib_MapTool_Yank_t *yank;
+
+	map = &priv.maps[priv.mapIndex];
+	yank = &priv.yank;
+
+	if (yank->tileBoxForming)
+	{
+		return;
+	}
+
+	pos = priv.tilePos;
+	span = box_span(yank->tileBox);
+
+	CA_CopyPlanes(map->planes, lwlib_X(pos), lwlib_Y(pos), yank->planes, 
+		0, 0, lwlib_X(span) + 1, lwlib_Y(span) + 1);
+}
+
+void MapTool::pasteTile()
+{
+	MapTool_Map_t *map;
+
+	map = &priv.maps[priv.mapIndex];
+
+	switch (priv.yank.mode)
+	{
+	case MapTool_YankMode::Wall:
+		CURMAPSPOT(0) = priv.yank.wall;
+		CURMAPSPOT(1) = 0;
+#ifdef USE_FLOORCEILINGTEX
+		CURMAPSPOT(2) = priv.yank.floorceil;
+#endif
+		break;
+	case MapTool_YankMode::Actor:
+		if (!CURMAPSPOT_ISSOLID())
+		{
+			CURMAPSPOT(1) = priv.yank.actor;
+			if (priv.yank.wall == AMBUSHTILE)
+			{
+				CURMAPSPOT(0) = AMBUSHTILE;
+			}
+		}
+		break;
+	case MapTool_YankMode::FloorCeil:
+		if (CURMAPSPOT_ISSOLID())
+		{
+			removeSolidWall();
+		}
+
+#ifdef USE_FLOORCEILINGTEX
+		if (disp.ceil)
+		{
+			CURMAPSPOT(2) = (CURMAPSPOT(2) & 0xff) + 
+				(priv.yank.floorceil << 8);
+		}
+		else if (disp.floor)
+		{
+			CURMAPSPOT(2) = (CURMAPSPOT(2) & 0xff00) + 
+				priv.yank.floorceil;
+		}
+#endif
+
+		CURMAPSPOT(0) = priv.yank.wall;
+		break;
+#ifdef USE_FLOORCEILINGTEX
+	case MapTool_YankMode::WallPatch:
+		if (CURMAPSPOT_ISSOLID())
+		{
+			CURMAPSPOT(1) = priv.yank.wallPatch;
+		}
+		else
+		{
+			CURMAPSPOT(0) = priv.yank.wall;
+			CURMAPSPOT(1) = priv.yank.wallPatch;
+#ifdef USE_FLOORCEILINGTEX
+			CURMAPSPOT(2) = 0;
+#endif
+		}
+		break;
+#endif
+	case MapTool_YankMode::Picker:
+		insertPicked();
+		break;
+	case MapTool_YankMode::TileBox:
+		pasteTileBox();
+		break;
+	default:
+		break;
+	}
+}
+
+void MapTool::flipXyTileBox()
+{
+	lwlib_MapTool_Yank_t *yank;
+
+	yank = &priv.yank;
+	if (yank->mode != MapTool_YankMode::TileBox)
+		return;
+
+	Vector2i span;
+	span = box_span(yank->tileBox);
+
+	CA_FlipXyPlanes(yank->planes, lwlib_X(span)+1, lwlib_Y(span)+1);
+	std::swap(span.v[0], span.v[1]);
+	yank->tileBox.p[1] = vec_add(yank->tileBox.p[0], span);
+}
+
+void MapTool::removeTile()
+{
+	MapTool_Map_t *map;
+
+	map = &priv.maps[priv.mapIndex];
+
+	if (CURMAPSPOT_ISSOLID() || CURMAPSPOT(0) == AMBUSHTILE)
+	{
+		removeSolidWall();
+	}
+	else
+	{
+		CURMAPSPOT(1) = 0;
+	}
+}
+
+void MapTool::tileManip()
+{
+	MapTool_Map_t *map;
+
+	if (!TILEINMAP(lwlib_X(priv.tilePos), lwlib_Y(priv.tilePos)))
+	{
+		return;
+	}
+
+	map = &priv.maps[priv.mapIndex];
+
+	if (priv.commandSet.yankTile->pending())
+	{
+		yankTile();
+	}
+	if (priv.commandSet.pasteTile->pending())
+	{
+		pasteTile();
+	}
+	if (priv.commandSet.pushWall->pending())
+	{
+		CURMAPSPOT(1) = PUSHABLETILE;
+	}
+	if (priv.commandSet.ambush->pending())
+	{
+		CURMAPSPOT(0) = AMBUSHTILE;
+	}
+	if (priv.commandSet.flipXyTileBox->pending())
+	{
+		flipXyTileBox();
+	}
+}
+
+void MapTool::drawTileInfo()
+{
+	int tile;
+	int type;
+	word maptile;
+	lwlib_String_t tmpStr;
+	MapTool_Map_t *map;
+	ED_Spawn_t *spawn;
+	Point2i pos;
+
+	if (priv.edit->isActive())
+	{
+		return;
+	}
+
+	map = &priv.maps[priv.mapIndex];
+
+	pos = vec2i_zero();
+
+	maptile = CURMAPSPOT(1);
+
+	type = ED_ActorStatInfo(ed, maptile);
+	if (type != -1)
+	{
+		lwlib_Snprintf(tmpStr, "statInfo.name: \"%s\"\n", 
+			ED_STATINFO[type].name);
+		pos = priv.font->printPosFit(pos, tmpStr);
+	}
+
+	spawn = ED_ActorSpawn(ed, maptile);
+	if (spawn != NULL)
+	{
+		lwlib_Snprintf(tmpStr, "spawn.enemyName: \"%s\"\n", 
+			spawn->enemyName);
+		pos = priv.font->printPosFit(pos, tmpStr);
+	}
+	if (spawn != NULL && spawn->skill > 0 && spawn->skill < 4)
+	{
+		const char *skillNames[4] = { "baby", "easy", "medium", "hard" };
+		lwlib_Snprintf(tmpStr, "spawn.skill: \"%s\"\n", 
+			skillNames[spawn->skill]);
+		pos = priv.font->printPosFit(pos, tmpStr);
+	}
+
+	if (!CURMAPSPOT_ISSOLID())
+	{
+		maptile = CURMAPSPOT(0);
+		if (maptile >= AREATILE && maptile < AREATILE + NUMAREAS)
+		{
+			lwlib_Snprintf(tmpStr, "areaCode: %d\n", 
+				maptile - AREATILE);
+			pos = priv.font->printPosFit(pos, tmpStr);
+		}
+#ifdef USE_DIAGWALLS
+		if (maptile >= 256)
+		{
+			lwlib_Snprintf(tmpStr, "walltile: %d\n", maptile&0xff);
+			pos = priv.font->printPosFit(pos, tmpStr);
+			lwlib_Snprintf(tmpStr, "diagtile: %d\n", maptile>>8);
+			pos = priv.font->printPosFit(pos, tmpStr);
+		}
+#endif
+	}
+	else
+	{
+		maptile = CURMAPSPOT(0);
+		lwlib_Snprintf(tmpStr, "tile: %d\n", maptile);
+		pos = priv.font->printPosFit(pos, tmpStr);
+	}
+
+	if (lwlib_X(priv.tilePos) == 0 && lwlib_Y(priv.tilePos) == 0)
+	{
+		tile = MAPSPOT(0, 0, 0);
+		lwlib_Snprintf(tmpStr, "fog color index: %d\n"
+			"fog strength: %d\n", tile & 0xff, (tile & 0xff00) >> 8);
+		pos = priv.font->printPosFit(pos, tmpStr);
+	}
+}
+
+void MapTool::drawTileCursor()
+{
+	int i;
+	Point2f pos;
+	Point2f size;
+
+	const int grid = priv.grid;
+
+	for (i = 0; i < 2; i++)
+	{
+		lwlib_C(pos, i) = (lwlib_C(priv.tilePos, i) +
+			lwlib_C(priv.tileMove, i) - 
+			(priv.tileCursorSize / 2)) * grid;
+		lwlib_C(size, i) = priv.tileCursorSize * grid;
+	}
+
+	priv.gl->drawBox((int)lwlib_X(pos),
+		(int)lwlib_Y(pos), (int)lwlib_X(size), (int)lwlib_Y(size), 
+		GAMEPAL_RGBA(LWLIB_MAPTOOL_BLUE, 0), BOX_USE_LINES);
+}
+
+void MapTool::drawTileBox()
+{
+	int x, y, w, h;
+	Box2i box;
+	Point2i pos;
+	Vector2i span;
+	lwlib_MapTool_Yank_t *yank;
+
+	yank = &priv.yank;
+	const int grid = priv.grid;
+
+	if (yank->mode != MapTool_YankMode::TileBox)
+	{
+		return;
+	}
+
+	box = box_normalize(yank->tileBox);
+	pos = lwlib_box_lower(box);
+	span = box_span(box);
+
+	if (yank->tileBoxForming)
+	{
+		x = lwlib_X(pos);
+		y = lwlib_Y(pos);
+	}
+	else
+	{
+		x = lwlib_X(priv.tilePos);
+		y = lwlib_Y(priv.tilePos);
+	}
+	w = lwlib_X(span) + 1;
+	h = lwlib_Y(span) + 1;
+
+#ifdef SDL_TRUE_COLOR
+	priv.gl->drawBox(x * grid, 
+		y * grid, w * grid, h * grid, GAMEPAL_RGBA(LWLIB_MAPTOOL_WHITE, 
+		yank->tileBoxForming ? 128 : 192), false);
+#endif
+	priv.gl->drawBox(x * grid, 
+		y * grid, w * grid, h * grid, GAMEPAL_RGBA(LWLIB_MAPTOOL_WHITE, 0),
+		true);
+}
+
+Img_t MapTool::captionImg(const std::string &str)
+{
+	const std::string caption = str;
+	Img_t img = NULL;
+
+	static std::map<std::string, Img_t> m;
+	if (m.find(caption) != m.end())
+	{
+		img = m[caption];
+	}
+	else
+	{
+		uint8_t *data = (uint8_t *)malloc(TEXTURESIZE *
+			TEXTURESIZE);
+		CHECKMALLOCRESULT(data);
+		memset(data, 0xff, TEXTURESIZE * TEXTURESIZE);
+
+		int yoff = 0;
+		PM_RenderText(caption, data, yoff);
+
+		img = new Img();
+		img->fromSource(data, TEXTURESIZE, TEXTURESIZE, 1, 
+			TEXTURESIZE, true, gamepal);
+		img->expandPalette(true);
+
+		m[caption] = img;
+	}
+
+	return img;
+}
+
+void MapTool::drawTiles()
+{
+	int type;
+	int tile;
+	int lock;
+	word maptile;
+	bool vertical;
+	int x, y;
+	Img_t img;
+	Gl *gl;
+	Point2i pos;
+	Vector2i span;
+	const ED_Spawn_t *spawn;
+	lwlib_MapTool_Yank_t *yank;
+	lwlib_MapTool_DrawCache_t *map;
+	Point2i pan, p1, p2, glDims;
+
+	map = &priv.drawCache;
+	yank = &priv.yank;
+
+	lwlib_Copy(map->planes, priv.maps[priv.mapIndex].planes);
+
+	if (yank->mode == MapTool_YankMode::TileBox && 
+		!yank->tileBoxForming)
+	{
+		pos = priv.tilePos;
+		span = box_span(yank->tileBox);
+
+		CA_CopyPlanes(map->planes, lwlib_X(pos), lwlib_Y(pos), 
+			yank->planes, 0, 0, lwlib_X(span) + 1, lwlib_Y(span) + 1);
+	}
+
+	gl = priv.gl;
+
+	const int grid = priv.grid;
+
+	p1 = vec2i(0, 0);
+	p2 = vec2i(MAPSIZE, MAPSIZE);
+	if (grid != 0)
+	{
+		pan = vec2f_int(vec2f(lwlib_ExpandVector2(
+			priv.pan)));
+		pan = vec_divide(pan, grid);
+		pan = vec_neg(pan);
+
+		glDims = priv.gl->getDims();
+
+		p1 = pan;
+		p2 = vec_add(p1, vec_divide(glDims, grid));
+		p2 = vec_add(p2, vec2i(2, 2));
+
+		p1 = vec_clip_minmax(p1, vec2i(0, 0), 
+			vec2i(MAPSIZE, MAPSIZE));
+		p2 = vec_clip_minmax(p2, vec2i(0, 0),
+			vec2i(MAPSIZE, MAPSIZE));
+	}
+
+	for (y = lwlib_Y(p1); y < lwlib_Y(p2); y++)
+	{
+		for (x = lwlib_X(p1); x < lwlib_X(p2); x++)
+		{
+			maptile = MAPSPOT(x, y, 0);
+
+#ifdef USE_DIAGWALLS
+			const bool diagwall = (maptile>=256) != 0;
+			int diagarea = 0;
+			int diagquadrant = 0;
+			if (diagwall)
+			{
+				static const int a[][2] = { {1,0}, {-1,0}, {0,1}, {0,-1} };
+				int k=0;
+				for (k=0; k<4; k++)
+				{
+					const int ktile=MAPSPOT(x+a[k][0],y+a[k][1],0);
+					if (ktile > AREATILE && ktile < AREATILE + NUMAREAS)
+					{
+						diagarea=ktile-AREATILE;
+						break;
+					}
+				}
+
+				if (MAPSPOT_ISSOLID(x+1,y) && MAPSPOT_ISSOLID(x,y+1))
+					diagquadrant=2;
+				else if (MAPSPOT_ISSOLID(x-1,y) && MAPSPOT_ISSOLID(x,y+1))
+					diagquadrant=3;
+				else if (MAPSPOT_ISSOLID(x-1,y) && MAPSPOT_ISSOLID(x,y-1))
+					diagquadrant=0;
+				else // MAPSPOT_ISSOLID(x+1,y) && MAPSPOT_ISSOLID(x,y-1)
+					diagquadrant=1;
+			}
+#else
+			const bool diagwall = false;
+			const int diagarea = 0;
+#endif
+
+			if ((maptile > AREATILE && maptile < AREATILE + NUMAREAS) || diagwall)
+			{
+				const int area = (diagwall ? diagarea : maptile - AREATILE);
+				const uint32_t col = area * 0x1000000 / NUMAREAS;
+				
+				priv.gl->drawBox(x * grid, y * grid, grid, grid, 
+					vec4b(col & 0xff, (col & 0xff00) >> 8,
+						(col & 0xff0000) >> 16, 128),
+					BOX_USE_LINES);
+			}
+
+#ifdef USE_FLOORCEILINGTEX
+			maptile = MAPSPOT(x, y, 2);
+			if (disp.ceil)
+			{
+				tile = maptile >> 8;
+			}
+			else if (disp.floor)
+			{
+				tile = maptile & 0xff;
+			}
+
+			if (tile != 0 && !MAPSPOT_ISSOLID(x, y))
+			{
+				gl->setCurColor(vec4b(128, 128, 128, 255));
+
+				img = priv.tileViewer->getTileImg(tile);
+				if (img != NULL)
+				{
+					img->drawScaled(gl, x * grid, y * grid, grid, 
+						grid, false);
+				}
+
+				gl->resetCurColor();
+			}
+#endif
+
+			maptile = MAPSPOT(x, y, 0);
+			if (maptile >= DOORTILE_FIRST && maptile <= DOORTILE_LAST)
+			{
+				vertical = (maptile % 2 == 0);
+				lock = (maptile - DOORTILE_FIRST) / 2;
+
+				img = NULL;
+
+				if (ED_GetTileInfo(ed)->enableDoorThemes)
+				{
+					tile=MAPSPOT(MAPSIZE-1,MAPSIZE-1,0);
+					tile=tile?tile:185;
+					tile += lock*4; // a little bit hardcode-ish
+					tile += vertical;
+				}
+				else
+				{
+					tile = DOORWALL;
+					if (lock >= 1 && lock <= 4)
+						tile += 6;
+					else if (lock == 5)
+						tile += 4;
+					else if (lock == 6)
+					{
+						img = ED_ExtSprImg(ed, vertical ? "SPR_ENEMYDOOR_VERT" :
+							"SPR_ENEMYDOOR_HORZ");
+					}
+					else if (lock == 7)
+					{
+						img = ED_ExtSprImg(ed, vertical ? "T2KSPR_INCINDOOR_VERT" :
+							"T2KSPR_INCINDOOR_HORZ");
+					}
+					tile += vertical;
+				}
+
+				if (img == NULL)
+				{
+					img = priv.tileViewer->getTileImg(tile);
+				}
+
+				if (img != NULL)
+				{
+					img->drawScaled(gl, x * grid, y * grid, grid, 
+						grid, false);
+				}
+
+				// display gold/silver key over door
+				img = NULL;
+				if (lock == 1)
+				{
+					img = ED_ExtSprImg(ed, "SPR_STAT_20");
+				}
+				else if (lock == 2)
+				{
+					img = ED_ExtSprImg(ed, "SPR_STAT_21");
+				}
+				if (img != NULL)
+				{
+					img->drawScaled(gl, x * grid, y * grid, grid, 
+						grid, true);
+				}
+			}
+			else if
+				(
+					((maptile > 0 && maptile < AMBUSHTILE)||maptile>=256) &&
+					!(
+						MAPSPOT_ISSOLID(x - 1, y) &&
+						MAPSPOT_ISSOLID(x + 1, y) &&
+						MAPSPOT_ISSOLID(x, y - 1) &&
+						MAPSPOT_ISSOLID(x, y + 1)
+					)
+				)
+			{
+#ifndef USE_NOELEVATORS
+				// elevator sides fix
+				maptile &= ~0x40;
+#endif
+
+				// TODO: use vertwall if only vertical wall would be visible on
+				// this tile
+				tile = horizwall[(byte)maptile];
+
+#ifndef USE_NOELEVATORS
+				// elevator switch fix
+				tile = (tile == 42 ? 41 : tile);
+#endif
+
+#ifdef USE_DIAGWALLS
+				maptile = MAPSPOT(x, y, 0);
+				if (maptile>=256)
+				{
+					img = priv.tileViewer->getDiagWallImg(horizwall[maptile&0xff]*4+diagquadrant);
+					if (img != NULL)
+					{
+						img->drawScaled(gl, x * grid, y * grid, grid, 
+							grid, true);
+					}
+				}
+				else
+				{
+					img = priv.tileViewer->getTileImg(tile);
+					if (img != NULL)
+					{
+						img->drawScaled(gl, x * grid, y * grid, grid, 
+							grid, false);
+					}
+				}
+#else
+				img = priv.tileViewer->getTileImg(tile);
+				if (img != NULL)
+				{
+					img->drawScaled(gl, x * grid, y * grid, grid, 
+						grid, false);
+				}
+#endif
+
+#ifdef USE_FLOORCEILINGTEX
+				maptile = MAPSPOT(x, y, 1);
+				if (ED_ActorIsWallPatch(ed, maptile))
+				{
+					tile = horizwall[ED_ActorToWallPatch(ed, maptile)];
+					img = priv.tileViewer->getTileImg(tile);
+					if (img != NULL)
+					{
+						img->drawScaled(gl, x * grid, y * grid, 
+							grid, grid, true);
+					}
+				}
+#endif
+			}
+			else if (maptile == AMBUSHTILE)
+			{
+				priv.gl->drawBox(x * grid, 
+					y * grid, grid, grid, GAMEPAL_RGBA(LWLIB_MAPTOOL_ORANGE, 
+					128), BOX_USE_LINES);
+			}
+
+			maptile = MAPSPOT(x, y, 1);
+
+			type = ED_ActorStatInfo(ed, maptile);
+			if (type != -1)
+			{
+				img = ED_ExtSprImg(ed, ED_STATINFO[type].picnum);
+
+				if (img == NULL && ED_SPR(ED_STATINFO[type].picnum) != -1)
+				{
+					tile = ED_SPR(ED_STATINFO[type].picnum) +
+						PMSpriteStart;
+					img = priv.tileViewer->getTileImg(tile);
+				}
+				// card #1 "For objects with no art available display text name
+				// instead"
+				if (img == NULL)
+				{
+					img = captionImg(ED_STATINFO[type].picnum);
+				}
+				if (img != NULL)
+				{
+					img->drawScaled(gl, x * grid, y * grid, grid, 
+						grid, true);
+				}
+			}
+
+			spawn = ED_ActorSpawn(ed, maptile);
+			if (spawn != NULL)
+			{
+				img = ED_ExtSprImg(ed, spawn->startState);
+
+				tile = ED_SPR(spawn->startState);
+				if (tile != -1)
+				{
+					tile += PMSpriteStart;
+				}
+				else
+				{
+					tile = PMSpriteStart;
+				}
+
+				if (img == NULL)
+				{
+					img = priv.tileViewer->getTileImg(tile);
+				}
+
+				if (img != NULL)
+				{
+					img->drawScaled(gl, x * grid, y * grid, grid, 
+						grid, true);
+				}
+
+				if (spawn->dir >= 0 && spawn->dir < 4)
+				{
+					Point4b col = vec4b(0, 0xff, 0, 0xc0);
+					if (spawn->skill > 0 && spawn->skill < 4)
+					{
+						Point4b skillCols[4] =
+						{
+							vec4b(0, 0xff, 0, 0xc0), // baby
+							vec4b(0, 0xff, 0, 0xc0), // easy
+							vec4b(0xff, 0xa5, 0, 0xc0), // normal
+							vec4b(0xff, 0, 0, 0xc0), // hard
+						};
+						col = skillCols[spawn->skill];
+					}
+
+					gl->drawBoxArrow(x * grid + (grid / 2), 
+						y * grid + (grid / 2),
+						grid / 4, grid / 8, grid / 4, 
+						col, spawn->dir);
+				}
+			}
+
+			if (maptile >= ICONARROWS && 
+				maptile < ICONARROWS + NUMICONARROWS)
+			{
+				gl->drawBoxArrow(x * grid + (grid / 2), 
+					y * grid + (grid / 2),
+					grid / 4, grid / 8, 0,
+					vec4b(0xff, 0xff, 0xff, 0xc0), 
+					(maptile - ICONARROWS) * 0.5);
+			}
+			else if (maptile == PUSHABLETILE)
+			{
+				priv.gl->drawBox(x * grid, 
+					y * grid, grid, grid, GAMEPAL_RGBA(LWLIB_MAPTOOL_OTHER,
+					128), BOX_USE_LINES);
+			}
+			// card #1 "For objects with no art available display text name
+			// instead"
+			else if (spawn == NULL && type == -1 && maptile != 0)
+			{
+				std::stringstream ss;
+				ss << maptile;
+				img = captionImg(ss.str());
+				img->drawScaled(gl, x * grid, y * grid, grid, 
+					grid, true);
+			}
+
+			if (PathFinder::travat [x][y])
+			{
+				priv.gl->drawBox(x * grid, 
+					y * grid, grid, grid, GAMEPAL_RGBA(LWLIB_MAPTOOL_OTHER,
+					128), BOX_USE_LINES);
+			}
+			//int b;
+			//for (b = 0; b < 8; b++)
+			//{
+			//	if (!(PathFinder::travat [x][y] & (1 << b)))
+			//		continue;
+			//	const uint32_t col = (b + 1) * 0x1000000 / 9;
+			//	
+			//	priv.gl->drawBox(x * grid, y * grid, grid, grid, 
+			//		vec4b(col & 0xff, (col & 0xff00) >> 8,
+			//			(col & 0xff0000) >> 16, 128),
+			//		BOX_USE_LINES);
+			//}
+		}
+	}
+
+	if (priv.showGrid)
+	{
+		for (x = lwlib_X(p1); x < lwlib_X(p2) + 1; x++)
+		{
+			priv.gl->drawLine(x * grid, lwlib_Y(p1) * grid, 
+				x * grid, lwlib_Y(p2) * grid, 
+				GAMEPAL_RGBA(LWLIB_MAPTOOL_WHITE, 128));
+		}
+		for (y = lwlib_Y(p1); y < lwlib_Y(p2) + 1; y++)
+		{
+			priv.gl->drawLine(lwlib_X(p1) * grid, y * grid, 
+				lwlib_X(p2) * grid, y * grid, 
+				GAMEPAL_RGBA(LWLIB_MAPTOOL_WHITE, 128));
+		}
+	}
+}
+
+void MapTool::commandSet_AddToEdit(Edit *edit)
+{
+	lwlib_Edit_AddGroup(edit, "yankTile",
+		priv.commandSet.yankTile->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "pasteTile",
+		priv.commandSet.pasteTile->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "flipXyTileBox",
+		priv.commandSet.flipXyTileBox->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "zoomIn",
+		priv.commandSet.zoomIn->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "zoomOut",
+		priv.commandSet.zoomOut->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "toggleCeilingMode",
+		priv.commandSet.toggleCeilingMode->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "pushWall",
+		priv.commandSet.pushWall->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "ambush",
+		priv.commandSet.ambush->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "toggleGrid",
+		priv.commandSet.toggleGrid->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "saveMaps",
+		priv.commandSet.saveMaps->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "loadMaps",
+		priv.commandSet.loadMaps->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "picker",
+		priv.commandSet.picker->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "removeTile",
+		priv.commandSet.removeTile->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "nextDir",
+		priv.commandSet.nextDir->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "nextSkill",
+		priv.commandSet.nextSkill->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "clearMap",
+		priv.commandSet.clearMap->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "cutTile",
+		priv.commandSet.cutTile->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "tileBox",
+		priv.commandSet.tileBox->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "nextMap",
+		priv.commandSet.nextMap->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "prevMap",
+		priv.commandSet.prevMap->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "moveTileLeft",
+		priv.commandSet.moveTileLeft->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "moveTileRight",
+		priv.commandSet.moveTileRight->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "moveTileUp",
+		priv.commandSet.moveTileUp->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "moveTileDown",
+		priv.commandSet.moveTileDown->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "moveViewLeft",
+		priv.commandSet.moveViewLeft->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "moveViewRight",
+		priv.commandSet.moveViewRight->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "moveViewUp",
+		priv.commandSet.moveViewUp->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "moveViewDown",
+		priv.commandSet.moveViewDown->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "shiftTileLeft",
+		priv.commandSet.shiftTileLeft->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "shiftTileRight",
+		priv.commandSet.shiftTileRight->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "shiftTileUp",
+		priv.commandSet.shiftTileUp->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "shiftTileDown",
+		priv.commandSet.shiftTileDown->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "setFogColor",
+		priv.commandSet.setFogColor->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "panView",
+		priv.commandSet.panView->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "seekActor1",
+		priv.commandSet.seekActor1->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "seekActor2",
+		priv.commandSet.seekActor2->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "seekActor3",
+		priv.commandSet.seekActor3->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "pfStart",
+		priv.commandSet.pfStart->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "pfEnd",
+		priv.commandSet.pfEnd->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "pfAddBlockActor",
+		priv.commandSet.pfAddBlockActor->addToEdit(edit));
+}
+
+void MapTool::tileReplace_AddToEdit(Edit *edit)
+{
+
+	edit->addItem_int("sourceTileFirst",
+		&priv.tileReplace.sourceTileFirst);
+	edit->addItem_int("sourceTileLast",
+		&priv.tileReplace.sourceTileLast);
+	edit->addItem_int("destTileFirst", &priv.tileReplace.destTileFirst);
+	edit->addItem_int("destTileLast", &priv.tileReplace.destTileLast);
+	edit->addItem_int("plane", &priv.tileReplace.plane);
+	edit->addItem_bool("go", &priv.tileReplace.go);
+}
+
+void MapTool::insertActorBlock_AddToEdit(Edit *edit)
+{
+
+	edit->addItem_int("first", &priv.insertActorBlock.first);
+	edit->addItem_int("last", &priv.insertActorBlock.last);
+	edit->addItem_int("plane", &priv.insertActorBlock.plane);
+	edit->addItem_bool("go", &priv.insertActorBlock.go);
+}
+
+void MapTool::shiftTile(int x, int y)
+{
+	yankTile();
+	removeTile();
+	lwlib_X(priv.tilePos) += x;
+	lwlib_Y(priv.tilePos) += y;
+	pasteTile();
+}
+
+void MapTool::checkTileReplace()
+{
+	int tile;
+	int x, y;
+	MapTool_Map_t *map;
+	lwlib_MapTool_TileReplace_t *tileReplace;
+
+	tileReplace = &priv.tileReplace;
+	if (!tileReplace->go)
+	{
+		return;
+	}
+
+	tileReplace->go = false;
+
+	map = &priv.maps[priv.mapIndex];
+
+	int x1 = 0, x2 = 63, y1 = 0, y2 = 63;
+
+	{
+		lwlib_MapTool_Yank_t *yank;
+		yank = &priv.yank;
+		if (yank->tileBoxForming && yank->mode == MapTool_YankMode::TileBox)
+		{
+			Box2i box = box_normalize(yank->tileBox);
+			vec2_get(box.p[0], x1, y1);
+			vec2_get(box.p[1], x2, y2);
+		}
+	}
+
+	for (y = y1; y <= y2; y++)
+	{
+		for (x = x1; x <= x2; x++)
+		{
+			if (tileReplace->plane != -1)
+			{
+				tile = MAPSPOT(x, y, tileReplace->plane);
+				if (tile >= tileReplace->sourceTileFirst &&
+					tile <= tileReplace->sourceTileLast &&
+					tileReplace->destTileFirst <= tileReplace->destTileLast)
+				{
+					tile = (tile - tileReplace->sourceTileFirst) +
+						tileReplace->destTileFirst;
+					//tile = US_RndT_Range(tileReplace->destTileFirst,
+						//tileReplace->destTileLast);
+				}
+				MAPSPOT(x, y, tileReplace->plane) = tile;
+			}
+			else
+			{
+				tile = MAPSPOT(x, y, 0);
+				if (tile >= 64 && tile < 90)
+				{
+					MAPSPOT(x, y, 0) = 3;
+					MAPSPOT(x, y, 1) = 471 + (tile - 64);
+				}
+			}
+		}
+	}
+
+	//priv.mapIndex = (priv.mapIndex + 1) % NUMMAPS;
+	//if (priv.mapIndex != 0)
+	//	goto next;
+}
+
+void MapTool::checkInsertActorBlock()
+{
+	int actor;
+	int x, y;
+	MapTool_Map_t *map;
+	lwlib_MapTool_InsertActorBlock_t *insertActorBlock;
+
+	insertActorBlock = &priv.insertActorBlock;
+	if (!insertActorBlock->go)
+	{
+		return;
+	}
+
+	insertActorBlock->go = false;
+
+	map = &priv.maps[priv.mapIndex];
+
+	vec2_get(priv.tilePos, x, y);
+
+	actor = insertActorBlock->first;
+	while (actor != insertActorBlock->last+1 || !TILEINMAP(x,y))
+	{
+		MAPSPOT(x,y,insertActorBlock->plane)=actor;
+		
+		x++;
+		if (MAPSPOT(x,y,0) < AREATILE)
+		{
+			x=priv.tilePos.v[0];
+			y++;
+		}
+
+		actor++;
+	}
+}
+
+MapTool::MapTool(
+	Gl *gl,
+	TileViewer *tileViewer,
+	Mouse_t mouse,
+	lwlib_Keys_t keys,
+	Edit *edit,
+	Font *font,
+	Picker *picker
+	)
+{
+	lwlib_Zero(priv);
+
+	priv.gl = gl;
+	priv.tileViewer = tileViewer;
+	priv.mouse = mouse;
+	priv.keys = keys;
+	priv.edit = edit;
+	priv.font = font;
+	priv.picker = picker;
+	priv.loadMaps = true;
+
+	priv.commandSet.yankTile = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.yankTile);
+	priv.commandSet.pasteTile = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.pasteTile);
+	priv.commandSet.flipXyTileBox = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.flipXyTileBox);
+	priv.commandSet.zoomIn = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.zoomIn);
+	priv.commandSet.zoomOut = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.zoomOut);
+	priv.commandSet.toggleCeilingMode = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.toggleCeilingMode);
+	priv.commandSet.pushWall = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.pushWall);
+	priv.commandSet.ambush = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.ambush);
+	priv.commandSet.toggleGrid = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.toggleGrid);
+	priv.commandSet.saveMaps = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.saveMaps);
+	priv.commandSet.loadMaps = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.loadMaps);
+	priv.commandSet.picker = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.picker);
+	priv.commandSet.removeTile = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.removeTile);
+	priv.commandSet.nextDir = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.nextDir);
+	priv.commandSet.nextSkill = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.nextSkill);
+	priv.commandSet.clearMap = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.clearMap);
+	priv.commandSet.cutTile = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.cutTile);
+	priv.commandSet.tileBox = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.tileBox);
+	priv.commandSet.nextMap = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.nextMap);
+	priv.commandSet.prevMap = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.prevMap);
+	priv.commandSet.moveTileLeft = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.moveTileLeft);
+	priv.commandSet.moveTileRight = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.moveTileRight);
+	priv.commandSet.moveTileUp = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.moveTileUp);
+	priv.commandSet.moveTileDown = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.moveTileDown);
+	priv.commandSet.moveViewLeft = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.moveViewLeft);
+	priv.commandSet.moveViewRight = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.moveViewRight);
+	priv.commandSet.moveViewUp = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.moveViewUp);
+	priv.commandSet.moveViewDown = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.moveViewDown);
+	priv.commandSet.shiftTileLeft = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.shiftTileLeft);
+	priv.commandSet.shiftTileRight = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.shiftTileRight);
+	priv.commandSet.shiftTileUp = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.shiftTileUp);
+	priv.commandSet.shiftTileDown = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.shiftTileDown);
+	priv.commandSet.setFogColor = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.setFogColor);
+	priv.commandSet.panView = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.panView);
+	priv.commandSet.seekActor1 = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.seekActor1);
+	priv.commandSet.seekActor2 = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.seekActor2);
+	priv.commandSet.seekActor3 = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.seekActor3);
+	priv.commandSet.pfStart = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.pfStart);
+	priv.commandSet.pfEnd = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.pfEnd);
+	priv.commandSet.pfAddBlockActor = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.pfAddBlockActor);
+}
+
+MapTool::~MapTool()
+{
+	vec_repeat(priv.commandSet.all, CommandPtr_t, delete x);
+	vec_free(priv.commandSet.all, CommandPtr_t);
+}
+
+void MapTool_PfBlock_AddToEdit(void *elem, lwlib::Edit *edit)
+{
+	MapTool_PfBlock_t *pfBlock;
+
+	pfBlock = (MapTool_PfBlock_t *)elem;
+
+	edit->addItem_int("actor", &pfBlock->actor);
+}
+
+void MapTool::addToEdit(Edit *edit)
+{
+	edit->addItem_int("mapIndex", &priv.mapIndex);
+	edit->addItem_int("tilePos.x", &lwlib_X(priv.tilePos));
+	edit->addItem_int("tilePos.y", &lwlib_Y(priv.tilePos));
+	edit->addItem_double("tileMoveSensitivity",
+		&priv.tileMoveSensitivity);
+	edit->addItem_int("grid", &priv.grid);
+	edit->addItem_double("tileCursorSize", &priv.tileCursorSize);
+	edit->addItem_bool("ceilingMode", &priv.ceilingMode);
+	edit->addItem_int("planeToManip", &priv.planeToManip);
+	edit->addItem_bool("fillArea", &priv.fillArea);
+	edit->addItem_int("areaCode", &priv.areaCode);
+	lwlib_Edit_AddGroup(edit, "commandSet",
+		commandSet_AddToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "tileReplace",
+		tileReplace_AddToEdit(edit));
+	edit->addItem_bool("showGrid", &priv.showGrid);
+	edit->addItem_int("seekActors[0]", &priv.seekActors[0]);
+	edit->addItem_int("seekActors[1]", &priv.seekActors[1]);
+	edit->addItem_int("seekActors[2]", &priv.seekActors[2]);
+	lwlib_Edit_AddVec(edit, "pfBlockSeq", priv.pfBlockSeq,
+		NULL, NULL, MapTool_PfBlock_AddToEdit);
+	lwlib_Edit_AddGroup(edit, "insertActorBlock",
+		insertActorBlock_AddToEdit(edit));
+}
+
+void MapTool::updateEdit(Edit *edit)
+{
+	edit->addItem_group("map");
+	map_UpdateEdit(edit);
+	edit->navigateBack();
+
+	edit->addItem_enum("fileFormat",
+		(int *)&priv.fileFormat, MapTool_FileFormat_Str,
+		NULL, lwlib_CountArray(MapTool_FileFormat_Str));
+	edit->addItem_string("rawFileName", 
+		priv.rawFileName, sizeof(priv.rawFileName));
+}
+
+void MapTool::seekActor(int actor)
+{
+	int x, y;
+	MapTool_Map_t *map;
+
+	map = &priv.maps[priv.mapIndex];
+
+	for (x = 0; x < MAPSIZE; x++)
+	{
+		for (y = 0; y < MAPSIZE; y++)
+		{
+			if (MAPSPOT(x, y, 1) == actor)
+			{
+				priv.tilePos = lwlib::vec2i(x, y);
+				break;
+			}
+		}
+	}
+}
+
+void MapTool::updatePfMap()
+{
+	int x, y;
+	MapTool_Map_t *map;
+
+	map = &priv.maps[priv.mapIndex];
+
+	memset(PathFinder::actorat, 1, sizeof(PathFinder::actorat));
+
+	{
+		pfBlockActorMap.clear();
+		int i;
+		for (i = 0; (size_t)i < vec_size(priv.pfBlockSeq); i++)
+			pfBlockActorMap[vec_at(priv.pfBlockSeq, i).actor] = true;
+	}
+
+	for (x = 0; x < MAPSIZE; x++)
+	{
+		for (y = 0; y < MAPSIZE; y++)
+		{
+			if (pfBlockActorMap.find(MAPSPOT(x, y, 1)) != pfBlockActorMap.end())
+				continue;
+
+			word maptile = MAPSPOT(x, y, 0);
+			if (maptile == 0 || maptile == AMBUSHTILE || (maptile >= AREATILE && maptile < AREATILE + NUMAREAS)/* || MAPSPOT(x, y, 1) == PUSHABLETILE*/)
+			{
+				PathFinder::actorat[x][y] = 0;
+			}
+			else if (maptile >= DOORTILE_FIRST && maptile <= DOORTILE_LAST)
+			{
+				PathFinder::actorat[x][y] = 0x80;
+
+				const int lock = ((maptile - DOORTILE_FIRST) / 2);
+				PathFinder::actorat[x][y] |= lock;
+			}
+		}
+	}
+
+	PathFinder::Clear ();
+
+	for (x = 0; x < MAPSIZE; x++)
+	{
+		for (y = 0; y < MAPSIZE; y++)
+		{
+			if (MAPSPOT(x, y, 1) == priv.seekActors[0])
+			{
+				PathFinder::AddKeyLoc(x, y, 0);
+			}
+			else if (MAPSPOT(x, y, 1) == priv.seekActors[1])
+			{
+				PathFinder::AddKeyLoc(x, y, 1);
+			}
+			else if (MAPSPOT(x, y, 1) == priv.seekActors[2])
+			{
+				PathFinder::AddKeyLoc(x, y, 2);
+			}
+		}
+	}
+}
+
+void MapTool::updateFrame()
+{
+	int tile;
+	ED_Spawn_t *spawn;
+	MapTool_Map_t *map;
+	lwlib_MapTool_Yank_t *yank;
+
+	map = &priv.maps[priv.mapIndex];
+	yank = &priv.yank;
+
+	if (priv.loadMaps)
+	{
+		priv.loadMaps = false;
+		loadMaps();
+		updatePfMap();
+	}
+
+	if (priv.saveMaps)
+	{
+		priv.saveMaps = false;
+		saveMaps();
+	}
+
+	if (priv.fillArea)
+	{
+		priv.fillArea = false;
+		lwlib_Zero(priv.areaTileVisit);
+		setAreaTile(priv.tilePos);
+	}
+
+	if (!priv.edit->isActive())
+	{
+		vec_repeat(priv.commandSet.all, CommandPtr_t,
+			x->processEvents(priv.keys, priv.mouse));
+	}
+
+	tilePosMotion();
+	panMotion();
+	tileManip();
+
+	if (priv.commandSet.toggleCeilingMode->pending())
+	{
+		priv.ceilingMode = !priv.ceilingMode;
+		if (priv.ceilingMode)
+		{
+			disp.ceil = true;
+			disp.floor = false;
+		}
+		else
+		{
+			disp.ceil = false;
+			disp.floor = true;
+		}
+	}
+	if (priv.commandSet.saveMaps->pending())
+	{
+		priv.saveMaps = true;
+	}
+	if (priv.commandSet.loadMaps->pending())
+	{
+		priv.loadMaps = true;
+	}
+	if (priv.commandSet.picker->pending())
+	{
+		priv.pickerPending = true;
+		setYankMode(MapTool_YankMode::Picker);
+	}
+
+	if (priv.commandSet.removeTile->pending())
+	{
+		removeTile();
+	}
+
+	if (priv.commandSet.nextDir->pending())
+	{
+		if (!CURMAPSPOT_ISSOLID())
+		{
+			spawn = ED_ActorSpawn(ed, CURMAPSPOT(1));
+			if (spawn != NULL && spawn->dir >= 0 && spawn->dir < 4 &&
+				!(spawn->actor >= PLAYERSPAWNTILE &&
+					spawn->actor < PLAYERSPAWNTILE + 4))
+			{
+				if (spawn->dir == 3)
+				{
+					assert(spawn - &vec_at(ED_Spawns(ed), 0) >= 3);
+					spawn -= 3;
+					assert(spawn->dir == 0);
+				}
+				else
+				{
+					spawn++;
+				}
+
+				CURMAPSPOT(1) = spawn->actor;
+			}
+
+			tile = CURMAPSPOT(1);
+			if (tile >= PLAYERSPAWNTILE && tile < PLAYERSPAWNTILE + 4)
+			{
+				CURMAPSPOT(1) = (((tile - PLAYERSPAWNTILE) + 1) % 4) + 
+					PLAYERSPAWNTILE;
+			}
+			else if (tile >= ICONARROWS && 
+				tile < ICONARROWS + NUMICONARROWS)
+			{
+				CURMAPSPOT(1) = (((tile - ICONARROWS) + 1) % 
+					NUMICONARROWS) + ICONARROWS;
+			}
+		}
+	}
+
+	if (priv.commandSet.nextSkill->pending())
+	{
+		if (!CURMAPSPOT_ISSOLID())
+		{
+			spawn = ED_ActorSpawn(ed, CURMAPSPOT(1));
+			if (spawn != NULL && spawn->skill > 0 && spawn->skill <= 4)
+			{
+				const int skillsPerDir = 8;
+				if (spawn->skill == 3)
+				{
+					assert(spawn - &vec_at(ED_Spawns(ed), 0) >= 2 *
+						skillsPerDir);
+					spawn -= 2 * skillsPerDir;
+					assert(spawn->skill == 1);
+				}
+				else
+				{
+					const int prevSkill = spawn->skill;
+					spawn += skillsPerDir;
+					assert(spawn->skill == prevSkill + 1);
+				}
+
+				CURMAPSPOT(1) = spawn->actor;
+			}
+		}
+	}
+
+	if (priv.commandSet.clearMap->pending())
+	{
+		lwlib_Zero(map->planes);
+	}
+
+	if (priv.commandSet.cutTile->pending())
+	{
+		yankTile();
+		removeTile();
+	}
+
+	if (priv.commandSet.tileBox->pending())
+	{
+		setYankMode(MapTool_YankMode::TileBox);
+		lwlib_box_lower(yank->tileBox) = 
+			lwlib_box_upper(yank->tileBox) = priv.tilePos;
+		yank->tileBoxForming = true;
+	}
+
+	if (yank->tileBoxForming)
+	{
+		lwlib_box_upper(yank->tileBox) = priv.tilePos;
+	}
+
+	if (priv.commandSet.nextMap->pending())
+	{
+		priv.mapIndex = (priv.mapIndex + 1) % NUMMAPS;
+		updatePfMap();
+	}
+	if (priv.commandSet.prevMap->pending())
+	{
+		priv.mapIndex = (priv.mapIndex + NUMMAPS - 1) % NUMMAPS;
+		updatePfMap();
+	}
+
+	if (priv.commandSet.moveTileLeft->pending())
+	{
+		lwlib_X(priv.tilePos)--;
+	}
+	if (priv.commandSet.moveTileRight->pending())
+	{
+		lwlib_X(priv.tilePos)++;
+	}
+	if (priv.commandSet.moveTileUp->pending())
+	{
+		lwlib_Y(priv.tilePos)--;
+	}
+	if (priv.commandSet.moveTileDown->pending())
+	{
+		lwlib_Y(priv.tilePos)++;
+	}
+
+	if (priv.commandSet.moveViewLeft->pending())
+	{
+		lwlib_X(priv.pan) += priv.grid;
+		lwlib_X(priv.tilePos)--;
+	}
+	if (priv.commandSet.moveViewRight->pending())
+	{
+		lwlib_X(priv.pan) -= priv.grid;
+		lwlib_X(priv.tilePos)++;
+	}
+	if (priv.commandSet.moveViewUp->pending())
+	{
+		lwlib_Y(priv.pan) += priv.grid;
+		lwlib_Y(priv.tilePos)--;
+	}
+	if (priv.commandSet.moveViewDown->pending())
+	{
+		lwlib_Y(priv.pan) -= priv.grid;
+		lwlib_Y(priv.tilePos)++;
+	}
+
+	if (priv.commandSet.shiftTileLeft->pending())
+	{
+		shiftTile(-1, 0);
+	}
+	if (priv.commandSet.shiftTileRight->pending())
+	{
+		shiftTile(1, 0);
+	}
+	if (priv.commandSet.shiftTileUp->pending())
+	{
+		shiftTile(0, -1);
+	}
+	if (priv.commandSet.shiftTileDown->pending())
+	{
+		shiftTile(0, 1);
+	}
+
+	if (priv.commandSet.setFogColor->pending())
+	{
+		tile = priv.picker->tileSelector();
+		MAPSPOT(0, 0, 0) = (MAPSPOT(0, 0, 0) & 0xff00) | (tile & 0xff);
+	}
+
+	if (priv.commandSet.toggleGrid->pending())
+	{
+		priv.showGrid = !priv.showGrid;
+	}
+
+	if (priv.commandSet.seekActor1->pending())
+		seekActor(priv.seekActors[0]);
+	if (priv.commandSet.seekActor2->pending())
+		seekActor(priv.seekActors[1]);
+	if (priv.commandSet.seekActor3->pending())
+		seekActor(priv.seekActors[2]);
+
+	if (priv.commandSet.pfStart->pending())
+	{
+		priv.pfStart = priv.tilePos;
+		PathFinder::Traverse (priv.pfStart.v[0], priv.pfStart.v[1], priv.pfEnd.v[0], priv.pfEnd.v[1]);
+	}
+
+	if (priv.commandSet.pfEnd->pending())
+	{
+		priv.pfEnd = priv.tilePos;
+		PathFinder::Traverse (priv.pfStart.v[0], priv.pfStart.v[1], priv.pfEnd.v[0], priv.pfEnd.v[1]);
+	}
+
+	if (priv.commandSet.pfAddBlockActor->pending())
+	{
+		MapTool_PfBlock_t pfBlock;
+		memset(&pfBlock, 0, sizeof(pfBlock));
+		pfBlock.actor = CURMAPSPOT(1);
+		vec_push(priv.pfBlockSeq, MapTool_PfBlock_t, pfBlock);
+		updatePfMap();
+	}
+
+	checkTileReplace();
+	checkInsertActorBlock();
+}
+
+void MapTool::draw(Gl *gl)
+{
+	gl->pushMatrix();
+
+	gl->translateMatrix(lwlib_ExpandVector(priv.pan));
+
+	const int grid = priv.grid;
+
+	drawTiles();
+
+	priv.gl->drawBox(0, 0, MAPSIZE * grid, MAPSIZE * grid, 
+		GAMEPAL_RGBA(LWLIB_MAPTOOL_WHITE, 0), true);
+
+	priv.gl->drawBox(lwlib_X(priv.tilePos) * grid, 
+		lwlib_Y(priv.tilePos) * grid, grid, grid, GAMEPAL_RGBA(
+		LWLIB_MAPTOOL_RED, 192), BOX_USE_LINES);
+
+	drawTileCursor();
+	drawTileBox();
+
+	gl->popMatrix();
+
+	drawTileInfo();
+}
+
+bool MapTool::pickerPending()
+{
+	bool pending;
+
+	pending = priv.pickerPending;
+	if (pending)
+	{
+		priv.pickerPending = false;
+	}
+
+	return pending;
+}
+
+int MapTool::getPickerDoorTile(int lock)
+{
+	MapTool_Map_t *map;
+
+	map = &priv.maps[priv.mapIndex];
+
+	if (lock >= (DOORTILE_LAST - DOORTILE_FIRST + 1) / 2)
+	{
+		return -1;
+	}
+
+	return MAPSPOT(MAPSIZE - 1, MAPSIZE - 1, 0) + 
+		(((lock * 2) + dr_face_front) * 2) + dr_orient_horz;
+}
