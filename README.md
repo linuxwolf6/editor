@@ -52,9 +52,9 @@ Wolfenstein 3D map editor using OpenGL
 | space                       | Hold     | pasteTile                     |
 
 - Use yankTile to copy the current tile into a buffer.
- - yankTile works with tiles in up to 3 map planes
-  - plane 0: walls
-  - plane 1: actors
-  - plane 2: floors and ceilings
+   - yankTile works with tiles in up to 3 map planes
+      - plane 0: walls
+      - plane 1: actors
+      - plane 2: floors and ceilings
 - Use pasteTile to insert the buffer tile into the current tile.
- - pasteTile may be held down while moving the view (e.g., moveViewLeft) to fill a span of tiles with the buffer tile
+   - pasteTile may be held down while moving the view (e.g., moveViewLeft) to fill a span of tiles with the buffer tile
