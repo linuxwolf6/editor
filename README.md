@@ -4,10 +4,10 @@ Wolfenstein 3D map editor using OpenGL
 ## Table of contents
 
 - [Key Overview](#key-overview)
-  * [Copying, pasting and removing tiles](#copying--pasting-and-removing-tiles)
+  * [Tile editing](#tile-editing)
   * [Rectangular selection of tiles](#rectangular-selection-of-tiles)
-  * [Panning, zoom and tile cursor motion](#panning--zoom-and-tile-cursor-motion)
-  * [Floor and ceiling texture toggle](#floor-and-ceiling-texture-toggle)
+  * [View control](#view-control)
+  * [Miscellaneous functions](#miscellaneous-functions)
 
 # Key Overview
 
@@ -53,13 +53,22 @@ Wolfenstein 3D map editor using OpenGL
 | Left Button                 | Hold     | pasteTile                     |
 | Motion                      | N/A      | moveTileCursor                |
 
-## Copying, pasting and removing tiles
+## Tile editing
 
-| Key                         | Mouse Button                | Action                        |
-| --------------------------- | --------------------------- | ----------------------------- |
-| c                           | Right                       | yankTile                      |
-| space                       | Left                        | pasteTile                     |
-| d                           | N/A                         | removeTile                    |
+| Key                         | Action                        |
+| --------------------------- | ----------------------------- |
+| c                           | yankTile                      |
+| space                       | pasteTile                     |
+| d                           | removeTile                    |
+| p                           | pushWall                      |
+| n                           | nextDir                       |
+| shift-n                     | nextSkill                     |
+| x                           | cutTile                       |
+
+| Mouse                       | Action                        |
+| --------------------------- | ----------------------------- |
+| Right Button                | yankTile                      |
+| Left Button                 | pasteTile                     |
 
 - Use yankTile to copy the current tile into a buffer
    - yankTile can copy a tile from any map plane
@@ -71,6 +80,12 @@ Wolfenstein 3D map editor using OpenGL
    - pasteTile may be held down while moving the view (e.g., moveViewLeft) to fill a span of tiles with the buffer tile
 - Use removeTile to delete the current tile
    - removeTile can delete a wall or actor, whichever is sitting on the tile cursor
+- Use pushWall to insert a push wall actor on a wall tile
+- Use nextDir to rotate the enemy actor standing on the tile cursor by 90 degrees
+- Use nextSkill to increase the spawn difficulty of the enemy actor standing on the tile cursor
+   - The spawn difficulty will wrap around to baby mode after increasing beyond the hardest skill
+- Use cutTile to delete the current tile and store it into a buffer
+   - Use pasteTile subsequently to insert the buffer tile into the current tile
 
 ## Rectangular selection of tiles
 
@@ -86,7 +101,7 @@ Wolfenstein 3D map editor using OpenGL
    - Useful for rotating a room by 90 degrees
 - Use picker (tab) to cancel the effect of tileBox and return to editing individual tiles
 
-## Panning, zoom and tile cursor motion
+## View control
 
 | Key                         | Event    | Action                        |
 | --------------------------- | -------- | ----------------------------- |
@@ -106,7 +121,7 @@ Wolfenstein 3D map editor using OpenGL
    - The tile cursor will pan in the same direction as the view
 - Use moveTileCursor to move the tile cursor within the view
 
-## Floor and ceiling texture toggle
+## Miscellaneous functions
 
 | Key                         | Event    | Action                        |
 | --------------------------- | -------- | ----------------------------- |
