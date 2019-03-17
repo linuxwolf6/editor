@@ -1,6 +1,14 @@
 # editor
 Wolfenstein 3D map editor using OpenGL
 
+## Table of contents
+
+- [Key Overview](#key-overview)
+  * [Copying, pasting and removing tiles](#copying--pasting-and-removing-tiles)
+  * [Rectangular selection of tiles](#rectangular-selection-of-tiles)
+  * [Panning, zoom and tile cursor motion](#panning--zoom-and-tile-cursor-motion)
+  * [Floor and ceiling texture toggle](#floor-and-ceiling-texture-toggle)
+
 # Key Overview
 
 | Key                         | Event    | Action                        |
