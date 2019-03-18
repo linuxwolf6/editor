@@ -3118,3 +3118,4 @@ false                    debugMove
 false                    enableDoorThemes
                      [tileInfo]
 27                   lrPack
+"sod"                gameExt

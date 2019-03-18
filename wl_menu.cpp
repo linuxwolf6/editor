@@ -4727,7 +4727,7 @@ ShootSnd (void)
 //
 ///////////////////////////////////////////////////////////////////////////
 void
-CheckForEpisodes (void)
+CheckForEpisodesOriginal (void)
 {
     struct stat statbuf;
 
@@ -4876,4 +4876,14 @@ CheckForEpisodes (void)
     strcat (endfilename, extension);
 #endif
 #endif
+}
+
+void
+CheckForEpisodes (void)
+{
+    snprintf (extension, sizeof(extension), "%s", ED_GameExtension (ed));
+    strcpy (graphext, extension);
+    strcat (configname, extension);
+    strcat (SaveName, extension);
+    strcat (demoname, extension);
 }

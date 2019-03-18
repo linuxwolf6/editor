@@ -834,4 +834,6 @@ bool ED_ExtSprPath(ED_t ed, std::string name, std::string &path);
 
 lwlib::Img_t ED_ExtSprImg(ED_t ed, std::string name);
 
+const char *ED_GameExtension(ED_t ed);
+
 #endif
