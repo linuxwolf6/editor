@@ -3,6 +3,10 @@ Wolfenstein 3D map editor using OpenGL
 
 ## Table of contents
 
+- [Sample Screens](#sample-screens)
+  * [Editor view sample](#editor-view-sample)
+  * [Menu overlay sample](#menu-overlay-sample)
+  * [Picker sample](#picker-sample)
 - [Key Overview](#key-overview)
   * [Tile editing](#tile-editing)
   * [Rectangular selection of tiles](#rectangular-selection-of-tiles)
@@ -13,6 +17,26 @@ Wolfenstein 3D map editor using OpenGL
     + [Picker keys](#picker-keys)
   * [Accessing the menu overlay](#accessing-the-menu-overlay)
     + [Menu keys](#menu-keys)
+
+# Sample Screens
+
+## Editor view sample
+
+In this screen the user may pan the camera around the level, manipulate tiles and insert actors.
+
+![Editor View](editor1.png)
+
+## Menu overlay sample
+
+The menu overlay system allows the user to do advanced hacks to a level.
+
+![Menu Overlay](editor2.png)
+
+## Picker sample
+
+The picker allows the user to visually choose walls, enemies, bonuses, and other items for inserting into a level.
+
+![Picker](editor3.png)
 
 # Key Overview
 
