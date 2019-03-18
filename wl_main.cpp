@@ -111,7 +111,7 @@ int     param_audiobuffer = 2048 / (44100 / param_samplerate);
 
 int     param_mission = 1;
 boolean param_goodtimes = false;
-boolean param_ignorenumchunks = false;
+boolean param_ignorenumchunks = true;
 boolean param_editmode = true;
 boolean param_gl = false;
 

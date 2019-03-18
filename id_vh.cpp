@@ -267,7 +267,8 @@ void LoadLatchMem (void)
 	start = LATCHPICS_LUMP_START;
 	end = LATCHPICS_LUMP_END;
 
-	for (i=start;i<=end;i++)
+	// FIXME: mapping tool does not care about this
+	for (i=start;0&&i<=end;i++)
 	{
 		width = pictable[i-STARTPICS].width;
 		height = pictable[i-STARTPICS].height;
