@@ -216,6 +216,7 @@ typedef struct ED_Priv_s
 	ED_TileInfo_t tileInfo;
 	int lrPack;
 	ED_AmbientSettings_t ambientSettings;
+	lwlib_String_t gameExt;
 } ED_Priv_t;
 
 extern byte signon[];
@@ -474,6 +475,7 @@ static void ED_AddToEdit(ED_t ed, lwlib::Edit *edit)
 	lwlib_Edit_AddGroup(edit, "tileInfo",
 		ED_TileInfo_AddToEdit(&priv->tileInfo, edit));
 	edit->addItem_int("lrPack", &priv->lrPack);
+	edit->addItem_string("gameExt", priv->gameExt, sizeof(priv->gameExt));
 }
 
 static void ED_RefreshEditItems(ED_t ed)
@@ -1886,4 +1888,10 @@ lwlib::Img_t ED_ExtSprImg(ED_t ed, std::string name)
 	}
 
 	return img;
+}
+
+const char *ED_GameExtension(ED_t ed)
+{
+	lwlib_GetPrivAssert(ED_Priv_t, ed);
+	return priv->gameExt;
 }
