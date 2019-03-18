@@ -9,8 +9,10 @@ Wolfenstein 3D map editor using OpenGL
   * [View control](#view-control)
   * [Map operations](#map-operations)
   * [Searching for tiles and paths](#searching-for-tiles-and-paths)
-  * [Accessing other tools within the editor](#accessing-other-tools-within-the-editor)
+  * [Accessing the picker](#accessing-the-picker)
+    + [Picker keys](#picker-keys)
   * [Accessing the menu overlay](#accessing-the-menu-overlay)
+    + [Menu keys](#menu-keys)
 
 # Key Overview
 
@@ -83,7 +85,7 @@ Wolfenstein 3D map editor using OpenGL
       - plane 0: walls
       - plane 1: actors
       - plane 2: floors and ceilings
-   - **yankTile** should be used in conjunction with tileBox to copy all 3 map planes at once
+   - **yankTile** should be used in conjunction with **tileBox** to copy all 3 map planes at once
 - Use **pasteTile** to insert the buffer tile into the current tile
    - **pasteTile** may be held down while moving the view (e.g., moveViewLeft) to fill a span of tiles with the buffer tile
 - Use **removeTile** to delete the current tile
@@ -179,6 +181,49 @@ Wolfenstein 3D map editor using OpenGL
 
 - Use **picker** to jump into the picker tool
 
+### Picker keys
+
+The mapper selects an item to be inserted into a level using the picker tool.
+
+| Key                         | Action                        |
+| --------------------------- | ----------------------------- |
+| w                           | `pickerWall`                  |
+| f                           | `pickerFloor`                 |
+| c                           | `pickerCeiling`               |
+| p                           | `pickerWallPatch`             |
+| s                           | `pickerStatActor`             |
+| e                           | `pickerEnemyActor`            |
+| d                           | `pickerDoor`                  |
+| a                           | `pickerArea`                  |
+| i                           | `pickerColorIndex`            |
+| pgdn                        | `pickerNextPage`              |
+| pgup                        | `pickerPrevPage`              |
+| tab                         | `pickerMapToolPending`        |
+| left-arrow                  | `pickerMoveLeft`              |
+| right-arrow                 | `pickerMoveRight`             |
+| down-arrow                  | `pickerMoveDown`              |
+| up-arrow                    | `pickerMoveUp`                |
+
+| Mouse                       | Action                        |
+| --------------------------- | ----------------------------- |
+| Motion                      | `pickerMoveSelector`          |
+
+- Use **pickerWall** to display walls
+- Use **pickerFloor** to display floors
+- Use **pickerCeiling** to display ceilings
+- Use **pickerWallPatch** to display wall patches
+- Use **pickerStatActor** to display static scenery and bonus items
+- Use **pickerEnemyActor** to display enemy actors
+- Use **pickerDoor** to display doors
+- Use **pickerArea** to display area codes
+- Use **pickerColorIndex** to display colors
+- Use **pickerNextPage** to cycle to the next page
+- Use **pickerPrevPage** to cycle to the previous page
+- Use **pickerMapToolPending** to return to map editor
+- Navigate between items in the view using the remaining actions
+   - **pickerMoveLeft**, **pickerMoveRight**, **pickerMoveDown**, **pickerMoveUp** are provided for navigation via the keyboard
+   - **pickerMoveSelector** is provided for navigation via the mouse
+
 ## Accessing the menu overlay
 
 | Key                         | Action                        |
@@ -196,3 +241,8 @@ Wolfenstein 3D map editor using OpenGL
 | k                           | `menuPrevItem`                |
 | e                           | `menuEditItem`                |
 | u                           | `menuReturn`                  |
+
+- Use **menuExit** to deactivate the menu overlay
+- Use **menuNextItem** and **menuPrevItem** to cycle between items
+- Use **menuEditItem** to edit an item or edit an item sub-group
+- Use **menuReturn** to return from an item sub-group
