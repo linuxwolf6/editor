@@ -187,6 +187,7 @@ namespace lwlib
 	{
 		bool activeDisplay;
 		bool captureInput;
+		double scale;
 	} MapTool_View3D_t;
 
 	typedef vec_t(MapTool_PfBlock_t) MapTool_PfBlockSeq_t;
@@ -305,6 +306,8 @@ namespace lwlib
 		void tileReplace_AddToEdit(Edit *edit);
 
 		void insertActorBlock_AddToEdit(Edit *edit);
+
+		void view3D_AddToEdit(Edit *edit);
 
 		void shiftTile(int x, int y);
 
