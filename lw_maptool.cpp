@@ -2129,6 +2129,7 @@ void MapTool::prepare3DView()
 		SetViewSize((int)(screenWidth*priv.view3D.scale), (int)(screenHeight*priv.view3D.scale));
 	else
 		SetViewSize(screenWidth, screenHeight);
+	viewscreenx = viewscreeny = screenofs = 0;
 
 	screenSurf=VL_CreateScreenSurfaceRGBA (viewwidth, viewheight);
 
@@ -2448,7 +2449,9 @@ void MapTool::drawView3D(Gl *gl)
 	SDL_BlitSurface(screenBuffer, NULL, screenSurf, NULL);
 	SDL_UpdateRect(screenSurf, 0, 0, 0, 0);
 
-	gl->transferSurfPixels(screenSurf, 0, 0);
+	glRasterPos2i((screenWidth-viewwidth)/2,(screenHeight-viewheight)/2);
+	glPixelZoom(1.0,-1.0);
+	glDrawPixels(screenSurf->w, screenSurf->h, GL_RGBA, GL_UNSIGNED_BYTE, (GLbyte*)screenSurf->pixels);
 }
 
 void MapTool::draw(Gl *gl)

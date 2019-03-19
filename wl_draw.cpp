@@ -293,9 +293,11 @@ void ScalePost()
 #ifdef USE_SHADING
     byte *curshades, *patchshades;
 
+#ifdef USE_FLOORCEILINGTEX
     if(BRIGHTTILE(shadex,shadey))
         curshades = patchshades = shadetable[ShadeGlow::off][0];
     else
+#endif
     {
         curshades = patchshades = 
             shadetable[ShadeGlow::off][GetShade(wallheight[postx])];
@@ -863,9 +865,12 @@ void ScaleShape (int xcenter, int shapenum, unsigned height,
 
 #ifdef USE_SHADING
     byte *curshades;
+#ifdef USE_FLOORCEILINGTEX
     if(flags & FL_FULLBRIGHT || BRIGHTTILE(tilex,tiley))
         curshades = shadetable[ShadeGlow::off][0];
-    else if(flags & FL_GLOWBRIGHT)
+    else
+#endif
+    if(flags & FL_GLOWBRIGHT)
         curshades = shadetable[ShadeGlow::on][GetShade(height)];
     else
         curshades = shadetable[ShadeGlow::off][GetShade(height)];
