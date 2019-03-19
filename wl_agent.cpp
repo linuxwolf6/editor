@@ -289,8 +289,12 @@ boolean WeaponAvailable (int weapon)
 
 boolean WeaponVillageFriendly (int weapon)
 {
+#ifdef USE_FEATUREFLAGS
     return (GetFeatureFlags() & FF_VILLAGE) == 0 || 
         weaponinfo[weapon].villageFriendly;
+#else
+	return false;
+#endif
 }
 
 boolean ReadyToFire (int weapon)

@@ -792,7 +792,9 @@ void VGAClearScreen (void)
     byte floor=ffDataBottomLeft & 0x00ff;
     byte ceiling=ffDataBottomLeft >> 8;
 #else
+#ifdef USE_SHADING
     byte floor=0x19;
+#endif
     byte ceiling=vgaCeiling[gamestate.episode*10+mapon];
 #endif
 
@@ -1332,11 +1334,13 @@ int GetPlayerWeaponShapeNum(void)
             }
         }
 
+#ifdef USE_FEATUREFLAGS
         if((GetFeatureFlags() & FF_VILLAGE) != 0 && 
             !wpinf->villageFriendly)
         {
             shapenum = -1; // no weapon shown
         }
+#endif
     }
     else
     {

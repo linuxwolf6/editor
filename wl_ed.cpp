@@ -963,7 +963,9 @@ static void ED_DarkenBackdrop(ED_t ed)
 
 	if (priv->signonImg == NULL)
 	{
+#ifdef USE_SHADING
 		GenerateShadeTable(0, 0, 0, gamepal, 0);
+#endif
 
 		priv->signonImg = priv->picViewer->getPicImg(CREDITSPIC);
 		priv->signonImg->scaleIntensity(192);

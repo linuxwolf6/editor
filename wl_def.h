@@ -177,8 +177,12 @@ do { \
 // 5. door textures
 
 #define DOORPAGE_START_DEFAULT 185
+#ifdef USE_FEATUREFLAGS
 #define DOORPAGE_START         (ffDataBottomRight != 0 ? \
     ffDataBottomRight : DOORPAGE_START_DEFAULT)
+#else
+#define DOORPAGE_START         DOORPAGE_START_DEFAULT
+#endif
 #define DOORPAGE_ABSOLUTE(x) (DOORPAGE_START + ((x) * 2))
 
 //

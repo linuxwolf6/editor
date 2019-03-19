@@ -1314,10 +1314,6 @@ startplayloop:
                 LevelCompleted ();              // do the intermission
                 DiscardWeaponsAtEnd();
                 DiscardAmmoAtEnd();
-                if ((GetFeatureFlags() & FF_WEAPONRESET) != 0)
-                {
-                    DiedReset();
-                }
                 if(viewsize == 21) DrawPlayScreen();
 
 #ifdef SPEARDEMO
@@ -1361,11 +1357,8 @@ startplayloop:
                 //
                 // GOING TO SECRET LEVEL
                 //
-                if (playstate == ex_secretlevel && 
-                    ffDataSecretLevel > 0)
+                if (playstate == ex_secretlevel)
                 {
-                    gamestate.altmapon = gamestate.mapon+1;
-                    gamestate.mapon = ffDataSecretLevel - 1;
                 }
                 else
                     //

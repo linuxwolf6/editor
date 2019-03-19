@@ -1047,17 +1047,6 @@ void StartMusic ()
 
 void ContinueMusic (int offs)
 {
-    int trackNum;
-
-    const int bossTrackNum = gamestate.bossmusictracknum;
-
-    trackNum = (gamestate.activebosses > 0 ? 
-        (bossTrackNum > 0 ? bossTrackNum : ffDataBossMusic) :
-        ffDataMusic);
-
-    SD_MusicOff ();
-    lastmusicchunk = (musicnames) (BLANK_MUS+trackNum);
-    SD_ContinueMusic(STARTMUSIC + lastmusicchunk, offs);
 }
 
 /*
@@ -1629,22 +1618,8 @@ lwlib::Point2f ComputeAmbientVolTile(ED_Ambient_t *ambient, int x, int y,
         }
         break;
     case amb_rain:
-        if (GetFeatureFlags() & FF_RAIN)
-        {
-            if (TILEINRAIN(x, y))
-            {
-                addContrib = true;
-            }
-        }
         break;
     case amb_raincover:
-        if (GetFeatureFlags() & FF_RAIN)
-        {
-            if (!TILEINRAIN(x, y))
-            {
-                addContrib = true;
-            }
-        }
         break;
     case amb_water:
         if (TILEINWATER(x, y))
