@@ -1838,7 +1838,7 @@ MapTool::MapTool(
 	Edit *edit,
 	Font *font,
 	Picker *picker
-	)
+	) : screenSurf(0)
 {
 	lwlib_Zero(priv);
 
@@ -2114,15 +2114,45 @@ void MapTool::updatePfMap()
 
 void MapTool::prepare3DView()
 {
+	if (screenSurf!=NULL)
+	{
+		SDL_FreeSurface(screenSurf);
+		screenSurf=0;
+	}
+	if (screenBuffer!=NULL)
+	{
+		SDL_FreeSurface(screenBuffer);
+		screenBuffer=0;
+	}
+
 	if ((priv.view3D.scale*screenWidth)>=320 && priv.view3D.scale < 0.9)
 		SetViewSize((int)(screenWidth*priv.view3D.scale), (int)(screenHeight*priv.view3D.scale));
 	else
 		SetViewSize(screenWidth, screenHeight);
 
+	screenSurf=VL_CreateScreenSurfaceRGBA (viewwidth, viewheight);
+
+	screenBuffer = SDL_CreateRGBSurface(SDL_SWSURFACE, viewwidth,
+		viewheight, 8, 0, 0, 0, 0);
+	if(!screenBuffer)
+	{
+		printf("Unable to create screen buffer surface: %s\n", SDL_GetError());
+		exit(1);
+	}
+	SDL_SetColors(screenBuffer, gamepal, 0, 256);
+
+	bufferPitch = screenBuffer->pitch;
+
+	curSurface = screenBuffer;
+	curPitch = bufferPitch;
+
 	gamestate.mapon=priv.mapIndex;
 	SetupGameLevel ();
 
-	// TODO: move the player
+	player->tilex=priv.tilePos.v[0];
+	player->tiley=priv.tilePos.v[1];
+	player->x=(player->tilex<<TILESHIFT)+0x8000l;
+	player->y=(player->tiley<<TILESHIFT)+0x8000l;
 }
 
 void MapTool::updateFrame()
@@ -2414,6 +2444,9 @@ void MapTool::updateFrame()
 void MapTool::drawView3D(Gl *gl)
 {
 	ThreeDRefresh ();
+
+	SDL_BlitSurface(screenBuffer, NULL, screenSurf, NULL);
+	SDL_UpdateRect(screenSurf, 0, 0, 0, 0);
 }
 
 void MapTool::draw(Gl *gl)
