@@ -128,6 +128,7 @@ namespace lwlib
 		Command *pfStart;
 		Command *pfEnd;
 		Command *pfAddBlockActor;
+		Command *toggle3DView;
 		CommandPtrVec_t all;
 	} MapTool_CommandSet_t;
 
@@ -182,6 +183,12 @@ namespace lwlib
 		int actor;
 	} MapTool_PfBlock_t;
 
+	typedef struct MapTool_View3D_s
+	{
+		bool activeDisplay;
+		bool captureInput;
+	} MapTool_View3D_t;
+
 	typedef vec_t(MapTool_PfBlock_t) MapTool_PfBlockSeq_t;
 
 	class MapTool : public Tool
@@ -223,6 +230,7 @@ namespace lwlib
 			Point2i pfStart;
 			Point2i pfEnd;
 			MapTool_PfBlockSeq_t pfBlockSeq;
+			MapTool_View3D_t view3D;
 		} priv;
 		MapToolDisp disp;
 		std::map<int, bool> pfBlockActorMap;
@@ -307,6 +315,8 @@ namespace lwlib
 		void seekActor(int actor);
 
 		void updatePfMap();
+
+		void drawView3D(Gl *gl);
 
 	public:
 		MapTool(

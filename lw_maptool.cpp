@@ -1688,6 +1688,8 @@ void MapTool::commandSet_AddToEdit(Edit *edit)
 		priv.commandSet.pfEnd->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "pfAddBlockActor",
 		priv.commandSet.pfAddBlockActor->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "toggle3DView",
+		priv.commandSet.toggle3DView->addToEdit(edit));
 }
 
 void MapTool::tileReplace_AddToEdit(Edit *edit)
@@ -1962,6 +1964,9 @@ MapTool::MapTool(
 	priv.commandSet.pfAddBlockActor = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.pfAddBlockActor);
+	priv.commandSet.toggle3DView = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.toggle3DView);
 }
 
 MapTool::~MapTool()
@@ -2135,9 +2140,12 @@ void MapTool::updateFrame()
 			x->processEvents(priv.keys, priv.mouse));
 	}
 
-	tilePosMotion();
-	panMotion();
-	tileManip();
+	if (!priv.view3D.captureInput)
+	{
+		tilePosMotion();
+		panMotion();
+		tileManip();
+	}
 
 	if (priv.commandSet.toggleCeilingMode->pending())
 	{
@@ -2366,8 +2374,26 @@ void MapTool::updateFrame()
 		updatePfMap();
 	}
 
+	if (priv.commandSet.toggle3DView->pending())
+	{
+		priv.view3D.activeDisplay=!priv.view3D.activeDisplay;
+		if (priv.view3D.activeDisplay)
+		{
+			priv.view3D.captureInput=true;
+			gamestate.mapon=priv.mapIndex;
+			SetupGameLevel ();
+		}
+		else
+			priv.view3D.captureInput=false;
+	}
+
 	checkTileReplace();
 	checkInsertActorBlock();
+}
+
+void MapTool::drawView3D(Gl *gl)
+{
+	ThreeDRefresh ();
 }
 
 void MapTool::draw(Gl *gl)
@@ -2391,6 +2417,9 @@ void MapTool::draw(Gl *gl)
 	drawTileBox();
 
 	gl->popMatrix();
+
+	if (priv.view3D.activeDisplay)
+		drawView3D(gl);
 
 	drawTileInfo();
 }
