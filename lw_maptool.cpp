@@ -1245,6 +1245,8 @@ void MapTool::drawTiles()
 		pan = vec_neg(pan);
 
 		glDims = priv.gl->getDims();
+		if (priv.view3D.activeDisplay)
+			glDims.v[0] /= 2;
 
 		p1 = pan;
 		p2 = vec_add(p1, vec_divide(glDims, grid));
@@ -2125,10 +2127,10 @@ void MapTool::prepare3DView()
 		screenBuffer=0;
 	}
 
-	if ((priv.view3D.scale*screenWidth)>=320 && priv.view3D.scale < 0.9)
-		SetViewSize((int)(screenWidth*priv.view3D.scale), (int)(screenHeight*priv.view3D.scale));
+	if ((priv.view3D.scale*(screenWidth/2))>=320 && priv.view3D.scale < 0.9)
+		SetViewSize((int)((screenWidth/2)*priv.view3D.scale), (int)(screenHeight*priv.view3D.scale));
 	else
-		SetViewSize(screenWidth, screenHeight);
+		SetViewSize(screenWidth/2, screenHeight);
 	viewscreenx = viewscreeny = screenofs = 0;
 
 	screenSurf=VL_CreateScreenSurfaceRGBA (viewwidth, viewheight);
@@ -2146,14 +2148,6 @@ void MapTool::prepare3DView()
 
 	curSurface = screenBuffer;
 	curPitch = bufferPitch;
-
-	gamestate.mapon=priv.mapIndex;
-	SetupGameLevel ();
-
-	player->tilex=priv.tilePos.v[0];
-	player->tiley=priv.tilePos.v[1];
-	player->x=(player->tilex<<TILESHIFT)+0x8000l;
-	player->y=(player->tiley<<TILESHIFT)+0x8000l;
 }
 
 void MapTool::updateFrame()
@@ -2431,7 +2425,7 @@ void MapTool::updateFrame()
 		priv.view3D.activeDisplay=!priv.view3D.activeDisplay;
 		if (priv.view3D.activeDisplay)
 		{
-			priv.view3D.captureInput=true;
+			//priv.view3D.captureInput=true;
 			prepare3DView();
 		}
 		else
@@ -2444,12 +2438,20 @@ void MapTool::updateFrame()
 
 void MapTool::drawView3D(Gl *gl)
 {
+	gamestate.mapon=priv.mapIndex;
+	SetupGameLevel ();
+
+	player->tilex=priv.tilePos.v[0];
+	player->tiley=priv.tilePos.v[1];
+	player->x=(player->tilex<<TILESHIFT)+0x8000l;
+	player->y=(player->tiley<<TILESHIFT)+0x8000l;
+
 	ThreeDRefresh ();
 
 	SDL_BlitSurface(screenBuffer, NULL, screenSurf, NULL);
 	SDL_UpdateRect(screenSurf, 0, 0, 0, 0);
 
-	glRasterPos2i((screenWidth-viewwidth)/2,(screenHeight-viewheight)/2);
+	glRasterPos2i((screenWidth/2)+(((screenWidth/2)-viewwidth)/2),(screenHeight-viewheight)/2);
 	glPixelZoom(1.0,-1.0);
 	glDrawPixels(screenSurf->w, screenSurf->h, GL_RGBA, GL_UNSIGNED_BYTE, (GLbyte*)screenSurf->pixels);
 }

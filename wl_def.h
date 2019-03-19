@@ -183,7 +183,7 @@ do { \
 #else
 #define DOORPAGE_START         DOORPAGE_START_DEFAULT
 #endif
-#define DOORPAGE_ABSOLUTE(x) (DOORPAGE_START + ((x) * 2))
+//#define DOORPAGE_ABSOLUTE(x) (DOORPAGE_START + ((x) * 2))
 
 //
 // tile constants
@@ -362,9 +362,7 @@ typedef enum {
     dr_lock2,
     dr_lock3,
     dr_lock4,
-    dr_normal2,
-    dr_normal3,
-    dr_normal4,
+    dr_elevator,
     dr_lock_fw,
     dr_lock_bw,
     dr_max,
