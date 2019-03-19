@@ -188,6 +188,7 @@ namespace lwlib
 		bool activeDisplay;
 		bool captureInput;
 		double scale;
+		int dir;
 	} MapTool_View3D_t;
 
 	typedef vec_t(MapTool_PfBlock_t) MapTool_PfBlockSeq_t;

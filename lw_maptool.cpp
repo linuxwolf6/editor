@@ -1570,6 +1570,14 @@ void MapTool::drawTiles()
 					grid, true);
 			}
 
+			if (spawn==NULL && priv.view3D.activeDisplay && priv.tilePos.v[0]==x && priv.tilePos.v[1]==y)
+			{
+				gl->drawBoxArrow(x * grid + (grid / 2), 
+					y * grid + (grid / 2),
+					grid / 4, grid / 8, grid / 4, 
+					vec4b(0, 0xff, 0, 0xc0), priv.view3D.dir);
+			}
+
 			if (PathFinder::travat [x][y])
 			{
 				priv.gl->drawBox(x * grid, 
@@ -1721,6 +1729,7 @@ void MapTool::view3D_AddToEdit(Edit *edit)
 	edit->addItem_bool("activeDisplay", &priv.view3D.activeDisplay);
 	edit->addItem_bool("captureInput", &priv.view3D.captureInput);
 	edit->addItem_double("scale", &priv.view3D.scale);
+	edit->addItem_int("dir", &priv.view3D.dir);
 }
 
 void MapTool::shiftTile(int x, int y)
@@ -2248,18 +2257,24 @@ void MapTool::updateFrame()
 
 				CURMAPSPOT(1) = spawn->actor;
 			}
-
-			tile = CURMAPSPOT(1);
-			if (tile >= PLAYERSPAWNTILE && tile < PLAYERSPAWNTILE + 4)
+			else
 			{
-				CURMAPSPOT(1) = (((tile - PLAYERSPAWNTILE) + 1) % 4) + 
-					PLAYERSPAWNTILE;
-			}
-			else if (tile >= ICONARROWS && 
-				tile < ICONARROWS + NUMICONARROWS)
-			{
-				CURMAPSPOT(1) = (((tile - ICONARROWS) + 1) % 
-					NUMICONARROWS) + ICONARROWS;
+				tile = CURMAPSPOT(1);
+				if (tile >= PLAYERSPAWNTILE && tile < PLAYERSPAWNTILE + 4)
+				{
+					CURMAPSPOT(1) = (((tile - PLAYERSPAWNTILE) + 1) % 4) + 
+						PLAYERSPAWNTILE;
+				}
+				else if (tile >= ICONARROWS && 
+					tile < ICONARROWS + NUMICONARROWS)
+				{
+					CURMAPSPOT(1) = (((tile - ICONARROWS) + 1) % 
+						NUMICONARROWS) + ICONARROWS;
+				}
+				else if (priv.view3D.activeDisplay)
+				{
+					priv.view3D.dir = (priv.view3D.dir+1)%4;
+				}
 			}
 		}
 	}
@@ -2445,6 +2460,10 @@ void MapTool::drawView3D(Gl *gl)
 	player->tiley=priv.tilePos.v[1];
 	player->x=(player->tilex<<TILESHIFT)+0x8000l;
 	player->y=(player->tiley<<TILESHIFT)+0x8000l;
+	player->angle = priv.view3D.dir*90;
+	if (player->angle<0)
+		player->angle += ANGLES;
+	player->fineangle = player->angle * FINEANGLES / ANGLES;
 
 	ThreeDRefresh ();
 
