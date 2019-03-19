@@ -2018,18 +2018,18 @@ void    ThreeDRefresh (void)
         DrawSnow(vbuf, vbufPitch);
 #endif
 
-    if (invisiblemode != 1)
-        DrawPlayerWeapon ();    // draw player's hands
+    //if (invisiblemode != 1)
+    //    DrawPlayerWeapon ();    // draw player's hands
 
-    DrawPlayBorderSides (); // WSJ: draw in-game messages
-    if (messagetime > 0)
-    {
-        DrawMessage ();
-        messagetime-=tics;
-    }
+    //DrawPlayBorderSides (); // WSJ: draw in-game messages
+    //if (messagetime > 0)
+    //{
+    //    DrawMessage ();
+    //    messagetime-=tics;
+    //}
 
-    if(Keyboard[sc_Tab] && viewsize == 21 && gamestate.weapon != -1)
-        ShowActStatus();
+    //if(Keyboard[sc_Tab] && viewsize == 21 && gamestate.weapon != -1)
+    //    ShowActStatus();
 
     VL_UnlockSurface(screenBuffer);
     vbuf = NULL;
@@ -2038,6 +2038,7 @@ void    ThreeDRefresh (void)
 // show screen and time last cycle
 //
 
+#ifdef NOTYET
     if (fizzlein)
     {
         FizzleFade(screenBuffer, screenSurf, 0, 0,
@@ -2076,6 +2077,7 @@ void    ThreeDRefresh (void)
             fps_frames=0;
         }
     }
+#endif
 #endif
 }
 

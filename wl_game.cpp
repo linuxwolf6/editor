@@ -624,11 +624,11 @@ void SetupGameLevel (void)
 // have the caching manager load and purge stuff to make sure all marks
 // are in memory
 //
-    CA_LoadAllSounds ();
+    //CA_LoadAllSounds ();
 
 // make sure all ambients are reset since no ambient sounds should be
 // playing when level is loaded or started
-    ED_ResetAmbients(ed);
+    //ED_ResetAmbients(ed);
 }
 
 
