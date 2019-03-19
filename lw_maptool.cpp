@@ -2447,6 +2447,8 @@ void MapTool::drawView3D(Gl *gl)
 
 	SDL_BlitSurface(screenBuffer, NULL, screenSurf, NULL);
 	SDL_UpdateRect(screenSurf, 0, 0, 0, 0);
+
+	gl->transferSurfPixels(screenSurf, 0, 0);
 }
 
 void MapTool::draw(Gl *gl)

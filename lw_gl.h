@@ -103,6 +103,8 @@ namespace lwlib
 		int getHeight();
 
 		Point2i getDims();
+
+		void transferSurfPixels(SDL_Surface *surf, int x, int y);
 	};
 
 #ifndef LWLIB_GL_PTRTYPE
