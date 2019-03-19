@@ -2114,7 +2114,7 @@ void MapTool::updatePfMap()
 
 void MapTool::prepare3DView()
 {
-	if (priv.view3D.scale != 0)
+	if ((priv.view3D.scale*screenWidth)>=320 && priv.view3D.scale < 0.9)
 		SetViewSize((int)(screenWidth*priv.view3D.scale), (int)(screenHeight*priv.view3D.scale));
 	else
 		SetViewSize(screenWidth, screenHeight);
