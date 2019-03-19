@@ -2104,6 +2104,12 @@ void MapTool::updatePfMap()
 	}
 }
 
+void MapTool::prepare3DView()
+{
+	gamestate.mapon=priv.mapIndex;
+	SetupGameLevel ();
+}
+
 void MapTool::updateFrame()
 {
 	int tile;
@@ -2380,8 +2386,7 @@ void MapTool::updateFrame()
 		if (priv.view3D.activeDisplay)
 		{
 			priv.view3D.captureInput=true;
-			gamestate.mapon=priv.mapIndex;
-			SetupGameLevel ();
+			prepare3DView();
 		}
 		else
 			priv.view3D.captureInput=false;
