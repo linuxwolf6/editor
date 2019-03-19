@@ -497,10 +497,10 @@ void SetupGameLevel (void)
         killerobj = NULL;
     }
 
-    if (demoplayback || demorecord)
-        US_InitRndT (false);
-    else
-        US_InitRndT (true);
+    //if (demoplayback || demorecord)
+    //    US_InitRndT (false);
+    //else
+    //    US_InitRndT (true);
 
 //
 // load the level
