@@ -40,6 +40,7 @@ extern SDL_Color gamepal[256];
 
 #define VL_WaitVBL(a) SDL_Delay((a)*8)
 
+SDL_Surface *VL_CreateScreenSurfaceRGBA (int width, int height);
 void VL_SetVGAPlaneMode (void);
 void VL_SetTextMode (void);
 void VL_Shutdown (void);

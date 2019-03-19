@@ -235,6 +235,7 @@ namespace lwlib
 		} priv;
 		MapToolDisp disp;
 		std::map<int, bool> pfBlockActorMap;
+		SDL_Surface *screenSurf;
 
 		void map_UpdateEdit(Edit *edit);
 
