@@ -458,6 +458,13 @@ Point2i Gl::getDims()
 	return vec2i(priv.screenWidth, priv.screenHeight);
 }
 
+void Gl::transferSurfPixels(SDL_Surface *surf, int x, int y)
+{
+	glRasterPos2i(x,y);
+	glDrawPixels(surf->w, surf->h, GL_RGBA, GL_UNSIGNED_BYTE, (GLbyte*)surf->pixels);
+	glFlush();
+}
+
 #if 0
 void lwlib_GL_SaveBMP(SDL_Surface *surf, const char *fname)
 {
