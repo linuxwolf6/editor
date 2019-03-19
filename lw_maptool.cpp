@@ -1714,6 +1714,13 @@ void MapTool::insertActorBlock_AddToEdit(Edit *edit)
 	edit->addItem_bool("go", &priv.insertActorBlock.go);
 }
 
+void MapTool::view3D_AddToEdit(Edit *edit)
+{
+	edit->addItem_bool("activeDisplay", &priv.view3D.activeDisplay);
+	edit->addItem_bool("captureInput", &priv.view3D.captureInput);
+	edit->addItem_double("scale", &priv.view3D.scale);
+}
+
 void MapTool::shiftTile(int x, int y)
 {
 	yankTile();
@@ -2009,6 +2016,7 @@ void MapTool::addToEdit(Edit *edit)
 		NULL, NULL, MapTool_PfBlock_AddToEdit);
 	lwlib_Edit_AddGroup(edit, "insertActorBlock",
 		insertActorBlock_AddToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "view3D", view3D_AddToEdit(edit));
 }
 
 void MapTool::updateEdit(Edit *edit)
@@ -2106,8 +2114,15 @@ void MapTool::updatePfMap()
 
 void MapTool::prepare3DView()
 {
+	if (priv.view3D.scale != 0)
+		SetViewSize((int)(screenWidth*priv.view3D.scale), (int)(screenHeight*priv.view3D.scale));
+	else
+		SetViewSize(screenWidth, screenHeight);
+
 	gamestate.mapon=priv.mapIndex;
 	SetupGameLevel ();
+
+	// TODO: move the player
 }
 
 void MapTool::updateFrame()

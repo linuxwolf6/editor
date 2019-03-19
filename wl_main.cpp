@@ -1496,7 +1496,7 @@ static void InitGame()
     BuildTables ();          // trig tables
     SetupWalls ();
 
-    NewViewSize (viewsize);
+    NewViewSize (21/*viewsize*/);
 
 //
 // initialize variables

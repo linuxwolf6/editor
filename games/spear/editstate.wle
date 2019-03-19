@@ -2946,6 +2946,11 @@ false                    showGrid
 1                            plane
 false                        go
                          [insertActorBlock]
+                         [view3D]
+false                        activeDisplay
+false                        captureInput
+0.000000                     scale
+                         [view3D]
                      [mapTool]
                      [tileViewer]
 2889                     tileSelector
