@@ -316,6 +316,8 @@ namespace lwlib
 
 		void updatePfMap();
 
+		void prepare3DView(void);
+
 		void drawView3D(Gl *gl);
 
 	public:

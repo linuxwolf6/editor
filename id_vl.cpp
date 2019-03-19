@@ -110,7 +110,7 @@ void	VL_SetVGAPlaneMode (void)
     VL_LoadPalette();
 
 #ifndef USE_GLFW
-    SDL_WM_SetCaption("Eisenfaust Editor", NULL);
+    SDL_WM_SetCaption("Eisen Edit", NULL);
 
     if(screenBits == (unsigned)-1)
     {
