@@ -357,7 +357,7 @@ static inline controldir_t cdir_reverse(controldir_t cdir)
 }
 
 typedef enum {
-    dr_normal1,
+    dr_normal,
     dr_lock1,
     dr_lock2,
     dr_lock3,

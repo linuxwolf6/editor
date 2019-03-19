@@ -429,12 +429,12 @@ void HitVertWall (void)
     int patchpic;
     int wallpic;
     int texture;
-    int doornum;
+    //int doornum;
     int doortile;
-    int doorpage;
+    //int doorpage;
     int animatedtilehit;
     int animatedpatchhit;
-    doorobj_t doorobj;
+    //doorobj_t doorobj;
 
     texture = ((yintercept+texdelta)>>TEXTUREFROMFIXEDSHIFT)&TEXTUREMASK;
     if (xtilestep == -1)
@@ -532,10 +532,10 @@ void HitHorizWall (void)
     int patchpic;
     int wallpic;
     int texture;
-    int doornum;
+    //int doornum;
     int doortile;
-    doorobj_t doorobj;
-    int doorpage;
+    //doorobj_t doorobj;
+    //int doorpage;
     int animatedtilehit;
     int animatedpatchhit;
 
