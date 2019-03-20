@@ -183,6 +183,12 @@ void MapTool::loadMaps_FileFormatGame()
 
 		map->secretLevelIndex = map_ComputeSecretLevel(map);
 	}
+
+	{
+		std::stringstream ss;
+		ss << "Loaded " << mheadname << extension << " and gamemaps." << extension;
+		priv.statusLine->add (ss.str());
+	}
 }
 
 void MapTool::loadMaps_FileFormatRaw()
