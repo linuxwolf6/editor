@@ -417,7 +417,7 @@ void SetupGameLevel (void)
 //
 // load the level
 //
-    CA_CacheMap (gamestate.mapon+10*gamestate.episode);
+    //CA_CacheMap (gamestate.mapon+10*gamestate.episode);
     mapon-=gamestate.episode*10;
 
 #ifdef USE_FEATUREFLAGS

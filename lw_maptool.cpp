@@ -2457,13 +2457,30 @@ void MapTool::updateFrame()
 
 void MapTool::drawView3D(Gl *gl)
 {
+	int i;
+	MapTool_Map_t *map;
+
+	map = &priv.maps[priv.mapIndex];
+
 	gamestate.mapon=priv.mapIndex;
+	CA_CacheMap (gamestate.mapon);
+	for (i=0; i < MAPPLANES; i++)
+	{
+		memcpy(mapsegs[i], map->planes[i], maparea * 2);
+	}
 	SetupGameLevel ();
 
-	player->tilex=priv.tilePos.v[0];
-	player->tiley=priv.tilePos.v[1];
-	player->x=(player->tilex<<TILESHIFT)+0x8000l;
-	player->y=(player->tiley<<TILESHIFT)+0x8000l;
+	Point2f pos;
+	for (i = 0; i < 2; i++)
+	{
+		lwlib_C(pos, i) = (lwlib_C(priv.tilePos, i) +
+			lwlib_C(priv.tileMove, i));
+	}
+
+	player->x=fixedpt_rconst(pos.v[0]);
+	player->y=fixedpt_rconst(pos.v[1]);
+	player->tilex=(player->x>>TILESHIFT);
+	player->tiley=(player->y>>TILESHIFT);
 	player->angle = priv.view3D.dir*90;
 	if (player->angle<0)
 		player->angle += ANGLES;

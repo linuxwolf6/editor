@@ -1189,20 +1189,21 @@ void CA_CacheMap (int mapnum)
         CA_FillMap(plane, dest);
         
         mapchecksum = DoChecksum ((byte *)dest,size,mapchecksum);
+        free(dest);
     }
 
     // verify mapchecksum against headers
-    if (mapchecksum != mapchecksums[mapnum])
-    {
-        std::cerr << "map[" << mapnum << "] checksum mismatch header=0x" <<
-            std::hex << std::setw(8) << std::setfill('0') <<
-            mapchecksums[mapnum] <<
-            " -> map=0x" <<
-            std::hex << std::setw(8) << std::setfill('0') <<
-            mapchecksum << std::dec << 
-            std::endl;
-        //Quit("map(%d) checksum mismatch with headers", mapnum);
-    }
+    //if (mapchecksum != mapchecksums[mapnum])
+    //{
+    //    std::cerr << "map[" << mapnum << "] checksum mismatch header=0x" <<
+    //        std::hex << std::setw(8) << std::setfill('0') <<
+    //        mapchecksums[mapnum] <<
+    //        " -> map=0x" <<
+    //        std::hex << std::setw(8) << std::setfill('0') <<
+    //        mapchecksum << std::dec << 
+    //        std::endl;
+    //    //Quit("map(%d) checksum mismatch with headers", mapnum);
+    //}
 }
 
 //===========================================================================
