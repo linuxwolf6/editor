@@ -300,6 +300,10 @@ int MapTool::saveMapHead()
 	
 	close(handle);
 
+	std::stringstream ss;
+	ss << "Wrote " << fname;
+	priv.statusLine->add (ss.str());
+
 	return off;
 }
 
@@ -423,6 +427,10 @@ void MapTool::saveMaps_FileFormatGame()
 	saveMapPlanes(handle);
 
 	close(handle);
+
+	std::stringstream ss;
+	ss << "Wrote " << fname;
+	priv.statusLine->add (ss.str());
 }
 
 void MapTool::saveMaps_FileFormatRaw()
@@ -1854,7 +1862,8 @@ MapTool::MapTool(
 	lwlib_Keys_t keys,
 	Edit *edit,
 	Font *font,
-	Picker *picker
+	Picker *picker,
+	StatusLine *statusLine
 	)
 {
 	lwlib_Zero(priv);
@@ -1866,6 +1875,7 @@ MapTool::MapTool(
 	priv.edit = edit;
 	priv.font = font;
 	priv.picker = picker;
+	priv.statusLine = statusLine;
 	priv.loadMaps = true;
 
 	priv.commandSet.yankTile = new Command();

@@ -36,5 +36,6 @@
 #include "lw_picker.h"
 #include "lw_camera.h"
 #include "lw_color.h"
+#include "lw_statusline.h"
 
 #endif

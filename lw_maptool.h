@@ -25,6 +25,7 @@
 #include "lw_mouse.h"
 #include "lw_keys.h"
 #include "lw_picker.h"
+#include "lw_statusline.h"
 
 namespace lwlib
 {
@@ -225,6 +226,7 @@ namespace lwlib
 			Edit *edit;
 			Font *font;
 			Picker *picker;
+			StatusLine *statusLine;
 			int grid;
 			lwlib_MapTool_Yank_t yank;
 			double tileCursorSize;
@@ -344,7 +346,8 @@ namespace lwlib
 			lwlib_Keys_t keys,
 			Edit *edit,
 			Font *font,
-			Picker *picker
+			Picker *picker,
+			StatusLine *statusLine
 			);
 
 		virtual ~MapTool();

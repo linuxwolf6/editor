@@ -183,6 +183,7 @@ typedef struct ED_Priv_s
 	lwlib_IntMap_t statInfoMap;
 	lwlib::MapTool *mapTool;
 	lwlib::Picker *picker;
+	lwlib::StatusLine *statusLine;
 	lwlib::ToolPtrSeq_t toolPtrs;
 	ED_ToolId_t activeTool;
 	ED_StateHandler_t *stateHandlers;
@@ -651,6 +652,8 @@ ED_t ED_New(void)
 		pickerDelegateAPI
 		);
 
+	priv->statusLine = new lwlib::StatusLine(priv->gl, priv->font);
+
 	priv->mapTool = new lwlib::MapTool(
 		priv->gl,
 		tileViewer,
@@ -658,7 +661,8 @@ ED_t ED_New(void)
 		priv->keys,
 		priv->edit,
 		priv->font,
-		priv->picker
+		priv->picker,
+		priv->statusLine
 		);
 
 	// create generic vector of tools
