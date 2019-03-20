@@ -161,6 +161,7 @@ typedef struct ED_Spawn_s
 	bool patrol;
 	int skill;
 	int actor;
+	int rotate;
 } ED_Spawn_t;
 
 typedef vec_t(ED_Spawn_t) ED_SpawnSeq_t;
@@ -835,5 +836,7 @@ bool ED_ExtSprPath(ED_t ed, std::string name, std::string &path);
 lwlib::Img_t ED_ExtSprImg(ED_t ed, std::string name);
 
 const char *ED_GameExtension(ED_t ed);
+
+ED_State_t *ED_StateForSpawn(ED_t ed, const ED_Spawn_t &spawn);
 
 #endif

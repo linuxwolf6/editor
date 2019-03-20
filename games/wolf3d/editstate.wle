@@ -1574,6 +1574,7 @@ false                    commit
 false                        patrol
 1                            skill
 108                          actor
+1                            rotate
                          [spawns:0]
                          [spawns:1]
 "guard"                      enemyName
@@ -1582,6 +1583,7 @@ false                        patrol
 false                        patrol
 1                            skill
 109                          actor
+1                            rotate
                          [spawns:1]
                          [spawns:2]
 "guard"                      enemyName
@@ -1590,6 +1592,7 @@ false                        patrol
 false                        patrol
 1                            skill
 110                          actor
+1                            rotate
                          [spawns:2]
                          [spawns:3]
 "guard"                      enemyName
@@ -1598,6 +1601,7 @@ false                        patrol
 false                        patrol
 1                            skill
 111                          actor
+1                            rotate
                          [spawns:3]
                          [spawns:4]
 "guard"                      enemyName
@@ -1606,6 +1610,7 @@ false                        patrol
 true                         patrol
 1                            skill
 112                          actor
+1                            rotate
                          [spawns:4]
                          [spawns:5]
 "guard"                      enemyName
@@ -1614,6 +1619,7 @@ true                         patrol
 true                         patrol
 1                            skill
 113                          actor
+1                            rotate
                          [spawns:5]
                          [spawns:6]
 "guard"                      enemyName
@@ -1622,6 +1628,7 @@ true                         patrol
 true                         patrol
 1                            skill
 114                          actor
+1                            rotate
                          [spawns:6]
                          [spawns:7]
 "guard"                      enemyName
@@ -1630,6 +1637,7 @@ true                         patrol
 true                         patrol
 1                            skill
 115                          actor
+1                            rotate
                          [spawns:7]
                          [spawns:8]
 "guard"                      enemyName
@@ -1638,6 +1646,7 @@ true                         patrol
 false                        patrol
 2                            skill
 144                          actor
+1                            rotate
                          [spawns:8]
                          [spawns:9]
 "guard"                      enemyName
@@ -1646,6 +1655,7 @@ false                        patrol
 false                        patrol
 2                            skill
 145                          actor
+1                            rotate
                          [spawns:9]
                          [spawns:10]
 "guard"                      enemyName
@@ -1654,6 +1664,7 @@ false                        patrol
 false                        patrol
 2                            skill
 146                          actor
+1                            rotate
                          [spawns:10]
                          [spawns:11]
 "guard"                      enemyName
@@ -1662,6 +1673,7 @@ false                        patrol
 false                        patrol
 2                            skill
 147                          actor
+1                            rotate
                          [spawns:11]
                          [spawns:12]
 "guard"                      enemyName
@@ -1670,6 +1682,7 @@ false                        patrol
 true                         patrol
 2                            skill
 148                          actor
+1                            rotate
                          [spawns:12]
                          [spawns:13]
 "guard"                      enemyName
@@ -1678,6 +1691,7 @@ true                         patrol
 true                         patrol
 2                            skill
 149                          actor
+1                            rotate
                          [spawns:13]
                          [spawns:14]
 "guard"                      enemyName
@@ -1686,6 +1700,7 @@ true                         patrol
 true                         patrol
 2                            skill
 150                          actor
+1                            rotate
                          [spawns:14]
                          [spawns:15]
 "guard"                      enemyName
@@ -1694,6 +1709,7 @@ true                         patrol
 true                         patrol
 2                            skill
 151                          actor
+1                            rotate
                          [spawns:15]
                          [spawns:16]
 "guard"                      enemyName
@@ -1702,6 +1718,7 @@ true                         patrol
 false                        patrol
 3                            skill
 180                          actor
+1                            rotate
                          [spawns:16]
                          [spawns:17]
 "guard"                      enemyName
@@ -1710,6 +1727,7 @@ false                        patrol
 false                        patrol
 3                            skill
 181                          actor
+1                            rotate
                          [spawns:17]
                          [spawns:18]
 "guard"                      enemyName
@@ -1718,6 +1736,7 @@ false                        patrol
 false                        patrol
 3                            skill
 182                          actor
+1                            rotate
                          [spawns:18]
                          [spawns:19]
 "guard"                      enemyName
@@ -1726,6 +1745,7 @@ false                        patrol
 false                        patrol
 3                            skill
 183                          actor
+1                            rotate
                          [spawns:19]
                          [spawns:20]
 "guard"                      enemyName
@@ -1734,6 +1754,7 @@ false                        patrol
 true                         patrol
 3                            skill
 184                          actor
+1                            rotate
                          [spawns:20]
                          [spawns:21]
 "guard"                      enemyName
@@ -1742,6 +1763,7 @@ true                         patrol
 true                         patrol
 3                            skill
 185                          actor
+1                            rotate
                          [spawns:21]
                          [spawns:22]
 "guard"                      enemyName
@@ -1750,6 +1772,7 @@ true                         patrol
 true                         patrol
 3                            skill
 186                          actor
+1                            rotate
                          [spawns:22]
                          [spawns:23]
 "guard"                      enemyName
@@ -1758,6 +1781,7 @@ true                         patrol
 true                         patrol
 3                            skill
 187                          actor
+1                            rotate
                          [spawns:23]
                          [spawns:24]
 "officer"                      enemyName
@@ -1766,6 +1790,7 @@ true                         patrol
 false                        patrol
 1                            skill
 116                          actor
+1                            rotate
                          [spawns:24]
                          [spawns:25]
 "officer"                      enemyName
@@ -1774,6 +1799,7 @@ false                        patrol
 false                        patrol
 1                            skill
 117                          actor
+1                            rotate
                          [spawns:25]
                          [spawns:26]
 "officer"                      enemyName
@@ -1782,6 +1808,7 @@ false                        patrol
 false                        patrol
 1                            skill
 118                          actor
+1                            rotate
                          [spawns:26]
                          [spawns:27]
 "officer"                      enemyName
@@ -1790,6 +1817,7 @@ false                        patrol
 false                        patrol
 1                            skill
 119                          actor
+1                            rotate
                          [spawns:27]
                          [spawns:28]
 "officer"                      enemyName
@@ -1798,6 +1826,7 @@ false                        patrol
 true                         patrol
 1                            skill
 120                          actor
+1                            rotate
                          [spawns:28]
                          [spawns:29]
 "officer"                      enemyName
@@ -1806,6 +1835,7 @@ true                         patrol
 true                         patrol
 1                            skill
 121                          actor
+1                            rotate
                          [spawns:29]
                          [spawns:30]
 "officer"                      enemyName
@@ -1814,6 +1844,7 @@ true                         patrol
 true                         patrol
 1                            skill
 122                          actor
+1                            rotate
                          [spawns:30]
                          [spawns:31]
 "officer"                      enemyName
@@ -1822,6 +1853,7 @@ true                         patrol
 true                         patrol
 1                            skill
 123                          actor
+1                            rotate
                          [spawns:31]
                          [spawns:32]
 "officer"                      enemyName
@@ -1830,6 +1862,7 @@ true                         patrol
 false                        patrol
 2                            skill
 152                          actor
+1                            rotate
                          [spawns:32]
                          [spawns:33]
 "officer"                      enemyName
@@ -1838,6 +1871,7 @@ false                        patrol
 false                        patrol
 2                            skill
 153                          actor
+1                            rotate
                          [spawns:33]
                          [spawns:34]
 "officer"                      enemyName
@@ -1846,6 +1880,7 @@ false                        patrol
 false                        patrol
 2                            skill
 154                          actor
+1                            rotate
                          [spawns:34]
                          [spawns:35]
 "officer"                      enemyName
@@ -1854,6 +1889,7 @@ false                        patrol
 false                        patrol
 2                            skill
 155                          actor
+1                            rotate
                          [spawns:35]
                          [spawns:36]
 "officer"                      enemyName
@@ -1862,6 +1898,7 @@ false                        patrol
 true                         patrol
 2                            skill
 156                          actor
+1                            rotate
                          [spawns:36]
                          [spawns:37]
 "officer"                      enemyName
@@ -1870,6 +1907,7 @@ true                         patrol
 true                         patrol
 2                            skill
 157                          actor
+1                            rotate
                          [spawns:37]
                          [spawns:38]
 "officer"                      enemyName
@@ -1878,6 +1916,7 @@ true                         patrol
 true                         patrol
 2                            skill
 158                          actor
+1                            rotate
                          [spawns:38]
                          [spawns:39]
 "officer"                      enemyName
@@ -1886,6 +1925,7 @@ true                         patrol
 true                         patrol
 2                            skill
 159                          actor
+1                            rotate
                          [spawns:39]
                          [spawns:40]
 "officer"                      enemyName
@@ -1894,6 +1934,7 @@ true                         patrol
 false                        patrol
 3                            skill
 188                          actor
+1                            rotate
                          [spawns:40]
                          [spawns:41]
 "officer"                      enemyName
@@ -1902,6 +1943,7 @@ false                        patrol
 false                        patrol
 3                            skill
 189                          actor
+1                            rotate
                          [spawns:41]
                          [spawns:42]
 "officer"                      enemyName
@@ -1910,6 +1952,7 @@ false                        patrol
 false                        patrol
 3                            skill
 190                          actor
+1                            rotate
                          [spawns:42]
                          [spawns:43]
 "officer"                      enemyName
@@ -1918,6 +1961,7 @@ false                        patrol
 false                        patrol
 3                            skill
 191                          actor
+1                            rotate
                          [spawns:43]
                          [spawns:44]
 "officer"                      enemyName
@@ -1926,6 +1970,7 @@ false                        patrol
 true                         patrol
 3                            skill
 192                          actor
+1                            rotate
                          [spawns:44]
                          [spawns:45]
 "officer"                      enemyName
@@ -1934,6 +1979,7 @@ true                         patrol
 true                         patrol
 3                            skill
 193                          actor
+1                            rotate
                          [spawns:45]
                          [spawns:46]
 "officer"                      enemyName
@@ -1942,6 +1988,7 @@ true                         patrol
 true                         patrol
 3                            skill
 194                          actor
+1                            rotate
                          [spawns:46]
                          [spawns:47]
 "officer"                      enemyName
@@ -1950,6 +1997,7 @@ true                         patrol
 true                         patrol
 3                            skill
 195                          actor
+1                            rotate
                          [spawns:47]
                          [spawns:48]
 "ss"                      enemyName
@@ -1958,6 +2006,7 @@ true                         patrol
 false                        patrol
 1                            skill
 126                          actor
+1                            rotate
                          [spawns:48]
                          [spawns:49]
 "ss"                      enemyName
@@ -1966,6 +2015,7 @@ false                        patrol
 false                        patrol
 1                            skill
 127                          actor
+1                            rotate
                          [spawns:49]
                          [spawns:50]
 "ss"                      enemyName
@@ -1974,6 +2024,7 @@ false                        patrol
 false                        patrol
 1                            skill
 128                          actor
+1                            rotate
                          [spawns:50]
                          [spawns:51]
 "ss"                      enemyName
@@ -1982,6 +2033,7 @@ false                        patrol
 false                        patrol
 1                            skill
 129                          actor
+1                            rotate
                          [spawns:51]
                          [spawns:52]
 "ss"                      enemyName
@@ -1990,6 +2042,7 @@ false                        patrol
 true                         patrol
 1                            skill
 130                          actor
+1                            rotate
                          [spawns:52]
                          [spawns:53]
 "ss"                      enemyName
@@ -1998,6 +2051,7 @@ true                         patrol
 true                         patrol
 1                            skill
 131                          actor
+1                            rotate
                          [spawns:53]
                          [spawns:54]
 "ss"                      enemyName
@@ -2006,6 +2060,7 @@ true                         patrol
 true                         patrol
 1                            skill
 132                          actor
+1                            rotate
                          [spawns:54]
                          [spawns:55]
 "ss"                      enemyName
@@ -2014,6 +2069,7 @@ true                         patrol
 true                         patrol
 1                            skill
 133                          actor
+1                            rotate
                          [spawns:55]
                          [spawns:56]
 "ss"                      enemyName
@@ -2022,6 +2078,7 @@ true                         patrol
 false                        patrol
 2                            skill
 162                          actor
+1                            rotate
                          [spawns:56]
                          [spawns:57]
 "ss"                      enemyName
@@ -2030,6 +2087,7 @@ false                        patrol
 false                        patrol
 2                            skill
 163                          actor
+1                            rotate
                          [spawns:57]
                          [spawns:58]
 "ss"                      enemyName
@@ -2038,6 +2096,7 @@ false                        patrol
 false                        patrol
 2                            skill
 164                          actor
+1                            rotate
                          [spawns:58]
                          [spawns:59]
 "ss"                      enemyName
@@ -2046,6 +2105,7 @@ false                        patrol
 false                        patrol
 2                            skill
 165                          actor
+1                            rotate
                          [spawns:59]
                          [spawns:60]
 "ss"                      enemyName
@@ -2054,6 +2114,7 @@ false                        patrol
 true                         patrol
 2                            skill
 166                          actor
+1                            rotate
                          [spawns:60]
                          [spawns:61]
 "ss"                      enemyName
@@ -2062,6 +2123,7 @@ true                         patrol
 true                         patrol
 2                            skill
 167                          actor
+1                            rotate
                          [spawns:61]
                          [spawns:62]
 "ss"                      enemyName
@@ -2070,6 +2132,7 @@ true                         patrol
 true                         patrol
 2                            skill
 168                          actor
+1                            rotate
                          [spawns:62]
                          [spawns:63]
 "ss"                      enemyName
@@ -2078,6 +2141,7 @@ true                         patrol
 true                         patrol
 2                            skill
 169                          actor
+1                            rotate
                          [spawns:63]
                          [spawns:64]
 "ss"                      enemyName
@@ -2086,6 +2150,7 @@ true                         patrol
 false                        patrol
 3                            skill
 198                          actor
+1                            rotate
                          [spawns:64]
                          [spawns:65]
 "ss"                      enemyName
@@ -2094,6 +2159,7 @@ false                        patrol
 false                        patrol
 3                            skill
 199                          actor
+1                            rotate
                          [spawns:65]
                          [spawns:66]
 "ss"                      enemyName
@@ -2102,6 +2168,7 @@ false                        patrol
 false                        patrol
 3                            skill
 200                          actor
+1                            rotate
                          [spawns:66]
                          [spawns:67]
 "ss"                      enemyName
@@ -2110,6 +2177,7 @@ false                        patrol
 false                        patrol
 3                            skill
 201                          actor
+1                            rotate
                          [spawns:67]
                          [spawns:68]
 "ss"                      enemyName
@@ -2118,6 +2186,7 @@ false                        patrol
 true                         patrol
 3                            skill
 202                          actor
+1                            rotate
                          [spawns:68]
                          [spawns:69]
 "ss"                      enemyName
@@ -2126,6 +2195,7 @@ true                         patrol
 true                         patrol
 3                            skill
 203                          actor
+1                            rotate
                          [spawns:69]
                          [spawns:70]
 "ss"                      enemyName
@@ -2134,6 +2204,7 @@ true                         patrol
 true                         patrol
 3                            skill
 204                          actor
+1                            rotate
                          [spawns:70]
                          [spawns:71]
 "ss"                      enemyName
@@ -2142,6 +2213,7 @@ true                         patrol
 true                         patrol
 3                            skill
 205                          actor
+1                            rotate
                          [spawns:71]
                          [spawns:72]
 "dog"                      enemyName
@@ -2150,6 +2222,7 @@ true                         patrol
 false                        patrol
 1                            skill
 134                          actor
+1                            rotate
                          [spawns:72]
                          [spawns:73]
 "dog"                      enemyName
@@ -2158,6 +2231,7 @@ false                        patrol
 false                        patrol
 1                            skill
 135                          actor
+1                            rotate
                          [spawns:73]
                          [spawns:74]
 "dog"                      enemyName
@@ -2166,6 +2240,7 @@ false                        patrol
 false                        patrol
 1                            skill
 136                          actor
+1                            rotate
                          [spawns:74]
                          [spawns:75]
 "dog"                      enemyName
@@ -2174,6 +2249,7 @@ false                        patrol
 false                        patrol
 1                            skill
 137                          actor
+1                            rotate
                          [spawns:75]
                          [spawns:76]
 "dog"                      enemyName
@@ -2182,6 +2258,7 @@ false                        patrol
 true                         patrol
 1                            skill
 138                          actor
+1                            rotate
                          [spawns:76]
                          [spawns:77]
 "dog"                      enemyName
@@ -2190,6 +2267,7 @@ true                         patrol
 true                         patrol
 1                            skill
 139                          actor
+1                            rotate
                          [spawns:77]
                          [spawns:78]
 "dog"                      enemyName
@@ -2198,6 +2276,7 @@ true                         patrol
 true                         patrol
 1                            skill
 140                          actor
+1                            rotate
                          [spawns:78]
                          [spawns:79]
 "dog"                      enemyName
@@ -2206,6 +2285,7 @@ true                         patrol
 true                         patrol
 1                            skill
 141                          actor
+1                            rotate
                          [spawns:79]
                          [spawns:80]
 "dog"                      enemyName
@@ -2214,6 +2294,7 @@ true                         patrol
 false                        patrol
 2                            skill
 170                          actor
+1                            rotate
                          [spawns:80]
                          [spawns:81]
 "dog"                      enemyName
@@ -2222,6 +2303,7 @@ false                        patrol
 false                        patrol
 2                            skill
 171                          actor
+1                            rotate
                          [spawns:81]
                          [spawns:82]
 "dog"                      enemyName
@@ -2230,6 +2312,7 @@ false                        patrol
 false                        patrol
 2                            skill
 172                          actor
+1                            rotate
                          [spawns:82]
                          [spawns:83]
 "dog"                      enemyName
@@ -2238,6 +2321,7 @@ false                        patrol
 false                        patrol
 2                            skill
 173                          actor
+1                            rotate
                          [spawns:83]
                          [spawns:84]
 "dog"                      enemyName
@@ -2246,6 +2330,7 @@ false                        patrol
 true                         patrol
 2                            skill
 174                          actor
+1                            rotate
                          [spawns:84]
                          [spawns:85]
 "dog"                      enemyName
@@ -2254,6 +2339,7 @@ true                         patrol
 true                         patrol
 2                            skill
 175                          actor
+1                            rotate
                          [spawns:85]
                          [spawns:86]
 "dog"                      enemyName
@@ -2262,6 +2348,7 @@ true                         patrol
 true                         patrol
 2                            skill
 176                          actor
+1                            rotate
                          [spawns:86]
                          [spawns:87]
 "dog"                      enemyName
@@ -2270,6 +2357,7 @@ true                         patrol
 true                         patrol
 2                            skill
 177                          actor
+1                            rotate
                          [spawns:87]
                          [spawns:88]
 "dog"                      enemyName
@@ -2278,6 +2366,7 @@ true                         patrol
 false                        patrol
 3                            skill
 206                          actor
+1                            rotate
                          [spawns:88]
                          [spawns:89]
 "dog"                      enemyName
@@ -2286,6 +2375,7 @@ false                        patrol
 false                        patrol
 3                            skill
 207                          actor
+1                            rotate
                          [spawns:89]
                          [spawns:90]
 "dog"                      enemyName
@@ -2294,6 +2384,7 @@ false                        patrol
 false                        patrol
 3                            skill
 208                          actor
+1                            rotate
                          [spawns:90]
                          [spawns:91]
 "dog"                      enemyName
@@ -2302,6 +2393,7 @@ false                        patrol
 false                        patrol
 3                            skill
 209                          actor
+1                            rotate
                          [spawns:91]
                          [spawns:92]
 "dog"                      enemyName
@@ -2310,6 +2402,7 @@ false                        patrol
 true                         patrol
 3                            skill
 210                          actor
+1                            rotate
                          [spawns:92]
                          [spawns:93]
 "dog"                      enemyName
@@ -2318,6 +2411,7 @@ true                         patrol
 true                         patrol
 3                            skill
 211                          actor
+1                            rotate
                          [spawns:93]
                          [spawns:94]
 "dog"                      enemyName
@@ -2326,6 +2420,7 @@ true                         patrol
 true                         patrol
 3                            skill
 212                          actor
+1                            rotate
                          [spawns:94]
                          [spawns:95]
 "dog"                      enemyName
@@ -2334,6 +2429,7 @@ true                         patrol
 true                         patrol
 3                            skill
 213                          actor
+1                            rotate
                          [spawns:95]
                          [spawns:96]
 "spectre"                    enemyName
@@ -2342,6 +2438,7 @@ true                         patrol
 false                        patrol
 ""                           skill
 106                          actor
+0                            rotate
                          [spawns:96]
                          [spawns:97]
 "angel"                      enemyName
@@ -2350,6 +2447,7 @@ false                        patrol
 false                        patrol
 ""                           skill
 107                          actor
+0                            rotate
                          [spawns:97]
                          [spawns:98]
 "trans"                      enemyName
@@ -2358,6 +2456,7 @@ false                        patrol
 false                        patrol
 ""                           skill
 125                          actor
+0                            rotate
                          [spawns:98]
                          [spawns:99]
 "uber"                       enemyName
@@ -2366,6 +2465,7 @@ false                        patrol
 false                        patrol
 ""                           skill
 142                          actor
+0                            rotate
                          [spawns:99]
                          [spawns:100]
 "will"                       enemyName
@@ -2374,6 +2474,7 @@ false                        patrol
 false                        patrol
 ""                           skill
 143                          actor
+0                            rotate
                          [spawns:100]
                          [spawns:101]
 "death"                      enemyName
@@ -2382,6 +2483,7 @@ false                        patrol
 false                        patrol
 ""                           skill
 161                          actor
+0                            rotate
                          [spawns:101]
                          [spawns:107]
 "player"                     enemyName
@@ -2390,6 +2492,7 @@ false                        patrol
 false                        patrol
 ""                           skill
 19                           actor
+0                            rotate
                          [spawns:107]
                          [spawns:108]
 "player"                     enemyName
@@ -2398,6 +2501,7 @@ false                        patrol
 false                        patrol
 ""                           skill
 20                           actor
+0                            rotate
                          [spawns:108]
                          [spawns:109]
 "player"                     enemyName
@@ -2406,6 +2510,7 @@ false                        patrol
 false                        patrol
 ""                           skill
 21                           actor
+0                            rotate
                          [spawns:109]
                          [spawns:110]
 "player"                     enemyName
@@ -2414,6 +2519,7 @@ false                        patrol
 false                        patrol
 ""                           skill
 22                           actor
+0                            rotate
                          [spawns:110]
                          [spawns:111]
 "mutant"                      enemyName
@@ -2422,6 +2528,7 @@ false                        patrol
 false                        patrol
 1                            skill
 216                          actor
+1                            rotate
                          [spawns:111]
                          [spawns:112]
 "mutant"                      enemyName
@@ -2430,6 +2537,7 @@ false                        patrol
 false                        patrol
 1                            skill
 217                          actor
+1                            rotate
                          [spawns:112]
                          [spawns:113]
 "mutant"                      enemyName
@@ -2438,6 +2546,7 @@ false                        patrol
 false                        patrol
 1                            skill
 218                          actor
+1                            rotate
                          [spawns:113]
                          [spawns:114]
 "mutant"                      enemyName
@@ -2446,6 +2555,7 @@ false                        patrol
 false                        patrol
 1                            skill
 219                          actor
+1                            rotate
                          [spawns:114]
                          [spawns:115]
 "mutant"                      enemyName
@@ -2454,6 +2564,7 @@ false                        patrol
 true                         patrol
 1                            skill
 220                          actor
+1                            rotate
                          [spawns:115]
                          [spawns:116]
 "mutant"                      enemyName
@@ -2462,6 +2573,7 @@ true                         patrol
 true                         patrol
 1                            skill
 221                          actor
+1                            rotate
                          [spawns:116]
                          [spawns:117]
 "mutant"                      enemyName
@@ -2470,6 +2582,7 @@ true                         patrol
 true                         patrol
 1                            skill
 222                          actor
+1                            rotate
                          [spawns:117]
                          [spawns:118]
 "mutant"                      enemyName
@@ -2478,6 +2591,7 @@ true                         patrol
 true                         patrol
 1                            skill
 223                          actor
+1                            rotate
                          [spawns:118]
                          [spawns:119]
 "mutant"                      enemyName
@@ -2486,6 +2600,7 @@ true                         patrol
 false                        patrol
 2                            skill
 234                          actor
+1                            rotate
                          [spawns:119]
                          [spawns:120]
 "mutant"                      enemyName
@@ -2494,6 +2609,7 @@ false                        patrol
 false                        patrol
 2                            skill
 235                          actor
+1                            rotate
                          [spawns:120]
                          [spawns:121]
 "mutant"                      enemyName
@@ -2502,6 +2618,7 @@ false                        patrol
 false                        patrol
 2                            skill
 236                          actor
+1                            rotate
                          [spawns:121]
                          [spawns:122]
 "mutant"                      enemyName
@@ -2510,6 +2627,7 @@ false                        patrol
 false                        patrol
 2                            skill
 237                          actor
+1                            rotate
                          [spawns:122]
                          [spawns:123]
 "mutant"                      enemyName
@@ -2518,6 +2636,7 @@ false                        patrol
 true                         patrol
 2                            skill
 238                          actor
+1                            rotate
                          [spawns:123]
                          [spawns:124]
 "mutant"                      enemyName
@@ -2526,6 +2645,7 @@ true                         patrol
 true                         patrol
 2                            skill
 239                          actor
+1                            rotate
                          [spawns:124]
                          [spawns:125]
 "mutant"                      enemyName
@@ -2534,6 +2654,7 @@ true                         patrol
 true                         patrol
 2                            skill
 240                          actor
+1                            rotate
                          [spawns:125]
                          [spawns:126]
 "mutant"                      enemyName
@@ -2542,6 +2663,7 @@ true                         patrol
 true                         patrol
 2                            skill
 241                          actor
+1                            rotate
                          [spawns:126]
                          [spawns:127]
 "mutant"                      enemyName
@@ -2550,6 +2672,7 @@ true                         patrol
 false                        patrol
 3                            skill
 252                          actor
+1                            rotate
                          [spawns:127]
                          [spawns:128]
 "mutant"                      enemyName
@@ -2558,6 +2681,7 @@ false                        patrol
 false                        patrol
 3                            skill
 253                          actor
+1                            rotate
                          [spawns:128]
                          [spawns:129]
 "mutant"                      enemyName
@@ -2566,6 +2690,7 @@ false                        patrol
 false                        patrol
 3                            skill
 254                          actor
+1                            rotate
                          [spawns:129]
                          [spawns:130]
 "mutant"                      enemyName
@@ -2574,6 +2699,7 @@ false                        patrol
 false                        patrol
 3                            skill
 255                          actor
+1                            rotate
                          [spawns:130]
                          [spawns:131]
 "mutant"                      enemyName
@@ -2582,6 +2708,7 @@ false                        patrol
 true                         patrol
 3                            skill
 256                          actor
+1                            rotate
                          [spawns:131]
                          [spawns:132]
 "mutant"                      enemyName
@@ -2590,6 +2717,7 @@ true                         patrol
 true                         patrol
 3                            skill
 257                          actor
+1                            rotate
                          [spawns:132]
                          [spawns:133]
 "mutant"                      enemyName
@@ -2598,6 +2726,7 @@ true                         patrol
 true                         patrol
 3                            skill
 258                          actor
+1                            rotate
                          [spawns:133]
                          [spawns:134]
 "mutant"                      enemyName
@@ -2606,6 +2735,7 @@ true                         patrol
 true                         patrol
 3                            skill
 259                          actor
+1                            rotate
                          [spawns:134]
                      [spawns]
 0                    activeTool 0:mapTool
