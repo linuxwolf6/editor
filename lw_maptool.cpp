@@ -525,6 +525,11 @@ void MapTool::tilePosMotion()
 
 			lwlib_C(priv.tileMove, i) += 1.0;
 		}
+
+		if (priv.tilePos.v[i] < -MAPSIZE)
+			priv.tilePos.v[i] = -MAPSIZE;
+		if (priv.tilePos.v[i] > MAPSIZE*2)
+			priv.tilePos.v[i] = MAPSIZE*2;
 	}
 }
 
