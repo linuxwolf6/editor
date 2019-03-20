@@ -410,6 +410,7 @@ static void ED_Spawn_AddToEdit(void *elem, lwlib::Edit *edit)
 	edit->addItem_bool("patrol", &spawn->patrol);
 	edit->addItem_int("skill", &spawn->skill);
 	edit->addItem_int("actor", &spawn->actor);
+	edit->addItem_int("rotate", &spawn->rotate);
 }
 
 static void ED_Inject_AddToEdit(ED_Inject_t *inject, lwlib::Edit *edit)
@@ -1896,4 +1897,20 @@ const char *ED_GameExtension(ED_t ed)
 {
 	lwlib_GetPrivAssert(ED_Priv_t, ed);
 	return priv->gameExt;
+}
+
+ED_State_t *ED_StateForSpawn(ED_t ed, const ED_Spawn_t &spawn)
+{
+	lwlib_GetPrivAssert(ED_Priv_t, ed);
+	static std::map<std::string, ED_State_t*> m;
+	if (m.find(spawn.startState) != m.end())
+		return m.find(spawn.startState)->second;
+	
+	ED_State_t state;
+	lwlib_Zero(state);
+	state.rotate = spawn.rotate;
+	memcpy(state.shapenum, spawn.startState, sizeof(state.shapenum));
+	m[spawn.startState] = new ED_State_t(state);
+
+	return m.find(spawn.startState)->second;
 }

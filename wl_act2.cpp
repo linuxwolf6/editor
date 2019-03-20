@@ -1267,7 +1267,7 @@ void SpawnActor (int tilex, int tiley, int tile)
     }
     else if (spawn != NULL)
     {
-        //SpawnNewObj (tilex, tiley, ED_STATE(spawn->startState));
+        SpawnNewObj (tilex, tiley, ED_StateForSpawn(ed, *spawn));
     }
 }
 
