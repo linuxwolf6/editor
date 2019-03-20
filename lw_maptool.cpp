@@ -2472,11 +2472,12 @@ void MapTool::drawView3D(Gl *gl)
 	ThreeDRefresh ();
 
 	SDL_BlitSurface(screenBuffer, NULL, activeView3DWindow.renderSurf, NULL);
-	SDL_UpdateRect(activeView3DWindow.renderSurf, 0, 0, 0, 0);
+	//SDL_UpdateRect(activeView3DWindow.renderSurf, 0, 0, 0, 0);
 
-	glRasterPos2i(screenWidth-viewwidth,(screenHeight-viewheight)/2);
-	glPixelZoom(1.0,-1.0);
-	glDrawPixels(activeView3DWindow.renderSurf->w, activeView3DWindow.renderSurf->h, GL_RGBA, GL_UNSIGNED_BYTE, (GLbyte*)activeView3DWindow.renderSurf->pixels);
+	gl->transferSurfPixels (activeView3DWindow.renderSurf,screenWidth-viewwidth,(screenHeight-viewheight)/2);
+	//glRasterPos2i(screenWidth-viewwidth,(screenHeight-viewheight)/2);
+	//glPixelZoom(1.0,-1.0);
+	//glDrawPixels(activeView3DWindow.renderSurf->w, activeView3DWindow.renderSurf->h, GL_RGBA, GL_UNSIGNED_BYTE, (GLbyte*)activeView3DWindow.renderSurf->pixels);
 }
 
 void MapTool::draw(Gl *gl)
