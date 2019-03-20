@@ -322,94 +322,6 @@ static void InjectTestObj(int x, int y, word *start)
 }
 #endif
 
-static int RandomizeActor(int tile, int x, int y)
-{
-    // en_tablemut -> en_tablemutdamage
-    // 30% chance
-    if (tile == 227 && US_RndT() < 96)
-    {
-        tile = 512;
-    }
-
-    // Operating Table 1 -> en_clothmutdamage
-    if (tile == 147)
-    {
-        tile = 513;
-    }
-
-    if (gamestate.mapon >= 8)
-    {
-        struct
-        {
-            int first[5];
-            int numFirst;
-            int second[5]; 
-            int numSecond;
-            int chanceTo;
-            int chanceFrom;
-        } maps[] =
-        {
-            // en_cagemut -> Cage 2 or Cage 3
-            // 30% chance
-            { { 225 }, 1, { 408, 409 }, 2, 30, 30 },
-
-            // en_wellmut -> Well
-            // 50% chance
-            { { 232 }, 1, { 193 }, 1, 50, 50 },
-
-            // en_tablemut -> en_tablemutdamage
-            // 70% chance
-            { { 227 }, 1, { 512 }, 1, 70, 70 },
-
-            // en_hangedmut or en_hangedmut2 -> en_damagemut
-            // 50% chance
-            { { 238, 239 }, 2, { 285 }, 1, 50, 50 },
-
-            // en_domemut -> Broken Dome
-            // 30% chance
-            { { 241 }, 1, { 514 }, 1, 30, 30 },
-
-            // en_knightmut -> Knight
-            // 30% chance
-            { { 230 }, 1, { 334 }, 1, 30, 30 },
-
-            // en_clothmut -> en_clothmutdamage
-            // 70% chance
-            { { 228 }, 1, { 513 }, 1, 70, 70 },
-        };
-        const int numMaps = sizeof(maps) / sizeof(maps[0]);
-
-        for (int i = 0; i < numMaps; i++)
-        {
-            int *found, *start, *end;
-
-            start = maps[i].first;
-            end = start + maps[i].numFirst;
-            found = std::find(start, end, tile);
-            if (found != end && US_RndT_Range(0, 100) < maps[i].chanceTo)
-            {
-                tile = maps[i].second[US_RndT_Range(0, 
-                    maps[i].numSecond - 1)];
-                break;
-            }
-
-            start = maps[i].second;
-            end = start + maps[i].numSecond;
-            found = std::find(start, end, tile);
-            if (found != end && US_RndT_Range(0, 100) < 
-                maps[i].chanceFrom)
-            {
-                tile = maps[i].first[US_RndT_Range(0, 
-                    maps[i].numFirst - 1)];
-                MAPSPOT(x,y,0) = AREATILE + (US_RndT() % surpriseatk_max);
-                break;
-            }
-        }
-    }
-
-    return tile;
-}
-
 /*
 ==========================
 =
@@ -458,7 +370,7 @@ static void ScanInfoPlane(void)
                     break;
 
                 default:
-                    tile = RandomizeActor(tile, x, y);
+                    //tile = RandomizeActor(tile, x, y);
                     SpawnActor(x, y, tile);
                     break;
             }

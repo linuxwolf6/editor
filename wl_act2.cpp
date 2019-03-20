@@ -1256,16 +1256,10 @@ void SpawnPatrol (int tilex, int tiley, int dir)
 void SpawnActor (int tilex, int tiley, int tile)
 {
     int type;
-    int surpriseatk;
-    ED_Enemy_t *enemy;
     const ED_Spawn_t *spawn;
-    const ED_Ambient_t *ambient;
-    bool deafguard;
-    ED_Boss_t *boss;
 
     type = ED_ActorStatInfo(ed, tile);
     spawn = ED_ActorSpawn(ed, tile);
-    ambient = ED_ActorAmbient(ed, tile);
 
     if (type != -1)
     {
@@ -1273,69 +1267,7 @@ void SpawnActor (int tilex, int tiley, int tile)
     }
     else if (spawn != NULL)
     {
-        enemy = 0;
-        if (enemy != NULL)
-        {
-            if (!enemy->surpriseAttack.noAmbushReset &&
-                enemy->surpriseAttack.spawnEnemyName[0] != '\0')
-            {
-                surpriseatk = (int)MAPSPOT(tilex, tiley, 0) - 
-                    AREATILE;
-                surpriseatk = CLIP(surpriseatk, 0,
-                    (int)surpriseatk_max - 1);
-
-                // fix ambiance cut off on surprise mutant tile
-                MAPSPOT(tilex, tiley, 0) = 0;
-                PlaceValidArea(tilex, tiley);
-            }
-            else
-            {
-                surpriseatk = surpriseatk_default;
-            }
-
-            deafguard = (MAPSPOT(tilex, tiley, 0) == AMBUSHTILE);
-            SpawnNewObj (tilex, tiley, ED_STATE(spawn->startState));
-
-            newobj->speed = enemy->speed;
-            OB_SetEnemy(newobj, enemy);
-			newobj->proj = ED_ProjByIndex(ed, newobj->projIndex);
-            newobj->sproffset = 
-                ED_SPR(enemy->spriteOffset.newStart) -
-                ED_SPR(enemy->spriteOffset.oldStart);
-            newobj->surpriseatk = (surpriseatktype)surpriseatk;
-
-            if (spawn->patrol)
-            {
-                SpawnPatrol(tilex, tiley, spawn->dir);
-            }
-            else
-            {
-                SpawnStand(tilex, tiley, spawn->dir, deafguard);
-            }
-
-            boss = newobj->enemy->boss;
-            if (boss != NULL && boss->ownsMusic)
-            {
-                gamestate.bossmusicowner = newobj - objlist;
-            }
-
-            if (newobj->enemy->guarded)
-            {
-                gamestate.guardedObjNum = newobj - objlist;
-            }
-
-            #ifdef DEBUG_SPAWNENEMY
-            fprintf(stderr, "spawned enemy %s,%d\n", spawn->enemyName, newobj->enemyIndex);
-            #endif
-        }
-    }
-    else if (ambient != NULL)
-    {
-        if (VALIDAREA(tilex, tiley))
-        {
-            ambiance[AreaAt(tilex, tiley)] |= (1 << (ambient - 
-                ED_Ambients(ed)));
-        }
+        //SpawnNewObj (tilex, tiley, ED_STATE(spawn->startState));
     }
 }
 
