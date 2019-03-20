@@ -461,8 +461,9 @@ Point2i Gl::getDims()
 void Gl::transferSurfPixels(SDL_Surface *surf, int x, int y)
 {
 	glRasterPos2i(x,y);
+	glPixelZoom(1.0,-1.0);
 	glDrawPixels(surf->w, surf->h, GL_RGBA, GL_UNSIGNED_BYTE, (GLbyte*)surf->pixels);
-	glFlush();
+	//glFlush();
 }
 
 #if 0
