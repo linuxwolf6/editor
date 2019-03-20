@@ -539,6 +539,8 @@ void MapTool::panMotion()
 	Point2i glDims;
 
 	glDims = priv.gl->getDims();
+	if (activeView3DWindow.activeDisplay)
+		glDims.v[0] -= activeView3DWindow.renderSurf->w;
 
 	for (i = 0; i < 2; i++)
 	{
@@ -1250,8 +1252,8 @@ void MapTool::drawTiles()
 		pan = vec_neg(pan);
 
 		glDims = priv.gl->getDims();
-		if (priv.view3D.activeDisplay)
-			glDims.v[0] /= 2;
+		if (activeView3DWindow.activeDisplay)
+			glDims.v[0] -= activeView3DWindow.renderSurf->w;
 
 		p1 = pan;
 		p2 = vec_add(p1, vec_divide(glDims, grid));
@@ -1575,7 +1577,7 @@ void MapTool::drawTiles()
 					grid, true);
 			}
 
-			if (spawn==NULL && priv.view3D.activeDisplay && priv.tilePos.v[0]==x && priv.tilePos.v[1]==y)
+			if (spawn==NULL && activeView3DWindow.activeDisplay && priv.tilePos.v[0]==x && priv.tilePos.v[1]==y)
 			{
 				gl->drawBoxArrow(x * grid + (grid / 2), 
 					y * grid + (grid / 2),
@@ -1732,7 +1734,6 @@ void MapTool::insertActorBlock_AddToEdit(Edit *edit)
 void MapTool::view3D_AddToEdit(Edit *edit)
 {
 	edit->addItem_bool("activeDisplay", &priv.view3D.activeDisplay);
-	edit->addItem_bool("captureInput", &priv.view3D.captureInput);
 	edit->addItem_double("scale", &priv.view3D.scale);
 	edit->addItem_int("dir", &priv.view3D.dir);
 }
@@ -1854,7 +1855,7 @@ MapTool::MapTool(
 	Edit *edit,
 	Font *font,
 	Picker *picker
-	) : screenSurf(0)
+	)
 {
 	lwlib_Zero(priv);
 
@@ -2130,10 +2131,10 @@ void MapTool::updatePfMap()
 
 void MapTool::prepare3DView()
 {
-	if (screenSurf!=NULL)
+	if (activeView3DWindow.renderSurf!=NULL)
 	{
-		SDL_FreeSurface(screenSurf);
-		screenSurf=0;
+		SDL_FreeSurface(activeView3DWindow.renderSurf);
+		activeView3DWindow.renderSurf=0;
 	}
 	if (screenBuffer!=NULL)
 	{
@@ -2141,13 +2142,13 @@ void MapTool::prepare3DView()
 		screenBuffer=0;
 	}
 
-	if ((priv.view3D.scale*(screenWidth/2))>=320 && priv.view3D.scale < 0.9)
-		SetViewSize((int)((screenWidth/2)*priv.view3D.scale), (int)(screenHeight*priv.view3D.scale));
+	if (priv.view3D.scale>0.1 && (int)(priv.view3D.scale*screenWidth)>=320 && priv.view3D.scale < 0.75)
+		SetViewSize((int)(screenWidth*priv.view3D.scale), (int)(screenHeight*priv.view3D.scale));
 	else
 		SetViewSize(screenWidth/2, screenHeight);
 	viewscreenx = viewscreeny = screenofs = 0;
 
-	screenSurf=VL_CreateScreenSurfaceRGBA (viewwidth, viewheight);
+	activeView3DWindow.renderSurf=VL_CreateScreenSurfaceRGBA (viewwidth, viewheight);
 
 	screenBuffer = SDL_CreateRGBSurface(SDL_SWSURFACE, viewwidth,
 		viewheight, 8, 0, 0, 0, 0);
@@ -2200,12 +2201,9 @@ void MapTool::updateFrame()
 			x->processEvents(priv.keys, priv.mouse));
 	}
 
-	if (!priv.view3D.captureInput)
-	{
-		tilePosMotion();
-		panMotion();
-		tileManip();
-	}
+	tilePosMotion();
+	panMotion();
+	tileManip();
 
 	if (priv.commandSet.toggleCeilingMode->pending())
 	{
@@ -2276,7 +2274,7 @@ void MapTool::updateFrame()
 					CURMAPSPOT(1) = (((tile - ICONARROWS) + 1) % 
 						NUMICONARROWS) + ICONARROWS;
 				}
-				else if (priv.view3D.activeDisplay)
+				else if (activeView3DWindow.activeDisplay)
 				{
 					priv.view3D.dir = (priv.view3D.dir+1)%4;
 				}
@@ -2443,17 +2441,18 @@ void MapTool::updateFrame()
 	if (priv.commandSet.toggle3DView->pending())
 	{
 		priv.view3D.activeDisplay=!priv.view3D.activeDisplay;
-		if (priv.view3D.activeDisplay)
-		{
-			//priv.view3D.captureInput=true;
-			prepare3DView();
-		}
-		else
-			priv.view3D.captureInput=false;
 	}
 
 	checkTileReplace();
 	checkInsertActorBlock();
+
+	if (priv.view3D.activeDisplay != activeView3DWindow.activeDisplay ||
+		priv.view3D.scale != activeView3DWindow.scale)
+	{
+		activeView3DWindow.activeDisplay = priv.view3D.activeDisplay;
+		activeView3DWindow.scale = priv.view3D.scale;
+		prepare3DView();
+	}
 }
 
 void MapTool::drawView3D(Gl *gl)
@@ -2472,12 +2471,12 @@ void MapTool::drawView3D(Gl *gl)
 
 	ThreeDRefresh ();
 
-	SDL_BlitSurface(screenBuffer, NULL, screenSurf, NULL);
-	SDL_UpdateRect(screenSurf, 0, 0, 0, 0);
+	SDL_BlitSurface(screenBuffer, NULL, activeView3DWindow.renderSurf, NULL);
+	SDL_UpdateRect(activeView3DWindow.renderSurf, 0, 0, 0, 0);
 
-	glRasterPos2i((screenWidth/2)+(((screenWidth/2)-viewwidth)/2),(screenHeight-viewheight)/2);
+	glRasterPos2i(screenWidth-viewwidth,(screenHeight-viewheight)/2);
 	glPixelZoom(1.0,-1.0);
-	glDrawPixels(screenSurf->w, screenSurf->h, GL_RGBA, GL_UNSIGNED_BYTE, (GLbyte*)screenSurf->pixels);
+	glDrawPixels(activeView3DWindow.renderSurf->w, activeView3DWindow.renderSurf->h, GL_RGBA, GL_UNSIGNED_BYTE, (GLbyte*)activeView3DWindow.renderSurf->pixels);
 }
 
 void MapTool::draw(Gl *gl)
@@ -2502,7 +2501,7 @@ void MapTool::draw(Gl *gl)
 
 	gl->popMatrix();
 
-	if (priv.view3D.activeDisplay)
+	if (activeView3DWindow.activeDisplay)
 		drawView3D(gl);
 
 	drawTileInfo();

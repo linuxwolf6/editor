@@ -3078,7 +3078,6 @@ false                        go
                          [insertActorBlock]
                          [view3D]
 false                        activeDisplay
-false                        captureInput
 0.000000                     scale
 0                            dir
                          [view3D]

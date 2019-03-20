@@ -186,10 +186,21 @@ namespace lwlib
 	typedef struct MapTool_View3D_s
 	{
 		bool activeDisplay;
-		bool captureInput;
 		double scale;
 		int dir;
 	} MapTool_View3D_t;
+
+	class ActiveView3DWindow
+	{
+	public:
+		SDL_Surface *renderSurf;
+		bool activeDisplay;
+		double scale;
+
+		ActiveView3DWindow() : renderSurf(0), activeDisplay(false), scale(0)
+		{
+		}
+	};
 
 	typedef vec_t(MapTool_PfBlock_t) MapTool_PfBlockSeq_t;
 
@@ -236,7 +247,7 @@ namespace lwlib
 		} priv;
 		MapToolDisp disp;
 		std::map<int, bool> pfBlockActorMap;
-		SDL_Surface *screenSurf;
+		ActiveView3DWindow activeView3DWindow;
 
 		void map_UpdateEdit(Edit *edit);
 
