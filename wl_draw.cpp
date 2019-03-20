@@ -1217,8 +1217,8 @@ void DrawScaleds (void)
             else
             {
                 visptr->shapenum += obj->sproffset;    // WSJ: added
-                visptr->shapenum = ED_ReplaceSprite(obj->enemy,
-                    visptr->shapenum);
+                //visptr->shapenum = ED_ReplaceSprite(obj->enemy,
+                //    visptr->shapenum);
             }
 
             if (obj->state->rotate)
