@@ -1268,6 +1268,7 @@ void SpawnActor (int tilex, int tiley, int tile)
     else if (spawn != NULL)
     {
         SpawnNewObj (tilex, tiley, ED_StateForSpawn(ed, *spawn));
+        newobj->dir = (dirtype)(spawn->dir * 2);
     }
 }
 
