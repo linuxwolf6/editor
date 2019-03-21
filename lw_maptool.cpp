@@ -1583,13 +1583,6 @@ void MapTool::drawTiles()
 					y * grid, grid, grid, GAMEPAL_RGBA(LWLIB_MAPTOOL_OTHER,
 					128), BOX_USE_LINES);
 			}
-
-			if (activeView3DWindow.activeDisplay && priv.view3D.captureInput && spotvis[x][y])
-			{
-				priv.gl->drawBox(x * grid, 
-					y * grid, grid, grid, GAMEPAL_RGBA(LWLIB_MAPTOOL_WHITE,
-					128), false);
-			}
 			//int b;
 			//for (b = 0; b < 8; b++)
 			//{
@@ -2186,6 +2179,60 @@ void MapTool::updateView3D()
 	activeView3DWindow.playerFineAngle=player->fineangle;
 }
 
+bool MapTool::view3DHasFocus() const
+{
+	return (activeView3DWindow.activeDisplay && priv.view3D.captureInput);
+}
+
+void MapTool::processCommandEvents()
+{
+	priv.commandSet.yankTile->processEvents(priv.keys, priv.mouse);
+	priv.commandSet.pasteTile->processEvents(priv.keys, priv.mouse);
+	priv.commandSet.zoomIn->processEvents(priv.keys, priv.mouse);
+	priv.commandSet.zoomOut->processEvents(priv.keys, priv.mouse);
+	priv.commandSet.toggleCeilingMode->processEvents(priv.keys, priv.mouse);
+	priv.commandSet.toggleGrid->processEvents(priv.keys, priv.mouse);
+	priv.commandSet.toggle3DView->processEvents(priv.keys, priv.mouse);
+	priv.commandSet.toggle3DViewCaptureInput->processEvents(priv.keys, priv.mouse);
+	if (view3DHasFocus())
+		return;
+
+	priv.commandSet.ambush->processEvents(priv.keys, priv.mouse);
+	priv.commandSet.pushWall->processEvents(priv.keys, priv.mouse);
+	priv.commandSet.saveMaps->processEvents(priv.keys, priv.mouse);
+	priv.commandSet.loadMaps->processEvents(priv.keys, priv.mouse);
+	priv.commandSet.flipXyTileBox->processEvents(priv.keys, priv.mouse);
+	priv.commandSet.picker->processEvents(priv.keys, priv.mouse);
+	priv.commandSet.pfAddBlockActor->processEvents(priv.keys, priv.mouse);
+	priv.commandSet.pfStart->processEvents(priv.keys, priv.mouse);
+	priv.commandSet.pfEnd->processEvents(priv.keys, priv.mouse);
+	priv.commandSet.seekActor1->processEvents(priv.keys, priv.mouse);
+	priv.commandSet.seekActor2->processEvents(priv.keys, priv.mouse);
+	priv.commandSet.seekActor3->processEvents(priv.keys, priv.mouse);
+	priv.commandSet.moveTileLeft->processEvents(priv.keys, priv.mouse);
+	priv.commandSet.moveTileRight->processEvents(priv.keys, priv.mouse);
+	priv.commandSet.moveTileUp->processEvents(priv.keys, priv.mouse);
+	priv.commandSet.moveTileDown->processEvents(priv.keys, priv.mouse);
+	priv.commandSet.moveViewLeft->processEvents(priv.keys, priv.mouse);
+	priv.commandSet.moveViewRight->processEvents(priv.keys, priv.mouse);
+	priv.commandSet.moveViewUp->processEvents(priv.keys, priv.mouse);
+	priv.commandSet.moveViewDown->processEvents(priv.keys, priv.mouse);
+	priv.commandSet.shiftTileLeft->processEvents(priv.keys, priv.mouse);
+	priv.commandSet.shiftTileRight->processEvents(priv.keys, priv.mouse);
+	priv.commandSet.shiftTileUp->processEvents(priv.keys, priv.mouse);
+	priv.commandSet.shiftTileDown->processEvents(priv.keys, priv.mouse);
+	priv.commandSet.setFogColor->processEvents(priv.keys, priv.mouse);
+	priv.commandSet.panView->processEvents(priv.keys, priv.mouse);
+	priv.commandSet.removeTile->processEvents(priv.keys, priv.mouse);
+	priv.commandSet.nextDir->processEvents(priv.keys, priv.mouse);
+	priv.commandSet.nextSkill->processEvents(priv.keys, priv.mouse);
+	priv.commandSet.clearMap->processEvents(priv.keys, priv.mouse);
+	priv.commandSet.cutTile->processEvents(priv.keys, priv.mouse);
+	priv.commandSet.tileBox->processEvents(priv.keys, priv.mouse);
+	priv.commandSet.nextMap->processEvents(priv.keys, priv.mouse);
+	priv.commandSet.prevMap->processEvents(priv.keys, priv.mouse);
+}
+
 void MapTool::updateFrame()
 {
 	int tile;
@@ -2217,12 +2264,10 @@ void MapTool::updateFrame()
 	}
 
 	if (!priv.edit->isActive())
-	{
-		vec_repeat(priv.commandSet.all, CommandPtr_t,
-			x->processEvents(priv.keys, priv.mouse));
-	}
+		processCommandEvents();
 
-	tilePosMotion();
+	if (!view3DHasFocus())
+		tilePosMotion();
 	panMotion();
 	tileManip();
 
@@ -2470,6 +2515,12 @@ void MapTool::updateFrame()
 	checkTileReplace();
 	checkInsertActorBlock();
 
+	if (activeView3DWindow.activeDisplay && priv.view3D.captureInput &&
+		!priv.edit->isActive())
+	{
+		updateView3D();
+	}
+
 	if (priv.view3D.activeDisplay != activeView3DWindow.activeDisplay ||
 		priv.view3D.scale != activeView3DWindow.scale)
 	{
@@ -2493,11 +2544,6 @@ void MapTool::updateFrame()
 		activeView3DWindow.activeDisplay = priv.view3D.activeDisplay;
 		activeView3DWindow.scale = priv.view3D.scale;
 		prepare3DView();
-	}
-
-	if (activeView3DWindow.activeDisplay && priv.view3D.captureInput)
-	{
-		updateView3D();
 	}
 }
 

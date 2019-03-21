@@ -341,6 +341,10 @@ namespace lwlib
 
 		void updateView3D();
 
+		bool view3DHasFocus() const;
+
+		void processCommandEvents();
+
 	public:
 		MapTool(
 			Gl *gl,

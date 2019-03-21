@@ -3055,7 +3055,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [toggle3DView]
                              [toggle3DViewCaptureInput]
-"shift-3"                        key
+"ctrl-3"                         key
 false                            go
 1                                event 1:Pressed
 false                            mouseEnabled

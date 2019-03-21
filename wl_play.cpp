@@ -416,7 +416,7 @@ void PollControls (void)
 //
     PollKeyboardMove ();
 
-    if (mouseenabled && IN_IsInputGrabbed())
+    //if (mouseenabled && IN_IsInputGrabbed())
         PollMouseMove ();
 
     if (joystickenabled)
