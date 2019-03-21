@@ -2503,6 +2503,9 @@ void MapTool::drawView3D(Gl *gl)
 		player->angle += ANGLES;
 	player->fineangle = player->angle * FINEANGLES / ANGLES;
 
+	// show hands in capture input mode
+	invisiblemode=(priv.view3D.captureInput?0:1);
+
 	ThreeDRefresh ();
 
 	SDL_BlitSurface(screenBuffer, NULL, activeView3DWindow.renderSurf, NULL);
