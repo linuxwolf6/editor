@@ -129,6 +129,7 @@ namespace lwlib
 		Command *pfEnd;
 		Command *pfAddBlockActor;
 		Command *toggle3DView;
+		Command *toggle3DViewCaptureInput;
 		CommandPtrVec_t all;
 	} MapTool_CommandSet_t;
 

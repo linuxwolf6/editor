@@ -1583,6 +1583,13 @@ void MapTool::drawTiles()
 					y * grid, grid, grid, GAMEPAL_RGBA(LWLIB_MAPTOOL_OTHER,
 					128), BOX_USE_LINES);
 			}
+
+			if (activeView3DWindow.activeDisplay && priv.view3D.captureInput && spotvis[x][y])
+			{
+				priv.gl->drawBox(x * grid, 
+					y * grid, grid, grid, GAMEPAL_RGBA(LWLIB_MAPTOOL_WHITE,
+					128), false);
+			}
 			//int b;
 			//for (b = 0; b < 8; b++)
 			//{
@@ -1699,6 +1706,8 @@ void MapTool::commandSet_AddToEdit(Edit *edit)
 		priv.commandSet.pfAddBlockActor->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "toggle3DView",
 		priv.commandSet.toggle3DView->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "toggle3DViewCaptureInput",
+		priv.commandSet.toggle3DViewCaptureInput->addToEdit(edit));
 }
 
 void MapTool::tileReplace_AddToEdit(Edit *edit)
@@ -1983,6 +1992,9 @@ MapTool::MapTool(
 	priv.commandSet.toggle3DView = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.toggle3DView);
+	priv.commandSet.toggle3DViewCaptureInput = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.toggle3DViewCaptureInput);
 }
 
 MapTool::~MapTool()
@@ -2446,6 +2458,13 @@ void MapTool::updateFrame()
 	if (priv.commandSet.toggle3DView->pending())
 	{
 		priv.view3D.activeDisplay=!priv.view3D.activeDisplay;
+		priv.view3D.captureInput=false;
+	}
+
+	if (priv.commandSet.toggle3DViewCaptureInput->pending())
+	{
+		priv.view3D.activeDisplay=!priv.view3D.activeDisplay;
+		priv.view3D.captureInput=(priv.view3D.activeDisplay?true:false);
 	}
 
 	checkTileReplace();
