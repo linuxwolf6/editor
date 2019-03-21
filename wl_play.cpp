@@ -284,8 +284,8 @@ void PollMouseMove (void)
 #else
     SDL_GetMouseState(&mousexmove, &mouseymove);
 #endif
-    if(IN_IsInputGrabbed())
-        IN_CenterMouse();
+    //if(IN_IsInputGrabbed())
+    //    IN_CenterMouse();
 
     mousexmove -= screenWidth / 2;
     mouseymove -= screenHeight / 2;
@@ -348,7 +348,7 @@ void PollControls (void)
     int max, min, i;
     byte buttonbits;
 
-    IN_ProcessEvents();
+    //IN_ProcessEvents();
 
 //
 // get timing info for last frame

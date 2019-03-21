@@ -912,6 +912,9 @@ static void ED_SendKeyEvents(ED_t ed)
 			}
 			break;
 		}
+
+		// for 3d view
+		IN_ProcessEvent (&event);
 	}
 
 	lwlib_Keys_ProcessEvent(priv->keys, SDLK_UNKNOWN, false);
