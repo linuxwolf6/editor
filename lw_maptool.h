@@ -338,6 +338,8 @@ namespace lwlib
 
 		void drawView3D(Gl *gl);
 
+		void updateView3D();
+
 	public:
 		MapTool(
 			Gl *gl,

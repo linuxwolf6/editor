@@ -1389,6 +1389,7 @@ void    Player_UpdateInfection (void);
 void    VictoryTile (void);
 
 void    DiedReset (void);
+void    ControlMovement (objtype *ob);
 
 /*
 =============================================================================

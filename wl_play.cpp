@@ -41,7 +41,7 @@ int objlistend = 0;
 
 objtype *newobj, *obj, *player, *lastobj, *objfreelist, *killerobj;
 
-boolean noclip, ammocheat;
+boolean noclip=true, ammocheat=false;
 #ifdef GODMODE_DEFAULTON
 int godmode = 1;
 #else

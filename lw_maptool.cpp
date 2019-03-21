@@ -2157,6 +2157,22 @@ void MapTool::prepare3DView()
 	curPitch = bufferPitch;
 }
 
+void MapTool::updateView3D()
+{
+	anglefrac = 0;
+	memset (buttonstate, 0, sizeof (buttonstate));
+
+	IN_CenterMouse();
+
+	PollControls ();
+	ControlMovement (player);
+
+	player->tilex = (short)(OB_GetX(player) >> TILESHIFT);
+	player->tiley = (short)(OB_GetY(player) >> TILESHIFT);
+
+	// TODO: copy position to tile view
+}
+
 void MapTool::updateFrame()
 {
 	int tile;
@@ -2454,6 +2470,11 @@ void MapTool::updateFrame()
 		activeView3DWindow.activeDisplay = priv.view3D.activeDisplay;
 		activeView3DWindow.scale = priv.view3D.scale;
 		prepare3DView();
+	}
+
+	if (activeView3DWindow.activeDisplay && priv.view3D.captureInput)
+	{
+		updateView3D();
 	}
 }
 
