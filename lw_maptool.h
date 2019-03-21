@@ -186,8 +186,8 @@ namespace lwlib
 	typedef struct MapTool_View3D_s
 	{
 		bool activeDisplay;
+		bool captureInput;
 		double scale;
-		int dir;
 	} MapTool_View3D_t;
 
 	class ActiveView3DWindow
@@ -196,8 +196,10 @@ namespace lwlib
 		SDL_Surface *renderSurf;
 		bool activeDisplay;
 		double scale;
+		Point2f playerPos;
+		double playerAngle;
 
-		ActiveView3DWindow() : renderSurf(0), activeDisplay(false), scale(0)
+		ActiveView3DWindow() : renderSurf(0), activeDisplay(false), scale(0), playerAngle(0.0)
 		{
 		}
 	};

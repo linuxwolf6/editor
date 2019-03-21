@@ -1577,14 +1577,6 @@ void MapTool::drawTiles()
 					grid, true);
 			}
 
-			if (spawn==NULL && activeView3DWindow.activeDisplay && priv.tilePos.v[0]==x && priv.tilePos.v[1]==y)
-			{
-				gl->drawBoxArrow(x * grid + (grid / 2), 
-					y * grid + (grid / 2),
-					grid / 4, grid / 8, grid / 4, 
-					vec4b(0, 0xff, 0, 0xc0), priv.view3D.dir);
-			}
-
 			if (PathFinder::travat [x][y])
 			{
 				priv.gl->drawBox(x * grid, 
@@ -1734,8 +1726,8 @@ void MapTool::insertActorBlock_AddToEdit(Edit *edit)
 void MapTool::view3D_AddToEdit(Edit *edit)
 {
 	edit->addItem_bool("activeDisplay", &priv.view3D.activeDisplay);
+	edit->addItem_bool("captureInput", &priv.view3D.captureInput);
 	edit->addItem_double("scale", &priv.view3D.scale);
-	edit->addItem_int("dir", &priv.view3D.dir);
 }
 
 void MapTool::shiftTile(int x, int y)
@@ -2274,10 +2266,6 @@ void MapTool::updateFrame()
 					CURMAPSPOT(1) = (((tile - ICONARROWS) + 1) % 
 						NUMICONARROWS) + ICONARROWS;
 				}
-				else if (activeView3DWindow.activeDisplay)
-				{
-					priv.view3D.dir = (priv.view3D.dir+1)%4;
-				}
 			}
 		}
 	}
@@ -2449,6 +2437,20 @@ void MapTool::updateFrame()
 	if (priv.view3D.activeDisplay != activeView3DWindow.activeDisplay ||
 		priv.view3D.scale != activeView3DWindow.scale)
 	{
+		// update player position only when activating 3d view
+		if (priv.view3D.activeDisplay != activeView3DWindow.activeDisplay &&
+			priv.view3D.activeDisplay)
+		{
+			int i;
+			Point2f pos;
+			for (i = 0; i < 2; i++)
+			{
+				lwlib_C(pos, i) = (lwlib_C(priv.tilePos, i) +
+					lwlib_C(priv.tileMove, i));
+			}
+			activeView3DWindow.playerPos = pos;
+		}
+
 		activeView3DWindow.activeDisplay = priv.view3D.activeDisplay;
 		activeView3DWindow.scale = priv.view3D.scale;
 		prepare3DView();
@@ -2470,18 +2472,11 @@ void MapTool::drawView3D(Gl *gl)
 	}
 	SetupGameLevel ();
 
-	Point2f pos;
-	for (i = 0; i < 2; i++)
-	{
-		lwlib_C(pos, i) = (lwlib_C(priv.tilePos, i) +
-			lwlib_C(priv.tileMove, i));
-	}
-
-	player->x=fixedpt_rconst(pos.v[0]);
-	player->y=fixedpt_rconst(pos.v[1]);
+	player->x=fixedpt_rconst(activeView3DWindow.playerPos.v[0]);
+	player->y=fixedpt_rconst(activeView3DWindow.playerPos.v[1]);
 	player->tilex=(player->x>>TILESHIFT);
 	player->tiley=(player->y>>TILESHIFT);
-	player->angle = priv.view3D.dir*90;
+	player->angle = (int)activeView3DWindow.playerAngle;
 	if (player->angle<0)
 		player->angle += ANGLES;
 	player->fineangle = player->angle * FINEANGLES / ANGLES;
