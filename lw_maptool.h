@@ -198,9 +198,9 @@ namespace lwlib
 		bool activeDisplay;
 		double scale;
 		Point2f playerPos;
-		double playerAngle;
+		int32_t playerFineAngle;
 
-		ActiveView3DWindow() : renderSurf(0), activeDisplay(false), scale(0), playerAngle(0.0)
+		ActiveView3DWindow() : renderSurf(0), activeDisplay(false), scale(0), playerFineAngle(0)
 		{
 		}
 	};

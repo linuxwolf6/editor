@@ -2171,9 +2171,6 @@ void MapTool::prepare3DView()
 
 void MapTool::updateView3D()
 {
-	anglefrac = 0;
-	memset (buttonstate, 0, sizeof (buttonstate));
-
 	PollControls ();
 	ControlMovement (player);
 
@@ -2184,6 +2181,9 @@ void MapTool::updateView3D()
 	priv.tilePos.v[1]=player->tiley;
 	priv.tileMove.v[0]=fixedpt_toconst(player->x&(TILEGLOBAL-1));
 	priv.tileMove.v[1]=fixedpt_toconst(player->y&(TILEGLOBAL-1));
+
+	activeView3DWindow.playerPos=vec2f(fixedpt_toconst(player->x), fixedpt_toconst(player->y));
+	activeView3DWindow.playerFineAngle=player->fineangle;
 }
 
 void MapTool::updateFrame()
@@ -2485,6 +2485,9 @@ void MapTool::updateFrame()
 					lwlib_C(priv.tileMove, i));
 			}
 			activeView3DWindow.playerPos = pos;
+
+			anglefrac = 0;
+			memset (buttonstate, 0, sizeof (buttonstate));
 		}
 
 		activeView3DWindow.activeDisplay = priv.view3D.activeDisplay;
@@ -2517,10 +2520,8 @@ void MapTool::drawView3D(Gl *gl)
 	player->y=fixedpt_rconst(activeView3DWindow.playerPos.v[1]);
 	player->tilex=(player->x>>TILESHIFT);
 	player->tiley=(player->y>>TILESHIFT);
-	player->angle = (int)activeView3DWindow.playerAngle;
-	if (player->angle<0)
-		player->angle += ANGLES;
-	player->fineangle = player->angle * FINEANGLES / ANGLES;
+	player->fineangle = (int)activeView3DWindow.playerFineAngle;
+	player->angle = player->fineangle * ANGLES / FINEANGLES;
 
 	// show hands in capture input mode
 	invisiblemode=(priv.view3D.captureInput?0:1);
