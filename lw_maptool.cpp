@@ -2162,15 +2162,16 @@ void MapTool::updateView3D()
 	anglefrac = 0;
 	memset (buttonstate, 0, sizeof (buttonstate));
 
-	IN_CenterMouse();
-
 	PollControls ();
 	ControlMovement (player);
 
 	player->tilex = (short)(OB_GetX(player) >> TILESHIFT);
 	player->tiley = (short)(OB_GetY(player) >> TILESHIFT);
 
-	// TODO: copy position to tile view
+	priv.tilePos.v[0]=player->tilex;
+	priv.tilePos.v[1]=player->tiley;
+	priv.tileMove.v[0]=fixedpt_toconst(player->x&(TILEGLOBAL-1));
+	priv.tileMove.v[1]=fixedpt_toconst(player->y&(TILEGLOBAL-1));
 }
 
 void MapTool::updateFrame()
