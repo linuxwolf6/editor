@@ -77,12 +77,6 @@ int buttonscan[NUMBUTTONS][2] =
 	{ sc_X, sc_None }, // bt_altattack
 	{ sc_Alt, sc_None }, // bt_strafe
 	{ sc_LShift, sc_None }, // bt_run
-	{ sc_Comma, sc_A }, // bt_strafeleft
-	{ sc_Period, sc_D }, // bt_straferight
-	{ sc_UpArrow, sc_W }, // bt_moveforward
-	{ sc_DownArrow, sc_S }, // bt_movebackward
-	{ sc_LeftArrow, sc_None }, // bt_turnleft
-	{ sc_RightArrow, sc_None }, // bt_turnright
 	{ sc_None, sc_None }, // bt_use
 	{ sc_None, sc_None }, // bt_reload
 	{ sc_None, sc_None }, // bt_usemedkit
@@ -98,11 +92,17 @@ int buttonscan[NUMBUTTONS][2] =
 	{ sc_None, sc_None }, // bt_prevweapon
 	{ sc_None, sc_None }, // bt_esc
 	{ sc_None, sc_None }, // bt_pause
+	{ sc_Comma, sc_A }, // bt_strafeleft
+	{ sc_Period, sc_D }, // bt_straferight
+	{ sc_UpArrow, sc_W }, // bt_moveforward
+	{ sc_DownArrow, sc_S }, // bt_movebackward
+	{ sc_LeftArrow, sc_None }, // bt_turnleft
+	{ sc_RightArrow, sc_None }, // bt_turnright
 };
 int buttonmouse[5] =
 { 
-    bt_attack, bt_strafe, bt_use, bt_nextweapon, 
-    bt_prevweapon
+    bt_nobutton, bt_strafe, bt_nobutton, bt_nobutton, 
+    bt_nobutton
 };
 int buttonjoy[32] = {
 #ifdef _arch_dreamcast
@@ -405,7 +405,7 @@ void PollControls (void)
 //
     PollKeyboardButtons ();
 
-    if (mouseenabled && IN_IsInputGrabbed())
+    //if (mouseenabled && IN_IsInputGrabbed())
         PollMouseButtons ();
 
     if (joystickenabled)

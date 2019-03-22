@@ -910,7 +910,7 @@ bool lwlib_Keys_CheckEvent(lwlib_Keys_t keys, const char *btnStr, lwlib_Keys_Eve
 
 	if (priv->ignoreScans)
 	{
-		std::vector<SDLKey> &v = *(priv->ignoreScans);
+		const std::vector<SDLKey> &v = *(priv->ignoreScans);
 		if (std::find(v.begin(), v.end(), button->sdlKeySym) != v.end())
 			return false;
 	}

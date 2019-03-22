@@ -2196,6 +2196,16 @@ void MapTool::ignoreScansView3D(std::vector<SDLKey> &v) const
 	}
 }
 
+void MapTool::ignoreMButtonsView3D(std::vector<Mouse_Button::e> &v) const
+{
+	if (buttonmouse[0] != bt_nobutton)
+		v.push_back(Mouse_Button::Left);
+	if (buttonmouse[1] != bt_nobutton)
+		v.push_back(Mouse_Button::Right);
+	if (buttonmouse[2] != bt_nobutton)
+		v.push_back(Mouse_Button::Middle);
+}
+
 void MapTool::updateFrame()
 {
 	int tile;
@@ -2228,17 +2238,22 @@ void MapTool::updateFrame()
 
 	if (!priv.edit->isActive())
 	{
+		std::vector<SDLKey> ignoreScans;
+		std::vector<Mouse_Button::e> ignoreMButtons;
 		if (view3DHasFocus())
 		{
-			std::vector<SDLKey> ignoreScans;
 			ignoreScansView3D(ignoreScans);
 			lwlib_Keys_SetIgnoreScans(priv.keys, &ignoreScans);
+
+			ignoreMButtonsView3D(ignoreMButtons);
+			priv.mouse->setIgnoreMButtons(&ignoreMButtons);
 		}
 
 		vec_repeat(priv.commandSet.all, CommandPtr_t,
 			x->processEvents(priv.keys, priv.mouse));
 
 		lwlib_Keys_SetIgnoreScans(priv.keys, NULL);
+		priv.mouse->setIgnoreMButtons(NULL);
 	}
 
 	if (!view3DHasFocus())
@@ -2490,11 +2505,8 @@ void MapTool::updateFrame()
 	checkTileReplace();
 	checkInsertActorBlock();
 
-	if (activeView3DWindow.activeDisplay && priv.view3D.captureInput &&
-		!priv.edit->isActive())
-	{
+	if (view3DHasFocus() && !priv.edit->isActive())
 		updateView3D();
-	}
 
 	if (priv.view3D.activeDisplay != activeView3DWindow.activeDisplay ||
 		priv.view3D.scale != activeView3DWindow.scale)

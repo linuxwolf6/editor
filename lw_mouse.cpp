@@ -98,11 +98,13 @@ void Mouse::pollState()
 	if (!priv.stuck)
 	{
 #ifdef USE_GLFW
-		lwlib::Glfw::setCursorPos(centerPos.v[0], centerPos.v[1]);
+		if (!priv.ignore)
+			lwlib::Glfw::setCursorPos(centerPos.v[0], centerPos.v[1]);
 		lwlib::Glfw::getCursorPos(pos.v[0], pos.v[1]);
 		sdlButtons = 0;
 #else
-		SDL_WarpMouse(lwlib_ExpandVector2(centerPos));
+		if (!priv.ignore)
+			SDL_WarpMouse(lwlib_ExpandVector2(centerPos));
 		sdlButtons = SDL_GetMouseState(&lwlib_X(pos), &lwlib_Y(pos));
 		SDL_GetRelativeMouseState(&lwlib_X(pos), &lwlib_Y(pos));
 #endif
@@ -114,13 +116,15 @@ void Mouse::pollState()
 #ifdef USE_GLFW
 		lwlib::Glfw::getCursorPos(pos.v[0], pos.v[1]);
 		mPos = vec_sub(pos, centerPos);
-		lwlib::Glfw::setCursorPos(centerPos.v[0], centerPos.v[1]);
+		if (!priv.ignore)
+			lwlib::Glfw::setCursorPos(centerPos.v[0], centerPos.v[1]);
 		sdlButtons = 0;
 #else
 		SDL_GetRelativeMouseState(&lwlib_X(pos), &lwlib_Y(pos));
 		sdlButtons = SDL_GetMouseState(&lwlib_X(pos), &lwlib_Y(pos));
 		mPos = vec_sub(pos, centerPos);
-		SDL_WarpMouse(lwlib_ExpandVector2(centerPos));
+		if (!priv.ignore)
+			SDL_WarpMouse(lwlib_ExpandVector2(centerPos));
 #endif
 	}
 
@@ -157,19 +161,22 @@ void Mouse::pollState()
 
 
 	buttonState = 0;
-	if (sdlButtons & SDL_BUTTON(SDL_BUTTON_LEFT))
+	if (!priv.ignore)
 	{
-		buttonState |= 0x01;
-	}
+		if (sdlButtons & SDL_BUTTON(SDL_BUTTON_LEFT))
+		{
+			buttonState |= 0x01;
+		}
 
-	if (sdlButtons & SDL_BUTTON(SDL_BUTTON_MIDDLE))
-	{
-		buttonState |= 0x02;
-	}
+		if (sdlButtons & SDL_BUTTON(SDL_BUTTON_MIDDLE))
+		{
+			buttonState |= 0x02;
+		}
 
-	if (sdlButtons & SDL_BUTTON(SDL_BUTTON_RIGHT))
-	{
-		buttonState |= 0x04;
+		if (sdlButtons & SDL_BUTTON(SDL_BUTTON_RIGHT))
+		{
+			buttonState |= 0x04;
+		}
 	}
 
 	priv.newButtons = buttonState ^ priv.buttonState;
@@ -210,6 +217,13 @@ bool Mouse::checkButtonStatus(Mouse_Button::e button,
 {
 	bool status;
 	int btnMask;
+
+	if (priv.ignoreMButtons)
+	{
+		const std::vector<Mouse_Button::e> &v = *(priv.ignoreMButtons);
+		if (std::find(v.begin(), v.end(), button) != v.end())
+			return false;
+	}
 
 	btnMask = (1 << (int)button);
 	status = false;
@@ -254,4 +268,9 @@ void Mouse::setActiveFlagState(Mouse_ActiveFlag::e activeFlag, bool state)
 	{
 		deactivate();
 	}
+}
+
+void Mouse::setIgnoreMButtons(std::vector<Mouse_Button::e> *ignoreMButtons)
+{
+	priv.ignoreMButtons = ignoreMButtons;
 }
