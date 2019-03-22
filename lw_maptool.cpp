@@ -542,6 +542,12 @@ void MapTool::panMotion()
 	if (activeView3DWindow.activeDisplay)
 		glDims.v[0] -= activeView3DWindow.renderSurf->w;
 
+	if (view3DHasFocus())
+	{
+		priv.pan.v[0] = -priv.tilePos.v[0] * priv.grid + (glDims.v[0]/2);
+		priv.pan.v[1] = -priv.tilePos.v[1] * priv.grid + (glDims.v[1]/2);
+	}
+
 	for (i = 0; i < 2; i++)
 	{
 		if (lwlib_C(priv.tilePos, i) * priv.grid < 
