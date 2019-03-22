@@ -2184,53 +2184,16 @@ bool MapTool::view3DHasFocus() const
 	return (activeView3DWindow.activeDisplay && priv.view3D.captureInput);
 }
 
-void MapTool::processCommandEvents()
+void MapTool::ignoreScansView3D(std::vector<SDLKey> &v) const
 {
-	priv.commandSet.yankTile->processEvents(priv.keys, priv.mouse);
-	priv.commandSet.pasteTile->processEvents(priv.keys, priv.mouse);
-	priv.commandSet.zoomIn->processEvents(priv.keys, priv.mouse);
-	priv.commandSet.zoomOut->processEvents(priv.keys, priv.mouse);
-	priv.commandSet.toggleCeilingMode->processEvents(priv.keys, priv.mouse);
-	priv.commandSet.toggleGrid->processEvents(priv.keys, priv.mouse);
-	priv.commandSet.toggle3DView->processEvents(priv.keys, priv.mouse);
-	priv.commandSet.toggle3DViewCaptureInput->processEvents(priv.keys, priv.mouse);
-	if (view3DHasFocus())
-		return;
-
-	priv.commandSet.ambush->processEvents(priv.keys, priv.mouse);
-	priv.commandSet.pushWall->processEvents(priv.keys, priv.mouse);
-	priv.commandSet.saveMaps->processEvents(priv.keys, priv.mouse);
-	priv.commandSet.loadMaps->processEvents(priv.keys, priv.mouse);
-	priv.commandSet.flipXyTileBox->processEvents(priv.keys, priv.mouse);
-	priv.commandSet.picker->processEvents(priv.keys, priv.mouse);
-	priv.commandSet.pfAddBlockActor->processEvents(priv.keys, priv.mouse);
-	priv.commandSet.pfStart->processEvents(priv.keys, priv.mouse);
-	priv.commandSet.pfEnd->processEvents(priv.keys, priv.mouse);
-	priv.commandSet.seekActor1->processEvents(priv.keys, priv.mouse);
-	priv.commandSet.seekActor2->processEvents(priv.keys, priv.mouse);
-	priv.commandSet.seekActor3->processEvents(priv.keys, priv.mouse);
-	priv.commandSet.moveTileLeft->processEvents(priv.keys, priv.mouse);
-	priv.commandSet.moveTileRight->processEvents(priv.keys, priv.mouse);
-	priv.commandSet.moveTileUp->processEvents(priv.keys, priv.mouse);
-	priv.commandSet.moveTileDown->processEvents(priv.keys, priv.mouse);
-	priv.commandSet.moveViewLeft->processEvents(priv.keys, priv.mouse);
-	priv.commandSet.moveViewRight->processEvents(priv.keys, priv.mouse);
-	priv.commandSet.moveViewUp->processEvents(priv.keys, priv.mouse);
-	priv.commandSet.moveViewDown->processEvents(priv.keys, priv.mouse);
-	priv.commandSet.shiftTileLeft->processEvents(priv.keys, priv.mouse);
-	priv.commandSet.shiftTileRight->processEvents(priv.keys, priv.mouse);
-	priv.commandSet.shiftTileUp->processEvents(priv.keys, priv.mouse);
-	priv.commandSet.shiftTileDown->processEvents(priv.keys, priv.mouse);
-	priv.commandSet.setFogColor->processEvents(priv.keys, priv.mouse);
-	priv.commandSet.panView->processEvents(priv.keys, priv.mouse);
-	priv.commandSet.removeTile->processEvents(priv.keys, priv.mouse);
-	priv.commandSet.nextDir->processEvents(priv.keys, priv.mouse);
-	priv.commandSet.nextSkill->processEvents(priv.keys, priv.mouse);
-	priv.commandSet.clearMap->processEvents(priv.keys, priv.mouse);
-	priv.commandSet.cutTile->processEvents(priv.keys, priv.mouse);
-	priv.commandSet.tileBox->processEvents(priv.keys, priv.mouse);
-	priv.commandSet.nextMap->processEvents(priv.keys, priv.mouse);
-	priv.commandSet.prevMap->processEvents(priv.keys, priv.mouse);
+	int i;
+	for (i=0; i < NUMBUTTONS; i++)
+	{
+		if (buttonscan[i][0] != sc_None)
+			v.push_back((SDLKey)buttonscan[i][0]);
+		if (buttonscan[i][1] != sc_None)
+			v.push_back((SDLKey)buttonscan[i][1]);
+	}
 }
 
 void MapTool::updateFrame()
@@ -2264,7 +2227,19 @@ void MapTool::updateFrame()
 	}
 
 	if (!priv.edit->isActive())
-		processCommandEvents();
+	{
+		if (view3DHasFocus())
+		{
+			std::vector<SDLKey> ignoreScans;
+			ignoreScansView3D(ignoreScans);
+			lwlib_Keys_SetIgnoreScans(priv.keys, &ignoreScans);
+		}
+
+		vec_repeat(priv.commandSet.all, CommandPtr_t,
+			x->processEvents(priv.keys, priv.mouse));
+
+		lwlib_Keys_SetIgnoreScans(priv.keys, NULL);
+	}
 
 	if (!view3DHasFocus())
 		tilePosMotion();

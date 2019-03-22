@@ -913,7 +913,6 @@ static void ED_SendKeyEvents(ED_t ed)
 			break;
 		}
 
-		// for 3d view
 		IN_ProcessEvent (&event);
 	}
 

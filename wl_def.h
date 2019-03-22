@@ -606,6 +606,12 @@ enum
     bt_altattack,
     bt_strafe,
     bt_run,
+    bt_strafeleft,
+    bt_straferight,
+    bt_moveforward,
+    bt_movebackward,
+    bt_turnleft,
+    bt_turnright,
     bt_use,
     bt_reload,
     bt_usemedkit,
@@ -623,12 +629,6 @@ enum
     bt_prevweapon,
     bt_esc,
     bt_pause,
-    bt_strafeleft,
-    bt_straferight,
-    bt_moveforward,
-    bt_movebackward,
-    bt_turnleft,
-    bt_turnright,
     NUMBUTTONS
 };
 

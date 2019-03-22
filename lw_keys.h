@@ -18,6 +18,7 @@
 #ifndef LWLIB_KEYS_H
 #define LWLIB_KEYS_H
 
+#include <vector>
 #include <SDL/SDL_keysym.h>
 #include <SDL/SDL_events.h>
 #include "lw_misc.h"
@@ -101,5 +102,7 @@ lwlib_StrSeq_t lwlib_Keys_AsciiBtnStrs(lwlib_Keys_t keys);
 int lwlib_Keys_FirstNumericEvent(lwlib_Keys_t keys, lwlib_Keys_Event_t event);
 
 void lwlib_Keys_KeyboardFocusReturned(lwlib_Keys_t keys);
+
+void lwlib_Keys_SetIgnoreScans(lwlib_Keys_t keys, std::vector<SDLKey> *ignoreScans);
 
 #endif

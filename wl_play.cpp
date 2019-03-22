@@ -77,27 +77,27 @@ int buttonscan[NUMBUTTONS][2] =
 	{ sc_X, sc_None }, // bt_altattack
 	{ sc_Alt, sc_None }, // bt_strafe
 	{ sc_LShift, sc_None }, // bt_run
-	{ sc_Space, sc_Enter }, // bt_use
-	{ sc_R, sc_None }, // bt_reload
-	{ sc_BackSpace, sc_M }, // bt_usemedkit
-	{ sc_1, sc_None }, // bt_readyknife
-	{ sc_2, sc_None }, // bt_readypistol
-	{ sc_3, sc_None }, // bt_readyrifle
-	{ sc_4, sc_None }, // bt_readymachinegun
-	{ sc_5, sc_None }, // bt_readyshotgun
-	{ sc_6, sc_None }, // bt_readyflamethrower
-	{ sc_7, sc_None }, // bt_readychaingun
-	{ sc_8, sc_None }, // bt_readylauncher
-	{ sc_N, sc_None }, // bt_nextweapon
-	{ sc_P, sc_None }, // bt_prevweapon
-	{ sc_Escape, sc_None }, // bt_esc
-	{ sc_Pause, sc_None }, // bt_pause
 	{ sc_Comma, sc_A }, // bt_strafeleft
 	{ sc_Period, sc_D }, // bt_straferight
 	{ sc_UpArrow, sc_W }, // bt_moveforward
 	{ sc_DownArrow, sc_S }, // bt_movebackward
 	{ sc_LeftArrow, sc_None }, // bt_turnleft
 	{ sc_RightArrow, sc_None }, // bt_turnright
+	{ sc_None, sc_None }, // bt_use
+	{ sc_None, sc_None }, // bt_reload
+	{ sc_None, sc_None }, // bt_usemedkit
+	{ sc_None, sc_None }, // bt_readyknife
+	{ sc_None, sc_None }, // bt_readypistol
+	{ sc_None, sc_None }, // bt_readyrifle
+	{ sc_None, sc_None }, // bt_readymachinegun
+	{ sc_None, sc_None }, // bt_readyshotgun
+	{ sc_None, sc_None }, // bt_readyflamethrower
+	{ sc_None, sc_None }, // bt_readychaingun
+	{ sc_None, sc_None }, // bt_readylauncher
+	{ sc_None, sc_None }, // bt_nextweapon
+	{ sc_None, sc_None }, // bt_prevweapon
+	{ sc_None, sc_None }, // bt_esc
+	{ sc_None, sc_None }, // bt_pause
 };
 int buttonmouse[5] =
 { 

@@ -343,7 +343,7 @@ namespace lwlib
 
 		bool view3DHasFocus() const;
 
-		void processCommandEvents();
+		void ignoreScansView3D(std::vector<SDLKey> &v) const;
 
 	public:
 		MapTool(

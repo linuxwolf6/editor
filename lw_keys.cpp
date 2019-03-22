@@ -15,6 +15,7 @@
 ** LinuxWolf Library for Wolf3D Legacy
 *************************************************************************/
 
+#include <algorithm>
 #include <stdio.h>
 #include <stdarg.h>
 #include "lw_keys.h"
@@ -94,6 +95,7 @@ typedef struct lwlib_Keys_Priv_s
 	lwlib_StrSeq_t numericBtnStrs;
 	lwlib_StrSeq_t asciiBtnStrs;
 	lwlib_StrMap_t btnStrToAsciiMap;
+	std::vector<SDLKey> *ignoreScans;
 } lwlib_Keys_Priv_t;
 
 lwlib_EnumStr
@@ -906,6 +908,13 @@ bool lwlib_Keys_CheckEvent(lwlib_Keys_t keys, const char *btnStr, lwlib_Keys_Eve
 		return false;
 	}
 
+	if (priv->ignoreScans)
+	{
+		std::vector<SDLKey> &v = *(priv->ignoreScans);
+		if (std::find(v.begin(), v.end(), button->sdlKeySym) != v.end())
+			return false;
+	}
+
 	return priv->ignore ? false : lwlib_BitOn(button->eventMask, event);
 }
 
@@ -1031,4 +1040,10 @@ void lwlib_Keys_KeyboardFocusReturned(lwlib_Keys_t keys)
 		fdk->leftDualKeyDown = false;
 		fdk->rightDualKeyDown = false;
 	}
+}
+
+void lwlib_Keys_SetIgnoreScans(lwlib_Keys_t keys, std::vector<SDLKey> *ignoreScans)
+{
+	lwlib_GetPrivAssert(lwlib_Keys_Priv_t, keys);
+	priv->ignoreScans = ignoreScans;
 }
