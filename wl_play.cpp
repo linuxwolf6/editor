@@ -197,15 +197,15 @@ void PollMouseButtons (void)
 {
     int buttons = IN_MouseButtons ();
 
-    if (buttons & 1)
+    if (buttonmouse[0]!=bt_nobutton && (buttons & 1))
         buttonstate[buttonmouse[0]] = true;
-    if (buttons & 2)
+    if (buttonmouse[1]!=bt_nobutton && (buttons & 2))
         buttonstate[buttonmouse[1]] = true;
-    if (buttons & 4)
+    if (buttonmouse[2]!=bt_nobutton && (buttons & 4))
         buttonstate[buttonmouse[2]] = true;
-    if (buttons & 8)
+    if (buttonmouse[3]!=bt_nobutton && (buttons & 8))
         buttonstate[buttonmouse[3]] = true;
-    if (buttons & 16)
+    if (buttonmouse[4]!=bt_nobutton && (buttons & 16))
         buttonstate[buttonmouse[4]] = true;
 }
 
@@ -285,7 +285,7 @@ void PollMouseMove (void)
     SDL_GetMouseState(&mousexmove, &mouseymove);
 #endif
     //if(IN_IsInputGrabbed())
-    //    IN_CenterMouse();
+        IN_CenterMouse();
 
     mousexmove -= screenWidth / 2;
     mouseymove -= screenHeight / 2;
@@ -398,7 +398,6 @@ void PollControls (void)
 
         return;
     }
-
 
 //
 // get button states

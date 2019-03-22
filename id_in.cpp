@@ -128,7 +128,11 @@ static	Direction	DirTable[] =		// Quick lookup for total direction
 static int
 INL_GetMouseButtons(void)
 {
+#ifdef USE_GLFW
+    int buttons = lwlib::Glfw::getMouseButtons();
+#else
     int buttons = SDL_GetMouseState(NULL, NULL);
+#endif
     int middlePressed = buttons & SDL_BUTTON(SDL_BUTTON_MIDDLE);
     int rightPressed = buttons & SDL_BUTTON(SDL_BUTTON_RIGHT);
     buttons &= ~(SDL_BUTTON(SDL_BUTTON_MIDDLE) | SDL_BUTTON(SDL_BUTTON_RIGHT));

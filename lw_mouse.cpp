@@ -101,7 +101,7 @@ void Mouse::pollState()
 		if (!priv.ignore)
 			lwlib::Glfw::setCursorPos(centerPos.v[0], centerPos.v[1]);
 		lwlib::Glfw::getCursorPos(pos.v[0], pos.v[1]);
-		sdlButtons = 0;
+		sdlButtons = lwlib::Glfw::getMouseButtons();
 #else
 		if (!priv.ignore)
 			SDL_WarpMouse(lwlib_ExpandVector2(centerPos));
@@ -118,7 +118,7 @@ void Mouse::pollState()
 		mPos = vec_sub(pos, centerPos);
 		if (!priv.ignore)
 			lwlib::Glfw::setCursorPos(centerPos.v[0], centerPos.v[1]);
-		sdlButtons = 0;
+		sdlButtons = lwlib::Glfw::getMouseButtons();
 #else
 		SDL_GetRelativeMouseState(&lwlib_X(pos), &lwlib_Y(pos));
 		sdlButtons = SDL_GetMouseState(&lwlib_X(pos), &lwlib_Y(pos));
