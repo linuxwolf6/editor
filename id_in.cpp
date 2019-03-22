@@ -128,7 +128,11 @@ static	Direction	DirTable[] =		// Quick lookup for total direction
 static int
 INL_GetMouseButtons(void)
 {
+#ifdef USE_GLFW
+    int buttons = lwlib::Glfw::getMouseButtons();
+#else
     int buttons = SDL_GetMouseState(NULL, NULL);
+#endif
     int middlePressed = buttons & SDL_BUTTON(SDL_BUTTON_MIDDLE);
     int rightPressed = buttons & SDL_BUTTON(SDL_BUTTON_RIGHT);
     buttons &= ~(SDL_BUTTON(SDL_BUTTON_MIDDLE) | SDL_BUTTON(SDL_BUTTON_RIGHT));
@@ -252,31 +256,31 @@ boolean IN_JoyPresent()
     return Joystick != NULL;
 }
 
-static void processEvent(SDL_Event *event)
+void IN_ProcessEvent(SDL_Event *event)
 {
     switch (event->type)
     {
         // exit if the window is closed
-        case SDL_QUIT:
-            Quit(NULL);
+        //case SDL_QUIT:
+        //    Quit(NULL);
 
         // check for keypresses
         case SDL_KEYDOWN:
         {
-            if(event->key.keysym.sym==SDLK_SCROLLOCK || event->key.keysym.sym==SDLK_F12)
-            {
-                GrabInput = !GrabInput;
-                SDL_WM_GrabInput(GrabInput ? SDL_GRAB_ON : SDL_GRAB_OFF);
-                return;
-            }
+            //if(event->key.keysym.sym==SDLK_SCROLLOCK || event->key.keysym.sym==SDLK_F12)
+            //{
+            //    GrabInput = !GrabInput;
+            //    SDL_WM_GrabInput(GrabInput ? SDL_GRAB_ON : SDL_GRAB_OFF);
+            //    return;
+            //}
 
             LastScan = event->key.keysym.sym;
             SDLMod mod = SDL_GetModState();
-            if(Keyboard[sc_Alt])
-            {
-                if(LastScan==SDLK_F4)
-                    Quit(NULL);
-            }
+            //if(Keyboard[sc_Alt])
+            //{
+            //    if(LastScan==SDLK_F4)
+            //        Quit(NULL);
+            //}
 
             if(LastScan == SDLK_KP_ENTER) LastScan = SDLK_RETURN;
             else if(LastScan == SDLK_RSHIFT) LastScan = SDLK_LSHIFT;
@@ -300,20 +304,20 @@ static void processEvent(SDL_Event *event)
             if(sym >= 'a' && sym <= 'z')
                 sym -= 32;  // convert to uppercase
 
-            if(mod & (KMOD_SHIFT | KMOD_CAPS))
-            {
-                if((size_t)sym < lengthof(ShiftNames) && ShiftNames[sym])
-                    LastASCII = ShiftNames[sym];
-            }
-            else
-            {
-                if((size_t)sym < lengthof(ASCIINames) && ASCIINames[sym])
-                    LastASCII = ASCIINames[sym];
-            }
+            //if(mod & (KMOD_SHIFT | KMOD_CAPS))
+            //{
+            //    if((size_t)sym < lengthof(ShiftNames) && ShiftNames[sym])
+            //        LastASCII = ShiftNames[sym];
+            //}
+            //else
+            //{
+            //    if((size_t)sym < lengthof(ASCIINames) && ASCIINames[sym])
+            //        LastASCII = ASCIINames[sym];
+            //}
             if(LastScan<SDLK_LAST)
                 Keyboard[LastScan] = 1;
-            if(LastScan == SDLK_PAUSE)
-                Paused = true;
+            //if(LastScan == SDLK_PAUSE)
+            //    Paused = true;
             break;
 		}
 
@@ -352,18 +356,23 @@ static void processEvent(SDL_Event *event)
             GP2X_ButtonUp(event->jbutton.button);
             break;
 #endif
-        case SDL_MOUSEBUTTONDOWN:
-            switch (event->button.button)
-            {
-            case SDL_BUTTON_WHEELUP:
-                MouseWheel[0] = true;
-                break;
-            case SDL_BUTTON_WHEELDOWN:
-                MouseWheel[1] = true;
-                break;
-            }
-            break;
+        //case SDL_MOUSEBUTTONDOWN:
+        //    switch (event->button.button)
+        //    {
+        //    case SDL_BUTTON_WHEELUP:
+        //        MouseWheel[0] = true;
+        //        break;
+        //    case SDL_BUTTON_WHEELDOWN:
+        //        MouseWheel[1] = true;
+        //        break;
+        //    }
+        //    break;
     }
+}
+
+static void processEvent(SDL_Event *event)
+{
+    IN_ProcessEvent(event);
 }
 
 void IN_WaitAndProcessEvents()

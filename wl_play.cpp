@@ -41,7 +41,7 @@ int objlistend = 0;
 
 objtype *newobj, *obj, *player, *lastobj, *objfreelist, *killerobj;
 
-boolean noclip, ammocheat;
+boolean noclip=true, ammocheat=false;
 #ifdef GODMODE_DEFAULTON
 int godmode = 1;
 #else
@@ -77,21 +77,21 @@ int buttonscan[NUMBUTTONS][2] =
 	{ sc_X, sc_None }, // bt_altattack
 	{ sc_Alt, sc_None }, // bt_strafe
 	{ sc_LShift, sc_None }, // bt_run
-	{ sc_Space, sc_Enter }, // bt_use
-	{ sc_R, sc_None }, // bt_reload
-	{ sc_BackSpace, sc_M }, // bt_usemedkit
-	{ sc_1, sc_None }, // bt_readyknife
-	{ sc_2, sc_None }, // bt_readypistol
-	{ sc_3, sc_None }, // bt_readyrifle
-	{ sc_4, sc_None }, // bt_readymachinegun
-	{ sc_5, sc_None }, // bt_readyshotgun
-	{ sc_6, sc_None }, // bt_readyflamethrower
-	{ sc_7, sc_None }, // bt_readychaingun
-	{ sc_8, sc_None }, // bt_readylauncher
-	{ sc_N, sc_None }, // bt_nextweapon
-	{ sc_P, sc_None }, // bt_prevweapon
-	{ sc_Escape, sc_None }, // bt_esc
-	{ sc_Pause, sc_None }, // bt_pause
+	{ sc_None, sc_None }, // bt_use
+	{ sc_None, sc_None }, // bt_reload
+	{ sc_None, sc_None }, // bt_usemedkit
+	{ sc_None, sc_None }, // bt_readyknife
+	{ sc_None, sc_None }, // bt_readypistol
+	{ sc_None, sc_None }, // bt_readyrifle
+	{ sc_None, sc_None }, // bt_readymachinegun
+	{ sc_None, sc_None }, // bt_readyshotgun
+	{ sc_None, sc_None }, // bt_readyflamethrower
+	{ sc_None, sc_None }, // bt_readychaingun
+	{ sc_None, sc_None }, // bt_readylauncher
+	{ sc_None, sc_None }, // bt_nextweapon
+	{ sc_None, sc_None }, // bt_prevweapon
+	{ sc_None, sc_None }, // bt_esc
+	{ sc_None, sc_None }, // bt_pause
 	{ sc_Comma, sc_A }, // bt_strafeleft
 	{ sc_Period, sc_D }, // bt_straferight
 	{ sc_UpArrow, sc_W }, // bt_moveforward
@@ -101,8 +101,8 @@ int buttonscan[NUMBUTTONS][2] =
 };
 int buttonmouse[5] =
 { 
-    bt_attack, bt_strafe, bt_use, bt_nextweapon, 
-    bt_prevweapon
+    bt_nobutton, bt_strafe, bt_nobutton, bt_nobutton, 
+    bt_nobutton
 };
 int buttonjoy[32] = {
 #ifdef _arch_dreamcast
@@ -197,15 +197,15 @@ void PollMouseButtons (void)
 {
     int buttons = IN_MouseButtons ();
 
-    if (buttons & 1)
+    if (buttonmouse[0]!=bt_nobutton && (buttons & 1))
         buttonstate[buttonmouse[0]] = true;
-    if (buttons & 2)
+    if (buttonmouse[1]!=bt_nobutton && (buttons & 2))
         buttonstate[buttonmouse[1]] = true;
-    if (buttons & 4)
+    if (buttonmouse[2]!=bt_nobutton && (buttons & 4))
         buttonstate[buttonmouse[2]] = true;
-    if (buttons & 8)
+    if (buttonmouse[3]!=bt_nobutton && (buttons & 8))
         buttonstate[buttonmouse[3]] = true;
-    if (buttons & 16)
+    if (buttonmouse[4]!=bt_nobutton && (buttons & 16))
         buttonstate[buttonmouse[4]] = true;
 }
 
@@ -284,7 +284,7 @@ void PollMouseMove (void)
 #else
     SDL_GetMouseState(&mousexmove, &mouseymove);
 #endif
-    if(IN_IsInputGrabbed())
+    //if(IN_IsInputGrabbed())
         IN_CenterMouse();
 
     mousexmove -= screenWidth / 2;
@@ -348,7 +348,7 @@ void PollControls (void)
     int max, min, i;
     byte buttonbits;
 
-    IN_ProcessEvents();
+    //IN_ProcessEvents();
 
 //
 // get timing info for last frame
@@ -399,13 +399,12 @@ void PollControls (void)
         return;
     }
 
-
 //
 // get button states
 //
     PollKeyboardButtons ();
 
-    if (mouseenabled && IN_IsInputGrabbed())
+    //if (mouseenabled && IN_IsInputGrabbed())
         PollMouseButtons ();
 
     if (joystickenabled)
@@ -416,7 +415,7 @@ void PollControls (void)
 //
     PollKeyboardMove ();
 
-    if (mouseenabled && IN_IsInputGrabbed())
+    //if (mouseenabled && IN_IsInputGrabbed())
         PollMouseMove ();
 
     if (joystickenabled)

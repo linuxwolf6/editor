@@ -77,6 +77,7 @@ namespace lwlib
 			int buttonState;
 			int newButtons;
 			int activeStatus;
+			std::vector<Mouse_Button::e> *ignoreMButtons;
 		} priv;
 
 	public:
@@ -105,6 +106,8 @@ namespace lwlib
 
 		void setActiveFlagState(Mouse_ActiveFlag::e activeFlag, 
 			bool state);
+
+		void setIgnoreMButtons(std::vector<Mouse_Button::e> *ignoreMButtons);
 	};
 
 #ifndef LWLIB_MOUSE_PTRTYPE

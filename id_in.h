@@ -195,5 +195,6 @@ void    IN_StartAck(void);
 boolean IN_CheckAck (void);
 bool    IN_IsInputGrabbed();
 void    IN_CenterMouse();
+void    IN_ProcessEvent(SDL_Event *event);
 
 #endif

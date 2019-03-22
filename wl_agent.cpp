@@ -2217,18 +2217,19 @@ void WeaponBobble_Update(void)
     #define WEAPONBOBBER_MECHA_SWING 0//(ANGLES * 1 / 32)
     #define WEAPONBOBBER_MECHA_SWAY 0//(FP(1) / 4)
 
-    int volume;
-    int floorTile;
-    fixed dist, speed;
-    bool playSound; 
-    const char *footStepSound;
+    //int volume;
+    //int floorTile;
+    fixed dist;
+    //fixed speed;
+    //bool playSound; 
+    //const char *footStepSound;
     mecha_t *mecha;
     fixed u, v, t;
     objtype tmpob;
 
     mecha = &gamestate.mecha;
 
-    playSound = false;
+    //playSound = false;
 
     if (mecha->moveVel != 0)
     {
@@ -2279,7 +2280,7 @@ void WeaponBobble_Update(void)
             if (gamestate.bobber2 >= 10 || gamestate.bobber2 <= 0)
             {
                 gamestate.bobdir2 ^= 1;
-                playSound = true;
+                //playSound = true;
 
                 if (Mecha_Equipped())
                 {
@@ -2292,41 +2293,41 @@ void WeaponBobble_Update(void)
         gamestate.bobberdist -= WEAPONBOBBER_UNIT;
     }
 
-    if (playSound)
-    {
-        floorTile = MAPSPOT(player->tilex, player->tiley, 2) & 0xff;
-        #ifdef DEBUG_FOOTSTEP
-        fprintf(stderr, "Stepped on floor tile %d\n", floorTile);
-        #endif
+    //if (playSound)
+    //{
+    //    floorTile = MAPSPOT(player->tilex, player->tiley, 2) & 0xff;
+    //    #ifdef DEBUG_FOOTSTEP
+    //    fprintf(stderr, "Stepped on floor tile %d\n", floorTile);
+    //    #endif
 
-        if (Mecha_Equipped())
-        {
-            footStepSound = ED_FootStepByFloorTile(ed, 256);
+    //    if (Mecha_Equipped())
+    //    {
+    //        footStepSound = ED_FootStepByFloorTile(ed, 256);
 
-            // fuel drain while moving
-            ConsumeAmmo(1);
-        }
-        else
-        {
-            footStepSound = ED_FootStepByFloorTile(ed, floorTile);
-            if (footStepSound == NULL)
-            {
-                footStepSound = ED_FootStepByFloorTile(ed, 0);
-            }
-        }
+    //        // fuel drain while moving
+    //        ConsumeAmmo(1);
+    //    }
+    //    else
+    //    {
+    //        footStepSound = ED_FootStepByFloorTile(ed, floorTile);
+    //        if (footStepSound == NULL)
+    //        {
+    //            footStepSound = ED_FootStepByFloorTile(ed, 0);
+    //        }
+    //    }
 
-        if (footStepSound != NULL)
-        {
-            speed = tics > 0 ? dist / tics : 0;
-            speed = lwlib_MIN(speed, FOOTSTEP_MAX_SPEED);
+    //    if (footStepSound != NULL)
+    //    {
+    //        speed = tics > 0 ? dist / tics : 0;
+    //        speed = lwlib_MIN(speed, FOOTSTEP_MAX_SPEED);
 
-            volume = fixedpt_toint(fixedpt_div(speed, FOOTSTEP_MAX_SPEED) *
-                FOOTSTEP_MAX_VOLUME);
-            volume = lwlib_MIN(volume, FOOTSTEP_MAX_VOLUME);
+    //        volume = fixedpt_toint(fixedpt_div(speed, FOOTSTEP_MAX_SPEED) *
+    //            FOOTSTEP_MAX_VOLUME);
+    //        volume = lwlib_MIN(volume, FOOTSTEP_MAX_VOLUME);
 
-            SD_PlaySoundVolume(ED_SND(footStepSound), volume);
-        }
-    }
+    //        SD_PlaySoundVolume(ED_SND(footStepSound), volume);
+    //    }
+    //}
 
     if (Mecha_Equipped())
     {

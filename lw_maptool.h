@@ -129,6 +129,7 @@ namespace lwlib
 		Command *pfEnd;
 		Command *pfAddBlockActor;
 		Command *toggle3DView;
+		Command *toggle3DViewCaptureInput;
 		CommandPtrVec_t all;
 	} MapTool_CommandSet_t;
 
@@ -186,8 +187,8 @@ namespace lwlib
 	typedef struct MapTool_View3D_s
 	{
 		bool activeDisplay;
+		bool captureInput;
 		double scale;
-		int dir;
 	} MapTool_View3D_t;
 
 	class ActiveView3DWindow
@@ -196,8 +197,10 @@ namespace lwlib
 		SDL_Surface *renderSurf;
 		bool activeDisplay;
 		double scale;
+		Point2f playerPos;
+		int32_t playerFineAngle;
 
-		ActiveView3DWindow() : renderSurf(0), activeDisplay(false), scale(0)
+		ActiveView3DWindow() : renderSurf(0), activeDisplay(false), scale(0), playerFineAngle(0)
 		{
 		}
 	};
@@ -335,6 +338,14 @@ namespace lwlib
 		void prepare3DView(void);
 
 		void drawView3D(Gl *gl);
+
+		void updateView3D();
+
+		bool view3DHasFocus() const;
+
+		void ignoreScansView3D(std::vector<SDLKey> &v) const;
+
+		void ignoreMButtonsView3D(std::vector<Mouse_Button::e> &v) const;
 
 	public:
 		MapTool(
