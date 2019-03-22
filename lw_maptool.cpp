@@ -542,6 +542,12 @@ void MapTool::panMotion()
 	if (activeView3DWindow.activeDisplay)
 		glDims.v[0] -= activeView3DWindow.renderSurf->w;
 
+	if (view3DHasFocus())
+	{
+		priv.pan.v[0] = -priv.tilePos.v[0] * priv.grid + (glDims.v[0]/2);
+		priv.pan.v[1] = -priv.tilePos.v[1] * priv.grid + (glDims.v[1]/2);
+	}
+
 	for (i = 0; i < 2; i++)
 	{
 		if (lwlib_C(priv.tilePos, i) * priv.grid < 
@@ -1577,14 +1583,6 @@ void MapTool::drawTiles()
 					grid, true);
 			}
 
-			if (spawn==NULL && activeView3DWindow.activeDisplay && priv.tilePos.v[0]==x && priv.tilePos.v[1]==y)
-			{
-				gl->drawBoxArrow(x * grid + (grid / 2), 
-					y * grid + (grid / 2),
-					grid / 4, grid / 8, grid / 4, 
-					vec4b(0, 0xff, 0, 0xc0), priv.view3D.dir);
-			}
-
 			if (PathFinder::travat [x][y])
 			{
 				priv.gl->drawBox(x * grid, 
@@ -1707,6 +1705,8 @@ void MapTool::commandSet_AddToEdit(Edit *edit)
 		priv.commandSet.pfAddBlockActor->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "toggle3DView",
 		priv.commandSet.toggle3DView->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "toggle3DViewCaptureInput",
+		priv.commandSet.toggle3DViewCaptureInput->addToEdit(edit));
 }
 
 void MapTool::tileReplace_AddToEdit(Edit *edit)
@@ -1734,8 +1734,8 @@ void MapTool::insertActorBlock_AddToEdit(Edit *edit)
 void MapTool::view3D_AddToEdit(Edit *edit)
 {
 	edit->addItem_bool("activeDisplay", &priv.view3D.activeDisplay);
+	edit->addItem_bool("captureInput", &priv.view3D.captureInput);
 	edit->addItem_double("scale", &priv.view3D.scale);
-	edit->addItem_int("dir", &priv.view3D.dir);
 }
 
 void MapTool::shiftTile(int x, int y)
@@ -1991,6 +1991,9 @@ MapTool::MapTool(
 	priv.commandSet.toggle3DView = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.toggle3DView);
+	priv.commandSet.toggle3DViewCaptureInput = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.toggle3DViewCaptureInput);
 }
 
 MapTool::~MapTool()
@@ -2165,6 +2168,50 @@ void MapTool::prepare3DView()
 	curPitch = bufferPitch;
 }
 
+void MapTool::updateView3D()
+{
+	PollControls ();
+	ControlMovement (player);
+
+	player->tilex = (short)(OB_GetX(player) >> TILESHIFT);
+	player->tiley = (short)(OB_GetY(player) >> TILESHIFT);
+
+	priv.tilePos.v[0]=player->tilex;
+	priv.tilePos.v[1]=player->tiley;
+	priv.tileMove.v[0]=fixedpt_toconst(player->x&(TILEGLOBAL-1));
+	priv.tileMove.v[1]=fixedpt_toconst(player->y&(TILEGLOBAL-1));
+
+	activeView3DWindow.playerPos=vec2f(fixedpt_toconst(player->x), fixedpt_toconst(player->y));
+	activeView3DWindow.playerFineAngle=player->fineangle;
+}
+
+bool MapTool::view3DHasFocus() const
+{
+	return (activeView3DWindow.activeDisplay && priv.view3D.captureInput);
+}
+
+void MapTool::ignoreScansView3D(std::vector<SDLKey> &v) const
+{
+	int i;
+	for (i=0; i < NUMBUTTONS; i++)
+	{
+		if (buttonscan[i][0] != sc_None)
+			v.push_back((SDLKey)buttonscan[i][0]);
+		if (buttonscan[i][1] != sc_None)
+			v.push_back((SDLKey)buttonscan[i][1]);
+	}
+}
+
+void MapTool::ignoreMButtonsView3D(std::vector<Mouse_Button::e> &v) const
+{
+	if (buttonmouse[0] != bt_nobutton)
+		v.push_back(Mouse_Button::Left);
+	if (buttonmouse[1] != bt_nobutton)
+		v.push_back(Mouse_Button::Right);
+	if (buttonmouse[2] != bt_nobutton)
+		v.push_back(Mouse_Button::Middle);
+}
+
 void MapTool::updateFrame()
 {
 	int tile;
@@ -2197,11 +2244,26 @@ void MapTool::updateFrame()
 
 	if (!priv.edit->isActive())
 	{
+		std::vector<SDLKey> ignoreScans;
+		std::vector<Mouse_Button::e> ignoreMButtons;
+		if (view3DHasFocus())
+		{
+			ignoreScansView3D(ignoreScans);
+			lwlib_Keys_SetIgnoreScans(priv.keys, &ignoreScans);
+
+			ignoreMButtonsView3D(ignoreMButtons);
+			priv.mouse->setIgnoreMButtons(&ignoreMButtons);
+		}
+
 		vec_repeat(priv.commandSet.all, CommandPtr_t,
 			x->processEvents(priv.keys, priv.mouse));
+
+		lwlib_Keys_SetIgnoreScans(priv.keys, NULL);
+		priv.mouse->setIgnoreMButtons(NULL);
 	}
 
-	tilePosMotion();
+	if (!view3DHasFocus())
+		tilePosMotion();
 	panMotion();
 	tileManip();
 
@@ -2273,10 +2335,6 @@ void MapTool::updateFrame()
 				{
 					CURMAPSPOT(1) = (((tile - ICONARROWS) + 1) % 
 						NUMICONARROWS) + ICONARROWS;
-				}
-				else if (activeView3DWindow.activeDisplay)
-				{
-					priv.view3D.dir = (priv.view3D.dir+1)%4;
 				}
 			}
 		}
@@ -2441,14 +2499,41 @@ void MapTool::updateFrame()
 	if (priv.commandSet.toggle3DView->pending())
 	{
 		priv.view3D.activeDisplay=!priv.view3D.activeDisplay;
+		priv.view3D.captureInput=false;
+	}
+
+	if (priv.commandSet.toggle3DViewCaptureInput->pending())
+	{
+		priv.view3D.activeDisplay=!priv.view3D.activeDisplay;
+		priv.view3D.captureInput=(priv.view3D.activeDisplay?true:false);
 	}
 
 	checkTileReplace();
 	checkInsertActorBlock();
 
+	if (view3DHasFocus() && !priv.edit->isActive())
+		updateView3D();
+
 	if (priv.view3D.activeDisplay != activeView3DWindow.activeDisplay ||
 		priv.view3D.scale != activeView3DWindow.scale)
 	{
+		// update player position only when activating 3d view
+		if (priv.view3D.activeDisplay != activeView3DWindow.activeDisplay &&
+			priv.view3D.activeDisplay)
+		{
+			int i;
+			Point2f pos;
+			for (i = 0; i < 2; i++)
+			{
+				lwlib_C(pos, i) = (lwlib_C(priv.tilePos, i) +
+					lwlib_C(priv.tileMove, i));
+			}
+			activeView3DWindow.playerPos = pos;
+
+			anglefrac = 0;
+			memset (buttonstate, 0, sizeof (buttonstate));
+		}
+
 		activeView3DWindow.activeDisplay = priv.view3D.activeDisplay;
 		activeView3DWindow.scale = priv.view3D.scale;
 		prepare3DView();
@@ -2470,21 +2555,15 @@ void MapTool::drawView3D(Gl *gl)
 	}
 	SetupGameLevel ();
 
-	Point2f pos;
-	for (i = 0; i < 2; i++)
-	{
-		lwlib_C(pos, i) = (lwlib_C(priv.tilePos, i) +
-			lwlib_C(priv.tileMove, i));
-	}
-
-	player->x=fixedpt_rconst(pos.v[0]);
-	player->y=fixedpt_rconst(pos.v[1]);
+	player->x=fixedpt_rconst(activeView3DWindow.playerPos.v[0]);
+	player->y=fixedpt_rconst(activeView3DWindow.playerPos.v[1]);
 	player->tilex=(player->x>>TILESHIFT);
 	player->tiley=(player->y>>TILESHIFT);
-	player->angle = priv.view3D.dir*90;
-	if (player->angle<0)
-		player->angle += ANGLES;
-	player->fineangle = player->angle * FINEANGLES / ANGLES;
+	player->fineangle = (int)activeView3DWindow.playerFineAngle;
+	player->angle = player->fineangle * ANGLES / FINEANGLES;
+
+	// show hands in capture input mode
+	invisiblemode=(priv.view3D.captureInput?0:1);
 
 	ThreeDRefresh ();
 

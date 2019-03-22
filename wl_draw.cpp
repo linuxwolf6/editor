@@ -1432,7 +1432,8 @@ void DrawPlayerWeapon (void)
     }
     else if (gamestate.weapon != -1)
     {
-        shapenum = GetPlayerWeaponShapeNum();
+        //shapenum = GetPlayerWeaponShapeNum();
+        shapenum = ED_SPR("SPR_PISTOLREADY");
 
 #ifdef WEAPONBOBBLE
         const bool noBobble = weaponinfo[gamestate.weapon].noBobble;
@@ -2061,8 +2062,8 @@ void    ThreeDRefresh (void)
         DrawSnow(vbuf, vbufPitch);
 #endif
 
-    //if (invisiblemode != 1)
-    //    DrawPlayerWeapon ();    // draw player's hands
+    if (invisiblemode != 1)
+        DrawPlayerWeapon ();    // draw player's hands
 
     //DrawPlayBorderSides (); // WSJ: draw in-game messages
     //if (messagetime > 0)

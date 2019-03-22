@@ -41,6 +41,8 @@ namespace lwlib
 		void disableCursor(void);
 
 		void enableCursor(void);
+
+		int getMouseButtons(void);
 	}
 }
 

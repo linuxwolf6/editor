@@ -3079,6 +3079,14 @@ false                            mouseEnabled
 0                                mouseButton 0:Left
 0                                mouseEvent 0:Down
                              [toggle3DView]
+                             [toggle3DViewCaptureInput]
+"ctrl-3"                         key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [toggle3DViewCaptureInput]
                          [commandSet]
                          [tileReplace]
 0                            sourceTileFirst
@@ -3103,8 +3111,8 @@ false                        go
                          [insertActorBlock]
                          [view3D]
 false                        activeDisplay
+false                        captureInput
 0.000000                     scale
-0                            dir
                          [view3D]
                      [mapTool]
                      [tileViewer]

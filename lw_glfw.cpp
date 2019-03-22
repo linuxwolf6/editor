@@ -31,12 +31,15 @@ namespace lwlib
 	{
 		GLFWwindow* window;
 		std::queue<SDL_Event> sdlEventFifo;
+		//int sdlButtons = 0;
 
 		static void error_callback(int error, const char* description);
 
 		static void key_callback(GLFWwindow* window, int key, int scancode, int action, int mods);
 
 		static void cursor_enter_callback(GLFWwindow* window, int entered);
+
+		//static void mousebutton_callback(GLFWwindow* window, int button, int action, int mods);
 
 		static const int keyToSdlKeyMap[][2] =
 		{
@@ -190,6 +193,20 @@ static void Glfw::key_callback(GLFWwindow* window, int key, int scancode, int ac
 	}
 }
 
+//static void Glfw::mousebutton_callback(GLFWwindow* window, int button, int action, int mods)
+//{
+//	int mask = 0;
+//
+//	switch (button)
+//	{
+//	case GLFW_MOUSE_BUTTON_LEFT:
+//		mask = SDL_BUTTON(SDL_BUTTON_LEFT);
+//		sdlButtons &= ~mask;
+//		sdlButtons |= (action == GLFW_PRESS ? mask : 0);
+//		break;
+//	}
+//}
+
 static void Glfw::cursor_enter_callback(GLFWwindow* window, int entered)
 {
 	SDL_Event sdlEvent;
@@ -220,6 +237,7 @@ void Glfw::createWindow(int w, int h)
 
 	glfwSetKeyCallback(window, key_callback);
 	glfwSetCursorEnterCallback(window, cursor_enter_callback);
+	//glfwSetMouseButtonCallback(window, mousebutton_callback);
 
 	glfwMakeContextCurrent(window);
 	gladLoadGLLoader((GLADloadproc) glfwGetProcAddress);
@@ -276,4 +294,24 @@ void Glfw::disableCursor(void)
 void Glfw::enableCursor(void)
 {
 	glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+}
+
+int Glfw::getMouseButtons(void)
+{
+	int sdlButtons=0;
+	int state;
+	
+	state = glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT);
+	if (state == GLFW_PRESS)
+		sdlButtons |= SDL_BUTTON(SDL_BUTTON_LEFT);
+
+	state = glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_RIGHT);
+	if (state == GLFW_PRESS)
+		sdlButtons |= SDL_BUTTON(SDL_BUTTON_RIGHT);
+
+	state = glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_MIDDLE);
+	if (state == GLFW_PRESS)
+		sdlButtons |= SDL_BUTTON(SDL_BUTTON_MIDDLE);
+	
+	return sdlButtons;
 }
