@@ -19,8 +19,10 @@
 #define LWLIB_VEC_H
 
 #include <algorithm>
-#include <math.h>
+#include <iostream>
+#include <cmath>
 #include "lw_misc.h"
+#include "lw_stream.h"
 #include "fixedptc.h"
 
 /* common */
@@ -233,9 +235,94 @@ namespace lwlib
 	}
 
 	template <typename T, int N>
-	struct Point
+	class Point
 	{
+	public:
 		T v[N];
+
+		Point()
+		{
+			reset();
+		}
+
+		template <int M>
+		Point(const Point<T, M> &a)
+		{
+			reset();
+			const int n = std::min(M, N);
+			std::copy(a.v, a.v + n, v);
+		}
+
+		void reset()
+		{
+			memset(v, 0, sizeof(v));
+		}
+
+		bool operator<(const Point<T, N> &point) const
+		{
+			int i;
+			for (i = 0; i < N; i++)
+			{
+				if (v[i] < point.v[i])
+				{
+					return true;
+				}
+			}
+
+			return false;
+		}
+	};
+
+	template <typename T, int N>
+	void serialize(Stream &stream, Point<T, N> &x)
+	{
+		if (stream.isJsonOut())
+		{
+			int i;
+			fprintf(stream.fp, "[");
+			for (i = 0; i < N; i++)
+			{
+				stream & x.v[i];
+				if (i != N-1)
+					fprintf(stream.fp, ", ");
+			}
+			fprintf(stream.fp, "]");
+			return;
+		}
+		int i;
+		for (i = 0; i < N; i++)
+		{
+			stream & x.v[i];
+		}
+	}
+
+	template <typename T, int N>
+	std::ostream &operator<<(std::ostream &os, const Point<T, N> &x)
+	{
+		int i;
+		os << std::string("(");
+		for (i = 0; i < N; i++)
+		{
+			os << std::string(" ") << x.v[i];
+		}
+		os << std::string(" )");
+		return os;
+	}
+
+	template <typename T>
+	class AxialPoint
+	{
+	public:
+		int i;
+		T v;
+
+		AxialPoint() : i(0), v(T())
+		{
+		}
+
+		AxialPoint(int i_, T v_) : i(i_), v(v_)
+		{
+		}
 	};
 
 	typedef Point<double, 2> Point2f;
@@ -243,6 +330,7 @@ namespace lwlib
 	typedef Point<double, 4> Point4f;
 	typedef Point<int, 2> Point2i;
 	typedef Point<int, 3> Point3i;
+	typedef Point<int, 4> Point4i;
 	typedef Point<unsigned char, 3> Point3b;
 	typedef Point<unsigned char, 4> Point4b;
 
@@ -252,11 +340,39 @@ namespace lwlib
 	typedef Point<int, 2> Vector2i;
 	typedef Point<int, 3> Vector3i;
 
+	typedef Point<fixedpt, 2> Point2fp;
+
+	typedef AxialPoint<double> AxialPointf;
+
 	template <typename T, int N>
-	struct PointPair
+	class PointPair
 	{
+	public:
 		Point<T, N> p[2];
+
+		PointPair()
+		{
+		}
+
+		PointPair(const Point<T, N> &a, const Point<T, N> &b)
+		{
+			p[0] = a;
+			p[1] = b;
+		}
 	};
+
+	template <typename T, int N>
+	void serialize(Stream &stream, PointPair<T, N> &x)
+	{
+		stream & makenvp("first", x.p[0]);
+		stream & makenvp("second", x.p[1]);
+	}
+
+	template <typename T, int N>
+	std::ostream &operator<<(std::ostream &os, const PointPair<T, N> &x)
+	{
+		return os << x.p[0] << " " << x.p[1];
+	}
 
 	typedef PointPair<double, 2> PointPair2f;
 	typedef PointPair<double, 3> PointPair3f;
@@ -270,8 +386,10 @@ namespace lwlib
 	typedef PointPair3f Box3f;
 
 	typedef PointPair4f Plane4f;
+	typedef PointPair4f Ray4f;
 	typedef PointPair3i Box3i;
 	typedef PointPair2i Box2i;
+	typedef PointPair2f Box2f;
 
 	typedef PointPair2f Plane2f;
 
@@ -302,15 +420,88 @@ namespace lwlib
 		double radius;
 	};
 
+	template <typename T>
+	T clip(const T& n, const T& lower, const T& upper)
+	{
+		return std::max(lower, std::min(n, upper));
+	}
+
+	template <typename T>
+	T clipl(T& n, const T& lower, const T& upper)
+	{
+		n = clip(n, lower, upper);
+		return n;
+	}
+
+	template <typename T>
+	T clip(const T& n, const Point<T, 2> &range)
+	{
+		return clip(n, range.v[0], range.v[1]);
+	}
+
+	template <typename T>
+	bool inrange(const T& n, const T& lower, const T& upper)
+	{
+		return clip(n, lower, upper) == n;
+	}
+
+	template <typename T>
+	bool indelta(const T& n, const T& delta)
+	{
+		return inrange(n, -delta, delta);
+	}
+
+	template <typename T>
+	bool inrange(const T& n, const Point<T, 2> &range)
+	{
+		return inrange(n, range.v[0], range.v[1]);
+	}
+
 	static inline double lerp(double a, double b, double t)
 	{
 		return a * (1 - t) + b * t;
+	}
+
+	static inline fixedpt lerpfp(fixedpt a, fixedpt b, fixedpt t)
+	{
+		return fixedpt_mul(a, (FIXEDPT_ONE - t)) + fixedpt_mul(b, t);
+	}
+
+	static inline int lerpi(int a, int b, int t, int d)
+	{
+		return (a * (d - t) + b * t) / d;
 	}
 
 	static inline double lerp2(double q[4], double u, double v)
 	{
 		return q[0] * (1-u)*(1-v) + q[1] * (1-v)*u + q[2] * u*v + 
 			q[3] * v*(1-u);
+	}
+
+	template <typename T, typename R, int N, int M>
+	const Point<R, M> vec_convert(const Point<T, N> &a)
+	{
+		int i;
+		Point<R, M> b;
+
+		for (i = 0; i < (N < M ? N : M); i++)
+		{
+			b.v[i] = (R)a.v[i];
+		}
+
+		return b;
+	}
+
+	template <typename T, int N>
+	Point<T, N> vec_convert(const Point<T, N> &a)
+	{
+		return a;
+	}
+
+	template <typename T, typename R, int N, int M>
+	void vec_convert(const Point<T, N> &a, Point<R, M> &b)
+	{
+		b = vec_convert<T, R, N, M>(a);
 	}
 
 	template <typename T>
@@ -322,6 +513,12 @@ namespace lwlib
 		return a;
 	}
 
+	template <typename T, int N>
+	const Point<T, 2> vec2(const Point<T, N> &a)
+	{
+		return vec2(a.v[0], a.v[1]);
+	}
+
 	template <typename T>
 	Point<T, 3> vec3(T x, T y, T z)
 	{
@@ -330,6 +527,12 @@ namespace lwlib
 		a.v[1] = y;
 		a.v[2] = z;
 		return a;
+	}
+
+	template <typename T, int N>
+	const Point<T, 3> vec3(const Point<T, N> &p)
+	{
+		return vec_convert<T, T, N, 3>(p);
 	}
 
 	template <typename T>
@@ -343,7 +546,36 @@ namespace lwlib
 		return a;
 	}
 
+	template <typename T, int N>
+	const Point<T, 4> vec4(const Point<T, N> &p)
+	{
+		return vec_convert<T, T, N, 4>(p);
+	}
+
+	template <typename T, int N>
+	const Point<int, N> vec_int(const Point<T, N> &a)
+	{
+		return vec_convert<T, int, N, N>(a);
+	}
+
+	template <typename T, int N>
+	const Point<double, N> vec_double(const Point<T, N> &a)
+	{
+		return vec_convert<T, double, N, N>(a);
+	}
+
+	template <typename R, typename T, int N>
+	const Point<R, N> vec_typeconv(const Point<T, N> &a)
+	{
+		return vec_convert<T, R, N, N>(a);
+	}
+
 	static inline Point2f vec2f(double x, double y)
+	{
+		return vec2(x, y);
+	}
+
+	static inline Point2fp vec2fp(fixedpt x, fixedpt y)
 	{
 		return vec2(x, y);
 	}
@@ -351,6 +583,14 @@ namespace lwlib
 	static inline Point2i vec2i(int x, int y)
 	{
 		return vec2(x, y);
+	}
+
+	static inline Point2i vec2i(Point3f p)
+	{
+		Point<int, 2> a;
+		a.v[0] = (int)p.v[0];
+		a.v[1] = (int)p.v[1];
+		return a;
 	}
 
 	static inline Point3i vec3i(int x, int y, int z)
@@ -363,9 +603,24 @@ namespace lwlib
 		return vec3(x, y, z);
 	}
 
+	static inline Point4i vec4i(int x, int y, int z, int w)
+	{
+		return vec4(x, y, z, w);
+	}
+
 	static inline Point4f vec4f(double x, double y, double z, double w)
 	{
 		return vec4(x, y, z, w);
+	}
+
+	static inline Point4f vec4f_origin(void)
+	{
+		return vec4(0.0, 0.0, 0.0, 1.0);
+	}
+
+	static inline Point4f vec4f_point(const Point3f &p)
+	{
+		return vec4(p.v[0], p.v[1], p.v[2], 1.0);
 	}
 
 	static inline Point4b vec4b(unsigned char x, unsigned char y, 
@@ -386,15 +641,62 @@ namespace lwlib
 		return a;
 	}
 
+	static inline Point2i vec2i_same(int a)
+	{
+		return vec_same<int, 2>(a);
+	}
+
 	static inline Point3i vec3i_same(int a)
 	{
 		return vec_same<int, 3>(a);
+	}
+
+	static inline Point2f vec2f_same(double a)
+	{
+		return vec_same<double, 2>(a);
+	}
+
+	static inline Point3f vec3f_same(double a)
+	{
+		return vec_same<double, 3>(a);
 	}
 
 	template <typename T, int N>
 	Point<T, N> vec_zero()
 	{
 		return vec_same<T, N>(T());
+	}
+
+	template <typename T, int N>
+	Point<T, N> vec_ones()
+	{
+		return vec_same<T, N>((T)1);
+	}
+
+	template <typename T, int N>
+	const Point<T, N> vec_axial(int i, T x)
+	{
+		Point<T, N> a;
+		a.v[i] = x;
+		return a;
+	}
+
+	template <typename T>
+	const Point<T, 2> vec2_axial(int i, T x)
+	{
+		return vec_axial<T, 2>(i, x);
+	}
+
+	template <typename T>
+	const Point<T, 3> vec3_axial(int i, T x)
+	{
+		return vec_axial<T, 3>(i, x);
+	}
+
+	template <typename T>
+	const Point<T, 4> vec4_axial(int i, T x)
+	{
+		return vec_axial<T, 4>(i, x);
 	}
 
 	static inline Point2f vec2f_zero()
@@ -405,6 +707,11 @@ namespace lwlib
 	static inline Point3f vec3f_zero()
 	{
 		return vec_zero<double, 3>();
+	}
+
+	static inline Point3f vec3f_ones()
+	{
+		return vec_ones<double, 3>();
 	}
 
 	static inline Point2i vec2i_zero()
@@ -418,13 +725,7 @@ namespace lwlib
 	}
 
 	template <typename T, int N>
-	Point<T, N> vec_ones()
-	{
-		return vec_same<T, N>((T)1);
-	}
-
-	template <typename T, int N>
-	Point<T, N> vec_add(Point<T, N> a, Point<T, N> b)
+	const Point<T, N> vec_add(Point<T, N> a, Point<T, N> b)
 	{
 		int i;
 		Point<T, N> c;
@@ -435,8 +736,30 @@ namespace lwlib
 		return c;
 	}
 
+	template <typename T>
+	const Point<T, 3> vec_add(Point<T, 3> a, Point<T, 3> b)
+	{
+		a.v[0] += b.v[0];
+		a.v[1] += b.v[1];
+		a.v[2] += b.v[2];
+		return a;
+	}
+
 	template <typename T, int N>
-	Point<T, N> vec_sub(Point<T, N> a, Point<T, N> b)
+	Point<T, N> operator+(const Point<T, N> &a, const Point<T, N> &b)
+	{
+		return vec_add(a, b);
+	}
+
+	template <typename T, int N>
+	Point<T, N> &operator+=(Point<T, N> &a, const Point<T, N> &b)
+	{
+		a = a + b;
+		return a;
+	}
+
+	template <typename T, int N>
+	const Point<T, N> vec_sub(Point<T, N> a, Point<T, N> b)
 	{
 		int i;
 		Point<T, N> c;
@@ -447,8 +770,50 @@ namespace lwlib
 		return c;
 	}
 
+	template <typename T>
+	const Point<T, 3> vec_sub(Point<T, 3> a, Point<T, 3> b)
+	{
+		a.v[0] -= b.v[0];
+		a.v[1] -= b.v[1];
+		a.v[2] -= b.v[2];
+		return a;
+	}
+
+	template <typename T>
+	const Point<T, 2> vec_sub(Point<T, 2> a, Point<T, 2> b)
+	{
+		a.v[0] -= b.v[0];
+		a.v[1] -= b.v[1];
+		return a;
+	}
+
 	template <typename T, int N>
-	Point<T, N> vec_scale(Point<T, N> a, T s)
+	Point<T, N> operator-(const Point<T, N> &a, const Point<T, N> &b)
+	{
+		return vec_sub(a, b);
+	}
+
+	template <typename T, int N>
+	Point<T, N> &operator-=(Point<T, N> &a, const Point<T, N> &b)
+	{
+		a = a - b;
+		return a;
+	}
+
+	template <typename T, int N>
+	Point<T, N> operator-(const Point<T, N> &a)
+	{
+		return vec_neg(a);
+	}
+
+	template <typename T, int N>
+	bool vec_nonzero(const Point<T, N> &a)
+	{
+		return !vec_equal(a, vec_zero<T, N>(), T());
+	}
+
+	template <typename T, int N>
+	const Point<T, N> vec_scale(Point<T, N> a, T s)
 	{
 		int i;
 		Point<T, N> b;
@@ -457,6 +822,65 @@ namespace lwlib
 			b.v[i] = a.v[i] * s;
 		}
 		return b;
+	}
+
+	template <typename T>
+	const Point<T, 3> vec_scale(Point<T, 3> a, T s)
+	{
+		a.v[0] *= s;
+		a.v[1] *= s;
+		a.v[2] *= s;
+		return a;
+	}
+
+	template <typename T, int N>
+	Point<T, N> operator*(T s, const Point<T, N> &a)
+	{
+		return vec_scale(a, s);
+	}
+
+	template <typename T, int N>
+	Point<T, N> operator*(const Point<T, N> &a, T s)
+	{
+		return vec_scale(a, s);
+	}
+
+	template <typename T, int N>
+	Point<T, N> &operator*=(Point<T, N> &a, T s)
+	{
+		a = a * s;
+		return a;
+	}
+
+	template <typename T>
+	AxialPoint<T> axialvec_scale(const AxialPoint<T> &a, T s)
+	{
+		return AxialPoint<T>(a.i, a.v * s);
+	}
+
+	template <typename T>
+	AxialPoint<T> operator*(T s, const AxialPoint<T> &a)
+	{
+		return axialvec_scale(a, s);
+	}
+
+	template <typename T>
+	AxialPoint<T> operator*(const AxialPoint<T> &a, T s)
+	{
+		return axialvec_scale(a, s);
+	}
+
+	template <typename T, int N>
+	Point<T, N> operator/(const Point<T, N> &a, T s)
+	{
+		return vec_divide(a, s);
+	}
+
+	template <typename T, int N>
+	Point<T, N> &operator/=(Point<T, N> &a, T s)
+	{
+		a = a / s;
+		return a;
 	}
 
 	template <typename T, int N>
@@ -472,7 +896,31 @@ namespace lwlib
 	}
 
 	template <typename T, int N>
-	T vec_dot(Point<T, N> a, Point<T, N> b)
+	Point<T, N> vec_shiftright(Point<T, N> a, T s)
+	{
+		int i;
+		Point<T, N> b;
+		for (i = 0; i < N; i++)
+		{
+			b.v[i] = a.v[i] >> s;
+		}
+		return b;
+	}
+
+	template <typename T, int N>
+	Point<T, N> vec_fastmodulo(Point<T, N> a, T s)
+	{
+		int i;
+		Point<T, N> b;
+		for (i = 0; i < N; i++)
+		{
+			b.v[i] = a.v[i] & s;
+		}
+		return b;
+	}
+
+	template <typename T, int N>
+	const T vec_dot(Point<T, N> a, Point<T, N> b)
 	{
 		int i;
 		T x = T();
@@ -484,11 +932,36 @@ namespace lwlib
 	}
 
 	template <typename T>
+	const T vec_dot(Point<T, 3> a, Point<T, 3> b)
+	{
+		return a.v[0] * b.v[0] + a.v[1] * b.v[1] + a.v[2] * b.v[2];
+	}
+
+	template <typename T>
+	const T vec_dot(Point<T, 4> a, Point<T, 4> b)
+	{
+		return a.v[0] * b.v[0] + a.v[1] * b.v[1] + a.v[2] * b.v[2] +
+			a.v[3] * b.v[3];
+	}
+
+	template <typename T, int N>
+	T vec_dotaxial(const Point<T, N> &a, const AxialPoint<T> &b)
+	{
+		return a.v[b.i] * b.v;
+	}
+
+	template <typename T>
 	Point<T, 3> vec3_cross(Point<T, 3> a, Point<T, 3> b)
 	{
 		Point<T, 3> c;
 		lwlib_CrossVector(c, a, b);
 		return c;
+	}
+
+	template <typename T>
+	const T vec2_cross(Point<T, 2> a, Point<T, 2> b)
+	{
+		return a.v[0] * b.v[1] - a.v[1] * b.v[0];
 	}
 
 	template <typename T, int N>
@@ -510,6 +983,24 @@ namespace lwlib
 	}
 
 	template <typename T, int N>
+	T vec_sum(Point<T, N> a)
+	{
+		int i;
+		T x = T();
+		for (i = 0; i < N; i++)
+		{
+			x += a.v[i];
+		}
+		return x;
+	}
+
+	template <typename T, int N>
+	T vec_cartesian_length(Point<T, N> a)
+	{
+		return vec_sum(vec_abs(a));
+	}
+
+	template <typename T, int N>
 	Point<T, N> vec_normalize(Point<T, N> a)
 	{
 		T n;
@@ -518,6 +1009,20 @@ namespace lwlib
 		if (n != 0.0)
 		{
 			a = vec_scale(a, 1.0 / n);
+		}
+
+		return a;
+	}
+
+	template <typename T, int N>
+	Point<T, N> vec_trunc_length(Point<T, N> a, double maxlsq)
+	{
+		double lsq;
+
+		lsq = vec_length_sq(a);
+		if (lsq > maxlsq)
+		{
+			a = vec_normalize(a) * sqrt(maxlsq);
 		}
 
 		return a;
@@ -534,6 +1039,14 @@ namespace lwlib
 		return a;
 	}
 
+	template <typename T>
+	const Point<T, 2> vec_neg(Point<T, 2> a)
+	{
+		a.v[0] = -a.v[0];
+		a.v[1] = -a.v[1];
+		return a;
+	}
+
 	template <typename T, int N>
 	Point<T, N> vec_mult(Point<T, N> a, Point<T, N> b)
 	{
@@ -544,6 +1057,43 @@ namespace lwlib
 			c.v[i] = a.v[i] * b.v[i];
 		}
 		return c;
+	}
+
+	template <typename T, int N>
+	Point<T, N> vec_div(Point<T, N> a, Point<T, N> b)
+	{
+		int i;
+		Point<T, N> c;
+		for (i = 0; i < N; i++)
+		{
+			c.v[i] = a.v[i] / b.v[i];
+		}
+		return c;
+	}
+
+	template <typename T, int N>
+	Point<T, N> vec_mod(Point<T, N> a, Point<T, N> b)
+	{
+		int i;
+		Point<T, N> c;
+		for (i = 0; i < N; i++)
+		{
+			c.v[i] = a.v[i] % b.v[i];
+		}
+		return c;
+	}
+
+
+	template <typename T, int N>
+	Point<T, N> operator/(const Point<T, N> &a, const Point<T, N> &b)
+	{
+		return vec_div(a, b);
+	}
+
+	template <typename T, int N>
+	Point<T, N> operator%(const Point<T, N> &a, const Point<T, N> &b)
+	{
+		return vec_mod(a, b);
 	}
 
 	template <typename T, int N>
@@ -577,6 +1127,23 @@ namespace lwlib
 	}
 
 	template <typename T, int N>
+	int vec_maxind(Point<T, N> a)
+	{
+		int i;
+		T max = a.v[0];
+		int maxind = 0;
+		for (i = 1; i < N; i++)
+		{
+			if (a.v[i] > max)
+			{
+				max = a.v[i];
+				maxind = i;
+			}
+		}
+		return maxind;
+	}
+
+	template <typename T, int N>
 	Point<T, N> vec_clip_trunc(Point<T, N> a)
 	{
 		T max;
@@ -597,56 +1164,109 @@ namespace lwlib
 	}
 
 	template <typename T, int N>
+	T vec_prod(Point<T, N> a)
+	{
+		int i;
+		T b = a.v[0];
+		for (i = 1; i < N; i++)
+		{
+			b *= a.v[i];
+		}
+		return b;
+	}
+
+	template <typename T, int N>
+	Point<T, N> vec_lerp(Point<T, N> a, Point<T, N> b, T t)
+	{
+		return vec_add(vec_scale(a, 1 - t), vec_scale(b, t));
+	}
+
+	template <typename T, int N>
+	const Point<T, N> vec_abs(Point<T, N> a)
+	{
+		int i;
+		for (i = 0; i < N; i++)
+		{
+			if (a.v[i] < T())
+			{
+				a.v[i] = -a.v[i];
+			}
+		}
+		return a;
+	}
+
+	template <typename T, int N>
 	char *vec_to_string(lwlib_String_t string, const char *fmt,
 		Point<T, N> a)
 	{
 		int i;
 		lwlib_String_t partStr, fmtStr;
 
-		strcpy(string, "(");
+		lwlib_StrCopy(string, "(");
 		for (i = 0; i < N; i++)
 		{
 			lwlib_StrCopy(partStr, string);
-			lwlib_VaString(fmtStr, fmt, a.v[i]);
-			lwlib_VaString(string, "%s%s%s", partStr, fmtStr, 
+			VaString(fmtStr, fmt, a.v[i]);
+			VaString(string, "%s%s%s", partStr, fmtStr, 
 				(i == N - 1 ? ")" : ","));
 		}
 
 		return string;
 	}
 
-	template <typename T, typename R, int N>
-	Point<R, N> vec_convert(Point<T, N> a)
+	template <typename T, int N>
+	Point<T, 3> vec_cross(Point<T, N> a, Point<T, N> b)
+	{
+		return vec3_cross(vec3(a), vec3(b));
+	}
+
+	template <typename T, int N>
+	Point<T, N> vec_sign(Point<T, N> a)
 	{
 		int i;
-		Point<R, N> b;
-
 		for (i = 0; i < N; i++)
 		{
-			b.v[i] = (R)a.v[i];
+			a.v[i] = (a.v[i] > 0 ? 1 : (a.v[i] < 0 ? -1 : 0));
 		}
+		return a;
+	}
 
+	template <typename T, int N>
+	Point<int, N> vec_sign_int_nonzero(Point<T, N> a)
+	{
+		int i;
+		Point<int, N> b;
+		for (i = 0; i < N; i++)
+		{
+			b.v[i] = (a.v[i] > 0 ? 1 : -1);
+		}
 		return b;
 	}
 
 	static inline Point2i vec2f_int(Point2f a)
 	{
-		return vec_convert<double, int, 2>(a);
+		return vec_convert<double, int, 2, 2>(a);
+	}
+
+	static inline Point2fp vec2f_fixed(Point2f a)
+	{
+		return vec2fp(fixedpt_rconst(a.v[0]), 
+			fixedpt_rconst(a.v[1]));
 	}
 
 	static inline Point2f vec2i_float(Point2i a)
 	{
-		return vec_convert<int, double, 2>(a);
+		return vec_convert<int, double, 2, 2>(a);
 	}
 
 	static inline Point3i vec3f_int(Point3f a)
 	{
-		return vec_convert<double, int, 3>(a);
+		return vec_convert<double, int, 3, 3>(a);
 	}
 
 	static inline Point3f vec3i_float(Point3i a)
 	{
-		return vec_convert<int, double, 3>(a);
+		return vec_convert<int, double, 3, 3>(a);
 	}
 
 	template <typename T, int N>
@@ -675,6 +1295,18 @@ namespace lwlib
 	}
 
 	template <typename T, int N>
+	Point<T, N> vec_floor(Point<T, N> a)
+	{
+		return vec_transform(a, floor);
+	}
+
+	template <typename T, int N>
+	Point<int, N> vec_floorint(Point<T, N> a)
+	{
+		return vec_int(vec_floor(a));
+	}
+
+	template <typename T, int N>
 	T vec_dist_sq(Point<T, N> a, Point<T, N> b)
 	{
 		return vec_length_sq(vec_sub(b, a));
@@ -684,6 +1316,18 @@ namespace lwlib
 	T vec_planedot(Point<T, N> a, PointPair<T, N> plane)
 	{
 		return vec_dot(vec_sub(a, plane.p[0]), plane.p[1]);
+	}
+
+	template <typename T, int N>
+	Point<T, N> vec_projtoline(Point<T, N> a, PointPair<T, N> ray)
+	{
+		return ray.p[0] + (vec_dot(a - ray.p[0], ray.p[1]) * ray.p[1]);
+	}
+
+	template <typename T, int N>
+	T vec_distfromline_sq(Point<T, N> a, PointPair<T, N> ray)
+	{
+		return vec_length_sq(a - vec_projtoline(a, ray));
 	}
 
 	template <typename T, int N>
@@ -702,18 +1346,39 @@ namespace lwlib
 	}
 
 	template <typename T, int N>
-	void vec2_get(const Point<T, N> &a, T &x, T &y)
+	void vec_get(const Point<T, N> &a, T &x, T &y)
 	{
 		x = a.v[0];
 		y = a.v[1];
 	}
 
 	template <typename T, int N>
-	void vec3_get(const Point<T, N> &a, T &x, T &y, T&z)
+	void vec2_get(const Point<T, N> &a, T &x, T &y)
+	{
+		vec_get(a, x, y);
+	}
+
+	template <typename T, int N>
+	void vec_get(const Point<T, N> &a, T &x, T &y, T &z)
 	{
 		x = a.v[0];
 		y = a.v[1];
 		z = a.v[2];
+	}
+
+	template <typename T, int N>
+	void vec3_get(const Point<T, N> &a, T &x, T &y, T&z)
+	{
+		vec_get(a, x, y, z);
+	}
+
+	template <typename T, int N>
+	void vec4_get(const Point<T, N> &a, T &x, T &y, T&z, T &w)
+	{
+		x = a.v[0];
+		y = a.v[1];
+		z = a.v[2];
+		w = a.v[3];
 	}
 
 	template <typename T, int N>
@@ -730,6 +1395,32 @@ namespace lwlib
 		}
 
 		return true;
+	}
+
+	template <typename T, int N>
+	const Point<T, N> vec_zero_component(Point<T, N> a, int i)
+	{
+		a.v[i] = T();
+		return a;
+	}
+
+	template <typename T, int N>
+	const Point<T, N> vec_neg_component(Point<T, N> a, int i)
+	{
+		a.v[i] = -a.v[i];
+		return a;
+	}
+
+	template <typename T, int N>
+	bool operator==(const Point<T, N> &a, const Point<T, N> &b)
+	{
+		return vec_equal(a, b, T());
+	}
+
+	template <typename T, int N>
+	bool operator!=(const Point<T, N> &a, const Point<T, N> &b)
+	{
+		return !vec_equal(a, b, T());
 	}
 
 	template <typename T, int N>
@@ -977,6 +1668,132 @@ namespace lwlib
 	}
 
 	template <typename T, int N>
+	bool vec_hit_plane(const Point<T, N> &start, const Point<T, N> &end,
+		const PointPair<T, N> &plane, int side, 
+		Point<T, N> *hit, double *tval)
+	{
+		T dist;
+		Point<T, N> v;
+		T dirProj;
+		double t;
+		Point<double, N> startf, endf, hitf;
+
+		dist = 
+			vec_dot(
+				vec_sub(start, plane.p[0]), 
+				plane.p[1]
+				);
+
+		v = vec_sub(end, start);
+		dirProj = vec_dot(v, plane.p[1]);
+
+		if ((side >= 0 && (dist > 0 && dirProj < 0)) ||
+			(side <= 0 && (dist < 0 && dirProj > 0)))
+		{
+			if (hit != NULL)
+			{
+				t = -dist / dirProj;
+				if (tval != NULL)
+				{
+					*tval = t;
+				}
+
+				startf = vec_convert<T, double, N, N>(start);
+				endf = vec_convert<T, double, N, N>(end);
+				hitf = vec_lerp(startf, endf, t);
+
+				*hit = vec_convert<double, T, N, N>(hitf);
+			}
+
+			return true;
+		}
+
+		return false;
+	}
+
+	template <typename T, int N>
+	PointPair<T, N> box_plane_bynum(const PointPair<T, N> &box,
+		int planeNum)
+	{
+		PointPair<T, N> plane;
+
+		plane.p[0] = box.p[planeNum & 1];
+
+		plane.p[1] = vec_zero<T, N>();
+		plane.p[1].v[planeNum / 2] = (planeNum & 1) ? 1 : -1;
+
+		return plane;
+	}
+
+	static inline int invert_planenum(int planeNum)
+	{
+		return (planeNum ^ 1);
+	}
+
+	template <typename T, int N>
+	Point<T, N> vec_hit_box(const Point<T, N> &start,
+		const Point<T, N> &end, const PointPair<T, N> &box, int side,
+		int &planeHitNum, double &tval)
+	{
+		int i;
+		double tmax;
+		Point<T, N> finalHit;
+
+		finalHit = end;
+		tmax = (side < 0 ? 2.0 : -1.0);
+
+		for (i = 0; i < N * 2; i++)
+		{
+			PointPair<T, N> plane = box_plane_bynum(box, i);
+
+			Point<T, N> hit;
+			double t;
+
+			if (vec_hit_plane(start, end, plane, side, &hit, &t) && 
+				(side < 0 ? t < tmax : t > tmax))
+			{
+				tval = tmax = t;
+				finalHit = hit;
+				planeHitNum = i;
+			}
+		}
+
+		return finalHit;
+	}
+
+	template <typename T, int N>
+	Point<T, N> vec_hit_box(const Point<T, N> &start, 
+		const Point<T, N> &end, const PointPair<T, N> &box,
+		double &tval)
+	{
+		int n = -1;
+		return vec_hit_box(start, end, box, 1, n, tval);
+	}
+
+	template <typename T, int N>
+	Point<T, N> vec_hit_box(const Point<T, N> &start, 
+		const Point<T, N> &end, const PointPair<T, N> &box)
+	{
+		int n = -1;
+		double tval = -1;
+		return vec_hit_box(start, end, box, tval);
+	}
+
+	template <int N>
+	bool vec_line_hits_box(const lwlib::Point<double, N> &start,
+		const lwlib::Point<double, N> &end,
+		const lwlib::PointPair<double, N> &box)
+	{
+		double t = -1.0;
+		const lwlib::Point<double, N> hit =
+			vec_hit_box(start, end, box, t);
+		const lwlib::Point<double, N> boxCentre =
+			(box.p[0] + box.p[1]) * 0.5;
+		return t >= 0.0 && t <= 1.0 &&
+			vec_max(vec_abs(hit - boxCentre)) < 0.5 + 0.01;
+	}
+
+	template <typename T, int N>
 	PointPair<T, N> vec_pair(Point<T, N> a, Point<T, N> b)
 	{
 		PointPair<T, N> pair;
@@ -988,6 +1805,16 @@ namespace lwlib
 	static inline Ray3f ray3f(Point3f a, Point3f b)
 	{
 		return vec_pair<double, 3>(a, b);
+	}
+
+	static inline Box2i box2i(Point2i a, Point2i b)
+	{
+		return vec_pair<int, 2>(a, b);
+	}
+
+	static inline Box2i box2i(int x, int y, int w, int h)
+	{
+		return box2i(vec2i(x, y), vec2i(x + w, y + h));
 	}
 
 	static inline Box3i box3i(Point3i a, Point3i b)
@@ -1023,6 +1850,108 @@ namespace lwlib
 		return vec_sub(a.p[1], a.p[0]);
 	}
 
+	static inline double normalize_angle(double angle, double lim = 360.0)
+	{
+		while (angle < 0)
+		{
+			angle += lim;
+		}
+		while (angle >= lim)
+		{
+			angle -= lim;
+		}
+
+		return angle;
+	}
+
+	template <typename T>
+	T wrapangle(T angle, T lim)
+	{
+		while (angle < 0)
+		{
+			angle += lim;
+		}
+		while (angle >= lim)
+		{
+			angle -= lim;
+		}
+
+		return angle;
+	}
+
+	template <typename T, int N>
+	double vec_line_angle(const Point<T, N> &a, const Point<T, N> &b)
+	{
+		double angle;
+		Point<T, N> c;
+		
+		c = b - a;
+		angle = lwlib_RadToDeg(atan((double)c.v[1] / (double)c.v[0]));
+
+		if (b.v[0] < a.v[0])
+		{
+			angle += 180.0;
+		}
+
+		return normalize_angle(angle);
+	}
+
+	template <typename T, int N>
+	double vec_angleto(const Point<T, N> &a, double angle, 
+		const Point<T, N> &b)
+	{
+		Point<T, N> dir;
+		dir.v[0] = (T)1;
+		dir = vec_rot(dir, angle, 2);
+
+		return lwlib_RadToDeg(
+			acos(
+				vec_dot(b - a, dir) / vec_length(b - a)
+				)
+			);
+	}
+
+	template <typename T, int N>
+	T vec_anglebw(const Point<T, N> &a, const Point<T, N> &b)
+	{
+		return normalize_angle(
+			asin(vec_length(vec_cross(a, b))) * 180 / M_PI);
+	}
+
+	template <typename T, int N>
+	double vec_angle(const Point<T, N> &a)
+	{
+		if (a.v[0] == 0)
+		{
+			double angle = (a.v[1] > 0 ? 90.0 : (a.v[1] < 0 ? -90.0 : 0.0));
+			return normalize_angle(angle);
+		}
+
+		double angle = atan(a.v[1] / a.v[0]) * 180 / M_PI;
+		if (a.v[0] < 0)
+		{
+			angle += 180.0;
+		}
+
+		return normalize_angle(angle);
+	}
+
+	template <typename T, int N>
+	AxialPoint<T> vec_getaxial(const Point<T, N> &a)
+	{
+		AxialPoint<T> b;
+		for (int i = 0; i < N; i++)
+		{
+			if (a.v[i] != T())
+			{
+				b.i = i;
+				b.v = a.v[i];
+				break;
+			}
+		}
+		return b;
+	}
+
 	static inline Edge3f edge3f_reverse(Edge3f a)
 	{
 		return vec_pair_reverse(a);
@@ -1043,9 +1972,19 @@ namespace lwlib
 		return vec_add(vec_scale(a.p[0], 1 - t), vec_scale(a.p[1], t));
 	}
 
+	static inline Plane2f plane2f(Point2f a, Point2f b)
+	{
+		return vec_pair<double, 2>(a, b);
+	}
+
 	static inline Plane3f plane3f(Point3f a, Point3f b)
 	{
 		return vec_pair<double, 3>(a, b);
+	}
+
+	static inline Box2f box2f(Point2f a, Point2f b)
+	{
+		return vec_pair<double, 2>(a, b);
 	}
 
 	static inline Box3f box3f(Point3f a, Point3f b)
@@ -1082,12 +2021,58 @@ namespace lwlib
 	/* matrix math */
 
 	template <typename T, int N>
-	struct Mat
+	class Mat
 	{ 
+	public:
 		T v[N * N];
 		int rows, cols;
+
+		Mat() :
+			rows(N), cols(N)
+		{
+			memset(v, 0, sizeof(v));
+		}
+
+		T &at(int i, int j)
+		{
+			return v[i * N + j];
+		}
+
+		const T &at(int i, int j) const
+		{
+			return v[i * N + j];
+		}
+
+		const Point<T, N> col(int j) const
+		{
+			Point<T, N> a;
+			for (int i = 0; i < rows; i++)
+			{
+				a.v[i] = at(i, j);
+			}
+			return a;
+		}
+
+		const Point<T, N> row(int i) const
+		{
+			Point<T, N> a;
+			for (int j = 0; j < cols; j++)
+			{
+				a.v[j] = at(i, j);
+			}
+			return a;
+		}
+
+		void setCol(int col, const Point<T, N> &a)
+		{
+			for (int i = 0; i < rows; i++)
+			{
+				at(i, col) = a.v[i];
+			}
+		}
 	};
 
+	typedef Mat<double, 2> Mat2f;
 	typedef Mat<double, 3> Mat3f;
 	typedef Mat<double, 4> Mat4f;
 
@@ -1123,6 +2108,11 @@ namespace lwlib
 		m.cols = cols;
 
 		return m;
+	}
+
+	static inline Mat2f mat2f_ident(int rows, int cols)
+	{
+		return mat_ident<double, 2>(rows, cols);
 	}
 
 	static inline Mat3f mat3f_ident(int rows, int cols)
@@ -1187,13 +2177,53 @@ namespace lwlib
 		return mat_rotate_columns(mat_ident<T, N>(N, N), N - 1 - axis);
 	}
 
+	template <typename T, typename R, int N, int M>
+	void mat_convert(const Mat<T, N> &a, Mat<R, M> &b)
+	{
+		const int minN = (N < M ? N : M);
+		for (int i = 0; i < minN; i++)
+		{
+			for (int j = 0; j < minN; j++)
+			{
+				b.at(i, j) = a.at(i, j);
+			}
+		}
+	}
+
+	template <typename T>
+	const Mat<T, 3> mat_cross(const Point<T, 3> &a)
+	{
+		Mat<T, 3> m;
+		m.at(0, 1) = -a.v[2];
+		m.at(0, 2) = a.v[1];
+		m.at(1, 2) = -a.v[0];
+		m.at(1, 0) = a.v[2];
+		m.at(2, 0) = -a.v[1];
+		m.at(2, 1) = a.v[0];
+		return m;
+	}
+
+	template <typename T, int N>
+	const Mat<T, N> mat_tensor(const Point<T, N> &a)
+	{
+		Mat<T, N> m;
+		for (int i = 0; i < N; i++)
+		{
+			for (int j = 0; j < N; j++)
+			{
+				m.at(i, j) = a.v[i] * a.v[j];
+			}
+		}
+		return m;
+	}
+
 	template <typename T, int N>
 	Mat<T, N> mat_rot(double angle, int axis)
 	{
 		double rad;
 		double sinv, cosv;
-		Mat<T, N> mat = mat_ident<T, N>(N, N);
-		Mat<T, N> shift = mat_shift<T, N>(axis);
+		Mat<T, 3> mat = mat_ident<T, 3>(3, 3);
+		Mat<T, 3> shift = mat_shift<T, 3>(axis);
 
 		while (angle < 0)
 			angle += 360;
@@ -1229,15 +2259,160 @@ namespace lwlib
 
 		mat.v[0] = cosv;
 		mat.v[1] = -sinv;
-		mat.v[N + 0] = sinv;
-		mat.v[N + 1] = cosv;
+		mat.v[3 + 0] = sinv;
+		mat.v[3 + 1] = cosv;
 		
-		return mat_mult(mat_mult(mat_xpose(shift), mat), shift);
+		Mat<T, N> res = mat_ident<T, N>(N, N);
+		mat = mat_mult(mat_mult(mat_xpose(shift), mat), shift);
+		mat_convert(mat, res);
+		return res;
+	}
+
+	template <typename T, int N>
+	const Mat<T, N> mat_rot(T angle, const Point<T, N> &u)
+	{
+		T rad, sinv, cosv;
+
+		angle = normalize_angle(angle);
+		
+		if (angle == 0)
+		{
+			cosv = 1;
+			sinv = 0;
+		}
+		else if (angle == 90)
+		{
+			cosv = 0;
+			sinv = 1;
+		}
+		else if (angle == 180)
+		{
+			cosv = -1;
+			sinv = 0;
+		}
+		else if (angle == 270)
+		{
+			cosv = 0;
+			sinv = -1;
+		}
+		else
+		{
+			rad = angle / 180 * M_PI;
+			cosv = cos(rad);
+			sinv = sin(rad);
+		}
+
+		const Point<T, 3> u3 = vec3(u);
+		const Mat<T, 3> I = mat_ident<T, 3>(3, 3);
+		const Mat<T, 3> R = (I * cosv) + (mat_cross(u3) * sinv) +
+			(mat_tensor(u3) * (1 - cosv));
+
+		Mat<T, N> res = mat_ident<T, N>(N, N);
+		mat_convert(R, res);
+		return res;
+	}
+
+	template <typename T, int N>
+	Mat<T, N> mat_translate(const Point<T, N> &point)
+	{
+		Mat<T, N> xlateMat = mat_ident<T, N>(N, N);
+
+		for (int i = 0; i < N - 1; i++)
+		{
+			xlateMat.at(i, N - 1) = point.v[i];
+		}
+		xlateMat.at(N - 1, N - 1) = 1.0;
+
+		return xlateMat;
+	}
+
+	template <typename T, int N>
+	const Mat<T, N> mat_negcpt(int i)
+	{
+		Mat<T, N> m = mat_ident<T, N>(N, N);
+		m.at(i, i) = -1;
+		return m;
+	}
+
+	template <typename T, int N>
+	Mat<T, N> mat_scale(const Point<T, N> &point)
+	{
+		Mat<T, N> scaleMat = mat_ident<T, N>(N, N);
+
+		for (int i = 0; i < N - 1; i++)
+		{
+			scaleMat.at(i, i) = point.v[i];
+		}
+		scaleMat.at(N - 1, N - 1) = 1.0;
+
+		return scaleMat;
+	}
+
+	template <typename T, int N>
+	Point<T, N> vec_rot(const Point<T, N> &a, double angle, int axis)
+	{
+		return mat_xform(mat_rot<T, N>(angle, axis), a);
+	}
+
+	static inline Mat2f mat2f_rot(double angle)
+	{
+		double rad;
+		double sinv, cosv;
+		Mat2f mat = mat2f_ident(2, 2);
+
+		while (angle < 0)
+			angle += 360;
+		while (angle >= 360)
+			angle -= 360;
+		
+		if (angle == 0)
+		{
+			cosv = 1;
+			sinv = 0;
+		}
+		else if (angle == 90)
+		{
+			cosv = 0;
+			sinv = 1;
+		}
+		else if (angle == 180)
+		{
+			cosv = -1;
+			sinv = 0;
+		}
+		else if (angle == 270)
+		{
+			cosv = 0;
+			sinv = -1;
+		}
+		else
+		{
+			rad = angle / 180 * M_PI;
+			cosv = cos(rad);
+			sinv = sin(rad);
+		}
+
+		mat.v[0] = cosv;
+		mat.v[1] = -sinv;
+		mat.v[2] = sinv;
+		mat.v[3] = cosv;
+
+        return mat;
+	}
+
+	static inline Mat3f mat3f_translate(const Point3f &point)
+	{
+		return mat_translate<double, 3>(point);
 	}
 
 	static inline Mat3f mat3f_rot(double angle, int axis)
 	{
 		return mat_rot<double, 3>(angle, axis);
+	}
+
+	static inline Mat3f mat3f_scale(const Point3f &point)
+	{
+		return mat_scale<double, 3>(point);
 	}
 
 	template <typename T, int N>
@@ -1255,6 +2430,12 @@ namespace lwlib
 	}
 
 	template <typename T, int N>
+	const Mat<T, N> operator+(const Mat<T, N> &a, const Mat<T, N> &b)
+	{
+		return mat_add(a, b);
+	}
+
+	template <typename T, int N>
 	Mat<T, N> mat_sub(Mat<T, N> a, Mat<T, N> b)
 	{
 		int i;
@@ -1266,6 +2447,12 @@ namespace lwlib
 		}
 
 		return a;
+	}
+
+	template <typename T, int N>
+	const Mat<T, N> operator-(const Mat<T, N> &a, const Mat<T, N> &b)
+	{
+		return mat_sub(a, b);
 	}
 
 	template <typename T, int N>
@@ -1310,7 +2497,7 @@ namespace lwlib
 	}
 
 	template <typename T, int N>
-	Mat<T, N> mat_scale(Mat<T, N> a, T b)
+	const Mat<T, N> mat_scale(Mat<T, N> a, T b)
 	{
 		int i, j;
 		for (i = 0; i < a.rows; i++)
@@ -1321,6 +2508,12 @@ namespace lwlib
 			}
 		}
 		return a;
+	}
+
+	template <typename T, int N>
+	const Mat<T, N> operator*(const Mat<T, N> &a, T b)
+	{
+		return mat_scale(a, b);
 	}
 
 	template <typename T, int N>
@@ -1396,7 +2589,7 @@ namespace lwlib
     }
 
 	template <typename T, int N>
-	Point<T, N> mat_xform(Mat<T, N> a, Point<T, N> b)
+	const Point<T, N> mat_xform(const Mat<T, N> &a, const Point<T, N> &b)
 	{
 		int i, j;
 		Point<T, N> c;
@@ -1413,8 +2606,24 @@ namespace lwlib
 		return c;
 	}
 
+	template <typename T>
+	const Point<T, 4> mat_xform(const Mat<T, 4> &a, const Point<T, 4> &b)
+	{
+		Point<T, 4> c;
+		c.v[0] = a.v[0] * b.v[0] + a.v[1] * b.v[1] + a.v[2] * b.v[2] +
+			a.v[3] * b.v[3];
+		c.v[1] = a.v[4] * b.v[0] + a.v[5] * b.v[1] + a.v[6] * b.v[2] +
+			a.v[7] * b.v[3];
+		c.v[2] = a.v[8] * b.v[0] + a.v[9] * b.v[1] + a.v[10] * b.v[2] +
+			a.v[11] * b.v[3];
+		c.v[3] = a.v[12] * b.v[0] + a.v[13] * b.v[1] + a.v[14] * b.v[2] +
+			a.v[15] * b.v[3];
+		return c;
+	}
+
 	template <typename T, int N>
-	PointPair<T, N> mat_xform_pair(Mat<T, N> a, PointPair<T, N> b)
+	const PointPair<T, N> mat_xform_pair(const Mat<T, N> &a,
+		const PointPair<T, N> &b)
 	{
 		PointPair<T, N> pair;
 		pair.p[0] = mat_xform(a, b.p[0]);
@@ -1477,6 +2686,102 @@ namespace lwlib
 	}
 
 	template <typename T, int N>
+	bool mat_equal(Mat<T, N> a, Mat<T, N> b, T eps)
+	{
+		int i;
+
+		for (i = 0; i < N * N; i++)
+		{
+			if (a.v[i] - b.v[i] > eps || a.v[i] - b.v[i] < -eps)
+			{
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	class Xform
+	{
+	public:
+		Mat4f mat;
+		Mat4f invMat;
+
+		Xform() :
+			mat(mat4f_ident(4, 4)),
+			invMat(mat4f_ident(4, 4))
+		{
+		}
+
+		Xform(Mat4f mat_, Mat4f invMat_) :
+			mat(mat_),
+			invMat(invMat_)
+		{
+		}
+
+		Xform mult(const Xform &xform) const
+		{
+			return Xform(
+				mat_mult(mat, xform.mat),
+				mat_mult(xform.invMat, invMat)
+				);
+		}
+
+		const Xform operator*(const Xform &xform) const
+		{
+			return mult(xform);
+		}
+
+		const Point4f apply(Point4f p) const
+		{
+			return mat_xform(mat, p);
+		}
+
+		const Point4f operator*(Point4f p) const
+		{
+			return apply(p);
+		}
+
+		Plane4f apply(Plane4f plane) const
+		{
+			return vec_pair(apply(plane.p[0]), apply(plane.p[1]));
+		}
+
+		const Plane4f operator*(Plane4f plane) const
+		{
+			return apply(plane);
+		}
+
+		Xform invert(void) const
+		{
+			return Xform(invMat, mat);
+		}
+	};
+
+	static inline Xform xform_translate(Vector4f disp)
+	{
+		return Xform(mat_translate(disp), mat_translate(-disp));
+	}
+
+	static inline Xform xform_rot(double angle, int axis)
+	{
+		return Xform(mat_rot<double, 4>(angle, axis), 
+			mat_rot<double, 4>(-angle, axis));
+	}
+
+	static inline Xform xform_rot(double angle, const Point4f &u)
+	{
+		return Xform(mat_rot<double, 4>(angle, u), 
+			mat_rot<double, 4>(-angle, u));
+	}
+
+	static inline Xform xform_negcpt(int i)
+	{
+		const Mat4f m = mat_negcpt<double, 4>(i);
+		return Xform(m, m);
+	}
+
+	template <typename T, int N>
 	PointPair<T, N> box_cell(Point<T, N> a)
 	{
 		return vec_pair(a, vec_add(a, vec_ones<T, N>()));
@@ -1515,8 +2820,17 @@ namespace lwlib
 	PointPair<T, N> box_grow(PointPair<T, N> a, T size)
 	{
 		PointPair<T, N> pair;
-		pair.p[0] = vec_sub(a.p[0], vec_same(size));
-		pair.p[1] = vec_add(a.p[1], vec_same(size));
+		pair.p[0] = vec_sub(a.p[0], vec_same<T, N>(size));
+		pair.p[1] = vec_add(a.p[1], vec_same<T, N>(size));
+		return pair;
+	}
+
+	template <typename T, int N>
+	PointPair<T, N> box_grow(PointPair<T, N> a, Point<T, N> b)
+	{
+		PointPair<T, N> pair;
+		pair.p[0] = vec_sub(a.p[0], b);
+		pair.p[1] = vec_add(a.p[1], b);
 		return pair;
 	}
 
@@ -1546,6 +2860,32 @@ namespace lwlib
 		{
 			a.p[0].v[i] = std::max(a.p[0].v[i], b.p[0].v[i]);
 			a.p[1].v[i] = std::min(a.p[1].v[i], b.p[1].v[i]);
+		}
+
+		return a;
+	}
+
+	template <typename T, int N>
+	PointPair<T, N> box_add(PointPair<T, N> a, Point<T, N> b)
+	{
+		int i;
+
+		for (i = 0; i < 2; i++)
+		{
+			a.p[i] = vec_add(a.p[i], b);
+		}
+
+		return a;
+	}
+
+	template <typename T, int N>
+	PointPair<T, N> box_sub(PointPair<T, N> a, Point<T, N> b)
+	{
+		int i;
+
+		for (i = 0; i < 2; i++)
+		{
+			a.p[i] = vec_sub(a.p[i], b);
 		}
 
 		return a;
@@ -1592,6 +2932,22 @@ namespace lwlib
 
 	template <typename T, int N>
 	bool box_empty(PointPair<T, N> a)
+	{
+		int i;
+
+		for (i = 0; i < N; i++)
+		{
+			if (a.p[0].v[i] > a.p[1].v[i])
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	template <typename T, int N>
+	bool box_empty_eq(PointPair<T, N> a)
 	{
 		int i;
 
@@ -1654,15 +3010,22 @@ namespace lwlib
 		return lwlib_VaString(string, "[ %s %s ]", lowerStr, upperStr);
 	}
 
-	template <typename T, typename R, int N>
-	PointPair<R, N> box_convert(PointPair<T, N> a)
+	template <typename T, int N>
+	bool box_equal(PointPair<T, N> a, PointPair<T, N> b, T eps)
+	{
+		return vec_equal(a.p[0], b.p[0], eps) &&
+			vec_equal(a.p[1], b.p[1], eps);
+	}
+
+	template <typename T, typename R, int N, int M>
+	PointPair<R, M> box_convert(PointPair<T, N> a)
 	{
 		int i;
-		PointPair<R, N> b;
+		PointPair<R, M> b;
 
 		for (i = 0; i < 2; i++)
 		{
-			b.p[i] = vec_convert<T, R, N>(a.p[i]);
+			b.p[i] = vec_convert<T, R, N, M>(a.p[i]);
 		}
 
 		return b;
@@ -1670,12 +3033,12 @@ namespace lwlib
 
 	static inline Box3i box3f_int(Box3f a)
 	{
-		return box_convert<double, int, 3>(a);
+		return box_convert<double, int, 3, 3>(a);
 	}
 
 	static inline Box3f box3i_float(Box3i a)
 	{
-		return box_convert<int, double, 3>(a);
+		return box_convert<int, double, 3, 3>(a);
 	}
 
 	template <typename T, int N>
@@ -1742,6 +3105,16 @@ namespace lwlib
 		}
 
 		return c;
+	}
+
+	static inline double invert_angle(double angle)
+	{
+		return normalize_angle(-angle);
+	}
+
+	static inline int negate_axialplane(int planeNum)
+	{
+		return (planeNum & ~1) | (1 - (planeNum & 1));
 	}
 
 	/* more vector math */

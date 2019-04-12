@@ -18,7 +18,7 @@
 #include <assert.h>
 #include <ctype.h>
 #include <stdlib.h>
-#include "lw.h"
+#include "lw_vec.h"
 using namespace lwlib;
 
 BoxData_t lwlib::g_boxData =
@@ -161,7 +161,6 @@ int lwlib::vec3f_face_side(Face3f_t face, Plane3f plane, double eps)
 		return FaceSide::Back;
 
 	assert(0);
-	return 0;
 }
 
 Box3f lwlib::vec3f_face_box(Face3f_t face)
