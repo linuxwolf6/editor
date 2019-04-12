@@ -6,6 +6,10 @@
     #include <unistd.h>
 #endif
 
+#include <sstream>
+#include "version.h"
+#include "wl_shade.h"
+#include "wl_darkshade.h"
 #include "lw_glfw.h"
 #include "wl_def.h"
 #include "lw.h"
@@ -1431,6 +1435,18 @@ static void InitGame()
     SD_Startup ();
     CA_Startup ();
     US_Startup ();
+
+    try
+    {
+        DarkShade::loadCustom();
+    }
+    catch (lwlib::StreamException &e)
+    {
+        std::stringstream ss;
+        ss << "Stream exception! : " << e.s;
+        const std::string s = ss.str();
+        Quit(s.c_str());
+    }
 
     SignonScreen ();
 

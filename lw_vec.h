@@ -1202,10 +1202,10 @@ namespace lwlib
 		int i;
 		lwlib_String_t partStr, fmtStr;
 
-		lwlib_StrCopy(string, "(");
+		snprintf(string, sizeof(lwlib_String_t), "(");
 		for (i = 0; i < N; i++)
 		{
-			lwlib_StrCopy(partStr, string);
+			snprintf(partStr, sizeof(lwlib_String_t), "%s", string);
 			VaString(fmtStr, fmt, a.v[i]);
 			VaString(string, "%s%s%s", partStr, fmtStr, 
 				(i == N - 1 ? ")" : ","));
