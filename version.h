@@ -33,8 +33,8 @@
 
 #endif
 
-//#define USE_FEATUREFLAGS    // Enables the level feature flags (see bottom of wl_def.h)
-//#define USE_SHADING         // Enables shading support (see wl_shade.cpp)
+#define USE_FEATUREFLAGS    // Enables the level feature flags (see bottom of wl_def.h)
+#define USE_SHADING         // Enables shading support (see wl_shade.cpp)
 #define USE_DIR3DSPR        // Enables directional 3d sprites (see wl_dir3dspr.cpp)
 //#define USE_FLOORCEILINGTEX // Enables floor and ceiling textures stored in the third mapplane (see wl_floorceiling.cpp)
 //#define USE_HIRES           // Enables high resolution textures/sprites (128x128)
@@ -63,5 +63,8 @@
 //#define USE_LIVES
 
 //#define LOADGAME_CONFIRMATION
+
+#define METADIR "meta/"
+#define GAMEPAKDIR ""
 
 #endif

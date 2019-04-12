@@ -1,6 +1,8 @@
 #if defined(USE_SHADING) && !defined(_WL_SHADE_H_)
 #define _WL_SHADE_H_
 
+#include <stdint.h>
+
 #define SHADE_COUNT 32
 
 #define LSHADE_NOSHADING 0xff

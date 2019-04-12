@@ -147,7 +147,7 @@ RUN_GAME_ARGS ?= $(WINDOWED) $(GAME_RES) $(NOSOUND) \
 CFLAGS += $(CFLAGS_SDL)
 CFLAGS += -I./deps
 
-CFLAGS += -Wall -Werror -Wno-unknown-pragmas
+CFLAGS += #-Wall -Werror -Wno-unknown-pragmas
 #CFLAGS += -W
 CFLAGS += -Wpointer-arith
 CFLAGS += -Wreturn-type
@@ -202,6 +202,7 @@ SRCS += wl_dir3dspr.cpp
 SRCS += wl_goal.cpp
 SRCS += wl_ed.cpp
 SRCS += wl_pathfinder.cpp
+SRCS += wl_darkshade.cpp
 SRCS += lw_edit.cpp
 SRCS += lw_font.cpp
 SRCS += lw_fs.cpp
@@ -220,11 +221,13 @@ SRCS += lw_picker.cpp
 SRCS += lw_command.cpp
 SRCS += lw_camera.cpp
 SRCS += lw_color.cpp
+SRCS += lw_stream.cpp
 SRCS += asmcomp.cpp
 SRCS += vieasm.cpp
 ifneq ($(USE_GLFW),)
 SRCS += lw_glfw.cpp
 endif
+SRCS += pak.c
 
 DEPS = $(filter %.d, $(SRCS:.c=.d) $(SRCS:.cpp=.d))
 OBJS = $(filter %.o, $(SRCS:.c=.o) $(SRCS:.cpp=.o))
