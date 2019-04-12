@@ -56,6 +56,7 @@ byte wallpatch[MAPSIZE][MAPSIZE];  // WSJ: wall patch values
 flat_t flatmap[MAPSIZE][MAPSIZE];
 byte spotvis[MAPSIZE][MAPSIZE];
 objtype *actorat[MAPSIZE][MAPSIZE];
+byte darkshademap[MAPSIZE][MAPSIZE];
 int statat[MAPSIZE][MAPSIZE];
 int ambiance[NUMAREAS];    // WSJ: set during SetupGameLevel
 byte tileflags[MAPSIZE][MAPSIZE];  // wall flags

@@ -37,27 +37,27 @@ Camera_KeyToDir_t s_keyToDir[] =
 {
 	{ 
 		lwlib_Camera_KeyAction(MoveLeft), 
-		lwlib_vec3_init(0, 1, 0)
+		lwlib::vec3f(0, 1, 0)
 	},
 	{ 
 		lwlib_Camera_KeyAction(MoveRight),
-		lwlib_vec3_init(0, -1, 0)
+		lwlib::vec3f(0, -1, 0)
 	},
 	{
 		lwlib_Camera_KeyAction(MoveForward),
-		lwlib_vec3_init(1, 0, 0)
+		lwlib::vec3f(1, 0, 0)
 	},
 	{
 		lwlib_Camera_KeyAction(MoveBackward),
-		lwlib_vec3_init(-1, 0, 0)
+		lwlib::vec3f(-1, 0, 0)
 	},
 	{
 		lwlib_Camera_KeyAction(MoveUp),
-		lwlib_vec3_init(0, 0, 1)
+		lwlib::vec3f(0, 0, 1)
 	},
 	{
 		lwlib_Camera_KeyAction(MoveDown),
-		lwlib_vec3_init(0, 0, -1)
+		lwlib::vec3f(0, 0, -1)
 	},
 };
 

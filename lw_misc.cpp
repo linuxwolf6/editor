@@ -47,6 +47,18 @@ namespace lwlib
 
 		return string;
 	}
+
+	char *VaString(lwlib_String_t string, const char *format, ...)
+	{
+		va_list argptr;
+
+		va_start(argptr, format);
+		vsnprintf(string, lwlib_StringSize - 1, format, argptr);
+		string[lwlib_StringSize - 1] = '\0';
+		va_end(argptr);
+
+		return string;
+	}
 }
 
 char *lwlib_VaString(lwlib_String_t string, const char *format, ...)
