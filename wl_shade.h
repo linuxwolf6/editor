@@ -9,19 +9,11 @@
 #define LSHADE_NORMAL 0
 #define LSHADE_FOG 5
 
-namespace ShadeGlow
-{
-    enum e
-    {
-        off,
-        on,
-        max,
-    };
-}
-
-extern uint8_t shadetable[ShadeGlow::max][SHADE_COUNT][256];
+extern uint8_t shadetable[SHADE_COUNT][256];
 
 void InitLevelShadeTable();
 int GetShade(int scale);
+
+bool DarkShadeEnabled(void);
 
 #endif

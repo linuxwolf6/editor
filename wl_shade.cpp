@@ -1,6 +1,5 @@
 #include "version.h"
 
-#ifdef USE_SHADING
 #include "wl_def.h"
 #include "wl_shade.h"
 
@@ -17,7 +16,7 @@ shadedef_t shadeDefs[] = {
     {  60,  60,  60, LSHADE_FOG }
 };
 
-uint8_t shadetable[ShadeGlow::max][SHADE_COUNT][256];
+uint8_t shadetable[SHADE_COUNT][256];
 int LSHADE_flag;
 
 #ifdef USE_FEATUREFLAGS
@@ -104,23 +103,12 @@ void GenerateShadeTable(byte destRed, byte destGreen, byte destBlue,
         // Calc color for each shade of the current color
         for (int shade = 0; shade < SHADE_COUNT; shade++)
         {
-            shadetable[ShadeGlow::off][shade][i] = GetColor((byte) curRed, 
-                (byte) curGreen, (byte) curBlue, palette);
+            shadetable[shade][i] = GetColor((byte) curRed, (byte) curGreen, (byte) curBlue, palette);
 
             // Inc to next shade
             curRed   += redStep;
             curGreen += greenStep;
             curBlue  += blueStep;
-        }
-
-        const bool glow = ED_GetVSWAPInfo(ed)->glowPatchStart != 0 &&
-            ((i == 71) || (i >= 48 && i <= 63));
-        for (int shade = 0; shade < SHADE_COUNT; shade++)
-        {
-            //const int glowlevel = (i == 71) ? 0 : shade / 2;
-            const int glowlevel = 0;
-            shadetable[ShadeGlow::on][shade][i] = 
-                shadetable[ShadeGlow::off][glow ? glowlevel : shade][i];
         }
     }
 }
@@ -129,26 +117,12 @@ void NoShading()
 {
     for(int shade = 0; shade < SHADE_COUNT; shade++)
         for(int i = 0; i < 256; i++)
-            for (int j = 0; j < ShadeGlow::max; j++)
-                shadetable[j][shade][i] = i;
+            shadetable[shade][i] = i;
 }
 
-// WSJ: Ripper's method of using hard-coded "shadedefs" to determine color and fog
-#ifndef USE_FEATUREFLAGS
 void InitLevelShadeTable()
 {
-    shadedef_t *shadeDef = &shadeDefs[GetShadeDefID()];
-    if(shadeDef->fogStrength == LSHADE_NOSHADING)
-        NoShading();
-    else
-        GenerateShadeTable(shadeDef->destRed, shadeDef->destGreen, shadeDef->destBlue, gamepal, shadeDef->fogStrength);
-}
-#else
-// WSJ: My method of using the low bit as the palette index of the color,
-// and the high bit for the fog flag (USE_FEATUREFLAGS must be enabled)
-#ifndef USE_SHADEDEFS
-void InitLevelShadeTable()
-{
+#ifdef USE_SHADING
     unsigned palindex = ffDataTopLeft & 0x00ff;
     unsigned fogStrength = ffDataTopLeft >> 8;
     SDL_Color col = gamepal[palindex];
@@ -157,28 +131,26 @@ void InitLevelShadeTable()
         NoShading();
     else
         GenerateShadeTable(col.r, col.g, col.b, gamepal, fogStrength);
-}
 #else
-// WSJ: Ripper's method of using map-controlled "shadedefs" to determine color and fog
-void InitLevelShadeTable()
-{
-    shadedef_t *shadeDef = &shadeDefs[GetShadeDefID()];
-    if(shadeDef->fogStrength == LSHADE_NOSHADING)
-        NoShading();
-    else
-        GenerateShadeTable(shadeDef->destRed, shadeDef->destGreen, shadeDef->destBlue, gamepal, shadeDef->fogStrength);
+    Quit("Should not get here!");
+#endif
 }
-#endif
-#endif
 
 int GetShade(int scale)
 {
     int shade = (scale >> 1) / (((viewwidth * 3) >> 8) + 1 + LSHADE_flag);  // TODO: reconsider this...
-    if(shade > 32) shade = 32;
+    if(shade > SHADE_COUNT) shade = SHADE_COUNT;
     else if(shade < 1) shade = 1;
-    shade = 32 - shade;
+    shade = SHADE_COUNT - shade;
 
     return shade;
 }
 
+bool DarkShadeEnabled(void)
+{
+#ifdef USE_DARKSHADING
+    return true;
+#else
+    return false;
 #endif
+}

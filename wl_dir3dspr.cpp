@@ -75,11 +75,11 @@ void Scale3DShaper(int x1, int x2, int shapenum, uint32_t flags, fixed ny1, fixe
 #ifdef USE_SHADING
                 byte *curshades;
                 if(flags & FL_FULLBRIGHT)
-                    curshades = shadetable[ShadeGlow::off][0];
+                    curshades = shadetable[0];
                 else if(flags & FL_GLOWBRIGHT)
-                    curshades = shadetable[ShadeGlow::on][GetShade(scale1<<3)];
+                    curshades = shadetable[GetShade(scale1<<3)];
                 else
-                    curshades = shadetable[ShadeGlow::off][GetShade(scale1<<3)];
+                    curshades = shadetable[GetShade(scale1<<3)];
 #endif
 
                 pixheight=scale1*SPRITESCALEFACTOR;

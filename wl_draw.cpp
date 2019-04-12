@@ -296,8 +296,6 @@ void ScalePost()
     int midy;
 
 #ifdef USE_SHADING
-    byte *patchshades;
-
 #ifdef USE_DARKSHADING
     byte *curshades;
     {
@@ -307,22 +305,7 @@ void ScalePost()
     }
 #else
     byte *curshades = shadetable[GetShade(wallheight[postx])];
-#ifdef USE_FLOORCEILINGTEX
-    if(BRIGHTTILE(shadex,shadey))
-        curshades = patchshades = shadetable[ShadeGlow::off][0];
-    else
 #endif
-#endif
-    {
-        curshades = patchshades = 
-            shadetable[ShadeGlow::off][GetShade(wallheight[postx])];
-    
-        if (patchglow)
-        {
-            patchshades = 
-                shadetable[ShadeGlow::on][GetShade(wallheight[postx])];
-        }
-    }
 #endif
 
     ywcount = yd = wallheight[postx] >> 3;
@@ -885,9 +868,9 @@ void VGAClearScreen (void)
     byte *ptr = vbuf;
 #ifdef USE_SHADING
     for(y = 0; y < viewheight / 2; y++, ptr += vbufPitch)
-        memset(ptr, shadetable[ShadeGlow::off][GetShade((viewheight / 2 - y) << 3)][ceiling], viewwidth);
+        memset(ptr, shadetable[GetShade((viewheight / 2 - y) << 3)][ceiling], viewwidth);
     for(; y < viewheight; y++, ptr += vbufPitch)
-        memset(ptr, shadetable[ShadeGlow::off][GetShade((y - viewheight / 2) << 3)][floor], viewwidth);
+        memset(ptr, shadetable[GetShade((y - viewheight / 2) << 3)][floor], viewwidth);
 #else
     for(y = 0; y < viewheight / 2; y++, ptr += vbufPitch)
         memset(ptr, ceiling, viewwidth);
@@ -956,9 +939,9 @@ void ScaleShape (int xcenter, int shapenum, unsigned height,
     else
 #endif
     if(flags & FL_GLOWBRIGHT)
-        curshades = shadetable[ShadeGlow::on][GetShade(height)];
+        curshades = shadetable[GetShade(height)];
     else
-        curshades = shadetable[ShadeGlow::off][GetShade(height)];
+        curshades = shadetable[GetShade(height)];
 #endif
 
     shape = (t_compshape *) PM_GetSprite(shapenum);
@@ -1047,7 +1030,7 @@ void SimpleScaleShape (int xcenter, int shapenum, unsigned height)
 
 #ifdef USE_SHADING
     byte *curshades;
-    curshades = shadetable[ShadeGlow::off][0];
+    curshades = shadetable[0];
 #endif
 
     if (shapenum == -1)

@@ -49,7 +49,7 @@
 #define USE_SOUNDDIR        // Enables separate directories for sounds and music
 #define AUTOINTER           // Enables BrotherTank's intermission text (see wl_text.cpp)
 #define MAPNAME             // Enables map names being displayed on the "GET PSYCHED!" screen
-#define USE_WALLPATCHES     // Enables wall patches support
+//#define USE_WALLPATCHES     // Enables wall patches support
 #define WEAPONBOBBLE        // Weapon bobbing feature
 //#define USE_ELEVATORS       // Elevator support
 //#define USE_BIGMAPS         // Enables 128x128 maps
