@@ -26,7 +26,7 @@
 #include "fixedptc.h"
 
 typedef unsigned char lwlib_Byte_t;
-typedef uintptr_t lwlib_Word_t;
+typedef unsigned long int lwlib_Word_t;
 typedef unsigned char lwlib_Bool_t;
 
 #define lwlib_True ((lwlib_Bool_t)(1))
@@ -171,7 +171,12 @@ do { \
 
 typedef char lwlib_String_t[lwlib_StringSize];
 
-extern char *lwlib_Va(const char *format, ...);
+namespace lwlib
+{
+	extern char *Va(const char *format, ...);
+
+	extern char *VaString(lwlib_String_t string, const char *format, ...);
+}
 
 extern char *lwlib_VaString(lwlib_String_t string, const char *format, ...);
 
@@ -337,6 +342,7 @@ do { \
 
 #define lwlib_Sq(a) ((a) * (a))
 #define lwlib_Sign(a) ((a) > 0.0 ? 1.0 : ((a) < 0.0 ? -1.0 : 0.0))
+#define lwlib_SignInt(a) ((a) > 0 ? 1 : ((a) < 0 ? -1 : 0))
 
 #define lwlib_OneMinusNx2(a) (1 - ((a) * 2))
 
@@ -408,11 +414,21 @@ static inline void lwlib_FracIncMany(lwlib_Frac_t *x, int y)
 	}
 }
 
-typedef struct lwlib_FixedFrac_s
+namespace lwlib
 {
-	fixedpt val;
-	fixedpt inc;
-} lwlib_FixedFrac_t;
+	class FixedFrac
+	{
+	public:
+		fixedpt val;
+		fixedpt inc;
+
+		FixedFrac() : val(0), inc(0)
+		{
+		}
+	};
+}
+
+typedef lwlib::FixedFrac lwlib_FixedFrac_t;
 
 static inline lwlib_FixedFrac_t lwlib_FixedFrac(fixedpt val, fixedpt inc)
 {
@@ -453,11 +469,21 @@ static inline int lwlib_FixedFracToInt(lwlib_FixedFrac_t *x)
 	return fixedpt_toint(x->val);
 }
 
-typedef struct lwlib_FloatFrac_s
+namespace lwlib
 {
-	float val;
-	float inc;
-} lwlib_FloatFrac_t;
+	class FloatFrac
+	{
+	public:
+		float val;
+		float inc;
+
+		FloatFrac() : val(0.0), inc(0.0)
+		{
+		}
+	};
+}
+
+typedef lwlib::FloatFrac lwlib_FloatFrac_t;
 
 static inline lwlib_FloatFrac_t lwlib_FloatFracInit(float argVal,
 	float argNumerator, int argDivider)
@@ -521,5 +547,24 @@ do { \
 
 #define lwlib_RandInt(range) ((int)(((uint64_t)(range) * \
 	(uint64_t)rand()) / (uint64_t)RAND_MAX))
+
+#include <string>
+
+namespace lwlib
+{
+	std::string trim(const std::string &s);
+}
+
+namespace lwlib
+{
+	inline bool ends_with(const std::string &value, const std::string &ending)
+	{
+		if (ending.size() > value.size())
+			return false;
+		return std::equal(ending.rbegin(), ending.rend(), value.rbegin());
+	}
+
+	void MakeDir (std::string path);
+}
 
 #endif

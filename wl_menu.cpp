@@ -3219,6 +3219,7 @@ int AdvsTotalPages(void)
 void
 DrawAdvancedControlsSettings (void)
 {
+#ifdef NOTYET
     int i, j;
     int btnIndex;
     int btnScan;
@@ -3319,6 +3320,7 @@ DrawAdvancedControlsSettings (void)
     VW_UpdateScreen ();
 
     fontnumber = 1;
+#endif
 }
 
 void ClearButtonScan(ScanCode scanCode)

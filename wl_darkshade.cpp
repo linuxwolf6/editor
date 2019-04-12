@@ -449,7 +449,7 @@ namespace DarkShade
                     foundFbAt(statptr->tilex, statptr->tiley);
             }
 
-            for (obj = player;obj;obj=obj->next)
+            for (ITEROBJ(obj, 0))
             {
                 const uint32_t flags = obj->flags |
                     (obj->state && obj->state->fullbright ? FL_FULLBRIGHT : 0);

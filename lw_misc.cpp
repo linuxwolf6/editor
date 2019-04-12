@@ -21,19 +21,32 @@
 #include <stdint.h>
 #include <string.h>
 #include <stdio.h>
+#ifdef _WIN32
+#include <direct.h>
+#else
+#include <bits/stdc++.h> 
+#endif
+#include <algorithm>
+#include <iostream> 
+#include <sstream>
+#include <sys/stat.h> 
+#include <sys/types.h> 
 #include "lw_misc.h"
 
-char *lwlib_Va(const char *format, ...)
+namespace lwlib
 {
-	static char string[lwlib_StringSize];
-	va_list argptr;
+	char *Va(const char *format, ...)
+	{
+		static char string[lwlib_StringSize];
+		va_list argptr;
 
-	va_start(argptr, format);
-	vsnprintf(string, lwlib_StringSize - 1, format, argptr);
-	string[lwlib_StringSize - 1] = '\0';
-	va_end(argptr);
+		va_start(argptr, format);
+		vsnprintf(string, lwlib_StringSize - 1, format, argptr);
+		string[lwlib_StringSize - 1] = '\0';
+		va_end(argptr);
 
-	return string;
+		return string;
+	}
 }
 
 char *lwlib_VaString(lwlib_String_t string, const char *format, ...)
@@ -159,4 +172,61 @@ lwlib_Str_t lwlib_Str_ToUpper(lwlib_Str_t a)
 {
 	lwlib_StringToUpper(a.v);
 	return a;
+}
+
+namespace lwlib
+{
+	std::string trim(const std::string &s)
+	{
+		std::string r;
+		std::string::const_iterator it;
+
+		for (it = s.begin(); it != s.end(); it++)
+		{
+			char ch = *it;
+
+			if (!isspace(ch))
+			{
+				break;
+			}
+		}
+
+		for (; it != s.end(); it++)
+		{
+			char ch = *it;
+
+			if (isspace(ch))
+			{
+				break;
+			}
+
+			r.push_back(ch);
+		}
+
+		return r;
+	}
+}
+
+namespace lwlib
+{
+	void MakeDir (std::string path)
+	{
+		std::stringstream ss(path);
+
+		std::string tok, pathsofar;
+		while (std::getline(ss, tok, '/'))
+		{
+			pathsofar+=tok;
+#ifdef _WIN32
+			if (_mkdir(pathsofar.c_str()) == -1 && errno!=EEXIST)
+#else
+			if (mkdir(pathsofar.c_str(), 0777) == -1 && errno!=EEXIST)
+#endif
+			{
+				std::cerr << "Error :  " << std::strerror(errno) << std::endl; 
+				return;
+			}
+			pathsofar+='/';
+		}
+	}
 }

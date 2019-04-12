@@ -578,7 +578,7 @@ typedef struct objstruct
     reactiontype   reaction;
 
     short       temp1,temp2,hidden;
-    union
+    struct
     {
         cagemutobjtype    cagemut;
         ropemutobjtype    ropemut;
@@ -971,6 +971,7 @@ extern  byte            wallpatch[MAPSIZE][MAPSIZE];    // WSJ: wall patch value
 extern  byte            spotvis[MAPSIZE][MAPSIZE];
 extern  flat_t          flatmap[MAPSIZE][MAPSIZE];
 extern  objtype         *actorat[MAPSIZE][MAPSIZE];
+extern  byte            darkshademap[MAPSIZE][MAPSIZE];
 extern  int             statat[MAPSIZE][MAPSIZE];
 extern  int             ambiance[NUMAREAS];    // WSJ: set during SetupGameLevel
 extern  byte            tileflags[MAPSIZE][MAPSIZE];    // wall flags

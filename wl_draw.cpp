@@ -1,5 +1,8 @@
 // WL_DRAW.C
 
+#include "version.h"
+#include "wl_shade.h"
+#include "wl_darkshade.h"
 #include "wl_def.h"
 #pragma hdrstop
 
@@ -73,6 +76,7 @@ void    ThreeDRefresh (void);
 int     lastside;               // true for vertical
 int32_t    lastintercept;
 int     lasttilehit,lastpatchhit;
+int     lastdarkshadehit;
 int     lasttexture;
 int     lastdoortile;
 
@@ -84,7 +88,7 @@ longword xpartialup,xpartialdown,ypartialup,ypartialdown;
 
 int     midangle,angle;
 
-word    tilehit,patchhit;
+word    tilehit,patchhit,darkshadehit;
 int     pixx;
 
 short   xtile,ytile,shadex,shadey;
@@ -283,6 +287,7 @@ byte *postsource,*patchsource;
 bool patchglow;
 int postx;
 int postwidth;
+word postdarkshade;
 
 void ScalePost()
 {
@@ -291,12 +296,22 @@ void ScalePost()
     int midy;
 
 #ifdef USE_SHADING
-    byte *curshades, *patchshades;
+    byte *patchshades;
 
+#ifdef USE_DARKSHADING
+    byte *curshades;
+    {
+        const DarkShade::e ds = (DarkShade::e)postdarkshade;
+        DarkShade::Config &dsConfig = configOf(ds);
+        curshades = dsConfig.pTableStore->shadetable[dsConfig.GetShade(wallheight[postx])];
+    }
+#else
+    byte *curshades = shadetable[GetShade(wallheight[postx])];
 #ifdef USE_FLOORCEILINGTEX
     if(BRIGHTTILE(shadex,shadey))
         curshades = patchshades = shadetable[ShadeGlow::off][0];
     else
+#endif
 #endif
     {
         curshades = patchshades = 
@@ -436,6 +451,14 @@ void HitVertWall (void)
     int animatedpatchhit;
     //doorobj_t doorobj;
 
+#ifdef USE_SHADING
+    shadex = xtile - xtilestep;
+    shadey = ytile;
+    if (tilemap[shadex][shadey] & 0x80)
+        shadey += ((yintercept & (TILEGLOBAL-1)) > (TILEGLOBAL/2)) ? 1 : -1;
+    darkshadehit = darkshademap[shadex][shadey];
+#endif
+
     texture = ((yintercept+texdelta)>>TEXTUREFROMFIXEDSHIFT)&TEXTUREMASK;
     if (xtilestep == -1)
     {
@@ -452,7 +475,7 @@ void HitVertWall (void)
     doortile = tilemap[xtile-xtilestep][ytile];
 
     if (lastside==1 && lastintercept==xtile && lasttilehit==tilehit && 
-        lastpatchhit==patchhit && lastdoortile == doortile)
+        lastpatchhit==patchhit && lastdoortile == doortile && lastdarkshadehit==darkshadehit)
     {
         if((pixx&3) && texture == lasttexture)
         {
@@ -478,10 +501,12 @@ void HitVertWall (void)
     lasttilehit=tilehit;
     lasttexture=texture;
     lastpatchhit=patchhit;
+    lastdarkshadehit=darkshadehit;
     lastdoortile=doortile;
     wallheight[pixx] = CalcHeight();
     postx = pixx;
     postwidth = 1;
+    postdarkshade = darkshadehit;
 
     animatedtilehit = ED_AnimateWallTile(ed, tilehit);
     animatedpatchhit = ED_AnimateWallTile(ed, patchhit);
@@ -539,6 +564,14 @@ void HitHorizWall (void)
     int animatedtilehit;
     int animatedpatchhit;
 
+#ifdef USE_SHADING
+    shadex = xtile;
+    shadey = ytile - ytilestep;
+    if (tilemap[shadex][shadey] & 0x80)
+        shadex += ((xintercept & (TILEGLOBAL-1)) > (TILEGLOBAL/2)) ? 1 : -1;
+    darkshadehit = darkshademap[shadex][shadey];
+#endif
+
     texture = ((xintercept+texdelta)>>TEXTUREFROMFIXEDSHIFT)&TEXTUREMASK;
     if (ytilestep == -1)
         yintercept += TILEGLOBAL;
@@ -552,7 +585,7 @@ void HitHorizWall (void)
     doortile = tilemap[xtile][ytile-ytilestep];
 
     if(lastside==0 && lastintercept==ytile && lasttilehit==tilehit && 
-        lastpatchhit==patchhit && lastdoortile==doortile)
+        lastpatchhit==patchhit && lastdoortile==doortile && lastdarkshadehit==darkshadehit)
     {
         if((pixx&3) && texture == lasttexture)
         {
@@ -578,10 +611,12 @@ void HitHorizWall (void)
     lasttilehit=tilehit;
     lasttexture=texture;
     lastpatchhit=patchhit;
+    lastdarkshadehit=darkshadehit;
     lastdoortile=doortile;
     wallheight[pixx] = CalcHeight();
     postx = pixx;
     postwidth = 1;
+    postdarkshade = darkshadehit;
 
     animatedtilehit = ED_AnimateWallTile(ed, tilehit);
     animatedpatchhit = ED_AnimateWallTile(ed, patchhit);
@@ -633,6 +668,12 @@ void HitHorizDoor (void)
     int texture;
     doorobj_t doorobj;
 
+#ifdef USE_SHADING
+    shadex = xtile;
+    shadey = ytile - ytilestep;
+    darkshadehit = darkshademap[shadex][shadey];
+#endif
+
     doornum = tilehit&0x7f;
     texture = ((xintercept-doorposition[doornum])>>TEXTUREFROMFIXEDSHIFT)&TEXTUREMASK;
 
@@ -663,6 +704,7 @@ void HitHorizDoor (void)
     wallheight[pixx] = CalcHeight();
     postx = pixx;
     postwidth = 1;
+    postdarkshade = darkshadehit;
 
     doorobj = doorobjlist[doornum];
     if (doorobj.lock < dr_max)
@@ -720,6 +762,12 @@ void HitVertDoor (void)
     int texture;
     doorobj_t doorobj;
 
+#ifdef USE_SHADING
+    shadex = xtile - xtilestep;
+    shadey = ytile;
+    darkshadehit = darkshademap[shadex][shadey];
+#endif
+
     doornum = tilehit&0x7f;
     texture = ((yintercept-doorposition[doornum])>>TEXTUREFROMFIXEDSHIFT)&TEXTUREMASK;
 
@@ -750,6 +798,7 @@ void HitVertDoor (void)
     wallheight[pixx] = CalcHeight();
     postx = pixx;
     postwidth = 1;
+    postdarkshade = darkshadehit;
 
     doorobj = doorobjlist[doornum];
     if (doorobj.lock < dr_max)
@@ -1602,12 +1651,14 @@ vertentry:
                 yspot=0xffff;
                 tilehit=0;
                 patchhit=0;
+                darkshadehit=0;
                 HitHorizBorder();
                 break;
             }
             if(xspot>=maparea) break;
             tilehit=((byte *)tilemap)[xspot];
             patchhit=((byte *)wallpatch)[xspot];
+            darkshadehit=((byte *)darkshademap)[xspot];
             if(tilehit)
             {
                 if(tilehit&0x80)
@@ -1655,6 +1706,7 @@ vertentry:
                                 ytile = (short) (yintercept >> TILESHIFT);
                                 tilehit=pwalltile;
                                 patchhit=pwallpatch;
+                                darkshadehit=0;
                                 HitVertWall();
                             }
                             else
@@ -1668,6 +1720,7 @@ vertentry:
                                 ytile = (short) (yintercept >> TILESHIFT);
                                 tilehit=pwalltile;
                                 patchhit=pwallpatch;
+                                darkshadehit=0;
                                 HitVertWall();
                             }
                         }
@@ -1697,6 +1750,7 @@ vertentry:
                                     xintercept=xintercept-((xstep*(64-pwallpos))>>6);
                                     xtile = (short) (xintercept >> TILESHIFT);
                                     tilehit=pwalltile;
+                                    darkshadehit=0;
                                     HitHorizWall();
                                 }
                                 else
@@ -1706,6 +1760,7 @@ vertentry:
                                     ytile = (short) (yintercept >> TILESHIFT);
                                     tilehit=pwalltile;
                                     patchhit=pwallpatch;
+                                    darkshadehit=0;
                                     HitVertWall();
                                 }
                             }
@@ -1718,6 +1773,7 @@ vertentry:
                                     ytile = (short) (yintercept >> TILESHIFT);
                                     tilehit=pwalltile;
                                     patchhit=pwallpatch;
+                                    darkshadehit=0;
                                     HitVertWall();
                                 }
                                 else
@@ -1738,6 +1794,7 @@ vertentry:
                                     xtile = (short) (xintercept >> TILESHIFT);
                                     tilehit=pwalltile;
                                     patchhit=pwallpatch;
+                                    darkshadehit=0;
                                     HitHorizWall();
                                 }
                             }
@@ -1753,9 +1810,6 @@ vertentry:
                 break;
             }
 passvert:
-#ifdef USE_SHADING
-            shadex=xtile;
-#endif
             *((byte *)spotvis+xspot)=1;
             xtile+=xtilestep;
             yintercept+=ystep;
@@ -1779,12 +1833,14 @@ horizentry:
                 xspot=0xffff;
                 tilehit=0;
                 patchhit=0;
+                darkshadehit=0;
                 HitVertBorder();
                 break;
             }
             if(yspot>=maparea) break;
             tilehit=((byte *)tilemap)[yspot];
             patchhit=((byte *)wallpatch)[yspot];
+            darkshadehit=((byte *)darkshademap)[yspot];
             if(tilehit)
             {
                 if(tilehit&0x80)
@@ -1832,6 +1888,7 @@ horizentry:
                                 xtile = (short) (xintercept >> TILESHIFT);
                                 tilehit=pwalltile;
                                 patchhit=pwallpatch;
+                                darkshadehit=0;
                                 HitHorizWall();
                             }
                             else
@@ -1845,6 +1902,7 @@ horizentry:
                                 xtile = (short) (xintercept >> TILESHIFT);
                                 tilehit=pwalltile;
                                 patchhit=pwallpatch;
+                                darkshadehit=0;
                                 HitHorizWall();
                             }
                         }
@@ -1875,6 +1933,7 @@ horizentry:
                                     ytile = (short) (yintercept >> TILESHIFT);
                                     tilehit=pwalltile;
                                     patchhit=pwallpatch;
+                                    darkshadehit=0;
                                     HitVertWall();
                                 }
                                 else
@@ -1884,6 +1943,7 @@ horizentry:
                                     xtile = (short) (xintercept >> TILESHIFT);
                                     tilehit=pwalltile;
                                     patchhit=pwallpatch;
+                                    darkshadehit=0;
                                     HitHorizWall();
                                 }
                             }
@@ -1896,6 +1956,7 @@ horizentry:
                                     xtile = (short) (xintercept >> TILESHIFT);
                                     tilehit=pwalltile;
                                     patchhit=pwallpatch;
+                                    darkshadehit=0;
                                     HitHorizWall();
                                 }
                                 else
@@ -1916,6 +1977,7 @@ horizentry:
                                     ytile = (short) (yintercept >> TILESHIFT);
                                     tilehit=pwalltile;
                                     patchhit=pwallpatch;
+                                    darkshadehit=0;
                                     HitVertWall();
                                 }
                             }
@@ -1931,9 +1993,6 @@ horizentry:
                 break;
             }
 passhoriz:
-#ifdef USE_SHADING
-            shadey=ytile;
-#endif
             *((byte *)spotvis+yspot)=1;
             ytile+=ytilestep;
             xintercept+=xstep;
@@ -1960,6 +2019,7 @@ void WallRefresh (void)
 
     min_wallheight = viewheight;
     lastside = -1;                  // the first pixel is on a new wall
+    lastdarkshadehit = -1;
     AsmRefresh ();
     ScalePost ();                   // no more optimization on last post
 }
