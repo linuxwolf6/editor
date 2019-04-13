@@ -96,6 +96,8 @@ namespace DarkShade
         void refresh(void);
     }
 
+    void clearAreaBindings (void);
+
     void bindArea (enum e x, int areanumber);
 
     int32_t loadGame (FILE *fp, int32_t checksum);

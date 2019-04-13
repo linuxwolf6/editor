@@ -371,6 +371,13 @@ static void ScanInfoPlane(void)
                     SpawnSimpleStatic (x,y,ED_SPR("SPR_GRD_DEAD"));
                     break;
 
+                case 504:
+                    DarkShade::bindArea ((DarkShade::e)4, MAPSPOT(x,y,0)-AREATILE);
+                    break;
+                case 505:
+                    DarkShade::bindArea ((DarkShade::e)1, MAPSPOT(x,y,0)-AREATILE);
+                    break;
+
                 default:
                     //tile = RandomizeActor(tile, x, y);
                     SpawnActor(x, y, tile);
@@ -457,6 +464,7 @@ void SetupGameLevel (void)
     memset (ambiance,0,sizeof(ambiance));
     memset (tileflags,0,sizeof(tileflags));
     memset (darkshademap,0,sizeof(darkshademap));
+    DarkShade::clearAreaBindings ();
     map = mapsegs[0];
     for (y=0;y<mapheight;y++)
     {

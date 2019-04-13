@@ -459,6 +459,11 @@ namespace DarkShade
         }
     }
 
+    void clearAreaBindings (void)
+    {
+        std::fill(areaTo, areaTo + NUMAREAS, none);
+    }
+
     void bindArea (enum e x, int areanumber)
     {
         areaTo[areanumber] = x;
