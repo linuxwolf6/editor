@@ -445,6 +445,11 @@ uint16_t *PM_GetSprite(int shapenum)
     t_compshape *shape = PM_GetSpriteFromBMP((enum Spr)shapenum);
     if (shape != NULL)
         return (uint16_t *)shape;
+    {
+        int page = PMSpriteStart + shapenum;
+        if(page < 0 || page >= ChunksInFile)
+            return PM_GetSprite(SPR_DEMO);
+    }
     // correct alignment is enforced by PM_Startup()
     return (uint16_t *) (void *) PM_GetPage(PMSpriteStart + shapenum);
 }

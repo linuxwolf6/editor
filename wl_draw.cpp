@@ -933,12 +933,8 @@ void ScaleShape (int xcenter, int shapenum, unsigned height,
 
 #ifdef USE_SHADING
     byte *curshades;
-#ifdef USE_FLOORCEILINGTEX
-    if(flags & FL_FULLBRIGHT || MAPSPOT(shadex, shadey, 2) < 256)
-        curshades = shadetable[0];
-#endif
+    curshades = shadetable[0];
 #ifdef USE_DARKSHADING
-    else
     {
         const DarkShade::e ds = DarkShade::tileAt(shadex, shadey);
         DarkShade::Config &dsConfig = configOf(ds);
