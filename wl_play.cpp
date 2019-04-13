@@ -1,6 +1,9 @@
 // WL_PLAY.C
 
+#include "version.h"
 #include "lw_glfw.h"
+#include "wl_shade.h"
+#include "wl_darkshade.h"
 #include "wl_def.h"
 #pragma hdrstop
 
@@ -2211,6 +2214,8 @@ void PlayLoop (void)
 
 #ifdef USE_SHADING
     InitLevelShadeTable();
+    if (DarkShadeEnabled())
+        DarkShade::InitLevelShadeTable();
 #endif
 
     playstate = ex_stillplaying;

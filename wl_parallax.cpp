@@ -42,10 +42,10 @@ void DrawParallax(byte *vbuf, unsigned vbufPitch)
     byte *curshades;
 #ifdef USE_FEATUREFLAGS
     if(!lightningtics && GetFeatureFlags() & FF_SHADESKY)
-        curshades = shadetable[ShadeGlow::off][(SHADE_COUNT/2)];
+        curshades = shadetable[(SHADE_COUNT/2)];
     else
 #endif
-        curshades = shadetable[ShadeGlow::off][0];
+        curshades = shadetable[0];
 #endif
 
     startpage += USE_PARALLAX - 1;

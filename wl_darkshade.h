@@ -4,8 +4,10 @@
 #include "SDL.h"
 #include <map>
 #include <string>
+#include "version.h"
 #include "lw_vec.h"
 #include "lw_stream.h"
+#include "wl_shade.h"
 
 #if defined(USE_SHADING)
 namespace DarkShade

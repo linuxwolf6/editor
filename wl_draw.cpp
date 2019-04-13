@@ -2064,6 +2064,9 @@ void CalcViewVariables()
 
 void    ThreeDRefresh (void)
 {
+    if (DarkShadeEnabled())
+        DarkShade::DynamicTileMap::refresh();
+
 //
 // clear out the traced array
 //

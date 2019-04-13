@@ -1,6 +1,8 @@
 // WL_GAME.C
 
 #include <math.h>
+#include "wl_shade.h"
+#include "wl_darkshade.h"
 #include "wl_def.h"
 #include <SDL_mixer.h>
 #pragma hdrstop
@@ -532,6 +534,23 @@ void SetupGameLevel (void)
         }
     }
 
+
+//
+// dark shade init tile
+//
+    if (DarkShadeEnabled())
+    {
+        map = mapsegs[0];
+        for (y=0;y<mapheight;y++)
+        {
+            for (x=0;x<mapwidth;x++)
+            {
+                tile = *map++;
+                DarkShade::initTile(x, y, tile);
+            }
+        }
+        DarkShade::DynamicTileMap::cacheCurrent();
+    }
 
 //
 // have the caching manager load and purge stuff to make sure all marks
