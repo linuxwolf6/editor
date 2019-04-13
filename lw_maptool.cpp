@@ -27,6 +27,9 @@
 	#include <sys/uio.h>
 	#include <unistd.h>
 #endif
+#include "version.h"
+#include "wl_shade.h"
+#include "wl_darkshade.h"
 #include "lw_maptool.h"
 #include "lw_timer.h"
 #include "lw_command.h"
@@ -2190,6 +2193,26 @@ bool MapTool::view3DHasFocus() const
 	return (activeView3DWindow.activeDisplay && priv.view3D.captureInput);
 }
 
+void MapTool::initDarkShade()
+{
+	int i;
+	MapTool_Map_t *map;
+
+	map = &priv.maps[priv.mapIndex];
+
+	gamestate.mapon=priv.mapIndex;
+	CA_CacheMap (gamestate.mapon);
+	for (i=0; i < MAPPLANES; i++)
+	{
+		memcpy(mapsegs[i], map->planes[i], maparea * 2);
+	}
+	SetupGameLevel ();
+
+	InitLevelShadeTable();
+	if (DarkShadeEnabled())
+		DarkShade::InitLevelShadeTable();
+}
+
 void MapTool::ignoreScansView3D(std::vector<SDLKey> &v) const
 {
 	int i;
@@ -2529,6 +2552,8 @@ void MapTool::updateFrame()
 					lwlib_C(priv.tileMove, i));
 			}
 			activeView3DWindow.playerPos = pos;
+
+			initDarkShade();
 
 			anglefrac = 0;
 			memset (buttonstate, 0, sizeof (buttonstate));

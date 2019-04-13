@@ -343,6 +343,8 @@ namespace lwlib
 
 		bool view3DHasFocus() const;
 
+		void initDarkShade();
+
 		void ignoreScansView3D(std::vector<SDLKey> &v) const;
 
 		void ignoreMButtonsView3D(std::vector<Mouse_Button::e> &v) const;
