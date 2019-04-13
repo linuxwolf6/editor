@@ -129,6 +129,7 @@ typedef struct ED_StatInfo_s
 	lwlib_String_t name;
 	ED_SpriteDef_t picnum;
 	int actor;
+	bool fullbright;
 } ED_StatInfo_t;
 
 typedef vec_t(ED_StatInfo_t) ED_StatInfoSeq_t;

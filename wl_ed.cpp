@@ -394,6 +394,7 @@ static void ED_StatInfo_AddToEdit(void *elem, lwlib::Edit *edit)
 	edit->addItem_string("picnum", statInfo->picnum, 
 		sizeof(statInfo->picnum));
 	edit->addItem_int("actor", &statInfo->actor);
+	edit->addItem_bool("fullbright", &statInfo->fullbright);
 }
 
 static void ED_Spawn_AddToEdit(void *elem, lwlib::Edit *edit)

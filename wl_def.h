@@ -1449,8 +1449,8 @@ void InitStaticList (void);
 void SpawnStatic (int tilex, int tiley, int type);
 void SpawnSpecialStatic (int tilex, int tiley, int type, short picnum, 
     uint32_t specialFlags, byte animframes, const ED_BonusDef_t bonusDef,
-    int statInfoNum);
-#define SpawnSimpleStatic(x,y,picnum) SpawnSpecialStatic(x,y,none,picnum,0,0,"",-1)
+    int statInfoNum, bool fullbright);
+#define SpawnSimpleStatic(x,y,picnum) SpawnSpecialStatic(x,y,none,picnum,0,0,"",-1,false)
 void RemoveStaticObj(statobj_t *check);
 void SpawnDoor (int tilex, int tiley, boolean vertical, int lock);
 void MoveDoors (void);

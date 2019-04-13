@@ -43,12 +43,12 @@ void SpawnStatic (int tilex, int tiley, int type)
 {
     SpawnSpecialStatic(tilex, tiley, none,
         ED_SPR(ED_STATINFO[type].picnum), 0,
-        0, "", type);
+        0, "", type, ED_STATINFO[type].fullbright);
 }
 
 void SpawnSpecialStatic (int tilex, int tiley, int type, short picnum, 
     uint32_t specialFlags, byte animframes, const ED_BonusDef_t bonusDef,
-    int statInfoNum)
+    int statInfoNum, bool fullbright)
 {
     ED_Bonus_t *bonus;
     laststatobj->shapenum = picnum;
@@ -94,6 +94,9 @@ void SpawnSpecialStatic (int tilex, int tiley, int type, short picnum,
 
     if (specialFlags)
         laststatobj->flags |= specialFlags;
+
+    if (fullbright)
+        laststatobj->flags |= FL_FULLBRIGHT;
 
     statat[tilex][tiley] = laststatobj - statobjlist;
     laststatobj++;
