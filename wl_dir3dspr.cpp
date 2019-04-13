@@ -1,8 +1,13 @@
 #include "version.h"
 
 #ifdef USE_DIR3DSPR
-#include "wl_def.h"
 #include "wl_shade.h"
+#include "wl_darkshade.h"
+#include "wl_def.h"
+
+#ifdef USE_SHADING
+extern short   shadex,shadey;
+#endif
 
 // Define directional 3d sprites in wl_act1.cpp (there are two examples)
 // Make sure you have according entries in ScanInfoPlane in wl_game.cpp.
@@ -24,7 +29,6 @@ void Scale3DShaper(int x1, int x2, int shapenum, uint32_t flags, fixed ny1, fixe
     fixed dxx=(ny2-ny1)<<8,dzz=(nx2-nx1)<<8;
     fixed dxa=0,dza=0;
     byte col;
-    int yd;
 
     shape = (t_compshape *) PM_GetSprite(shapenum);
 
@@ -69,21 +73,28 @@ void Scale3DShaper(int x1, int x2, int shapenum, uint32_t flags, fixed ny1, fixe
 
             scale1=(unsigned)(height>>15);
 
-            yd = wallheight[slinex] >> 3;
-            if ((int)scale1 > yd)
+            if
+                (
+                    wallheight[slinex]<(height>>12) && scale1 /*&& scale1<=maxscale*/
+                )
             {
 #ifdef USE_SHADING
                 byte *curshades;
                 if(flags & FL_FULLBRIGHT)
                     curshades = shadetable[0];
-                else if(flags & FL_GLOWBRIGHT)
-                    curshades = shadetable[GetShade(scale1<<3)];
                 else
+                {
                     curshades = shadetable[GetShade(scale1<<3)];
+#ifdef USE_DARKSHADING
+                    const DarkShade::e ds = DarkShade::tileAt(shadex, shadey);
+                    DarkShade::Config &dsConfig = configOf(ds);
+                    curshades = dsConfig.pTableStore->shadetable[dsConfig.GetShade(scale1<<3)];
+#endif
+                }
 #endif
 
                 pixheight=scale1*SPRITESCALEFACTOR;
-                upperedge = (viewheight / 2) - WallMidY(scale1, -1);
+                upperedge=viewheight/2-scale1;
 
                 line=(byte *)shape + cmdptr[i];
 
@@ -95,8 +106,9 @@ void Scale3DShaper(int x1, int x2, int shapenum, uint32_t flags, fixed ny1, fixe
                     j=starty;
                     ycnt=j*pixheight;
                     screndy=(ycnt>>6)+upperedge;
-                    if(screndy<0) vmem=vbuf+slinex;
-                    else vmem=vbuf+screndy*vbufPitch+slinex;
+                    const int mirslinex = slinex;
+                    if(screndy<0) vmem=vbuf+mirslinex;
+                    else vmem=vbuf+screndy*vbufPitch+mirslinex;
                     for(;j<endy;j++)
                     {
                         scrstarty=screndy;

@@ -934,14 +934,17 @@ void ScaleShape (int xcenter, int shapenum, unsigned height,
 #ifdef USE_SHADING
     byte *curshades;
 #ifdef USE_FLOORCEILINGTEX
-    if(flags & FL_FULLBRIGHT || BRIGHTTILE(tilex,tiley))
-        curshades = shadetable[ShadeGlow::off][0];
-    else
+    if(flags & FL_FULLBRIGHT || MAPSPOT(shadex, shadey, 2) < 256)
+        curshades = shadetable[0];
 #endif
-    if(flags & FL_GLOWBRIGHT)
-        curshades = shadetable[GetShade(height)];
+#ifdef USE_DARKSHADING
     else
-        curshades = shadetable[GetShade(height)];
+    {
+        const DarkShade::e ds = DarkShade::tileAt(shadex, shadey);
+        DarkShade::Config &dsConfig = configOf(ds);
+        curshades = dsConfig.pTableStore->shadetable[dsConfig.GetShade(height)];
+    }
+#endif
 #endif
 
     shape = (t_compshape *) PM_GetSprite(shapenum);
@@ -1300,12 +1303,20 @@ void DrawScaleds (void)
         //
 #ifdef USE_DIR3DSPR
         if(farthest->flags & FL_DIR_MASK)
+        {
+            shadex = farthest->tilex;
+            shadey = farthest->tiley;
             Scale3DShape(vbuf, vbufPitch, farthest->shapenum, farthest->flags, farthest->tilex, farthest->tiley);
+        }
         else
 #endif
+        {
+            shadex = farthest->tilex;
+            shadey = farthest->tiley;
             ScaleShape(farthest->viewx, farthest->shapenum, 
                 farthest->viewheight, farthest->flags, farthest->tilex, 
                 farthest->tiley, farthest->heightoff);
+        }
 
         farthest->viewheight = 32000;
     }

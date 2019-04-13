@@ -454,6 +454,7 @@ void SetupGameLevel (void)
     memset (flatmap,0,sizeof(flatmap));
     memset (ambiance,0,sizeof(ambiance));
     memset (tileflags,0,sizeof(tileflags));
+    memset (darkshademap,0,sizeof(darkshademap));
     map = mapsegs[0];
     for (y=0;y<mapheight;y++)
     {

@@ -125,18 +125,7 @@ void DrawFloorAndCeiling(byte *vbuf, unsigned vbufPitch, int min_wallheight)
                     if(curtoptex && toptex[texoffs] != 0xff)
                         vbuf[mirtop_add] = dscurshades[toptex[texoffs]];
                     if(curbottex && bottex[texoffs] != 0xff)
-                    {
-                        if 
-                            (
-                                gamestate.lightning &&
-                                (!curtoptex || toptex[texoffs] == 0xff)
-                            )
-                        {
-                            vbuf[mirbot_add] = bottex[texoffs];
-                        }
-                        else
-                            vbuf[mirbot_add] = dscurshades[bottex[texoffs]];
-                    }
+                        vbuf[mirbot_add] = dscurshades[bottex[texoffs]];
 #else
                     if(curtoptex)
                         vbuf[mirtop_add] = toptex[texoffs];
@@ -149,6 +138,7 @@ void DrawFloorAndCeiling(byte *vbuf, unsigned vbufPitch, int min_wallheight)
             gv += dv;
         }
     }
+}
 
 //==========================================================================
 
