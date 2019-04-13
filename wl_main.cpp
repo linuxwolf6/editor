@@ -121,6 +121,8 @@ boolean param_gl = false;
 
 ED_t    ed;
 
+pakfile *mainpak = NULL;
+
 /*
 =============================================================================
 
@@ -760,6 +762,8 @@ void ShutdownId (void)
     GP2X_Shutdown();
 #endif
     ED_Free(ed);
+
+    closePak(mainpak);
 }
 
 
@@ -1427,6 +1431,8 @@ void InitMediaFw()
 
 static void InitGame()
 {
+    mainpak = openPak(GAMEPAKDIR "ee.pak");
+
     InitMediaFw();
 
     VH_Startup ();
@@ -1438,6 +1444,8 @@ static void InitGame()
 
     try
     {
+        SprDef::loadCustom();
+        SprFile::loadCustom();
         DarkShade::loadCustom();
     }
     catch (lwlib::StreamException &e)
@@ -1449,6 +1457,8 @@ static void InitGame()
     }
 
     SignonScreen ();
+
+    PM_LoadExtBMPs ();
 
     // TODO: Will any memory checking be needed someday??
 #ifdef NOTYET

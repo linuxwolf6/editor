@@ -139,6 +139,7 @@ CFLAGS += -DDEBUG_INJECT
 #CFLAGS += -DDEBUG_CHECK_OBJINDEXARR
 endif
 CFLAGS += -DSDL_TRUE_COLOR
+CFLAGS += -DUSE_SDL
 
 RUN_GAME_ARGS ?= $(WINDOWED) $(GAME_RES) $(NOSOUND) \
 	$(RES) $(TEDLEVEL) $(ENABLEGL) $(IGNORENUMCHUNKS)
@@ -153,6 +154,10 @@ CFLAGS += -Wpointer-arith
 CFLAGS += -Wreturn-type
 CFLAGS += -Wwrite-strings
 CFLAGS += -Wcast-align
+
+ifneq ($(USE_METAGAME),)
+CFLAGS += -DUSE_METAGAME="\"$(USE_METAGAME)\""
+endif
 
 CCFLAGS += $(CFLAGS)
 CCFLAGS += -std=gnu99
@@ -203,6 +208,8 @@ SRCS += wl_goal.cpp
 SRCS += wl_ed.cpp
 SRCS += wl_pathfinder.cpp
 SRCS += wl_darkshade.cpp
+SRCS += wl_sprdef.cpp
+SRCS += wl_sprfile.cpp
 SRCS += lw_edit.cpp
 SRCS += lw_font.cpp
 SRCS += lw_fs.cpp

@@ -21,6 +21,9 @@
 #	include <stdarg.h>
 #endif
 #include <SDL.h>
+#include <map>
+#include "lw_stream.h"
+#include "pak.h"
 
 #if !defined O_BINARY
 #	define O_BINARY 0
@@ -334,6 +337,30 @@ do { \
 
 #define STARTAMMO       8
 
+//
+// sprite constants
+//
+
+enum Spr
+{
+    SPR_DEMO,
+    SPR_ALL,
+};
+
+namespace SprDef
+{
+    extern int count(void);
+    extern bool strfound(std::string s);
+    extern std::string strof(enum Spr x);
+    extern enum Spr strto(std::string s);
+    extern void serialize(lwlib::Stream &stream, enum Spr &x);
+    extern void loadCustom(void);
+}
+
+inline void serialize(lwlib::Stream &stream, enum Spr &x)
+{
+    SprDef::serialize(stream, x);
+}
 
 
 /*
@@ -856,6 +883,7 @@ extern  boolean  param_gl;
 extern  boolean  param_nosound;
 
 extern  ED_t     ed;
+extern  pakfile  *mainpak;
 
 #define SAVE_FIELD(x) \
 do { \
@@ -1843,6 +1871,25 @@ namespace PathFinder
     void Clear (void);
     void AddKeyLoc (int x, int y, int key);
 }
+
+
+/*
+=============================================================================
+
+                          WL_SPRFILE DEFINITIONS
+
+=============================================================================
+*/
+
+namespace SprFile
+{
+    typedef std::map<enum Spr, std::string> Map;
+
+    extern Map m;
+
+    void loadCustom(void);
+}
+
 
 /*
 =============================================================================

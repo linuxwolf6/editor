@@ -123,6 +123,193 @@ void PM_Shutdown()
     free(PMPageData);
 }
 
+word *PM_BuildSprite(SDL_Surface *surf)
+{
+    byte pix;
+    int x, y;
+    word leftpix, rightpix, spanpix, totalpix, prevpix;
+    int total_linecmds;
+    t_compshape *shape = NULL;
+    short *linecmds;
+    byte *data;
+    int numbytes;
+    word *cmdptr;
+    byte *pixels;
+    int starty, endy;
+    byte *image;
+    int pixels_offset;
+    int linecmds_offset;
+    int scalefactor;
+
+#ifdef USE_HIRES
+    assert(surf->w == TEXTURESIZE && surf->h == TEXTURESIZE);
+    scalefactor = 1;
+#else
+    if ((surf->w % TEXTURESIZE) != 0 || (surf->h % TEXTURESIZE) != 0)
+        Quit("Cannot convert surface of wrong size!");
+    scalefactor = (surf->w / TEXTURESIZE);
+#endif
+
+    SDL_LockSurface(surf);
+    image = (byte *)surf->pixels;
+
+    leftpix = -1;
+    for (x = 0; x < surf->w; x++)
+    {
+        for (y = 0; y < surf->h; y++)
+        {
+            pix = image[y * surf->w + x];
+            if (pix != 0xff)
+            {
+                break;
+            }
+        }
+        if (y != surf->h)
+        {
+            leftpix = x;
+            break;
+        }
+    }
+
+    rightpix = -1;
+    for (x = surf->w - 1; x >= 0; x--)
+    {
+        for (y = 0; y < surf->h; y++)
+        {
+            pix = image[y * surf->w + x];
+            if (pix != 0xff)
+            {
+                break;
+            }
+        }
+        if (y != surf->h)
+        {
+            rightpix = x;
+            break;
+        }
+    }
+
+    if (leftpix == (word)-1 || rightpix == (word)-1)
+    {
+        shape = (t_compshape *)malloc(sizeof(t_compshape));
+        CHECKMALLOCRESULT(shape);
+        memset(shape, 0, sizeof(t_compshape));
+        shape->leftpix = shape->rightpix = (word)-1;
+        goto out;
+    }
+
+    totalpix = 0;
+    total_linecmds = 0;
+    for (x = leftpix; x <= rightpix; x++)
+    {
+        starty = endy = 0;
+        prevpix = 0xff;
+        for (y = 0; y < surf->h; y++)
+        {
+            pix = image[y * surf->w + x];
+            if (pix != 0xff)
+            {
+                totalpix++;
+            }
+
+            if (prevpix == 0xff && pix != 0xff)
+            {
+                starty = y;
+            }
+            else if (prevpix != 0xff && pix == 0xff)
+            {
+                endy = y;
+            }
+            else if (y == surf->h - 1 && pix != 0xff)
+            {
+                endy = surf->h;
+            }
+
+            if (endy > starty)
+            {
+                total_linecmds++;
+                endy = starty = 0;
+            }
+
+            prevpix = pix;
+        }
+        total_linecmds++;
+    }
+
+    spanpix = rightpix - leftpix + 1;
+    linecmds_offset = 4 + (spanpix * 2);
+    pixels_offset = linecmds_offset + (total_linecmds * 6);
+    numbytes = pixels_offset + totalpix;
+    data = (byte *)malloc(numbytes);
+    CHECKMALLOCRESULT(data);
+    memset(data, 0, numbytes);
+
+    shape = (t_compshape *)data;
+    shape->leftpix = leftpix;
+    shape->rightpix = rightpix;
+
+    if (rightpix < leftpix)
+        goto out;
+
+#ifndef USE_HIRES
+    // store scalefactor in rightpix
+    if (scalefactor > 1)
+        shape->rightpix |= scalefactor << 8;
+#endif
+
+    cmdptr = shape->dataofs;
+    linecmds = (short *)(data + linecmds_offset);
+    pixels = data + pixels_offset;
+
+    for (x = leftpix; x <= rightpix; x++)
+    {
+        *cmdptr++ = (word)((uintptr_t)linecmds - (uintptr_t)data);
+
+        starty = endy = 0;
+        prevpix = 0xff;
+        for (y = 0; y < surf->h; y++)
+        {
+            pix = image[y * surf->w + x];
+            if (pix != 0xff)
+            {
+                *pixels++ = pix;
+            }
+
+            if (prevpix == 0xff && pix != 0xff)
+            {
+                starty = y;
+            }
+            else if (prevpix != 0xff && pix == 0xff)
+            {
+                endy = y;
+            }
+            else if (y == surf->h - 1 && pix != 0xff)
+            {
+                endy = surf->h;
+            }
+
+            if (endy > starty)
+            {
+                linecmds[0] = 2 * endy;
+                linecmds[1] = (word)((uintptr_t)pixels - 
+                    (endy - starty) - (uintptr_t)data - starty);
+                linecmds[2] = 2 * starty;
+                linecmds += 3;
+
+                endy = starty = 0;
+            }
+
+            prevpix = pix;
+        }
+        linecmds[0] = linecmds[1] = linecmds[2] = 0;
+        linecmds += 3;
+    }
+
+out:
+    SDL_UnlockSurface(surf);
+    return (word *)shape;
+}
+
 void PM_ShapeToImage(int shapenum, byte *image, byte bg)
 {
 	int x, y, i;
@@ -168,4 +355,96 @@ void PM_RenderText(const std::string &s, uint8_t *data, int yoff)
     px = 0;
     py = yoff;
     VWB_DrawPropStringToTexture(s.c_str(), data, yend);
+}
+
+static SDL_Surface *PM_LoadSpriteFile(enum Spr shapenum, const char *ipath, pakfile *pak)
+{
+    SDL_Surface *surf;
+    lwlib_String_t path, abspath;
+
+    lwlib_StrCopy(path, ipath);
+
+    surf = NULL;
+
+    if (pak && !checkPak(pak))
+        surf = loadBMP(path, pak);
+    else
+    {
+        lwlib_String_t path2;
+        snprintf(path2, sizeof(path2), "%s%s", GAMESPRDIR, path);
+        memcpy(abspath, path2, sizeof(abspath));
+
+        surf = SDL_LoadBMP(abspath);
+    }
+
+    return surf;
+}
+
+static t_compshape *PM_GetSpriteFromBMP(enum Spr shapenum)
+{
+    typedef std::pair<bool, t_compshape *> BmpShape;
+    static std::vector<BmpShape> PMShapesFromBMP;
+
+    if (PMShapesFromBMP.size() != SprDef::count())
+        PMShapesFromBMP.resize(SprDef::count());
+
+    SDL_Surface *surf;
+    lwlib_String_t path;
+    t_compshape *shape;
+
+    if (PMShapesFromBMP[shapenum].first)
+        return PMShapesFromBMP[shapenum].second;
+
+    {
+        using namespace SprFile;
+        if (m.find(shapenum) != m.end())
+        {
+            lwlib_VaString(path, "sprites/%s", m[shapenum].c_str());
+        }
+        else
+        {
+            lwlib_VaString(path, "sprites/%s.bmp",
+                SprDef::strof(shapenum).c_str());
+        }
+    }
+
+    surf = PM_LoadSpriteFile(shapenum, path, NULL);
+    if (!surf)
+        surf = PM_LoadSpriteFile(shapenum, path, mainpak);
+
+    if (!surf)
+    {
+        BmpShape &x = PMShapesFromBMP[shapenum];
+        x.first = true;
+        x.second = NULL;
+        return NULL;
+    }
+
+#ifndef USE_HIRES
+    if ((surf->w % TEXTURESIZE) != 0 || (surf->h % TEXTURESIZE) != 0)
+        Quit("Wrong size %dx%d: %s!", surf->w, surf->h, path);
+#endif
+
+    shape = (t_compshape *)PM_BuildSprite(surf);
+    SDL_FreeSurface(surf);
+
+    BmpShape &x = PMShapesFromBMP[shapenum];
+    x.first = true;
+    x.second = shape;
+    return shape;
+}
+
+void PM_LoadExtBMPs(void)
+{
+    for (int i = 0; i < SprDef::count(); i++)
+        PM_GetSpriteFromBMP((enum Spr)i);
+}
+
+uint16_t *PM_GetSprite(int shapenum)
+{
+    t_compshape *shape = PM_GetSpriteFromBMP((enum Spr)shapenum);
+    if (shape != NULL)
+        return (uint16_t *)shape;
+    // correct alignment is enforced by PM_Startup()
+    return (uint16_t *) (void *) PM_GetPage(PMSpriteStart + shapenum);
 }

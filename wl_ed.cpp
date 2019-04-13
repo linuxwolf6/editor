@@ -998,6 +998,9 @@ short ED_SpriteNum(ED_t ed, const char *name)
 	short spriteNum;
 	lwlib_GetPrivAssert(ED_Priv_t, ed);
 
+	if (SprDef::strfound(name))
+		return SprDef::strto(name);
+
 	if (lwlib_StrMapContains(&priv->spriteMap, name))
 	{
 		spriteNum = (short)lwlib_StrMapElem(&priv->spriteMap, name);
@@ -1871,7 +1874,7 @@ lwlib::Img_t ED_ExtSprImg(ED_t ed, std::string name)
 		static std::map<std::string, lwlib::Img_t> m;
 		if (m.find(name) == m.end())
 		{
-			path = GAMESPRDIR "editor/sprites/" + path;
+			path = "editor/sprites/" + path;
 			SDL_Surface *surf = SDL_LoadBMP(path.c_str());
 			if (surf != NULL)
 			{

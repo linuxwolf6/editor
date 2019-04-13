@@ -46,11 +46,7 @@ static inline byte *PM_GetTexture(int wallpic)
     return PM_GetPage(wallpic);
 }
 
-static inline uint16_t *PM_GetSprite(int shapenum)
-{
-    // correct alignment is enforced by PM_Startup()
-    return (uint16_t *) (void *) PM_GetPage(PMSpriteStart + shapenum);
-}
+uint16_t *PM_GetSprite(int shapenum);
 
 static inline byte *PM_GetSound(int soundpagenum)
 {
@@ -60,5 +56,9 @@ static inline byte *PM_GetSound(int soundpagenum)
 void PM_ShapeToImage(int shapenum, byte *image, byte bg);
 
 void PM_RenderText(const std::string &s, uint8_t *data, int yoff);
+
+word *PM_BuildSprite(SDL_Surface *surf);
+
+void PM_LoadExtBMPs(void);
 
 #endif
