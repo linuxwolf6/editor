@@ -13,8 +13,6 @@ namespace Uwmf
         int tileSize;
         int width;
         int height;
-
-        GlobalProperties();
     };
 
     class Document
