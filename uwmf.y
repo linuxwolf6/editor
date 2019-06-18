@@ -21,6 +21,15 @@ void preparenewtile():
 %token TOK_TILESIZE
 %token TOK_WIDTH
 %token TOK_HEIGHT
+%token TOK_TILE
+%token TOK_TEXTUREEAST
+%token TOK_TEXTURENORTH
+%token TOK_TEXTURESOUTH
+%token TOK_TEXTUREWEST
+%token TOK_BLOCKINGEAST
+%token TOK_BLOCKINGNORTH
+%token TOK_BLOCKINGSOUTH
+%token TOK_BLOCKINGWEST
 
 %%
 document:       globpropseq
