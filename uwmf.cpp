@@ -1,0 +1,23 @@
+#include "uwmf.h"
+using namespace Uwmf;
+
+GlobalProperties::GlobalProperties() :
+    ns("Wolf3D"),
+    name("MapName"),
+    tileSize(64),
+    width(64),
+    height(64)
+{
+}
+
+Tile::Tile() :
+    textureEast("-"),
+    textureNorth("-"),
+    textureSouth("-"),
+    textureWest("-"),
+    blockingEast(true),
+    blockingNorth(true),
+    blockingSouth(true),
+    blockingWest(true)
+{
+}

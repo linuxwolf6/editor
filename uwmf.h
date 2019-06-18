@@ -2,6 +2,7 @@
 #define UWMF_H
 
 #include <string>
+#include <vector>
 
 namespace Uwmf
 {
@@ -13,12 +14,30 @@ namespace Uwmf
         int tileSize;
         int width;
         int height;
+
+        GlobalProperties();
+    };
+
+    class Tile
+    {
+    public:
+        std::string textureEast;
+        std::string textureNorth;
+        std::string textureSouth;
+        std::string textureWest;
+        bool blockingEast;
+        bool blockingNorth;
+        bool blockingSouth;
+        bool blockingWest;
+
+        Tile();
     };
 
     class Document
     {
     public:
         GlobalProperties globProp;
+        std::vector<Tile> tiles;
     };
 }
 
