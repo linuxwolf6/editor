@@ -8,9 +8,11 @@ int yyerror(char *s);
 %union {
     int num;
     char *lit;
+    bool enabled;
 }
 %token <num> TOK_NUM
 %token <lit> TOK_STRING
+%token <enabled> TOK_BOOL
 %token TOK_NAMESPACE
 %token TOK_NAME
 %token TOK_TILESIZE
@@ -22,14 +24,35 @@ document:       globpropseq
               ;
 
 globpropseq:   /* empty */
-              | globprop
+              | globpropseq globprop
               ;
 
-globprop:       TOK_NAMESPACE '=' TOK_STRING     { doc->globProp.ns = $3; }
-              | TOK_NAME '=' TOK_STRING          { doc->globProp.name = $3; }
-              | TOK_TILESIZE '=' TOK_NUM         { doc->globProp.tileSize = $3; }
-              | TOK_WIDTH '=' TOK_NUM            { doc->globProp.width = $3; }
-              | TOK_HEIGHT '=' TOK_NUM           { doc->globProp.height = $3; }
+globprop:       TOK_NAMESPACE '=' TOK_STRING ';' { doc->globProp.ns = $3; }
+              | TOK_NAME '=' TOK_STRING ';'      { doc->globProp.name = $3; }
+              | TOK_TILESIZE '=' TOK_NUM ';'     { doc->globProp.tileSize = $3; }
+              | TOK_WIDTH '=' TOK_NUM ';'        { doc->globProp.width = $3; }
+              | TOK_HEIGHT '=' TOK_NUM ';'       { doc->globProp.height = $3; }
+              ;
+
+tileseq:       /* empty */
+              | tileseq tile
+              ;
+
+tile:           TOK_TILE '{' tilepropseq '}'
+              ;
+
+tilepropseq:   /* empty */
+              | tilepropseq tileprop
+              ;
+
+tileprop:       TOK_TEXTUREEAST '=' TOK_STRING ';' { tile->textureEast = $3; }
+              | TOK_TEXTURENORTH '=' TOK_STRING ';' { tile->textureNorth = $3; }
+              | TOK_TEXTURESOUTH '=' TOK_STRING ';' { tile->textureSouth = $3; }
+              | TOK_TEXTUREWEST '=' TOK_STRING ';' { tile->textureWest = $3; }
+              | TOK_BLOCKINGEAST '=' TOK_BOOL ';' { tile->blockingEast = $3; }
+              | TOK_BLOCKINGNORTH '=' TOK_BOOL ';' { tile->blockingNorth = $3; }
+              | TOK_BLOCKINGSOUTH '=' TOK_BOOL ';' { tile->blockingSouth = $3; }
+              | TOK_BLOCKINGWEST '=' TOK_BOOL ';' { tile->blockingWest = $3; }
               ;
 %%
 
