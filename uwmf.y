@@ -1,8 +1,11 @@
 %{
 #include "uwmf.h"
-extern Uwmf::Document *doc;
 int yylex();
 int yyerror(char *s);
+
+extern Uwmf::Document *doc;
+extern Uwmf::Tile *tile;
+void preparenewtile():
 %}
 
 %union {
@@ -38,7 +41,8 @@ tileseq:       /* empty */
               | tileseq tile
               ;
 
-tile:           TOK_TILE '{' tilepropseq '}'
+tile:           TOK_TILE '{' { preparenewtile(); }
+                tilepropseq '}'
               ;
 
 tilepropseq:   /* empty */
@@ -62,6 +66,12 @@ int yyerror (char *s)
 }
 
 Uwmf::Document *doc = new Uwmf::Document();
+
+void preparenewtile()
+{
+    doc->tiles.push_back(Uwmf::Tile());
+    tile = &doc->tiles.back();
+}
 
 int main(int argc, char **argv)
 {
