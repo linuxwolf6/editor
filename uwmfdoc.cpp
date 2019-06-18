@@ -1,5 +1,5 @@
-#include "uwmf.h"
-using namespace Uwmf;
+#include "uwmfdoc.h"
+using namespace UwmfDoc;
 
 GlobalProperties::GlobalProperties() :
     ns("Wolf3D"),

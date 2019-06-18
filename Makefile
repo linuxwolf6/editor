@@ -232,6 +232,8 @@ ifeq ($(LEGACYENGINE_CROSSCOMPILE),y)
 #ICORES  = Legacy.res
 endif
 
+PARSERSRC = lex.yy.cc uwmf.tab.cc
+
 .SUFFIXES:
 .SUFFIXES: .c .cpp .d .o
 
@@ -242,10 +244,24 @@ all: $(BINARY)
 ifndef NO_DEPS
 depend: $(DEPS)
 
-ifeq ($(findstring $(MAKECMDGOALS), clean depend Data latest),)
+ifeq ($(findstring $(MAKECMDGOALS), clean depend Data latest parser cleanparser),)
 -include $(DEPS)
 endif
 endif
+
+lex.yy.cc: uwmf.lex
+	flex -o$@ $<
+
+uwmf.tab.cc: uwmf.y
+	bison -d $< # emits uwmf.tab.h
+	rm uwmf.tab.c # don't want the C file
+	bison $< -o $@
+
+parser: $(PARSERSRC)
+	$(CXX) lex.yy.cc uwmf.tab.cc uwmfdoc.cpp -lfl -o parser
+
+cleanparser:
+	$(RM) lex.yy.cc uwmf.tab.cc uwmf.tab.h parser
 
 $(BINARY): $(OBJS) $(ICORES)
 	@echo '===> LD $@'

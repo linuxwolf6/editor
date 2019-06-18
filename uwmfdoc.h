@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-namespace Uwmf
+namespace UwmfDoc
 {
     class GlobalProperties
     {
