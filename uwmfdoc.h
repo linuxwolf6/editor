@@ -68,8 +68,21 @@ namespace UwmfDoc
         bool offsetHorizontal;
         bool dontOverlay;
         OptionalProperty<int> mapped;
+        std::string comment;
+        OptionalProperty<std::string> soundSequence;
+        OptionalProperty<std::string> textureOverhead;
 
         Tile();
+    };
+
+    class Sector
+    {
+    public:
+        std::string textureCeiling;
+        std::string textureFloor;
+        std::string comment;
+
+        Sector();
     };
 
     class Document
@@ -77,6 +90,7 @@ namespace UwmfDoc
     public:
         GlobalProperties globProp;
         std::vector<Tile> tiles;
+        std::vector<Sector> sectors;
     };
 }
 

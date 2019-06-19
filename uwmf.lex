@@ -28,6 +28,12 @@ offsetVertical    { return TOK_OFFSETVERTICAL; }
 offsetHorizontal  { return TOK_OFFSETHORIZONTAL; }
 dontOverlay       { return TOK_DONTOVERLAY; }
 mapped            { return TOK_MAPPED; }
+comment           { return TOK_COMMENT; }
+soundSequence     { return TOK_SOUNDSEQUENCE; }
+textureOverhead   { return TOK_TEXTUREOVERHEAD; }
+sector            { return TOK_SECTOR; }
+textureCeiling    { return TOK_TEXTURECEILING; }
+textureFloor      { return TOK_TEXTUREFLOOR; }
 [;=]              { return *yytext; }
 
 %%

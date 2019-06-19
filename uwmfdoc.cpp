@@ -22,6 +22,16 @@ Tile::Tile() :
     offsetVertical(false),
     offsetHorizontal(false),
     dontOverlay(false),
-    mapped()
+    mapped(),
+    comment(),
+    soundSequence(),
+    textureOverhead()
+{
+}
+
+Sector::Sector() :
+    textureCeiling("-"),
+    textureFloor("-"),
+    comment()
 {
 }

@@ -10,6 +10,7 @@ namespace UwmfDoc
     extern Document *doc;
     extern Tile *tile;
     void preparenewtile();
+    void preparenewsector();
 }
 %}
 
@@ -39,6 +40,12 @@ namespace UwmfDoc
 %token TOK_OFFSETHORIZONTAL
 %token TOK_DONTOVERLAY
 %token TOK_MAPPED
+%token TOK_COMMENT
+%token TOK_SOUNDSEQUENCE
+%token TOK_TEXTUREOVERHEAD
+%token TOK_SECTOR
+%token TOK_TEXTURECEILING
+%token TOK_TEXTUREFLOOR
 
 %%
 document:       elemseq
@@ -50,6 +57,7 @@ elemseq:       /* empty */
 
 elem:           globprop
               | tile
+              | sector
               ;
 
 globprop:       TOK_NAMESPACE '=' TOK_STRING ';' { UwmfDoc::doc->globProp.ns = $3; }
@@ -79,6 +87,22 @@ tileprop:       TOK_TEXTUREEAST '=' TOK_STRING ';'     { UwmfDoc::tile->textureE
               | TOK_OFFSETHORIZONTAL '=' TOK_BOOL ';'  { UwmfDoc::tile->offsetHorizontal = $3; }
               | TOK_DONTOVERLAY '=' TOK_BOOL ';'       { UwmfDoc::tile->dontOverlay = $3; }
               | TOK_MAPPED '=' TOK_NUM ';'             { UwmfDoc::tile->mapped.val() = $3; }
+              | TOK_COMMENT '=' TOK_STRING ';'         { UwmfDoc::tile->comment = $3; }
+              | TOK_SOUNDSEQUENCE '=' TOK_STRING ';'   { UwmfDoc::tile->soundSequence.val() = $3; }
+              | TOK_TEXTUREOVERHEAD '=' TOK_STRING ';' { UwmfDoc::tile->textureOverhead.val() = $3; }
+              ;
+
+sector:         TOK_SECTOR '{' { UwmfDoc::preparenewsector(); }
+                sectorpropseq '}'
+              ;
+
+sectorpropseq:   /* empty */
+              | sectorpropseq sectorprop
+              ;
+
+sectorprop:     TOK_TEXTURECEILING '=' TOK_STRING ';'  { UwmfDoc::sector->textureCeiling = $3; }
+              | TOK_TEXTUREFLOOR '=' TOK_STRING ';'    { UwmfDoc::sector->textureFloor = $3; }
+              | TOK_COMMENT '=' TOK_STRING ';'         { UwmfDoc::sector->comment = $3; }
               ;
 %%
 
@@ -96,6 +120,12 @@ namespace UwmfDoc
     {
         doc->tiles.push_back(Tile());
         tile = &doc->tiles.back();
+    }
+
+    void preparenewsector()
+    {
+        doc->sectors.push_back(Sector());
+        sector = &doc->sectors.back();
     }
 }
 
