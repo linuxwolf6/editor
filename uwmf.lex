@@ -24,5 +24,8 @@ blockingEast      { return TOK_BLOCKINGEAST; }
 blockingNorth     { return TOK_BLOCKINGNORTH; }
 blockingSouth     { return TOK_BLOCKINGSOUTH; }
 blockingWest      { return TOK_BLOCKINGWEST; }
+offsetVertical    { return TOK_OFFSETVERTICAL; }
+offsetHorizontal  { return TOK_OFFSETHORIZONTAL; }
+dontOverlay       { return TOK_DONTOVERLAY; }
 
 %%

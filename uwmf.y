@@ -61,14 +61,17 @@ tilepropseq:   /* empty */
               | tilepropseq tileprop
               ;
 
-tileprop:       TOK_TEXTUREEAST '=' TOK_STRING ';' { UwmfDoc::tile->textureEast = $3; }
-              | TOK_TEXTURENORTH '=' TOK_STRING ';' { UwmfDoc::tile->textureNorth = $3; }
-              | TOK_TEXTURESOUTH '=' TOK_STRING ';' { UwmfDoc::tile->textureSouth = $3; }
-              | TOK_TEXTUREWEST '=' TOK_STRING ';' { UwmfDoc::tile->textureWest = $3; }
-              | TOK_BLOCKINGEAST '=' TOK_BOOL ';' { UwmfDoc::tile->blockingEast = $3; }
-              | TOK_BLOCKINGNORTH '=' TOK_BOOL ';' { UwmfDoc::tile->blockingNorth = $3; }
-              | TOK_BLOCKINGSOUTH '=' TOK_BOOL ';' { UwmfDoc::tile->blockingSouth = $3; }
-              | TOK_BLOCKINGWEST '=' TOK_BOOL ';' { UwmfDoc::tile->blockingWest = $3; }
+tileprop:       TOK_TEXTUREEAST '=' TOK_STRING ';'     { UwmfDoc::tile->textureEast = $3; }
+              | TOK_TEXTURENORTH '=' TOK_STRING ';'    { UwmfDoc::tile->textureNorth = $3; }
+              | TOK_TEXTURESOUTH '=' TOK_STRING ';'    { UwmfDoc::tile->textureSouth = $3; }
+              | TOK_TEXTUREWEST '=' TOK_STRING ';'     { UwmfDoc::tile->textureWest = $3; }
+              | TOK_BLOCKINGEAST '=' TOK_BOOL ';'      { UwmfDoc::tile->blockingEast = $3; }
+              | TOK_BLOCKINGNORTH '=' TOK_BOOL ';'     { UwmfDoc::tile->blockingNorth = $3; }
+              | TOK_BLOCKINGSOUTH '=' TOK_BOOL ';'     { UwmfDoc::tile->blockingSouth = $3; }
+              | TOK_BLOCKINGWEST '=' TOK_BOOL ';'      { UwmfDoc::tile->blockingWest = $3; }
+              | TOK_OFFSETVERTICAL '=' TOK_BOOL ';'    { UwmfDoc::tile->offsetVertical = $3; }
+              | TOK_OFFSETHORIZONTAL '=' TOK_BOOL ';'  { UwmfDoc::tile->offsetHorizontal = $3; }
+              | TOK_DONTOVERLAY '=' TOK_BOOL ';'       { UwmfDoc::tile->dontOverlay = $3; }
               ;
 %%
 
@@ -84,7 +87,7 @@ namespace UwmfDoc
 
     void preparenewtile()
     {
-        doc->tiles.push_back(UwmfDoc::Tile());
+        doc->tiles.push_back(Tile());
         tile = &doc->tiles.back();
     }
 }

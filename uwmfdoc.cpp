@@ -18,6 +18,9 @@ Tile::Tile() :
     blockingEast(true),
     blockingNorth(true),
     blockingSouth(true),
-    blockingWest(true)
+    blockingWest(true),
+    offsetVertical(false),
+    offsetHorizontal(false),
+    dontOverlay(false)
 {
 }

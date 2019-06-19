@@ -29,6 +29,9 @@ namespace UwmfDoc
         bool blockingNorth;
         bool blockingSouth;
         bool blockingWest;
+        bool offsetVertical;
+        bool offsetHorizontal;
+        bool dontOverlay;
 
         Tile();
     };
