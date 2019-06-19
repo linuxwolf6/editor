@@ -28,5 +28,6 @@ offsetVertical    { return TOK_OFFSETVERTICAL; }
 offsetHorizontal  { return TOK_OFFSETHORIZONTAL; }
 dontOverlay       { return TOK_DONTOVERLAY; }
 mapped            { return TOK_MAPPED; }
+[;=]              { return *yytext; }
 
 %%

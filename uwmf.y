@@ -1,4 +1,6 @@
 %{
+#include <iostream>
+#include <stdio.h>
 #include "uwmfdoc.h"
 int yylex();
 int yyerror(char *s);
@@ -99,6 +101,7 @@ namespace UwmfDoc
 
 int main(int argc, char **argv)
 {
+    yydebug=1;
     yyparse();
     return 0;
 }

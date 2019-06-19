@@ -258,7 +258,7 @@ uwmf.tab.cc: uwmf.y
 	bison $< -o $@
 
 parser: $(PARSERSRC)
-	$(CXX) lex.yy.cc uwmf.tab.cc uwmfdoc.cpp -lfl -o parser
+	$(CXX) -g -DYYDEBUG=1 lex.yy.cc uwmf.tab.cc uwmfdoc.cpp -lfl -o parser
 
 cleanparser:
 	$(RM) lex.yy.cc uwmf.tab.cc uwmf.tab.h parser
