@@ -36,7 +36,7 @@ namespace UwmfDoc
         const T &val() const
         {
             if (!defined())
-                throw UndefinedValueException;
+                throw UndefinedValueException();
             return p.second;
         }
     };
