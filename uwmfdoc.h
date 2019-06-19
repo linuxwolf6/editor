@@ -1,11 +1,46 @@
 #ifndef UWMF_H
 #define UWMF_H
 
+#include <algorithm>
 #include <string>
 #include <vector>
 
 namespace UwmfDoc
 {
+    template <typename T>
+    class OptionalProperty
+    {
+        typename std::pair<bool, T> p;
+
+    public:
+        class UndefinedValueException
+        {
+        public:
+        };
+
+        OptionalProperty() { }
+
+        explicit OptionalProperty(const T &x) : p(true, x) { }
+
+        T &val()
+        {
+            p.first = true;
+            return p.second;
+        }
+
+        bool defined() const
+        {
+            return p.first;
+        }
+
+        const T &val() const
+        {
+            if (!defined())
+                throw UndefinedValueException;
+            return p.second;
+        }
+    };
+
     class GlobalProperties
     {
     public:
@@ -32,6 +67,7 @@ namespace UwmfDoc
         bool offsetVertical;
         bool offsetHorizontal;
         bool dontOverlay;
+        OptionalProperty<int> mapped;
 
         Tile();
     };

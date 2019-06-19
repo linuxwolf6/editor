@@ -21,6 +21,7 @@ Tile::Tile() :
     blockingWest(true),
     offsetVertical(false),
     offsetHorizontal(false),
-    dontOverlay(false)
+    dontOverlay(false),
+    mapped()
 {
 }

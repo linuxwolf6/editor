@@ -33,6 +33,10 @@ namespace UwmfDoc
 %token TOK_BLOCKINGNORTH
 %token TOK_BLOCKINGSOUTH
 %token TOK_BLOCKINGWEST
+%token TOK_OFFSETVERTICAL
+%token TOK_OFFSETHORIZONTAL
+%token TOK_DONTOVERLAY
+%token TOK_MAPPED
 
 %%
 document:       elemseq
@@ -72,6 +76,7 @@ tileprop:       TOK_TEXTUREEAST '=' TOK_STRING ';'     { UwmfDoc::tile->textureE
               | TOK_OFFSETVERTICAL '=' TOK_BOOL ';'    { UwmfDoc::tile->offsetVertical = $3; }
               | TOK_OFFSETHORIZONTAL '=' TOK_BOOL ';'  { UwmfDoc::tile->offsetHorizontal = $3; }
               | TOK_DONTOVERLAY '=' TOK_BOOL ';'       { UwmfDoc::tile->dontOverlay = $3; }
+              | TOK_MAPPED '=' TOK_NUM ';'             { UwmfDoc::tile->mapped.val() = $3; }
               ;
 %%
 
