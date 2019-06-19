@@ -35,11 +35,15 @@ namespace UwmfDoc
 %token TOK_BLOCKINGWEST
 
 %%
-document:       globpropseq
+document:       elemseq
               ;
 
-globpropseq:   /* empty */
-              | globpropseq globprop
+elemseq:       /* empty */
+              | elemseq elem
+              ;
+
+elem:           globprop
+              | tile
               ;
 
 globprop:       TOK_NAMESPACE '=' TOK_STRING ';' { UwmfDoc::doc->globProp.ns = $3; }
@@ -47,10 +51,6 @@ globprop:       TOK_NAMESPACE '=' TOK_STRING ';' { UwmfDoc::doc->globProp.ns = $
               | TOK_TILESIZE '=' TOK_NUM ';'     { UwmfDoc::doc->globProp.tileSize = $3; }
               | TOK_WIDTH '=' TOK_NUM ';'        { UwmfDoc::doc->globProp.width = $3; }
               | TOK_HEIGHT '=' TOK_NUM ';'       { UwmfDoc::doc->globProp.height = $3; }
-              ;
-
-tileseq:       /* empty */
-              | tileseq tile
               ;
 
 tile:           TOK_TILE '{' { UwmfDoc::preparenewtile(); }
