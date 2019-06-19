@@ -35,3 +35,8 @@ Sector::Sector() :
     comment()
 {
 }
+
+Zone::Zone() :
+    comment()
+{
+}

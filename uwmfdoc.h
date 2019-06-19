@@ -85,12 +85,21 @@ namespace UwmfDoc
         Sector();
     };
 
+    class Zone
+    {
+    public:
+        std::string comment;
+
+        Zone();
+    };
+
     class Document
     {
     public:
         GlobalProperties globProp;
         std::vector<Tile> tiles;
         std::vector<Sector> sectors;
+        std::vector<Zone> zones;
     };
 }
 

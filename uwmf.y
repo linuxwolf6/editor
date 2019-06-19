@@ -11,6 +11,7 @@ namespace UwmfDoc
     extern Tile *tile;
     void preparenewtile();
     void preparenewsector();
+    void preparenewzone();
 }
 %}
 
@@ -46,6 +47,7 @@ namespace UwmfDoc
 %token TOK_SECTOR
 %token TOK_TEXTURECEILING
 %token TOK_TEXTUREFLOOR
+%token TOK_ZONE
 
 %%
 document:       elemseq
@@ -58,6 +60,7 @@ elemseq:       /* empty */
 elem:           globprop
               | tile
               | sector
+              | zone
               ;
 
 globprop:       TOK_NAMESPACE '=' TOK_STRING ';' { UwmfDoc::doc->globProp.ns = $3; }
@@ -104,6 +107,17 @@ sectorprop:     TOK_TEXTURECEILING '=' TOK_STRING ';'  { UwmfDoc::sector->textur
               | TOK_TEXTUREFLOOR '=' TOK_STRING ';'    { UwmfDoc::sector->textureFloor = $3; }
               | TOK_COMMENT '=' TOK_STRING ';'         { UwmfDoc::sector->comment = $3; }
               ;
+
+zone:           TOK_ZONE '{' { UwmfDoc::preparenewzone(); }
+                zonepropseq '}'
+              ;
+
+zonepropseq:    /* empty */
+              | zonepropseq zoneprop
+              ;
+
+zoneprop:       TOK_COMMENT '=' TOK_STRING ';'         { UwmfDoc::zone->comment = $3; }
+              ;
 %%
 
 int yyerror (char *s)
@@ -126,6 +140,12 @@ namespace UwmfDoc
     {
         doc->sectors.push_back(Sector());
         sector = &doc->sectors.back();
+    }
+
+    void preparenewzone()
+    {
+        doc->zones.push_back(Zone());
+        zone = &doc->zones.back();
     }
 }
 

@@ -34,6 +34,7 @@ textureOverhead   { return TOK_TEXTUREOVERHEAD; }
 sector            { return TOK_SECTOR; }
 textureCeiling    { return TOK_TEXTURECEILING; }
 textureFloor      { return TOK_TEXTUREFLOOR; }
+zone              { return TOK_ZONE; }
 [;=]              { return *yytext; }
 
 %%
