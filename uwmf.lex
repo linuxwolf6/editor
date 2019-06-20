@@ -35,6 +35,9 @@ sector            { return TOK_SECTOR; }
 textureCeiling    { return TOK_TEXTURECEILING; }
 textureFloor      { return TOK_TEXTUREFLOOR; }
 zone              { return TOK_ZONE; }
+plane             { return TOK_PLANE; }
+depth             { return TOK_DEPTH; }
+planeMap          { return TOK_PLANEMAP; }
 [;=]              { return *yytext; }
 
 %%

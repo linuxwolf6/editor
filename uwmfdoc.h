@@ -93,6 +93,33 @@ namespace UwmfDoc
         Zone();
     };
 
+    class Plane
+    {
+    public:
+        int depth;
+        std::string comment;
+
+        Plane();
+    };
+
+    class Spot
+    {
+    public:
+        int tileind;
+        int sectorind;
+        int zoneind;
+
+        Spot(int tileind, int sectorind, int zoneind);
+    };
+
+    class Planemap
+    {
+    public:
+        std::vector<Spot> spots;
+
+        Planemap();
+    };
+
     class Document
     {
     public:
@@ -100,6 +127,8 @@ namespace UwmfDoc
         std::vector<Tile> tiles;
         std::vector<Sector> sectors;
         std::vector<Zone> zones;
+        std::vector<Plane> planes;
+        std::vector<Planemap> planemaps;
     };
 }
 

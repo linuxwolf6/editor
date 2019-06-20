@@ -9,9 +9,15 @@ namespace UwmfDoc
 {
     extern Document *doc;
     extern Tile *tile;
+    extern Sector *sector;
+    extern Zone *zone;
+    extern Plane *plane;
+    extern Planemap *planemap;
     void preparenewtile();
     void preparenewsector();
     void preparenewzone();
+    void preparenewplane();
+    void preparenewplanemap();
 }
 %}
 
@@ -48,6 +54,9 @@ namespace UwmfDoc
 %token TOK_TEXTURECEILING
 %token TOK_TEXTUREFLOOR
 %token TOK_ZONE
+%token TOK_PLANE
+%token TOK_DEPTH
+%token TOK_PLANEMAP
 
 %%
 document:       elemseq
@@ -61,6 +70,8 @@ elem:           globprop
               | tile
               | sector
               | zone
+              | plane
+              | planemap
               ;
 
 globprop:       TOK_NAMESPACE '=' TOK_STRING ';' { UwmfDoc::doc->globProp.ns = $3; }
@@ -118,6 +129,31 @@ zonepropseq:    /* empty */
 
 zoneprop:       TOK_COMMENT '=' TOK_STRING ';'         { UwmfDoc::zone->comment = $3; }
               ;
+
+plane:          TOK_PLANE '{' { UwmfDoc::preparenewplane(); }
+                planepropseq '}'
+              ;
+
+planepropseq:   /* empty */
+              | planepropseq planeprop
+              ;
+
+planeprop:      TOK_COMMENT '=' TOK_STRING ';'         { UwmfDoc::plane->comment = $3; }
+              | TOK_DEPTH '=' TOK_NUM ';'              { UwmfDoc::plane->depth = $3; }
+              ;
+
+planemap:     TOK_PLANEMAP '{' { UwmfDoc::preparenewplanemap(); }
+              spotseq '}'
+
+spotseq:        /* empty */
+              | spot spotseq2
+              ;
+
+spotseq2:     ',' spotseq
+              ;
+
+spot:         '{' TOK_NUM ',' TOK_NUM ',' TOK_NUM '}'  { UwmfDoc::planemap->spots.push_back(UwmfDoc::Spot($1,$3,$5)); }
+              ;
 %%
 
 int yyerror (char *s)
@@ -129,6 +165,10 @@ namespace UwmfDoc
 {
     Document *doc = new Document();
     Tile *tile;
+    Sector *sector;
+    Zone *zone;
+    Plane *plane;
+    Planemap *planemap;
 
     void preparenewtile()
     {
@@ -146,6 +186,18 @@ namespace UwmfDoc
     {
         doc->zones.push_back(Zone());
         zone = &doc->zones.back();
+    }
+
+    void preparenewplane()
+    {
+        doc->planes.push_back(Plane());
+        plane = &doc->planes.back();
+    }
+
+    void preparenewplanemap()
+    {
+        doc->planemaps.push_back(Planemap());
+        planemap = &doc->planemaps.back();
     }
 }
 

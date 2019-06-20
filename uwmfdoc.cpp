@@ -40,3 +40,16 @@ Zone::Zone() :
     comment()
 {
 }
+
+Plane::Plane() :
+    depth(64),
+    comment()
+{
+}
+
+Spot::Spot() :
+    tileind(-1),
+    sectorind(-1),
+    zoneind(-1)
+{
+}
