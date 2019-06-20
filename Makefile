@@ -250,15 +250,15 @@ endif
 endif
 
 lex.yy.cc: uwmf.lex
-	flex -o$@ $<
+	flex -Pyyuwmf -o$@ $<
 
 uwmf.tab.cc: uwmf.y
-	bison -d $< # emits uwmf.tab.h
+	bison -d -p yyuwmf $< # emits uwmf.tab.h
 	rm uwmf.tab.c # don't want the C file
-	bison $< -o $@
+	bison -p yyuwmf $< -o $@
 
 parser: $(PARSERSRC)
-	$(CXX) -g -DYYDEBUG=1 lex.yy.cc uwmf.tab.cc uwmfdoc.cpp -lfl -o parser
+	$(CXX) -g lex.yy.cc uwmf.tab.cc uwmfdoc.cpp -lfl -o parser
 
 cleanparser:
 	$(RM) lex.yy.cc uwmf.tab.cc uwmf.tab.h parser

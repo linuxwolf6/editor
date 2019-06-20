@@ -6,11 +6,11 @@ DIGIT        [0-9]
 
 %%
 
-[+-]?[0-9]*[.][0-9]+      { yylval.dnum = strtod(yytext, NULL); return TOK_DOUBLE; }
-[+-]?[0-9]+               { yylval.num = atoi(yytext); return TOK_NUM; }
-\"(\\.|[^"\\])*\"         { yylval.lit = yytext; return TOK_STRING; }
-true                      { yylval.enabled = true; return TOK_BOOL; }
-false                     { yylval.enabled = false; return TOK_BOOL; }
+[+-]?[0-9]*[.][0-9]+      { yyuwmflval.dnum = strtod(yytext, NULL); return TOK_DOUBLE; }
+[+-]?[0-9]+               { yyuwmflval.num = atoi(yytext); return TOK_NUM; }
+\"(\\.|[^"\\])*\"         { yyuwmflval.lit = yytext; return TOK_STRING; }
+true                      { yyuwmflval.enabled = true; return TOK_BOOL; }
+false                     { yyuwmflval.enabled = false; return TOK_BOOL; }
 [/][/].*                  { /* DO NOTHING */ }
 
 namespace         { return TOK_NAMESPACE; }
@@ -42,6 +42,7 @@ plane             { return TOK_PLANE; }
 depth             { return TOK_DEPTH; }
 planeMap          { return TOK_PLANEMAP; }
 thing             { return TOK_THING; }
+type              { return TOK_TYPE; }
 angle             { return TOK_ANGLE; }
 ambush            { return TOK_AMBUSH; }
 patrol            { return TOK_PATROL; }
@@ -63,6 +64,12 @@ playerCross       { return TOK_PLAYERCROSS; }
 monsterUse        { return TOK_MONSTERUSE; }
 repeatable        { return TOK_REPEATABLE; }
 secret            { return TOK_SECRET; }
+trigger           { return TOK_TRIGGER; }
 [;=xyz]           { return *yytext; }
 
 %%
+
+int yyuwmfwrap(void)
+{
+    return 1;
+}

@@ -47,7 +47,7 @@ Plane::Plane() :
 {
 }
 
-PlaneMap::Spot::Spot(int tileind_, int sectorind_, int zoneind_) :
+Planemap::Spot::Spot(int tileind_, int sectorind_, int zoneind_) :
     tileind(tileind_),
     sectorind(sectorind_),
     zoneind(zoneind_)

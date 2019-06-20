@@ -116,8 +116,6 @@ namespace UwmfDoc
         };
 
         std::vector<Spot> spots;
-
-        Planemap();
     };
 
     class Thing

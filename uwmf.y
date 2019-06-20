@@ -2,8 +2,8 @@
 #include <iostream>
 #include <stdio.h>
 #include "uwmfdoc.h"
-int yylex();
-int yyerror(char *s);
+int yyuwmflex();
+int yyuwmferror(char *s);
 
 namespace UwmfDoc
 {
@@ -14,6 +14,7 @@ namespace UwmfDoc
     extern Plane *plane;
     extern Planemap *planemap;
     extern Thing *thing;
+    extern Trigger *trigger;
     void preparenewtile();
     void preparenewsector();
     void preparenewzone();
@@ -63,8 +64,10 @@ namespace UwmfDoc
 %token TOK_DEPTH
 %token TOK_PLANEMAP
 %token TOK_THING
+%token TOK_TYPE
 %token TOK_ANGLE
 %token TOK_AMBUSH
+%token TOK_PATROL
 %token TOK_SKILL1
 %token TOK_SKILL2
 %token TOK_SKILL3
@@ -83,6 +86,7 @@ namespace UwmfDoc
 %token TOK_MONSTERUSE
 %token TOK_REPEATABLE
 %token TOK_SECRET
+%token TOK_TRIGGER
 
 %%
 document:       elemseq
@@ -180,7 +184,7 @@ spotseq:        /* empty */
 spotseq2:       ',' spotseq
               ;
 
-spot:         '{' TOK_NUM ',' TOK_NUM ',' TOK_NUM '}'  { UwmfDoc::planemap->spots.push_back(UwmfDoc::Planemap::Spot($1,$3,$5)); }
+spot:         '{' TOK_NUM ',' TOK_NUM ',' TOK_NUM '}'  { UwmfDoc::planemap->spots.push_back(UwmfDoc::Planemap::Spot($2,$4,$6)); }
 
 thing:          TOK_THING '{'                          { UwmfDoc::preparenewthing(); }
                 thingpropseq '}'
@@ -232,7 +236,7 @@ triggerprop:    'x' '=' TOK_DOUBLE ';'                 { UwmfDoc::trigger->x = $
               ;
 %%
 
-int yyerror (char *s)
+int yyuwmferror (char *s)
 {
     fprintf(stderr, "%s\n", s);
 }
@@ -293,7 +297,6 @@ namespace UwmfDoc
 
 int main(int argc, char **argv)
 {
-    yydebug=1;
-    yyparse();
+    yyuwmfparse();
     return 0;
 }
