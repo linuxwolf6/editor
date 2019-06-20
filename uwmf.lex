@@ -6,10 +6,12 @@ DIGIT        [0-9]
 
 %%
 
-{DIGIT}+          { yylval.num = atoi(yytext); return TOK_NUM; }
-\"(\\.|[^"\\])*\" { yylval.lit = yytext; return TOK_STRING; }
-true              { yylval.enabled = true; return TOK_BOOL; }
-false             { yylval.enabled = false; return TOK_BOOL; }
+[+-]?[0-9]*[.][0-9]+      { yylval.dnum = strtod(yytext, NULL); return TOK_DOUBLE; }
+[+-]?[0-9]+               { yylval.num = atoi(yytext); return TOK_NUM; }
+\"(\\.|[^"\\])*\"         { yylval.lit = yytext; return TOK_STRING; }
+true                      { yylval.enabled = true; return TOK_BOOL; }
+false                     { yylval.enabled = false; return TOK_BOOL; }
+
 namespace         { return TOK_NAMESPACE; }
 name              { return TOK_NAME; }
 tileSize          { return TOK_TILESIZE; }
@@ -38,6 +40,14 @@ zone              { return TOK_ZONE; }
 plane             { return TOK_PLANE; }
 depth             { return TOK_DEPTH; }
 planeMap          { return TOK_PLANEMAP; }
-[;=]              { return *yytext; }
+thing             { return TOK_THING; }
+angle             { return TOK_ANGLE; }
+ambush            { return TOK_AMBUSH; }
+patrol            { return TOK_PATROL; }
+skill1            { return TOK_SKILL1; }
+skill2            { return TOK_SKILL2; }
+skill3            { return TOK_SKILL3; }
+skill4            { return TOK_SKILL4; }
+[;=xyz]           { return *yytext; }
 
 %%

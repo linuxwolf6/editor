@@ -47,9 +47,25 @@ Plane::Plane() :
 {
 }
 
-Spot::Spot() :
-    tileind(-1),
-    sectorind(-1),
-    zoneind(-1)
+PlaneMap::Spot::Spot(int tileind_, int sectorind_, int zoneind_) :
+    tileind(tileind_),
+    sectorind(sectorind_),
+    zoneind(zoneind_)
+{
+}
+
+Thing::Thing() :
+    type("unknown"),
+    x(0.0),
+    y(0.0),
+    z(0.0),
+    angle(0),
+    ambush(false),
+    patrol(false),
+    skill1(false),
+    skill2(false),
+    skill3(false),
+    skill4(false),
+    comment()
 {
 }

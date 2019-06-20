@@ -102,22 +102,41 @@ namespace UwmfDoc
         Plane();
     };
 
-    class Spot
-    {
-    public:
-        int tileind;
-        int sectorind;
-        int zoneind;
-
-        Spot(int tileind, int sectorind, int zoneind);
-    };
-
     class Planemap
     {
     public:
+        class Spot
+        {
+        public:
+            int tileind;
+            int sectorind;
+            int zoneind;
+
+            Spot(int tileind, int sectorind, int zoneind);
+        };
+
         std::vector<Spot> spots;
 
         Planemap();
+    };
+
+    class Thing
+    {
+    public:
+        std::string type;
+        double x;
+        double y;
+        double z;
+        int angle;
+        bool ambush;
+        bool patrol;
+        bool skill1;
+        bool skill2;
+        bool skill3;
+        bool skill4;
+        std::string comment;
+
+        Thing();
     };
 
     class Document
@@ -129,6 +148,7 @@ namespace UwmfDoc
         std::vector<Zone> zones;
         std::vector<Plane> planes;
         std::vector<Planemap> planemaps;
+        std::vector<Thing> things;
     };
 }
 

@@ -13,11 +13,13 @@ namespace UwmfDoc
     extern Zone *zone;
     extern Plane *plane;
     extern Planemap *planemap;
+    extern Thing *thing;
     void preparenewtile();
     void preparenewsector();
     void preparenewzone();
     void preparenewplane();
     void preparenewplanemap();
+    void preparenewthing();
 }
 %}
 
@@ -25,10 +27,12 @@ namespace UwmfDoc
     int num;
     char *lit;
     bool enabled;
+    double dnum;
 }
 %token <num> TOK_NUM
 %token <lit> TOK_STRING
 %token <enabled> TOK_BOOL
+%token <dnum> TOK_DOUBLE
 %token TOK_NAMESPACE
 %token TOK_NAME
 %token TOK_TILESIZE
@@ -57,6 +61,13 @@ namespace UwmfDoc
 %token TOK_PLANE
 %token TOK_DEPTH
 %token TOK_PLANEMAP
+%token TOK_THING
+%token TOK_ANGLE
+%token TOK_AMBUSH
+%token TOK_SKILL1
+%token TOK_SKILL2
+%token TOK_SKILL3
+%token TOK_SKILL4
 
 %%
 document:       elemseq
@@ -72,6 +83,7 @@ elem:           globprop
               | zone
               | plane
               | planemap
+              | thing
               ;
 
 globprop:       TOK_NAMESPACE '=' TOK_STRING ';' { UwmfDoc::doc->globProp.ns = $3; }
@@ -81,7 +93,7 @@ globprop:       TOK_NAMESPACE '=' TOK_STRING ';' { UwmfDoc::doc->globProp.ns = $
               | TOK_HEIGHT '=' TOK_NUM ';'       { UwmfDoc::doc->globProp.height = $3; }
               ;
 
-tile:           TOK_TILE '{' { UwmfDoc::preparenewtile(); }
+tile:           TOK_TILE '{'                     { UwmfDoc::preparenewtile(); }
                 tilepropseq '}'
               ;
 
@@ -119,7 +131,7 @@ sectorprop:     TOK_TEXTURECEILING '=' TOK_STRING ';'  { UwmfDoc::sector->textur
               | TOK_COMMENT '=' TOK_STRING ';'         { UwmfDoc::sector->comment = $3; }
               ;
 
-zone:           TOK_ZONE '{' { UwmfDoc::preparenewzone(); }
+zone:           TOK_ZONE '{'                           { UwmfDoc::preparenewzone(); }
                 zonepropseq '}'
               ;
 
@@ -130,7 +142,7 @@ zonepropseq:    /* empty */
 zoneprop:       TOK_COMMENT '=' TOK_STRING ';'         { UwmfDoc::zone->comment = $3; }
               ;
 
-plane:          TOK_PLANE '{' { UwmfDoc::preparenewplane(); }
+plane:          TOK_PLANE '{'                          { UwmfDoc::preparenewplane(); }
                 planepropseq '}'
               ;
 
@@ -142,17 +154,39 @@ planeprop:      TOK_COMMENT '=' TOK_STRING ';'         { UwmfDoc::plane->comment
               | TOK_DEPTH '=' TOK_NUM ';'              { UwmfDoc::plane->depth = $3; }
               ;
 
-planemap:     TOK_PLANEMAP '{' { UwmfDoc::preparenewplanemap(); }
-              spotseq '}'
+planemap:       TOK_PLANEMAP '{'                       { UwmfDoc::preparenewplanemap(); }
+                spotseq '}'
+              ;
 
 spotseq:        /* empty */
               | spot spotseq2
               ;
 
-spotseq2:     ',' spotseq
+spotseq2:       ',' spotseq
               ;
 
-spot:         '{' TOK_NUM ',' TOK_NUM ',' TOK_NUM '}'  { UwmfDoc::planemap->spots.push_back(UwmfDoc::Spot($1,$3,$5)); }
+spot:         '{' TOK_NUM ',' TOK_NUM ',' TOK_NUM '}'  { UwmfDoc::planemap->spots.push_back(UwmfDoc::Planemap::Spot($1,$3,$5)); }
+
+thing:          TOK_THING '{'                          { UwmfDoc::preparenewthing(); }
+                thingpropseq '}'
+              ;
+
+thingpropseq:   /* empty */
+              | thingpropseq thingprop
+              ;
+
+thingprop:      TOK_TYPE '=' TOK_STRING ';'            { UwmfDoc::thing->type = $3; }
+              | 'x' '=' TOK_DOUBLE ';'                 { UwmfDoc::thing->x = $3; }
+              | 'y' '=' TOK_DOUBLE ';'                 { UwmfDoc::thing->y = $3; }
+              | 'z' '=' TOK_DOUBLE ';'                 { UwmfDoc::thing->z = $3; }
+              | TOK_ANGLE '=' TOK_NUM ';'              { UwmfDoc::thing->angle = $3; }
+              | TOK_AMBUSH '=' TOK_BOOL ';'            { UwmfDoc::thing->ambush = $3; }
+              | TOK_PATROL '=' TOK_BOOL ';'            { UwmfDoc::thing->patrol = $3; }
+              | TOK_SKILL1 '=' TOK_BOOL ';'            { UwmfDoc::thing->skill1 = $3; }
+              | TOK_SKILL2 '=' TOK_BOOL ';'            { UwmfDoc::thing->skill2 = $3; }
+              | TOK_SKILL3 '=' TOK_BOOL ';'            { UwmfDoc::thing->skill3 = $3; }
+              | TOK_SKILL4 '=' TOK_BOOL ';'            { UwmfDoc::thing->skill4 = $3; }
+              | TOK_COMMENT '=' TOK_STRING ';'         { UwmfDoc::thing->comment = $3; }
               ;
 %%
 
@@ -169,6 +203,7 @@ namespace UwmfDoc
     Zone *zone;
     Plane *plane;
     Planemap *planemap;
+    Thing *thing;
 
     void preparenewtile()
     {
@@ -198,6 +233,12 @@ namespace UwmfDoc
     {
         doc->planemaps.push_back(Planemap());
         planemap = &doc->planemaps.back();
+    }
+
+    void preparenewthing()
+    {
+        doc->things.push_back(Thing());
+        thing = &doc->things.back();
     }
 }
 
