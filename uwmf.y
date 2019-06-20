@@ -20,6 +20,7 @@ namespace UwmfDoc
     void preparenewplane();
     void preparenewplanemap();
     void preparenewthing();
+    void preparenewtrigger();
 }
 %}
 
@@ -68,6 +69,20 @@ namespace UwmfDoc
 %token TOK_SKILL2
 %token TOK_SKILL3
 %token TOK_SKILL4
+%token TOK_ACTION
+%token TOK_ARG0
+%token TOK_ARG1
+%token TOK_ARG2
+%token TOK_ARG3
+%token TOK_ARG4
+%token TOK_ACTIVATEEAST
+%token TOK_ACTIVATENORTH
+%token TOK_ACTIVATESOUTH
+%token TOK_ACTIVATEWEST
+%token TOK_PLAYERCROSS
+%token TOK_MONSTERUSE
+%token TOK_REPEATABLE
+%token TOK_SECRET
 
 %%
 document:       elemseq
@@ -188,6 +203,33 @@ thingprop:      TOK_TYPE '=' TOK_STRING ';'            { UwmfDoc::thing->type = 
               | TOK_SKILL4 '=' TOK_BOOL ';'            { UwmfDoc::thing->skill4 = $3; }
               | TOK_COMMENT '=' TOK_STRING ';'         { UwmfDoc::thing->comment = $3; }
               ;
+
+trigger:        TOK_TRIGGER '{'                        { UwmfDoc::preparenewtrigger(); }
+                triggerpropseq '}'
+              ;
+
+triggerpropseq:   /* empty */
+              | triggerpropseq triggerprop
+              ;
+
+triggerprop:    'x' '=' TOK_DOUBLE ';'                 { UwmfDoc::trigger->x = $3; }
+              | 'y' '=' TOK_DOUBLE ';'                 { UwmfDoc::trigger->y = $3; }
+              | 'z' '=' TOK_DOUBLE ';'                 { UwmfDoc::trigger->z = $3; }
+              | TOK_ACTION '=' TOK_STRING ';'          { UwmfDoc::trigger->action = $3; }
+              | TOK_ARG0 '=' TOK_NUM ';'               { UwmfDoc::trigger->arg0 = $3; }
+              | TOK_ARG1 '=' TOK_NUM ';'               { UwmfDoc::trigger->arg1 = $3; }
+              | TOK_ARG2 '=' TOK_NUM ';'               { UwmfDoc::trigger->arg2 = $3; }
+              | TOK_ARG3 '=' TOK_NUM ';'               { UwmfDoc::trigger->arg3 = $3; }
+              | TOK_ARG4 '=' TOK_NUM ';'               { UwmfDoc::trigger->arg4 = $3; }
+              | TOK_ACTIVATEEAST '=' TOK_BOOL ';'      { UwmfDoc::trigger->activateEast = $3; }
+              | TOK_ACTIVATENORTH '=' TOK_BOOL ';'     { UwmfDoc::trigger->activateNorth = $3; }
+              | TOK_ACTIVATESOUTH '=' TOK_BOOL ';'     { UwmfDoc::trigger->activateSouth = $3; }
+              | TOK_ACTIVATEWEST '=' TOK_BOOL ';'      { UwmfDoc::trigger->activateWest = $3; }
+              | TOK_PLAYERCROSS '=' TOK_BOOL ';'       { UwmfDoc::trigger->playerCross = $3; }
+              | TOK_MONSTERUSE '=' TOK_BOOL ';'        { UwmfDoc::trigger->monsterUse = $3; }
+              | TOK_REPEATABLE '=' TOK_BOOL ';'        { UwmfDoc::trigger->repeatable = $3; }
+              | TOK_SECRET '=' TOK_BOOL ';'            { UwmfDoc::trigger->secret = $3; }
+              ;
 %%
 
 int yyerror (char *s)
@@ -204,6 +246,7 @@ namespace UwmfDoc
     Plane *plane;
     Planemap *planemap;
     Thing *thing;
+    Trigger *trigger;
 
     void preparenewtile()
     {
@@ -239,6 +282,12 @@ namespace UwmfDoc
     {
         doc->things.push_back(Thing());
         thing = &doc->things.back();
+    }
+
+    void preparenewtrigger()
+    {
+        doc->triggers.push_back(Trigger());
+        trigger = &doc->triggers.back();
     }
 }
 

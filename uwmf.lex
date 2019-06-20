@@ -11,6 +11,7 @@ DIGIT        [0-9]
 \"(\\.|[^"\\])*\"         { yylval.lit = yytext; return TOK_STRING; }
 true                      { yylval.enabled = true; return TOK_BOOL; }
 false                     { yylval.enabled = false; return TOK_BOOL; }
+[/][/].*                  { /* DO NOTHING */ }
 
 namespace         { return TOK_NAMESPACE; }
 name              { return TOK_NAME; }
@@ -48,6 +49,20 @@ skill1            { return TOK_SKILL1; }
 skill2            { return TOK_SKILL2; }
 skill3            { return TOK_SKILL3; }
 skill4            { return TOK_SKILL4; }
+action            { return TOK_ACTION; }
+arg0              { return TOK_ARG0; }
+arg1              { return TOK_ARG1; }
+arg2              { return TOK_ARG2; }
+arg3              { return TOK_ARG3; }
+arg4              { return TOK_ARG4; }
+activateEast      { return TOK_ACTIVATEEAST; }
+activateNorth     { return TOK_ACTIVATENORTH; }
+activateSouth     { return TOK_ACTIVATESOUTH; }
+activateWest      { return TOK_ACTIVATEWEST; }
+playerCross       { return TOK_PLAYERCROSS; }
+monsterUse        { return TOK_MONSTERUSE; }
+repeatable        { return TOK_REPEATABLE; }
+secret            { return TOK_SECRET; }
 [;=xyz]           { return *yytext; }
 
 %%

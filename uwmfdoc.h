@@ -139,6 +139,31 @@ namespace UwmfDoc
         Thing();
     };
 
+    class Trigger
+    {
+    public:
+        double x;
+        double y;
+        double z;
+        std::string action;
+        int arg0;
+        int arg1;
+        int arg2;
+        int arg3;
+        int arg4;
+        bool activateEast;
+        bool activateNorth;
+        bool activateSouth;
+        bool activateWest;
+        bool playerCross;
+        bool monsterUse;
+        bool repeatable;
+        bool secret;
+        std::string comment;
+
+        Trigger();
+    };
+
     class Document
     {
     public:
@@ -149,6 +174,7 @@ namespace UwmfDoc
         std::vector<Plane> planes;
         std::vector<Planemap> planemaps;
         std::vector<Thing> things;
+        std::vector<Trigger> triggers;
     };
 }
 

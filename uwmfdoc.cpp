@@ -69,3 +69,25 @@ Thing::Thing() :
     comment()
 {
 }
+
+Trigger::Trigger() :
+    x(0.0),
+    y(0.0),
+    z(0.0),
+    action(""),
+    arg0(0),
+    arg1(0),
+    arg2(0),
+    arg3(0),
+    arg4(0),
+    activateEast(true),
+    activateNorth(true),
+    activateSouth(true),
+    activateWest(true),
+    playerCross(false),
+    monsterUse(false),
+    repeatable(false),
+    secret(false),
+    comment()
+{
+}
