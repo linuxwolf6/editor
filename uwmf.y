@@ -103,6 +103,7 @@ elem:           globprop
               | plane
               | planemap
               | thing
+              | trigger
               ;
 
 globprop:       TOK_NAMESPACE '=' TOK_STRING ';' { UwmfDoc::doc->globProp.ns = $3; }

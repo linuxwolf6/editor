@@ -32,6 +32,7 @@ namespace UwmfToolLib
 		{
 			Tile,
 			Thing,
+			TileBox,
 			Max,
 		};
 	}
@@ -49,7 +50,6 @@ namespace UwmfToolLib
 		Command *toggleGrid;
 		Command *saveMaps;
 		Command *loadMaps;
-		Command *picker;
 		Command *removeTile;
 		Command *nextDir;
 		Command *nextSkill;
@@ -126,6 +126,8 @@ namespace UwmfToolLib
 		DrawCache drawCache;
 		bool showGrid;
 		MapToolDisp disp;
+
+		Map &getMap(int mapIndex);
 
 		void map_UpdateEdit(Edit *edit);
 
