@@ -65,7 +65,7 @@ monsterUse        { return TOK_MONSTERUSE; }
 repeatable        { return TOK_REPEATABLE; }
 secret            { return TOK_SECRET; }
 trigger           { return TOK_TRIGGER; }
-[;=xyz]           { return *yytext; }
+[{};=xyz]         { return *yytext; }
 
 %%
 

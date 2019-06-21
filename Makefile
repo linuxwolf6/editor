@@ -256,9 +256,11 @@ uwmf.tab.cc: uwmf.y
 	bison -d -p yyuwmf $< # emits uwmf.tab.h
 	rm uwmf.tab.c # don't want the C file
 	bison -p yyuwmf $< -o $@
+	sed -i 's/YY_parse_DEBUG != 0/1/g' $@
 
 parser: $(PARSERSRC)
-	$(CXX) -g lex.yy.cc uwmf.tab.cc uwmfdoc.cpp -lfl -o parser
+	$(CXX) -g lex.yy.cc uwmf.tab.cc uwmfdoc.cpp -o parser
+#-DYYDEBUG=1 
 
 cleanparser:
 	$(RM) lex.yy.cc uwmf.tab.cc uwmf.tab.h parser
