@@ -296,9 +296,9 @@ namespace UwmfDoc
     }
 }
 
-int main(int argc, char **argv)
-{
-    yyuwmfdebug=1;
-    yyuwmfparse();
-    return 0;
-}
+//int main(int argc, char **argv)
+//{
+//    yyuwmfdebug=1;
+//    yyuwmfparse();
+//    return 0;
+//}

@@ -5,6 +5,8 @@ ifneq ($(LEGACYENGINE_CROSSCOMPILE),y)
 CFLAGS += -g -O0
 endif
 
+PARSERCFLAGS := $(CFLAGS)
+
 #VERSION_WOLF3D := y
 #VERSION_SPEAR := y
 #VERSION_WOLF3D_SHAREWARE := y
@@ -220,6 +222,7 @@ SRCS += lw_picker.cpp
 SRCS += lw_command.cpp
 SRCS += lw_camera.cpp
 SRCS += lw_color.cpp
+SRCS += uwmfdoc.cpp
 SRCS += asmcomp.cpp
 SRCS += vieasm.cpp
 ifneq ($(USE_GLFW),)
@@ -232,7 +235,11 @@ ifeq ($(LEGACYENGINE_CROSSCOMPILE),y)
 #ICORES  = Legacy.res
 endif
 
-PARSERSRC = lex.yy.cc uwmf.tab.cc
+PARSERLANG = uwmf
+PARSERSRCS = $(PARSERLANG).yy.cc $(PARSERLANG).tab.cc
+PARSEROBJS = $(filter %.o, $(PARSERSRCS:.cc=.o))
+
+OBJS += $(PARSEROBJS)
 
 .SUFFIXES:
 .SUFFIXES: .c .cpp .d .o
@@ -249,21 +256,33 @@ ifeq ($(findstring $(MAKECMDGOALS), clean depend Data latest parser cleanparser)
 endif
 endif
 
-lex.yy.cc: uwmf.lex
+$(PARSERLANG).tab.h: $(PARSERLANG).y
+	@echo '===> BISON $< -> $@'
+	bison -d -p yyuwmf $< # emits $(PARSERLANG).tab.h
+	rm $(PARSERLANG).tab.c # don't want the C file
+
+$(PARSERLANG).yy.cc: $(PARSERLANG).lex $(PARSERLANG).tab.h
+	@echo '===> FLEX $< -> $@'
 	flex -Pyyuwmf -o$@ $<
 
-uwmf.tab.cc: uwmf.y
-	bison -d -p yyuwmf $< # emits uwmf.tab.h
-	rm uwmf.tab.c # don't want the C file
+$(PARSERLANG).tab.cc: $(PARSERLANG).y
+	@echo '===> BISON $< -> $@'
 	bison -p yyuwmf $< -o $@
 	sed -i 's/YY_parse_DEBUG != 0/1/g' $@
 
-parser: $(PARSERSRC)
-	$(CXX) -g lex.yy.cc uwmf.tab.cc uwmfdoc.cpp -o parser
-#-DYYDEBUG=1 
+$(PARSERLANG).yy.o: $(PARSERLANG).yy.cc
+	@echo '===> CXX $<'
+	$(Q)$(CXX) $(PARSERCFLAGS) -c $< -o $@
+
+$(PARSERLANG).tab.o: $(PARSERLANG).tab.cc
+	@echo '===> CXX $<'
+	$(Q)$(CXX) $(PARSERCFLAGS) -c $< -o $@
+
+parser: $(PARSEROBJS)
+	$(CXX) $(PARSERCFLAGS) $(PARSERLANG).yy.o $(PARSERLANG).tab.o uwmfdoc.cpp -o parser
 
 cleanparser:
-	$(RM) lex.yy.cc uwmf.tab.cc uwmf.tab.h parser
+	$(RM) $(PARSERLANG).yy.cc $(PARSERLANG).tab.cc $(PARSERLANG).tab.h parser
 
 $(BINARY): $(OBJS) $(ICORES)
 	@echo '===> LD $@'
@@ -295,7 +314,7 @@ endif
 
 clean distclean:
 	@echo '===> CLEAN'
-	$(Q)rm -fr $(DEPS) $(OBJS) $(BINARY) $(ICORES)
+	$(Q)rm -fr $(DEPS) $(OBJS) $(BINARY) $(ICORES) $(PARSERSRCS) $(PARSERLANG).tab.h
 
 install: $(BINARY)
 	@echo '===> INSTALL'
