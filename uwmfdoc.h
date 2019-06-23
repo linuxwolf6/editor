@@ -155,6 +155,7 @@ namespace UwmfDoc
         bool activateSouth;
         bool activateWest;
         bool playerCross;
+        bool playerUse;
         bool monsterUse;
         bool repeatable;
         bool secret;

@@ -75,7 +75,7 @@ trigger
     x = 5;
     y = 6;
     z = 0;
-    type = "Door_Open";
+    action = "Door_Open";
     arg0 = 1; // tag
     arg1 = 16; // speed
     arg2 = 300; // delay

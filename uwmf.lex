@@ -64,11 +64,12 @@ activateNorth     { return TOK_ACTIVATENORTH; }
 activateSouth     { return TOK_ACTIVATESOUTH; }
 activateWest      { return TOK_ACTIVATEWEST; }
 playerCross       { return TOK_PLAYERCROSS; }
+playerUse         { return TOK_PLAYERUSE; }
 monsterUse        { return TOK_MONSTERUSE; }
 repeatable        { return TOK_REPEATABLE; }
 secret            { return TOK_SECRET; }
 trigger           { return TOK_TRIGGER; }
-[{};=xyz]         { return *yytext; }
+[,{};=xyz]        { return *yytext; }
 
 %%
 

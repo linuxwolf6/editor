@@ -85,6 +85,7 @@ Trigger::Trigger() :
     activateSouth(true),
     activateWest(true),
     playerCross(false),
+    playerUse(false),
     monsterUse(false),
     repeatable(false),
     secret(false),

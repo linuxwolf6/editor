@@ -85,10 +85,13 @@ namespace UwmfDoc
 %token TOK_ACTIVATESOUTH
 %token TOK_ACTIVATEWEST
 %token TOK_PLAYERCROSS
+%token TOK_PLAYERUSE
 %token TOK_MONSTERUSE
 %token TOK_REPEATABLE
 %token TOK_SECRET
 %token TOK_TRIGGER
+
+%type <dnum> getnumber
 
 %%
 document:       elemseq
@@ -184,7 +187,8 @@ spotseq:        /* empty */
               | spot spotseq2
               ;
 
-spotseq2:       ',' spotseq
+spotseq2:       /* empty */
+              | ',' spot spotseq2
               ;
 
 spot:         '{' TOK_NUM ',' TOK_NUM ',' TOK_NUM '}'  { UwmfDoc::planemap->spots.push_back(UwmfDoc::Planemap::Spot($2,$4,$6)); }
@@ -198,9 +202,9 @@ thingpropseq:   /* empty */
               ;
 
 thingprop:      TOK_TYPE '=' TOK_STRING ';'            { UwmfDoc::thing->type = $3; }
-              | 'x' '=' TOK_DOUBLE ';'                 { UwmfDoc::thing->x = $3; }
-              | 'y' '=' TOK_DOUBLE ';'                 { UwmfDoc::thing->y = $3; }
-              | 'z' '=' TOK_DOUBLE ';'                 { UwmfDoc::thing->z = $3; }
+              | 'x' '=' getnumber ';'                  { UwmfDoc::thing->x = $3; }
+              | 'y' '=' getnumber ';'                  { UwmfDoc::thing->y = $3; }
+              | 'z' '=' getnumber ';'                  { UwmfDoc::thing->z = $3; }
               | TOK_ANGLE '=' TOK_NUM ';'              { UwmfDoc::thing->angle = $3; }
               | TOK_AMBUSH '=' TOK_BOOL ';'            { UwmfDoc::thing->ambush = $3; }
               | TOK_PATROL '=' TOK_BOOL ';'            { UwmfDoc::thing->patrol = $3; }
@@ -211,6 +215,10 @@ thingprop:      TOK_TYPE '=' TOK_STRING ';'            { UwmfDoc::thing->type = 
               | TOK_COMMENT '=' TOK_STRING ';'         { UwmfDoc::thing->comment = $3; }
               ;
 
+getnumber:      TOK_NUM                                { $$ = (double)$1; }
+              | TOK_DOUBLE
+              ;
+
 trigger:        TOK_TRIGGER '{'                        { UwmfDoc::preparenewtrigger(); }
                 triggerpropseq '}'
               ;
@@ -219,9 +227,9 @@ triggerpropseq:   /* empty */
               | triggerpropseq triggerprop
               ;
 
-triggerprop:    'x' '=' TOK_DOUBLE ';'                 { UwmfDoc::trigger->x = $3; }
-              | 'y' '=' TOK_DOUBLE ';'                 { UwmfDoc::trigger->y = $3; }
-              | 'z' '=' TOK_DOUBLE ';'                 { UwmfDoc::trigger->z = $3; }
+triggerprop:    'x' '=' getnumber ';'                  { UwmfDoc::trigger->x = $3; }
+              | 'y' '=' getnumber ';'                  { UwmfDoc::trigger->y = $3; }
+              | 'z' '=' getnumber ';'                  { UwmfDoc::trigger->z = $3; }
               | TOK_ACTION '=' TOK_STRING ';'          { UwmfDoc::trigger->action = $3; }
               | TOK_ARG0 '=' TOK_NUM ';'               { UwmfDoc::trigger->arg0 = $3; }
               | TOK_ARG1 '=' TOK_NUM ';'               { UwmfDoc::trigger->arg1 = $3; }
@@ -233,6 +241,7 @@ triggerprop:    'x' '=' TOK_DOUBLE ';'                 { UwmfDoc::trigger->x = $
               | TOK_ACTIVATESOUTH '=' TOK_BOOL ';'     { UwmfDoc::trigger->activateSouth = $3; }
               | TOK_ACTIVATEWEST '=' TOK_BOOL ';'      { UwmfDoc::trigger->activateWest = $3; }
               | TOK_PLAYERCROSS '=' TOK_BOOL ';'       { UwmfDoc::trigger->playerCross = $3; }
+              | TOK_PLAYERUSE '=' TOK_BOOL ';'         { UwmfDoc::trigger->playerUse = $3; }
               | TOK_MONSTERUSE '=' TOK_BOOL ';'        { UwmfDoc::trigger->monsterUse = $3; }
               | TOK_REPEATABLE '=' TOK_BOOL ';'        { UwmfDoc::trigger->repeatable = $3; }
               | TOK_SECRET '=' TOK_BOOL ';'            { UwmfDoc::trigger->secret = $3; }
@@ -307,6 +316,7 @@ namespace UwmfDoc
     }
 }
 
+#ifdef STANDALONEPARSER
 int main(int argc, char **argv)
 {
     yyuwmfdebug=1;
@@ -320,3 +330,4 @@ int main(int argc, char **argv)
         fclose(fp);
     return 0;
 }
+#endif

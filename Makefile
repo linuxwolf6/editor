@@ -281,9 +281,9 @@ endif
 	@echo '===> CXX $<'
 	$(Q)$(CXX) $(PARSERCFLAGS) -c $< -o $@
 
-parser: $(PARSEROBJS)
+parser: $(PARSERSRCS)
 	@echo '===> LD $@'
-	$(Q)$(CXX) $(PARSERCFLAGS) $(PARSEROBJS) uwmfdoc.cpp -o parser
+	$(Q)$(CXX) -DSTANDALONEPARSER $(PARSERCFLAGS) $(PARSERSRCS) uwmfdoc.cpp -o parser
 
 cleanparser:
 	$(RM) $(PARSEROBJS) $(PARSERSRCS) $(PARSERSRCHEADERS) parser
