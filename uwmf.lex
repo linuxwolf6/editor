@@ -1,5 +1,8 @@
 %{
 #include "uwmf.tab.h"
+#define MAX_INCLUDE_DEPTH 10
+YY_BUFFER_STATE include_stack[MAX_INCLUDE_DEPTH];
+int include_stack_ptr = 0;
 %}
 
 DIGIT        [0-9]
@@ -72,4 +75,27 @@ trigger           { return TOK_TRIGGER; }
 int yyuwmfwrap(void)
 {
     return 1;
+}
+
+void yyuwmfpushbuffer(FILE *fp)
+{
+    if (include_stack_ptr >= MAX_INCLUDE_DEPTH)
+    {
+        fprintf( stderr, "Includes nested too deeply" );
+        exit( 1 );
+    }
+
+    include_stack[include_stack_ptr++] = YY_CURRENT_BUFFER;
+
+    yyuwmfin = fp;
+    yy_switch_to_buffer(yy_create_buffer(yyuwmfin, YY_BUF_SIZE));
+}
+
+void yyumwfpopbuffer(void)
+{
+    if (--include_stack_ptr >= 0)
+    {
+        yy_delete_buffer(YY_CURRENT_BUFFER);
+        yy_switch_to_buffer(include_stack[include_stack_ptr]);
+    }
 }

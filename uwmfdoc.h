@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <string>
 #include <vector>
+#include <stdio.h>
 
 namespace UwmfDoc
 {
@@ -174,6 +175,8 @@ namespace UwmfDoc
         std::vector<Thing> things;
         std::vector<Trigger> triggers;
     };
+
+    void parse(FILE *fp, Document &doc);
 }
 
 #endif

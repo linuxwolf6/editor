@@ -4,6 +4,8 @@
 #include "uwmfdoc.h"
 int yyuwmflex();
 int yyuwmferror(char *s);
+void yyuwmfpushbuffer(FILE *fp);
+void yyumwfpopbuffer();
 
 namespace UwmfDoc
 {
@@ -244,7 +246,7 @@ int yyuwmferror (char *s)
 
 namespace UwmfDoc
 {
-    Document *doc = new Document();
+    Document *doc;
     Tile *tile;
     Sector *sector;
     Zone *zone;
@@ -294,11 +296,27 @@ namespace UwmfDoc
         doc->triggers.push_back(Trigger());
         trigger = &doc->triggers.back();
     }
+
+    void parse(FILE *fp, Document &out)
+    {
+        doc = &out;
+
+        yyuwmfpushbuffer(fp);
+        yyuwmfparse();
+        yyumwfpopbuffer();
+    }
 }
 
-//int main(int argc, char **argv)
-//{
-//    yyuwmfdebug=1;
-//    yyuwmfparse();
-//    return 0;
-//}
+int main(int argc, char **argv)
+{
+    yyuwmfdebug=1;
+
+    FILE *fp = argc>=2 ? fopen(argv[1], "r") : stdin;
+
+    UwmfDoc::Document doc;
+    parse(fp, doc);
+
+    if (fp != stdin)
+        fclose(fp);
+    return 0;
+}
