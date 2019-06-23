@@ -46,6 +46,24 @@ using namespace lwlib;
 #define BOX_USE_LINES true
 #endif
 
+MapSpot &UwmfTool::getMapSpot(Map &map, int x, int y)
+{
+	assert(!map.planemaps.empty() &&
+		(unsigned)x < (unsigned)map.globProp.width &&
+		(unsigned)y < (unsigned)map.globProp.height);
+	return map.planemaps[0].spots[y * map.globProp.width + x];
+}
+
+MapSpot &UwmfTool::curMapSpot(Map &map)
+{
+	return getMapSpot(map, priv.tilePos.v[0], priv.tilePos.v[1]);
+}
+
+bool UwmfTool::curMapSpotIsSolid(Map &map)
+{
+	return curMapSpot(map).tileind != -1;
+}
+
 Map &UwmfTool::getMap(int mapIndex)
 {
     if ((unsigned)mapIndex >= priv.maps.size())
@@ -223,42 +241,20 @@ void UwmfTool::yankTile()
 		copyPlanes(yank->map, 0, 0, map, lwlib_X(pos), 
 			lwlib_Y(pos), lwlib_X(span) + 1, lwlib_Y(span) + 1);
 	}
-	else if (CURMAPSPOT_ISSOLID())
+	else if (curMapSpot(map).tileind != -1)
 	{
-#ifdef USE_FLOORCEILINGTEX
-		int tile = CURMAPSPOT(1);
-		if (ED_ActorIsWallPatch(ed, tile))
-		{
-			setYankMode(MapTool_YankMode::WallPatch);
-			priv.yank.wall = CURMAPSPOT(0);
-			priv.yank.wallPatch = tile;
-		}
-		else
-#endif
-		{
-			setYankMode(MapTool_YankMode::Wall);
-			priv.yank.wall = CURMAPSPOT(0);
-#ifdef USE_FLOORCEILINGTEX
-			priv.yank.floorceil = CURMAPSPOT(2);
-#endif
-		}
+		setYankMode(YankMode::Tile);
+		priv.yank.spot = curMapSpot(map);
 	}
-	else if (CURMAPSPOT(1) != 0)
+	else if (curMapSpot(map).sectorind != -1)
 	{
-		setYankMode(MapTool_YankMode::Actor);
-		priv.yank.actor = CURMAPSPOT(1);
-		priv.yank.wall = CURMAPSPOT(0);
+		setYankMode(YankMode::Sector);
+		priv.yank.spot = curMapSpot(map);
 	}
-	else
+	else if (curMapSpot(map).zoneind != -1)
 	{
-#ifdef USE_FLOORCEILINGTEX
-		if (disp.floor)
-			priv.yank.floorceil = CURMAPSPOT(2) & 0xff;
-		else if (disp.ceil)
-			priv.yank.floorceil = (CURMAPSPOT(2) >> 8) & 0xff;
-#endif
-		setYankMode(MapTool_YankMode::FloorCeil);
-		priv.yank.wall = CURMAPSPOT(0);
+		setYankMode(YankMode::Zone);
+		priv.yank.spot = curMapSpot(map);
 	}
 }
 

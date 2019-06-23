@@ -33,7 +33,8 @@ namespace UwmfToolLib
 		enum e
 		{
 			Tile,
-			Thing,
+			Sector,
+			Zone,
 			TileBox,
 			Max,
 		};
@@ -73,11 +74,13 @@ namespace UwmfToolLib
 	};
 
 	typedef UwmfDoc::Document Map;
+	typedef UwmfDoc::Planemap::Spot MapSpot;
 
 	class Yank
 	{
 	public:
 		YankMode::e mode;
+		MapSpot spot;
 		bool tileBoxForming;
 		lwlib::Box2i tileBox;
 		Map map;
@@ -138,6 +141,12 @@ namespace UwmfToolLib
 	class UwmfTool : public lwlib::Tool
 	{
 		UwmfToolData priv;
+
+		MapSpot &getMapSpot(Map &map, int x, int y);
+
+		MapSpot &curMapSpot(Map &map);
+
+		bool curMapSpotIsSolid(Map &map);
 
 		Map &getMap(int mapIndex);
 
