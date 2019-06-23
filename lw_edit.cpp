@@ -1521,6 +1521,19 @@ void Edit::addItem_string(const char *itemName, char *value,
 	}
 }
 
+void Edit::addItem_string(const char *itemName, std::string *value)
+{
+	lwlib_String_t tmpStr, depthStr;
+	Edit_Item_t *newItem;
+
+	newItem = addItem_WithValue(itemName, Edit_ItemType::StdString, NULL, 0);
+	newItem->stdStringValue = value;
+
+	navItemDepthSpacing(depthStr);
+	lwlib_Fs_CommitBlock(priv.fs, value, 0, Fs_VarType::StdString,
+		lwlib_VaString(tmpStr, "%s%s", depthStr, itemName));
+}
+
 void Edit::addItem_bool(const char *itemName, bool *value)
 {
 	Edit_Item_t *newItem;

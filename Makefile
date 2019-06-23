@@ -222,6 +222,7 @@ SRCS += lw_picker.cpp
 SRCS += lw_command.cpp
 SRCS += lw_camera.cpp
 SRCS += lw_color.cpp
+SRCS += lw_uwmftool.cpp
 SRCS += uwmfdoc.cpp
 SRCS += asmcomp.cpp
 SRCS += vieasm.cpp

@@ -18,6 +18,7 @@
 #ifndef LWLIB_EDIT_H
 #define LWLIB_EDIT_H
 
+#include <string>
 #include "lw_vec.h"
 #include "lw_misc.h"
 #include "lw_fs.h"
@@ -102,6 +103,7 @@ namespace lwlib
 			String,
 			Bool,
 			Enum,
+			StdString,
 			Group,
 		};
 	}
@@ -166,6 +168,8 @@ namespace lwlib
 		const char **enumValueNames;
 		const int *enumValues;
 		int enumNumValues;
+		// Edit_ItemType(StdString)
+		std::string *stdStringValue;
 		// Edit_ItemType(Group)
 		Edit_ItemGroupType::e groupType;
 		int groupItemCount;
@@ -289,6 +293,8 @@ namespace lwlib
 
 		void addItem_string(const char *itemName, char *value, 
 			int valueSize);
+
+		void addItem_string(const char *itemName, std::string *value);
 
 		void addItem_bool(const char *itemName, bool *value);
 

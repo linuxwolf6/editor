@@ -31,7 +31,7 @@
 #include "lw_timer.h"
 #include "lw_command.h"
 #include "wl_def.h"
-using namespace lwlib;
+using namespace UwmfToolLib;
 
 #define LWLIB_MAPTOOL_RED 4
 #define LWLIB_MAPTOOL_ORANGE 6
@@ -47,18 +47,18 @@ using namespace lwlib;
 
 Map &UwmfTool::getMap(int mapIndex)
 {
-    if (mapIndex >= maps.size())
+    if ((unsigned)mapIndex >= maps.size())
         maps.resize(mapIndex+1);
     return maps[mapIndex];
 }
 
-void UwmfTool::map_UpdateEdit(Edit *edit)
+void UwmfTool::map_UpdateEdit(lwlib::Edit *edit)
 {
 	Map &map = getMap(mapIndex);
 
-	edit->addItem_int("width", &map.width);
-	edit->addItem_int("height", &map.height);
-	edit->addItem_cppstring("name", &map->name);
+	edit->addItem_int("width", &map.globProp.width);
+	edit->addItem_int("height", &map.globProp.height);
+	edit->addItem_string("name", &map.globProp.name);
 }
 
 void UwmfTool::loadMaps()

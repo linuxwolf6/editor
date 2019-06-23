@@ -23,6 +23,8 @@
 #include "lw_tool.h"
 #include "lw_mouse.h"
 #include "lw_keys.h"
+#include "lw_command.h"
+#include "uwmfdoc.h"
 
 namespace UwmfToolLib
 {
@@ -40,34 +42,34 @@ namespace UwmfToolLib
 	class CommandSet
 	{
 	public:
-		Command *yankTile;
-		Command *pasteTile;
-		Command *zoomIn;
-		Command *zoomOut;
-		Command *toggleCeilingMode;
-		Command *pushWall;
-		Command *ambush;
-		Command *toggleGrid;
-		Command *saveMaps;
-		Command *loadMaps;
-		Command *removeTile;
-		Command *nextDir;
-		Command *nextSkill;
-		Command *clearMap;
-		Command *cutTile;
-		Command *tileBox;
-		Command *nextMap;
-		Command *prevMap;
-		Command *moveTileLeft;
-		Command *moveTileRight;
-		Command *moveTileUp;
-		Command *moveTileDown;
-		Command *moveViewLeft;
-		Command *moveViewRight;
-		Command *moveViewUp;
-		Command *moveViewDown;
-		Command *panView;
-		CommandPtrVec_t all;
+		lwlib::Command *yankTile;
+		lwlib::Command *pasteTile;
+		lwlib::Command *zoomIn;
+		lwlib::Command *zoomOut;
+		lwlib::Command *toggleCeilingMode;
+		lwlib::Command *pushWall;
+		lwlib::Command *ambush;
+		lwlib::Command *toggleGrid;
+		lwlib::Command *saveMaps;
+		lwlib::Command *loadMaps;
+		lwlib::Command *removeTile;
+		lwlib::Command *nextDir;
+		lwlib::Command *nextSkill;
+		lwlib::Command *clearMap;
+		lwlib::Command *cutTile;
+		lwlib::Command *tileBox;
+		lwlib::Command *nextMap;
+		lwlib::Command *prevMap;
+		lwlib::Command *moveTileLeft;
+		lwlib::Command *moveTileRight;
+		lwlib::Command *moveTileUp;
+		lwlib::Command *moveTileDown;
+		lwlib::Command *moveViewLeft;
+		lwlib::Command *moveViewRight;
+		lwlib::Command *moveViewUp;
+		lwlib::Command *moveViewDown;
+		lwlib::Command *panView;
+		lwlib::CommandPtrVec_t all;
 	};
 
 	typedef UwmfDoc::Document Map;
@@ -81,7 +83,7 @@ namespace UwmfToolLib
 		int wallPatch;
 		int floorceil;
 		bool tileBoxForming;
-		Box2i tileBox;
+		lwlib::Box2i tileBox;
 		Map map;
 	};
 
@@ -102,22 +104,22 @@ namespace UwmfToolLib
 		}
 	};
 
-	class UwmfTool : public Tool
+	class UwmfTool : public lwlib::Tool
 	{
 	public:
 		int mapIndex;
 		std::vector<Map> maps;
-		bool loadMaps;
-		bool saveMaps;
-		Gl *gl;
-		Point2i tilePos;
-		Point2f tileMove;
+		bool mLoadMaps;
+		bool mSaveMaps;
+		lwlib::Gl *gl;
+		lwlib::Point2i tilePos;
+		lwlib::Point2f tileMove;
 		double tileMoveSensitivity;
-		Point3f pan;
-		Mouse_t mouse;
+		lwlib::Point3f pan;
+		lwlib::Mouse_t mouse;
 		lwlib_Keys_t keys;
-		Edit *edit;
-		Font *font;
+		lwlib::Edit *edit;
+		lwlib::Font *font;
 		int grid;
 		Yank yank;
 		double tileCursorSize;
@@ -129,7 +131,7 @@ namespace UwmfToolLib
 
 		Map &getMap(int mapIndex);
 
-		void map_UpdateEdit(Edit *edit);
+		void map_UpdateEdit(lwlib::Edit *edit);
 
 		void loadMaps();
 
@@ -157,30 +159,30 @@ namespace UwmfToolLib
 
 		void drawTileBox();
 
-		Img_t captionImg(const std::string &str);
+		lwlib::Img_t captionImg(const std::string &str);
 
 		void drawTiles();
 
-		void commandSet_AddToEdit(Edit *edit);
+		void commandSet_AddToEdit(lwlib::Edit *edit);
 
 	public:
 		UwmfTool(
-			Gl *gl,
-			Mouse_t mouse,
+			lwlib::Gl *gl,
+			lwlib::Mouse_t mouse,
 			lwlib_Keys_t keys,
-			Edit *edit,
-			Font *font
+			lwlib::Edit *edit,
+			lwlib::Font *font
 			);
 
-		virtual ~MapTool();
+		virtual ~UwmfTool();
 
-		virtual void addToEdit(Edit *edit);
+		virtual void addToEdit(lwlib::Edit *edit);
 
-		virtual void updateEdit(Edit *edit);
+		virtual void updateEdit(lwlib::Edit *edit);
 
 		virtual void updateFrame();
 
-		virtual void draw(Gl *gl);
+		virtual void draw(lwlib::Gl *gl);
 	};
 }
 
