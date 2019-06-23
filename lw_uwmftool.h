@@ -153,6 +153,9 @@ namespace UwmfToolLib
 
 		void setYankMode(YankMode::e yankMode);
 
+		void copyPlanes(Map &dst, int dx, int dy, const Map &src, int sx,
+			int sy, int w, int h);
+
 		void yankTile();
 
 		void pasteTileBox();

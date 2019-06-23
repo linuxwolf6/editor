@@ -168,6 +168,36 @@ void UwmfTool::setYankMode(YankMode::e yankMode)
 	}
 }
 
+void UwmfTool::copyPlanes(Map &dst, int dx, int dy,
+	const Map &src, int sx, int sy, int w, int h)
+{
+	int x, y;
+
+	for (x = 0; x < w; x++)
+	{
+		for (y = 0; y < h; y++)
+		{
+			if ((unsigned)(sx+x) >= (unsigned)src.globProp.width)
+				continue;
+			if ((unsigned)(sy+y) >= (unsigned)src.globProp.height)
+				continue;
+			const int srctileind = src.globProp.width * (sy + y) + (sx + x);
+			if ((unsigned)srctileind >= src.planemaps.size())
+				continue;
+
+			if ((unsigned)(dx+x) >= (unsigned)dst.globProp.width)
+				continue;
+			if ((unsigned)(dy+y) >= (unsigned)dst.globProp.height)
+				continue;
+			const int dsttileind = dst.globProp.width * (dy + y) + (dx + x);
+			if ((unsigned)dsttileind >= dst.planemaps.size())
+				continue;
+
+			dst.planemaps[dsttileind] = src.planemaps[srctileind];
+		}
+	}
+}
+
 void UwmfTool::yankTile()
 {
 	Point2i pos;
@@ -189,7 +219,8 @@ void UwmfTool::yankTile()
 		pos = lwlib_box_lower(yank->tileBox);
 		span = box_span(yank->tileBox);
 
-		CA_CopyPlanes(yank->planes, 0, 0, map->planes, lwlib_X(pos), 
+		yank->map = map;
+		copyPlanes(yank->map, 0, 0, map, lwlib_X(pos), 
 			lwlib_Y(pos), lwlib_X(span) + 1, lwlib_Y(span) + 1);
 	}
 	else if (CURMAPSPOT_ISSOLID())
