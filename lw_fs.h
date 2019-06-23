@@ -60,6 +60,7 @@ namespace lwlib
 			Bool,
 			Raw,
 			String,
+			StdString,
 			Informative,
 		};
 	}

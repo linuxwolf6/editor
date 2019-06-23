@@ -256,6 +256,8 @@ namespace lwlib
 
 		void item_HandleStringEditKeys(Edit_Item_t *item);
 
+		void item_HandleStdStringEditKeys(Edit_Item_t *item);
+
 		void item_HandleGroupEditKeys(Edit_Item_t *item);
 
 		void vecChangeNotify();

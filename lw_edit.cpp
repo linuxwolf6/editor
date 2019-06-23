@@ -296,6 +296,10 @@ void Edit::item_DisplayString(Edit_Item_t *item,
 				enumValue, item->enumValueNames[enumValue]);
 		}
 		break;
+	case Edit_ItemType::StdString:
+		lwlib_VaString(dispStr, "%s \"%s\"", 
+			item->name, item->stdStringValue->c_str());
+		break;
 	case Edit_ItemType::Group:
 		lwlib_StrCopy(groupValueStr, "");
 		if (item->groupType == Edit_ItemGroupType::TPoint3f)
@@ -407,6 +411,9 @@ int Edit::item_CursorCol(Edit_Item_t *item)
 		break;
 	case Edit_ItemType::Enum:
 		cursorCol = 0;
+		break;
+	case Edit_ItemType::StdString:
+		cursorCol = lwlib_CLIP(priv.cursorCol, 0, (int)item->stdStringValue->size());
 		break;
 	case Edit_ItemType::Group:
 		break;
@@ -1026,6 +1033,86 @@ void Edit::item_HandleStringEditKeys(Edit_Item_t *item)
 		strncpy(item->stringValue, tmpStr.v, item->stringSize - 1);
 		item->stringValue[item->stringSize - 1] = '\0';
 	}
+}
+
+void Edit::item_HandleStdStringEditKeys(Edit_Item_t *item)
+{
+	char nextKey;
+	bool tmpStrModified;
+	int range;
+	lwlib_Str_t tmpStr;
+
+	tmpStr = lwlib_Str(item->stdStringValue->c_str());
+	tmpStrModified = false;
+
+	priv.cursorCol = lwlib_CLIP(priv.cursorCol, 0, strlen(tmpStr.v));
+
+	if (lwlib_Edit_KeyRepeat(CursorBackspace) && strlen(tmpStr.v) > 0 && priv.cursorCol > 0)
+	{
+		priv.cursorCol = lwlib_CLIP(priv.cursorCol - 1, 0, strlen(tmpStr.v) - 1);
+		tmpStr = lwlib_Str_DeleteChar(tmpStr, priv.cursorCol);
+		tmpStrModified = true;
+	}
+	else if (priv.editMode == Edit_EditMode::String)
+	{
+		lwlib_Keys_EventQueueReset(priv.keys, 
+			lwlib_Keys_AsciiBtnStrs(priv.keys), lwlib_Keys_Event(Repeat));
+
+		while (lwlib_Keys_EventQueuePending(priv.keys))
+		{
+			nextKey = lwlib_Keys_EventQueueNextAscii(priv.keys);
+
+			if (strlen(tmpStr.v) + 1 < lwlib_StringSize)
+			{
+				tmpStr = lwlib_Str_InsertStr(tmpStr, 
+					lwlib_Str_FromChar(nextKey), priv.cursorCol);
+				tmpStrModified = true;
+				priv.cursorCol++;
+			}
+		}
+
+		if (lwlib_Edit_KeyPressed(EditModeNormal))
+		{
+			priv.editMode = Edit_EditMode::Normal;
+		}
+	}
+	else
+	{
+		if (lwlib_Edit_KeyRepeat(CursorLeft))
+		{
+			range = strlen(tmpStr.v) + 1;
+			priv.cursorCol = (priv.cursorCol + range - 1) % range;
+		}
+		else if (lwlib_Edit_KeyRepeat(CursorRight))
+		{
+			range = strlen(tmpStr.v) + 1;
+			priv.cursorCol = (priv.cursorCol + 1) % range;
+		}
+
+		if (lwlib_Edit_KeyRepeat(CursorDelete))
+		{
+			if (strlen(tmpStr.v) > 0)
+			{
+				priv.cursorCol = lwlib_CLIP(priv.cursorCol, 0, strlen(tmpStr.v) - 1);
+				tmpStr = lwlib_Str_DeleteChar(tmpStr, priv.cursorCol);
+				tmpStrModified = true;
+			}
+		}
+
+		if (lwlib_Edit_KeyPressed(EditModeString))
+		{
+			priv.editMode = Edit_EditMode::String;
+		}
+
+		if (lwlib_Edit_KeyPressed(AppendText))
+		{
+			priv.editMode = Edit_EditMode::String;
+			priv.cursorCol = strlen(tmpStr.v);
+		}
+	}
+
+	if (tmpStrModified)
+		*(item->stdStringValue) = tmpStr.v;
 }
 
 void Edit::item_HandleGroupEditKeys(Edit_Item_t *item)
@@ -1956,6 +2043,10 @@ void Edit::updateFrame()
 			}
 
 			lwlib_Edit_AccessItem(selectedItem, enum) = enumValue;
+			break;
+		case Edit_ItemType::StdString:
+			item_HandleStdStringEditKeys(selectedItem);
+			forceExitStringMode = false;
 			break;
 		case Edit_ItemType::Group:
 			item_HandleGroupEditKeys(selectedItem);
