@@ -15,6 +15,7 @@
 ** LinuxWolf Library for Wolf3D Legacy
 *************************************************************************/
 
+#include <string>
 #include <stdio.h>
 #include "lw_fs.h"
 #include "lw_misc.h"
@@ -243,6 +244,19 @@ void Fs::commit(void *buf, int count, Fs_VarType::e varType,
 				memset((byte *)buf, 0, count);
 			}
 			break;
+		case Fs_VarType::StdString:
+			consumeLine(tmpStr);
+			tmpStrPtr = tmpStr[0] == '"' ? strchr(tmpStr + 1, '"') : NULL;
+			if (tmpStrPtr != NULL)
+			{
+				*tmpStrPtr = '\0';
+				*((std::string *)buf) = tmpStr;
+			}
+			else
+			{
+				*((std::string *)buf) = "";
+			}
+			break;
 		case Fs_VarType::Informative:
 			consumeLine(tmpStr);
 			break;
@@ -303,6 +317,27 @@ void Fs::commit(void *buf, int count, Fs_VarType::e varType,
 				lwlib_Snprintf(tmpStr, "%%s %s\r\n", desc);
 			}
 			fprintf(priv.fp, tmpStr, "");
+			break;
+		case Fs_VarType::StdString:
+			{
+				std::string s = *((std::string*)buf);
+				count = s.length();
+
+				fputc(LWLIB_QUOTECHAR, priv.fp);
+				fwrite(s.c_str(), count, 1, priv.fp);
+				fputc(LWLIB_QUOTECHAR, priv.fp);
+
+				if (count + 2 < LWLIB_FIELD_SPACE)
+				{
+					lwlib_Snprintf(tmpStr, "%%%ds %s\r\n",
+						LWLIB_FIELD_SPACE - (count + 2), desc);
+				}
+				else
+				{
+					lwlib_Snprintf(tmpStr, "%%s %s\r\n", desc);
+				}
+				fprintf(priv.fp, tmpStr, "");
+			}
 			break;
 		case Fs_VarType::Informative:
 			lwlib_Snprintf(tmpStr, "%%%ds %s\r\n", LWLIB_FIELD_SPACE, desc);

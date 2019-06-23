@@ -32,6 +32,7 @@
 #include "lw_command.h"
 #include "wl_def.h"
 using namespace UwmfToolLib;
+using namespace lwlib;
 
 #define LWLIB_MAPTOOL_RED 4
 #define LWLIB_MAPTOOL_ORANGE 6
