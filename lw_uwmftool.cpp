@@ -48,14 +48,14 @@ using namespace lwlib;
 
 Map &UwmfTool::getMap(int mapIndex)
 {
-    if ((unsigned)mapIndex >= maps.size())
-        maps.resize(mapIndex+1);
-    return maps[mapIndex];
+    if ((unsigned)mapIndex >= priv.maps.size())
+        priv.maps.resize(mapIndex+1);
+    return priv.maps[mapIndex];
 }
 
 void UwmfTool::map_UpdateEdit(lwlib::Edit *edit)
 {
-	Map &map = getMap(mapIndex);
+	Map &map = getMap(priv.mapIndex);
 
 	edit->addItem_int("width", &map.globProp.width);
 	edit->addItem_int("height", &map.globProp.height);
@@ -122,14 +122,6 @@ void UwmfTool::panMotion()
 	Point2i glDims;
 
 	glDims = priv.gl->getDims();
-	if (activeView3DWindow.activeDisplay)
-		glDims.v[0] -= activeView3DWindow.renderSurf->w;
-
-	if (view3DHasFocus())
-	{
-		priv.pan.v[0] = -priv.tilePos.v[0] * priv.grid + (glDims.v[0]/2);
-		priv.pan.v[1] = -priv.tilePos.v[1] * priv.grid + (glDims.v[1]/2);
-	}
 
 	for (i = 0; i < 2; i++)
 	{
@@ -168,11 +160,11 @@ void UwmfTool::panMotion()
 
 void UwmfTool::setYankMode(YankMode::e yankMode)
 {
-	yank.mode = yankMode;
+	priv.yank.mode = yankMode;
 	if (yankMode != YankMode::TileBox)
 	{
-		yank.tileBoxForming = false;
-		lwlib_Zero(yank.tileBox);
+		priv.yank.tileBoxForming = false;
+		lwlib_Zero(priv.yank.tileBox);
 	}
 }
 
@@ -180,13 +172,12 @@ void UwmfTool::yankTile()
 {
 	Point2i pos;
 	Vector2i span;
-	MapTool_Map_t *map;
-	lwlib_MapTool_Yank_t *yank;
+	Yank *yank;
 
-	map = &priv.maps[priv.mapIndex];
+	Map &map = getMap(priv.mapIndex);
 	yank = &priv.yank;
 
-	if (yank->mode == MapTool_YankMode::TileBox)
+	if (yank->mode == YankMode::TileBox)
 	{
 		if (yank->tileBoxForming)
 		{
@@ -604,8 +595,6 @@ void UwmfTool::drawTiles()
 		pan = vec_neg(pan);
 
 		glDims = priv.gl->getDims();
-		if (activeView3DWindow.activeDisplay)
-			glDims.v[0] -= activeView3DWindow.renderSurf->w;
 
 		p1 = pan;
 		p2 = vec_add(p1, vec_divide(glDims, grid));
@@ -928,25 +917,6 @@ void UwmfTool::drawTiles()
 				img->drawScaled(gl, x * grid, y * grid, grid, 
 					grid, true);
 			}
-
-			if (PathFinder::travat [x][y])
-			{
-				priv.gl->drawBox(x * grid, 
-					y * grid, grid, grid, GAMEPAL_RGBA(LWLIB_MAPTOOL_OTHER,
-					128), BOX_USE_LINES);
-			}
-			//int b;
-			//for (b = 0; b < 8; b++)
-			//{
-			//	if (!(PathFinder::travat [x][y] & (1 << b)))
-			//		continue;
-			//	const uint32_t col = (b + 1) * 0x1000000 / 9;
-			//	
-			//	priv.gl->drawBox(x * grid, y * grid, grid, grid, 
-			//		vec4b(col & 0xff, (col & 0xff00) >> 8,
-			//			(col & 0xff0000) >> 16, 128),
-			//		BOX_USE_LINES);
-			//}
 		}
 	}
 
@@ -1025,6 +995,26 @@ void UwmfTool::commandSet_AddToEdit(Edit *edit)
 		priv.commandSet.panView->addToEdit(edit));
 }
 
+UwmfToolData::UwmfToolData() :
+	mapIndex(0),
+	loadMaps(false),
+	saveMaps(false),
+	gl(NULL),
+	tilePos(lwlib::vec2i_zero()),
+	tileMove(lwlib::vec2i_zero()),
+	tileMoveSensitivity(0.0),
+	pan(lwlib::vec3f_zero()),
+	mouse(NULL),
+	edit(NULL),
+	font(NULL),
+	grid(0),
+	tileCursorSize(0.0),
+	ceilingMode(false),
+	showGrid(false)
+{
+	lwlib_Zero(keys);
+}
+
 UwmfTool::UwmfTool(
 	Gl *gl,
 	Mouse_t mouse,
@@ -1033,8 +1023,6 @@ UwmfTool::UwmfTool(
 	Font *font
 	)
 {
-	lwlib_Zero(priv);
-
 	priv.gl = gl;
 	priv.mouse = mouse;
 	priv.keys = keys;
@@ -1186,26 +1174,11 @@ void UwmfTool::updateFrame()
 
 	if (!priv.edit->isActive())
 	{
-		std::vector<SDLKey> ignoreScans;
-		std::vector<Mouse_Button::e> ignoreMButtons;
-		if (view3DHasFocus())
-		{
-			ignoreScansView3D(ignoreScans);
-			lwlib_Keys_SetIgnoreScans(priv.keys, &ignoreScans);
-
-			ignoreMButtonsView3D(ignoreMButtons);
-			priv.mouse->setIgnoreMButtons(&ignoreMButtons);
-		}
-
 		vec_repeat(priv.commandSet.all, CommandPtr_t,
 			x->processEvents(priv.keys, priv.mouse));
-
-		lwlib_Keys_SetIgnoreScans(priv.keys, NULL);
-		priv.mouse->setIgnoreMButtons(NULL);
 	}
 
-	if (!view3DHasFocus())
-		tilePosMotion();
+	tilePosMotion();
 	panMotion();
 	tileManip();
 
@@ -1382,104 +1355,13 @@ void UwmfTool::updateFrame()
 		lwlib_Y(priv.tilePos)++;
 	}
 
-	if (priv.commandSet.shiftTileLeft->pending())
-	{
-		shiftTile(-1, 0);
-	}
-	if (priv.commandSet.shiftTileRight->pending())
-	{
-		shiftTile(1, 0);
-	}
-	if (priv.commandSet.shiftTileUp->pending())
-	{
-		shiftTile(0, -1);
-	}
-	if (priv.commandSet.shiftTileDown->pending())
-	{
-		shiftTile(0, 1);
-	}
-
-	if (priv.commandSet.setFogColor->pending())
-	{
-		tile = priv.picker->tileSelector();
-		MAPSPOT(0, 0, 0) = (MAPSPOT(0, 0, 0) & 0xff00) | (tile & 0xff);
-	}
-
 	if (priv.commandSet.toggleGrid->pending())
 	{
 		priv.showGrid = !priv.showGrid;
 	}
 
-	if (priv.commandSet.seekActor1->pending())
-		seekActor(priv.seekActors[0]);
-	if (priv.commandSet.seekActor2->pending())
-		seekActor(priv.seekActors[1]);
-	if (priv.commandSet.seekActor3->pending())
-		seekActor(priv.seekActors[2]);
-
-	if (priv.commandSet.pfStart->pending())
-	{
-		priv.pfStart = priv.tilePos;
-		PathFinder::Traverse (priv.pfStart.v[0], priv.pfStart.v[1], priv.pfEnd.v[0], priv.pfEnd.v[1]);
-	}
-
-	if (priv.commandSet.pfEnd->pending())
-	{
-		priv.pfEnd = priv.tilePos;
-		PathFinder::Traverse (priv.pfStart.v[0], priv.pfStart.v[1], priv.pfEnd.v[0], priv.pfEnd.v[1]);
-	}
-
-	if (priv.commandSet.pfAddBlockActor->pending())
-	{
-		MapTool_PfBlock_t pfBlock;
-		memset(&pfBlock, 0, sizeof(pfBlock));
-		pfBlock.actor = CURMAPSPOT(1);
-		vec_push(priv.pfBlockSeq, MapTool_PfBlock_t, pfBlock);
-		updatePfMap();
-	}
-
-	if (priv.commandSet.toggle3DView->pending())
-	{
-		priv.view3D.activeDisplay=!priv.view3D.activeDisplay;
-		priv.view3D.captureInput=false;
-	}
-
-	if (priv.commandSet.toggle3DViewCaptureInput->pending())
-	{
-		priv.view3D.activeDisplay=!priv.view3D.activeDisplay;
-		priv.view3D.captureInput=(priv.view3D.activeDisplay?true:false);
-	}
-
 	checkTileReplace();
 	checkInsertActorBlock();
-
-	if (view3DHasFocus() && !priv.edit->isActive())
-		updateView3D();
-
-	if (priv.view3D.activeDisplay != activeView3DWindow.activeDisplay ||
-		priv.view3D.scale != activeView3DWindow.scale)
-	{
-		// update player position only when activating 3d view
-		if (priv.view3D.activeDisplay != activeView3DWindow.activeDisplay &&
-			priv.view3D.activeDisplay)
-		{
-			int i;
-			Point2f pos;
-			for (i = 0; i < 2; i++)
-			{
-				lwlib_C(pos, i) = (lwlib_C(priv.tilePos, i) +
-					lwlib_C(priv.tileMove, i));
-			}
-			activeView3DWindow.playerPos = pos;
-
-			anglefrac = 0;
-			memset (buttonstate, 0, sizeof (buttonstate));
-		}
-
-		activeView3DWindow.activeDisplay = priv.view3D.activeDisplay;
-		activeView3DWindow.scale = priv.view3D.scale;
-		prepare3DView();
-	}
 }
 
 void UwmfTool::draw(Gl *gl)

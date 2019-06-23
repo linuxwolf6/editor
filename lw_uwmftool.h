@@ -78,13 +78,16 @@ namespace UwmfToolLib
 	{
 	public:
 		YankMode::e mode;
-		int wall;
-		int actor;
-		int wallPatch;
-		int floorceil;
 		bool tileBoxForming;
 		lwlib::Box2i tileBox;
 		Map map;
+
+		Yank() :
+			mode(YankMode::Tile),
+			tileBoxForming(false)
+		{
+			lwlib_Zero(tileBox);
+		}
 	};
 
 	class DrawCache
@@ -104,13 +107,13 @@ namespace UwmfToolLib
 		}
 	};
 
-	class UwmfTool : public lwlib::Tool
+	class UwmfToolData
 	{
 	public:
 		int mapIndex;
 		std::vector<Map> maps;
-		bool mLoadMaps;
-		bool mSaveMaps;
+		bool loadMaps;
+		bool saveMaps;
 		lwlib::Gl *gl;
 		lwlib::Point2i tilePos;
 		lwlib::Point2f tileMove;
@@ -128,6 +131,13 @@ namespace UwmfToolLib
 		DrawCache drawCache;
 		bool showGrid;
 		MapToolDisp disp;
+
+		UwmfToolData();
+	};
+
+	class UwmfTool : public lwlib::Tool
+	{
+		UwmfToolData priv;
 
 		Map &getMap(int mapIndex);
 
