@@ -142,6 +142,8 @@ namespace UwmfToolLib
 	{
 		UwmfToolData priv;
 
+		bool tileInMap(Map &map, int x, int y);
+
 		MapSpot &getMapSpot(Map &map, int x, int y);
 
 		MapSpot &curMapSpot(Map &map);

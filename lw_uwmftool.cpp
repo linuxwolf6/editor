@@ -46,11 +46,16 @@ using namespace lwlib;
 #define BOX_USE_LINES true
 #endif
 
+bool UwmfTool::tileInMap(Map &map, int x, int y)
+{
+	return !map.planemaps.empty() &&
+		(unsigned)x < (unsigned)map.globProp.width &&
+		(unsigned)y < (unsigned)map.globProp.height;
+}
+
 MapSpot &UwmfTool::getMapSpot(Map &map, int x, int y)
 {
-	assert(!map.planemaps.empty() &&
-		(unsigned)x < (unsigned)map.globProp.width &&
-		(unsigned)y < (unsigned)map.globProp.height);
+	assert(tileInMap(map,x,y));
 	return map.planemaps[0].spots[y * map.globProp.width + x];
 }
 
@@ -310,14 +315,12 @@ void UwmfTool::removeTile()
 
 void UwmfTool::tileManip()
 {
-	MapTool_Map_t *map;
+	Map &map = getMap(priv.mapIndex);
 
-	if (!TILEINMAP(lwlib_X(priv.tilePos), lwlib_Y(priv.tilePos)))
+	if (!tileInMap(map, priv.tilePos.v[0], priv.tilePos.v[1]))
 	{
 		return;
 	}
-
-	map = &priv.maps[priv.mapIndex];
 
 	if (priv.commandSet.yankTile->pending())
 	{
@@ -329,15 +332,9 @@ void UwmfTool::tileManip()
 	}
 	if (priv.commandSet.pushWall->pending())
 	{
-		CURMAPSPOT(1) = PUSHABLETILE;
 	}
 	if (priv.commandSet.ambush->pending())
 	{
-		CURMAPSPOT(0) = AMBUSHTILE;
-	}
-	if (priv.commandSet.flipXyTileBox->pending())
-	{
-		flipXyTileBox();
 	}
 }
 
