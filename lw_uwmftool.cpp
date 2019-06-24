@@ -340,7 +340,7 @@ void UwmfTool::pasteTile()
 	case YankMode::Zone:
 		curMapSpot(map).zoneind = priv.yank.spot.zoneind;
 		break;
-	case MapTool_YankMode::TileBox:
+	case YankMode::TileBox:
 		pasteTileBox();
 		break;
 	default:
@@ -504,17 +504,11 @@ Img_t UwmfTool::captionImg(const std::string &str)
 
 void UwmfTool::drawTiles()
 {
-	int type;
-	int tile;
-	int lock;
-	word maptile;
-	bool vertical;
 	int x, y;
 	Img_t img;
 	Gl *gl;
 	Point2i pos;
 	Vector2i span;
-	const ED_Spawn_t *spawn;
 	Yank *yank;
 	Point2i pan, p1, p2, glDims;
 
@@ -678,7 +672,7 @@ UwmfToolData::UwmfToolData() :
 	saveMaps(false),
 	gl(NULL),
 	tilePos(lwlib::vec2i_zero()),
-	tileMove(lwlib::vec2i_zero()),
+	tileMove(lwlib::vec2f_zero()),
 	tileMoveSensitivity(0.0),
 	pan(lwlib::vec3f_zero()),
 	mouse(NULL),
@@ -798,18 +792,17 @@ UwmfTool::~UwmfTool()
 
 void UwmfTool::addToEdit(Edit *edit)
 {
-	edit->addItem_int("mapIndex", &mapIndex);
-	edit->addItem_int("tilePos.x", &lwlib_X(tilePos));
-	edit->addItem_int("tilePos.y", &lwlib_Y(tilePos));
+	edit->addItem_int("mapIndex", &priv.mapIndex);
+	edit->addItem_int("tilePos.x", &lwlib_X(priv.tilePos));
+	edit->addItem_int("tilePos.y", &lwlib_Y(priv.tilePos));
 	edit->addItem_double("tileMoveSensitivity",
-		&tileMoveSensitivity);
-	edit->addItem_int("grid", &grid);
-	edit->addItem_double("tileCursorSize", &tileCursorSize);
-	edit->addItem_bool("ceilingMode", &ceilingMode);
-	edit->addItem_int("planeToManip", &planeToManip);
+		&priv.tileMoveSensitivity);
+	edit->addItem_int("grid", &priv.grid);
+	edit->addItem_double("tileCursorSize", &priv.tileCursorSize);
+	edit->addItem_bool("ceilingMode", &priv.ceilingMode);
 	lwlib_Edit_AddGroup(edit, "commandSet",
 		commandSet_AddToEdit(edit));
-	edit->addItem_bool("showGrid", &showGrid);
+	edit->addItem_bool("showGrid", &priv.showGrid);
 }
 
 void UwmfTool::updateEdit(Edit *edit)
@@ -821,32 +814,21 @@ void UwmfTool::updateEdit(Edit *edit)
 
 void UwmfTool::updateFrame()
 {
-	int tile;
-	ED_Spawn_t *spawn;
-	MapTool_Map_t *map;
-	lwlib_MapTool_Yank_t *yank;
+	Yank *yank;
 
-	map = &priv.maps[priv.mapIndex];
+	Map &map = getMap(priv.mapIndex);
 	yank = &priv.yank;
 
 	if (priv.loadMaps)
 	{
 		priv.loadMaps = false;
 		loadMaps();
-		updatePfMap();
 	}
 
 	if (priv.saveMaps)
 	{
 		priv.saveMaps = false;
 		saveMaps();
-	}
-
-	if (priv.fillArea)
-	{
-		priv.fillArea = false;
-		lwlib_Zero(priv.areaTileVisit);
-		setAreaTile(priv.tilePos);
 	}
 
 	if (!priv.edit->isActive())
@@ -881,11 +863,6 @@ void UwmfTool::updateFrame()
 	{
 		priv.loadMaps = true;
 	}
-	if (priv.commandSet.picker->pending())
-	{
-		priv.pickerPending = true;
-		setYankMode(MapTool_YankMode::Picker);
-	}
 
 	if (priv.commandSet.removeTile->pending())
 	{
@@ -894,74 +871,21 @@ void UwmfTool::updateFrame()
 
 	if (priv.commandSet.nextDir->pending())
 	{
-		if (!CURMAPSPOT_ISSOLID())
-		{
-			spawn = ED_ActorSpawn(ed, CURMAPSPOT(1));
-			if (spawn != NULL && spawn->dir >= 0 && spawn->dir < 4 &&
-				!(spawn->actor >= PLAYERSPAWNTILE &&
-					spawn->actor < PLAYERSPAWNTILE + 4))
-			{
-				if (spawn->dir == 3)
-				{
-					assert(spawn - &vec_at(ED_Spawns(ed), 0) >= 3);
-					spawn -= 3;
-					assert(spawn->dir == 0);
-				}
-				else
-				{
-					spawn++;
-				}
-
-				CURMAPSPOT(1) = spawn->actor;
-			}
-			else
-			{
-				tile = CURMAPSPOT(1);
-				if (tile >= PLAYERSPAWNTILE && tile < PLAYERSPAWNTILE + 4)
-				{
-					CURMAPSPOT(1) = (((tile - PLAYERSPAWNTILE) + 1) % 4) + 
-						PLAYERSPAWNTILE;
-				}
-				else if (tile >= ICONARROWS && 
-					tile < ICONARROWS + NUMICONARROWS)
-				{
-					CURMAPSPOT(1) = (((tile - ICONARROWS) + 1) % 
-						NUMICONARROWS) + ICONARROWS;
-				}
-			}
-		}
 	}
 
 	if (priv.commandSet.nextSkill->pending())
 	{
-		if (!CURMAPSPOT_ISSOLID())
-		{
-			spawn = ED_ActorSpawn(ed, CURMAPSPOT(1));
-			if (spawn != NULL && spawn->skill > 0 && spawn->skill <= 4)
-			{
-				const int skillsPerDir = 8;
-				if (spawn->skill == 3)
-				{
-					assert(spawn - &vec_at(ED_Spawns(ed), 0) >= 2 *
-						skillsPerDir);
-					spawn -= 2 * skillsPerDir;
-					assert(spawn->skill == 1);
-				}
-				else
-				{
-					const int prevSkill = spawn->skill;
-					spawn += skillsPerDir;
-					assert(spawn->skill == prevSkill + 1);
-				}
-
-				CURMAPSPOT(1) = spawn->actor;
-			}
-		}
 	}
 
 	if (priv.commandSet.clearMap->pending())
 	{
-		lwlib_Zero(map->planes);
+		typedef std::vector<UwmfDoc::Planemap> PlanemapVec;
+		for (PlanemapVec::iterator it = map.planemaps.begin(); it != map.planemaps.end(); ++it)
+		{
+			UwmfDoc::Planemap &planemap = *it;
+			std::fill(planemap.spots.begin(), planemap.spots.end(),
+				UwmfDoc::Planemap::Spot());
+		}
 	}
 
 	if (priv.commandSet.cutTile->pending())
@@ -972,7 +896,7 @@ void UwmfTool::updateFrame()
 
 	if (priv.commandSet.tileBox->pending())
 	{
-		setYankMode(MapTool_YankMode::TileBox);
+		setYankMode(YankMode::TileBox);
 		lwlib_box_lower(yank->tileBox) = 
 			lwlib_box_upper(yank->tileBox) = priv.tilePos;
 		yank->tileBoxForming = true;
@@ -986,12 +910,10 @@ void UwmfTool::updateFrame()
 	if (priv.commandSet.nextMap->pending())
 	{
 		priv.mapIndex = (priv.mapIndex + 1) % NUMMAPS;
-		updatePfMap();
 	}
 	if (priv.commandSet.prevMap->pending())
 	{
 		priv.mapIndex = (priv.mapIndex + NUMMAPS - 1) % NUMMAPS;
-		updatePfMap();
 	}
 
 	if (priv.commandSet.moveTileLeft->pending())
@@ -1036,9 +958,6 @@ void UwmfTool::updateFrame()
 	{
 		priv.showGrid = !priv.showGrid;
 	}
-
-	checkTileReplace();
-	checkInsertActorBlock();
 }
 
 void UwmfTool::draw(Gl *gl)

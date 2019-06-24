@@ -113,6 +113,8 @@ namespace UwmfDoc
             int sectorind;
             int zoneind;
 
+            Spot();
+
             Spot(int tileind, int sectorind, int zoneind);
         };
 
