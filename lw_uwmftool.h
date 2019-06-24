@@ -93,12 +93,6 @@ namespace UwmfToolLib
 		}
 	};
 
-	class DrawCache
-	{
-	public:
-		Map map;
-	};
-
 	class MapToolDisp
 	{
 	public:
@@ -131,7 +125,7 @@ namespace UwmfToolLib
 		double tileCursorSize;
 		bool ceilingMode;
 		CommandSet commandSet;
-		DrawCache drawCache;
+		Map drawCache;
 		bool showGrid;
 		MapToolDisp disp;
 

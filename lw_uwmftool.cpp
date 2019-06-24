@@ -393,12 +393,12 @@ void UwmfTool::drawTileBox()
 	Box2i box;
 	Point2i pos;
 	Vector2i span;
-	lwlib_MapTool_Yank_t *yank;
+	Yank *yank;
 
 	yank = &priv.yank;
 	const int grid = priv.grid;
 
-	if (yank->mode != MapTool_YankMode::TileBox)
+	if (yank->mode != YankMode::TileBox)
 	{
 		return;
 	}
@@ -474,23 +474,22 @@ void UwmfTool::drawTiles()
 	Point2i pos;
 	Vector2i span;
 	const ED_Spawn_t *spawn;
-	lwlib_MapTool_Yank_t *yank;
-	lwlib_MapTool_DrawCache_t *map;
+	Yank *yank;
 	Point2i pan, p1, p2, glDims;
 
-	map = &priv.drawCache;
+	Map &map = priv.drawCache;
 	yank = &priv.yank;
 
-	lwlib_Copy(map->planes, priv.maps[priv.mapIndex].planes);
+	map = getMap(priv.mapIndex);
 
-	if (yank->mode == MapTool_YankMode::TileBox && 
+	if (yank->mode == YankMode::TileBox && 
 		!yank->tileBoxForming)
 	{
 		pos = priv.tilePos;
 		span = box_span(yank->tileBox);
 
-		CA_CopyPlanes(map->planes, lwlib_X(pos), lwlib_Y(pos), 
-			yank->planes, 0, 0, lwlib_X(span) + 1, lwlib_Y(span) + 1);
+		copyPlanes(map, lwlib_X(pos), lwlib_Y(pos), 
+			yank->map, 0, 0, lwlib_X(span) + 1, lwlib_Y(span) + 1);
 	}
 
 	gl = priv.gl;
@@ -498,7 +497,7 @@ void UwmfTool::drawTiles()
 	const int grid = priv.grid;
 
 	p1 = vec2i(0, 0);
-	p2 = vec2i(MAPSIZE, MAPSIZE);
+	p2 = vec2i(map.globProp.width, map.globProp.height);
 	if (grid != 0)
 	{
 		pan = vec2f_int(vec2f(lwlib_ExpandVector2(
@@ -513,53 +512,21 @@ void UwmfTool::drawTiles()
 		p2 = vec_add(p2, vec2i(2, 2));
 
 		p1 = vec_clip_minmax(p1, vec2i(0, 0), 
-			vec2i(MAPSIZE, MAPSIZE));
+			vec2i(map.globProp.width, map.globProp.height));
 		p2 = vec_clip_minmax(p2, vec2i(0, 0),
-			vec2i(MAPSIZE, MAPSIZE));
+			vec2i(map.globProp.width, map.globProp.height));
 	}
 
 	for (y = lwlib_Y(p1); y < lwlib_Y(p2); y++)
 	{
 		for (x = lwlib_X(p1); x < lwlib_X(p2); x++)
 		{
-			maptile = MAPSPOT(x, y, 0);
+			MapSpot spot = getMapSpot(map, x, y);
 
-#ifdef USE_DIAGWALLS
-			const bool diagwall = (maptile>=256) != 0;
-			int diagarea = 0;
-			int diagquadrant = 0;
-			if (diagwall)
+			if (spot.zoneind != -1 && map.zones.size() > 0)
 			{
-				static const int a[][2] = { {1,0}, {-1,0}, {0,1}, {0,-1} };
-				int k=0;
-				for (k=0; k<4; k++)
-				{
-					const int ktile=MAPSPOT(x+a[k][0],y+a[k][1],0);
-					if (ktile > AREATILE && ktile < AREATILE + NUMAREAS)
-					{
-						diagarea=ktile-AREATILE;
-						break;
-					}
-				}
-
-				if (MAPSPOT_ISSOLID(x+1,y) && MAPSPOT_ISSOLID(x,y+1))
-					diagquadrant=2;
-				else if (MAPSPOT_ISSOLID(x-1,y) && MAPSPOT_ISSOLID(x,y+1))
-					diagquadrant=3;
-				else if (MAPSPOT_ISSOLID(x-1,y) && MAPSPOT_ISSOLID(x,y-1))
-					diagquadrant=0;
-				else // MAPSPOT_ISSOLID(x+1,y) && MAPSPOT_ISSOLID(x,y-1)
-					diagquadrant=1;
-			}
-#else
-			const bool diagwall = false;
-			const int diagarea = 0;
-#endif
-
-			if ((maptile > AREATILE && maptile < AREATILE + NUMAREAS) || diagwall)
-			{
-				const int area = (diagwall ? diagarea : maptile - AREATILE);
-				const uint32_t col = area * 0x1000000 / NUMAREAS;
+				const int area = spot.zoneind;
+				const uint32_t col = area * 0x1000000 / map.zones.size();
 				
 				priv.gl->drawBox(x * grid, y * grid, grid, grid, 
 					vec4b(col & 0xff, (col & 0xff00) >> 8,
