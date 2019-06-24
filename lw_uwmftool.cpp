@@ -340,12 +340,7 @@ void UwmfTool::tileManip()
 
 void UwmfTool::drawTileInfo()
 {
-	int tile;
-	int type;
-	word maptile;
 	lwlib_String_t tmpStr;
-	MapTool_Map_t *map;
-	ED_Spawn_t *spawn;
 	Point2i pos;
 
 	if (priv.edit->isActive())
@@ -353,66 +348,20 @@ void UwmfTool::drawTileInfo()
 		return;
 	}
 
-	map = &priv.maps[priv.mapIndex];
+	Map &map = getMap(priv.mapIndex);
+	MapSpot &spot = curMapSpot(map);
 
 	pos = vec2i_zero();
 
-	maptile = CURMAPSPOT(1);
-
-	type = ED_ActorStatInfo(ed, maptile);
-	if (type != -1)
+	if (spot.tileind == -1 && spot.zoneind != -1)
 	{
-		lwlib_Snprintf(tmpStr, "statInfo.name: \"%s\"\n", 
-			ED_STATINFO[type].name);
+		lwlib_Snprintf(tmpStr, "zone: %d\n", spot.zoneind);
 		pos = priv.font->printPosFit(pos, tmpStr);
 	}
 
-	spawn = ED_ActorSpawn(ed, maptile);
-	if (spawn != NULL)
+	if (spot.tileind != -1)
 	{
-		lwlib_Snprintf(tmpStr, "spawn.enemyName: \"%s\"\n", 
-			spawn->enemyName);
-		pos = priv.font->printPosFit(pos, tmpStr);
-	}
-	if (spawn != NULL && spawn->skill > 0 && spawn->skill < 4)
-	{
-		const char *skillNames[4] = { "baby", "easy", "medium", "hard" };
-		lwlib_Snprintf(tmpStr, "spawn.skill: \"%s\"\n", 
-			skillNames[spawn->skill]);
-		pos = priv.font->printPosFit(pos, tmpStr);
-	}
-
-	if (!CURMAPSPOT_ISSOLID())
-	{
-		maptile = CURMAPSPOT(0);
-		if (maptile >= AREATILE && maptile < AREATILE + NUMAREAS)
-		{
-			lwlib_Snprintf(tmpStr, "areaCode: %d\n", 
-				maptile - AREATILE);
-			pos = priv.font->printPosFit(pos, tmpStr);
-		}
-#ifdef USE_DIAGWALLS
-		if (maptile >= 256)
-		{
-			lwlib_Snprintf(tmpStr, "walltile: %d\n", maptile&0xff);
-			pos = priv.font->printPosFit(pos, tmpStr);
-			lwlib_Snprintf(tmpStr, "diagtile: %d\n", maptile>>8);
-			pos = priv.font->printPosFit(pos, tmpStr);
-		}
-#endif
-	}
-	else
-	{
-		maptile = CURMAPSPOT(0);
-		lwlib_Snprintf(tmpStr, "tile: %d\n", maptile);
-		pos = priv.font->printPosFit(pos, tmpStr);
-	}
-
-	if (lwlib_X(priv.tilePos) == 0 && lwlib_Y(priv.tilePos) == 0)
-	{
-		tile = MAPSPOT(0, 0, 0);
-		lwlib_Snprintf(tmpStr, "fog color index: %d\n"
-			"fog strength: %d\n", tile & 0xff, (tile & 0xff00) >> 8);
+		lwlib_Snprintf(tmpStr, "tile: %d\n", spot.tileind);
 		pos = priv.font->printPosFit(pos, tmpStr);
 	}
 }
