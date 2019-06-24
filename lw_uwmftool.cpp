@@ -76,6 +76,44 @@ Map &UwmfTool::getMap(int mapIndex)
     return priv.maps[mapIndex];
 }
 
+bool UwmfTool::mapSpotIsSolid(Map &map, int x, int y)
+{
+	return tileInMap(map, x, y) && getMapSpot(map, x, y).tileind != -1;
+}
+
+Img_t UwmfTool::getTileTexture(Map &map, int x, int y)
+{
+	Img_t img;
+	lwlib_Zero(img);
+
+	MapSpot spot = getMapSpot(map, x, y);
+	UwmfDoc::Tile tile = map.tiles[spot.tileind];
+
+	if (x+1 < map.globProp.width && !mapSpotIsSolid(map, x+1, y))
+	{
+		img = getTexture(tile.textureEast);
+	}
+	if (x-1 > -1 && !mapSpotIsSolid(map, x-1, y))
+	{
+		img = getTexture(tile.textureWest);
+	}
+	if (y+1 < map.globProp.height && !mapSpotIsSolid(map, y+1, y))
+	{
+		img = getTexture(tile.textureSouth);
+	}
+	if (y-1 > -1 && !mapSpotIsSolid(map, y-1, y))
+	{
+		img = getTexture(tile.textureNorth);
+	}
+
+	if (!img)
+	{
+		// TODO: get default texture
+	}
+
+	return img;
+}
+
 void UwmfTool::map_UpdateEdit(lwlib::Edit *edit)
 {
 	Map &map = getMap(priv.mapIndex);
@@ -550,6 +588,8 @@ void UwmfTool::drawTiles()
 
 			if ((unsigned)spot.tileind < map.tiles.size())
 			{
+				img = getTileTexture(map, x, y);
+				img->drawScaled(gl, x * grid, y * grid, grid, grid, false);
 			}
 		}
 	}
