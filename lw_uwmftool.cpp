@@ -81,6 +81,11 @@ bool UwmfTool::mapSpotIsSolid(Map &map, int x, int y)
 	return tileInMap(map, x, y) && getMapSpot(map, x, y).tileind != -1;
 }
 
+Img_t UwmfTool::getTexture(const std::string &name)
+{
+	return captionImg(name);
+}
+
 Img_t UwmfTool::getTileTexture(Map &map, int x, int y)
 {
 	Img_t img;
@@ -107,9 +112,7 @@ Img_t UwmfTool::getTileTexture(Map &map, int x, int y)
 	}
 
 	if (!img)
-	{
-		// TODO: get default texture
-	}
+		img = getTexture("NOTEX");
 
 	return img;
 }

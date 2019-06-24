@@ -146,6 +146,12 @@ namespace UwmfToolLib
 
 		Map &getMap(int mapIndex);
 
+		bool mapSpotIsSolid(Map &map, int x, int y);
+
+		Img_t getTexture(const std::string &name);
+
+		Img_t getTileTexture(Map &map, int x, int y);
+
 		void map_UpdateEdit(lwlib::Edit *edit);
 
 		void loadMaps();
