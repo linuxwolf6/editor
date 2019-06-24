@@ -523,7 +523,7 @@ void UwmfTool::drawTiles()
 		{
 			MapSpot spot = getMapSpot(map, x, y);
 
-			if (spot.zoneind != -1 && map.zones.size() > 0)
+			if (spot.tileind == -1 && (unsigned)spot.zoneind < map.zones.size())
 			{
 				const int area = spot.zoneind;
 				const uint32_t col = area * 0x1000000 / map.zones.size();
@@ -534,267 +534,22 @@ void UwmfTool::drawTiles()
 					BOX_USE_LINES);
 			}
 
-#ifdef USE_FLOORCEILINGTEX
-			maptile = MAPSPOT(x, y, 2);
-			if (disp.ceil)
+			if (spot.tileind == -1 && (unsigned)spot.sectorind < map.sectors.size())
 			{
-				tile = maptile >> 8;
-			}
-			else if (disp.floor)
-			{
-				tile = maptile & 0xff;
-			}
+				const UwmfDoc::Sector &sector = map.sectors[spot.sectorind];
+				if (disp.ceil)
+					img = getTexture(sector.textureCeiling);
+				else if (disp.floor)
+					img = getTexture(sector.textureFloor);
 
-			if (tile != 0 && !MAPSPOT_ISSOLID(x, y))
-			{
 				gl->setCurColor(vec4b(128, 128, 128, 255));
-
-				img = priv.tileViewer->getTileImg(tile);
-				if (img != NULL)
-				{
-					img->drawScaled(gl, x * grid, y * grid, grid, 
-						grid, false);
-				}
-
+				img->drawScaled(gl, x * grid, y * grid, grid, 
+					grid, false);
 				gl->resetCurColor();
 			}
-#endif
 
-			maptile = MAPSPOT(x, y, 0);
-			if (maptile >= DOORTILE_FIRST && maptile <= DOORTILE_LAST)
+			if ((unsigned)spot.tileind < map.tiles.size())
 			{
-				vertical = (maptile % 2 == 0);
-				lock = (maptile - DOORTILE_FIRST) / 2;
-
-				img = NULL;
-
-				if (ED_GetTileInfo(ed)->enableDoorThemes)
-				{
-					tile=MAPSPOT(MAPSIZE-1,MAPSIZE-1,0);
-					tile=tile?tile:185;
-					tile += lock*4; // a little bit hardcode-ish
-					tile += vertical;
-				}
-				else
-				{
-					tile = DOORWALL;
-					if (lock >= 1 && lock <= 4)
-						tile += 6;
-					else if (lock == 5)
-						tile += 4;
-					else if (lock == 6)
-					{
-						img = ED_ExtSprImg(ed, vertical ? "SPR_ENEMYDOOR_VERT" :
-							"SPR_ENEMYDOOR_HORZ");
-					}
-					else if (lock == 7)
-					{
-						img = ED_ExtSprImg(ed, vertical ? "T2KSPR_INCINDOOR_VERT" :
-							"T2KSPR_INCINDOOR_HORZ");
-					}
-					tile += vertical;
-				}
-
-				if (img == NULL)
-				{
-					img = priv.tileViewer->getTileImg(tile);
-				}
-
-				if (img != NULL)
-				{
-					img->drawScaled(gl, x * grid, y * grid, grid, 
-						grid, false);
-				}
-
-				// display gold/silver key over door
-				img = NULL;
-				if (lock == 1)
-				{
-					img = ED_ExtSprImg(ed, "SPR_STAT_20");
-				}
-				else if (lock == 2)
-				{
-					img = ED_ExtSprImg(ed, "SPR_STAT_21");
-				}
-				if (img != NULL)
-				{
-					img->drawScaled(gl, x * grid, y * grid, grid, 
-						grid, true);
-				}
-			}
-			else if
-				(
-					((maptile > 0 && maptile < AMBUSHTILE)||maptile>=256) &&
-					!(
-						MAPSPOT_ISSOLID(x - 1, y) &&
-						MAPSPOT_ISSOLID(x + 1, y) &&
-						MAPSPOT_ISSOLID(x, y - 1) &&
-						MAPSPOT_ISSOLID(x, y + 1)
-					)
-				)
-			{
-#ifndef USE_NOELEVATORS
-				// elevator sides fix
-				maptile &= ~0x40;
-#endif
-
-				// TODO: use vertwall if only vertical wall would be visible on
-				// this tile
-				tile = horizwall[(byte)maptile];
-
-#ifndef USE_NOELEVATORS
-				// elevator switch fix
-				tile = (tile == 42 ? 41 : tile);
-#endif
-
-#ifdef USE_DIAGWALLS
-				maptile = MAPSPOT(x, y, 0);
-				if (maptile>=256)
-				{
-					img = priv.tileViewer->getDiagWallImg(horizwall[maptile&0xff]*4+diagquadrant);
-					if (img != NULL)
-					{
-						img->drawScaled(gl, x * grid, y * grid, grid, 
-							grid, true);
-					}
-				}
-				else
-				{
-					img = priv.tileViewer->getTileImg(tile);
-					if (img != NULL)
-					{
-						img->drawScaled(gl, x * grid, y * grid, grid, 
-							grid, false);
-					}
-				}
-#else
-				img = priv.tileViewer->getTileImg(tile);
-				if (img != NULL)
-				{
-					img->drawScaled(gl, x * grid, y * grid, grid, 
-						grid, false);
-				}
-#endif
-
-#ifdef USE_FLOORCEILINGTEX
-				maptile = MAPSPOT(x, y, 1);
-				if (ED_ActorIsWallPatch(ed, maptile))
-				{
-					tile = horizwall[ED_ActorToWallPatch(ed, maptile)];
-					img = priv.tileViewer->getTileImg(tile);
-					if (img != NULL)
-					{
-						img->drawScaled(gl, x * grid, y * grid, 
-							grid, grid, true);
-					}
-				}
-#endif
-			}
-			else if (maptile == AMBUSHTILE)
-			{
-				priv.gl->drawBox(x * grid, 
-					y * grid, grid, grid, GAMEPAL_RGBA(LWLIB_MAPTOOL_ORANGE, 
-					128), BOX_USE_LINES);
-			}
-
-			maptile = MAPSPOT(x, y, 1);
-
-			type = ED_ActorStatInfo(ed, maptile);
-			if (type != -1)
-			{
-				img = ED_ExtSprImg(ed, ED_STATINFO[type].picnum);
-
-				if (img == NULL && ED_SPR(ED_STATINFO[type].picnum) != -1)
-				{
-					tile = ED_SPR(ED_STATINFO[type].picnum) +
-						PMSpriteStart;
-					img = priv.tileViewer->getTileImg(tile);
-				}
-				// card #1 "For objects with no art available display text name
-				// instead"
-				if (img == NULL)
-				{
-					img = captionImg(ED_STATINFO[type].picnum);
-				}
-				if (img != NULL)
-				{
-					img->drawScaled(gl, x * grid, y * grid, grid, 
-						grid, true);
-				}
-			}
-
-			spawn = ED_ActorSpawn(ed, maptile);
-			if (spawn != NULL)
-			{
-				img = ED_ExtSprImg(ed, spawn->startState);
-
-				tile = ED_SPR(spawn->startState);
-				if (tile != -1)
-				{
-					tile += PMSpriteStart;
-				}
-				else
-				{
-					tile = PMSpriteStart;
-				}
-
-				if (img == NULL)
-				{
-					img = priv.tileViewer->getTileImg(tile);
-				}
-
-				if (img != NULL)
-				{
-					img->drawScaled(gl, x * grid, y * grid, grid, 
-						grid, true);
-				}
-
-				if (spawn->dir >= 0 && spawn->dir < 4)
-				{
-					Point4b col = vec4b(0, 0xff, 0, 0xc0);
-					if (spawn->skill > 0 && spawn->skill < 4)
-					{
-						Point4b skillCols[4] =
-						{
-							vec4b(0, 0xff, 0, 0xc0), // baby
-							vec4b(0, 0xff, 0, 0xc0), // easy
-							vec4b(0xff, 0xa5, 0, 0xc0), // normal
-							vec4b(0xff, 0, 0, 0xc0), // hard
-						};
-						col = skillCols[spawn->skill];
-					}
-
-					gl->drawBoxArrow(x * grid + (grid / 2), 
-						y * grid + (grid / 2),
-						grid / 4, grid / 8, grid / 4, 
-						col, spawn->dir);
-				}
-			}
-
-			if (maptile >= ICONARROWS && 
-				maptile < ICONARROWS + NUMICONARROWS)
-			{
-				gl->drawBoxArrow(x * grid + (grid / 2), 
-					y * grid + (grid / 2),
-					grid / 4, grid / 8, 0,
-					vec4b(0xff, 0xff, 0xff, 0xc0), 
-					(maptile - ICONARROWS) * 0.5);
-			}
-			else if (maptile == PUSHABLETILE)
-			{
-				priv.gl->drawBox(x * grid, 
-					y * grid, grid, grid, GAMEPAL_RGBA(LWLIB_MAPTOOL_OTHER,
-					128), BOX_USE_LINES);
-			}
-			// card #1 "For objects with no art available display text name
-			// instead"
-			else if (spawn == NULL && type == -1 && maptile != 0)
-			{
-				std::stringstream ss;
-				ss << maptile;
-				img = captionImg(ss.str());
-				img->drawScaled(gl, x * grid, y * grid, grid, 
-					grid, true);
 			}
 		}
 	}
