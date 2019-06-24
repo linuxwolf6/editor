@@ -262,10 +262,9 @@ void UwmfTool::pasteTileBox()
 {
 	Point2i pos;
 	Vector2i span;
-	MapTool_Map_t *map;
-	lwlib_MapTool_Yank_t *yank;
+	Yank *yank;
 
-	map = &priv.maps[priv.mapIndex];
+	Map &map = getMap(priv.mapIndex);
 	yank = &priv.yank;
 
 	if (yank->tileBoxForming)
@@ -276,74 +275,24 @@ void UwmfTool::pasteTileBox()
 	pos = priv.tilePos;
 	span = box_span(yank->tileBox);
 
-	CA_CopyPlanes(map->planes, lwlib_X(pos), lwlib_Y(pos), yank->planes, 
+	copyPlanes(map, lwlib_X(pos), lwlib_Y(pos), yank->map, 
 		0, 0, lwlib_X(span) + 1, lwlib_Y(span) + 1);
 }
 
 void UwmfTool::pasteTile()
 {
-	MapTool_Map_t *map;
-
-	map = &priv.maps[priv.mapIndex];
+	Map &map = getMap(priv.mapIndex);
 
 	switch (priv.yank.mode)
 	{
-	case MapTool_YankMode::Wall:
-		CURMAPSPOT(0) = priv.yank.wall;
-		CURMAPSPOT(1) = 0;
-#ifdef USE_FLOORCEILINGTEX
-		CURMAPSPOT(2) = priv.yank.floorceil;
-#endif
+	case YankMode::Tile:
+		curMapSpot(map).tileind = priv.yank.spot.tileind;
 		break;
-	case MapTool_YankMode::Actor:
-		if (!CURMAPSPOT_ISSOLID())
-		{
-			CURMAPSPOT(1) = priv.yank.actor;
-			if (priv.yank.wall == AMBUSHTILE)
-			{
-				CURMAPSPOT(0) = AMBUSHTILE;
-			}
-		}
+	case YankMode::Sector:
+		curMapSpot(map).sectorind = priv.yank.spot.sectorind;
 		break;
-	case MapTool_YankMode::FloorCeil:
-		if (CURMAPSPOT_ISSOLID())
-		{
-			removeSolidWall();
-		}
-
-#ifdef USE_FLOORCEILINGTEX
-		if (disp.ceil)
-		{
-			CURMAPSPOT(2) = (CURMAPSPOT(2) & 0xff) + 
-				(priv.yank.floorceil << 8);
-		}
-		else if (disp.floor)
-		{
-			CURMAPSPOT(2) = (CURMAPSPOT(2) & 0xff00) + 
-				priv.yank.floorceil;
-		}
-#endif
-
-		CURMAPSPOT(0) = priv.yank.wall;
-		break;
-#ifdef USE_FLOORCEILINGTEX
-	case MapTool_YankMode::WallPatch:
-		if (CURMAPSPOT_ISSOLID())
-		{
-			CURMAPSPOT(1) = priv.yank.wallPatch;
-		}
-		else
-		{
-			CURMAPSPOT(0) = priv.yank.wall;
-			CURMAPSPOT(1) = priv.yank.wallPatch;
-#ifdef USE_FLOORCEILINGTEX
-			CURMAPSPOT(2) = 0;
-#endif
-		}
-		break;
-#endif
-	case MapTool_YankMode::Picker:
-		insertPicked();
+	case YankMode::Zone:
+		curMapSpot(map).zoneind = priv.yank.spot.zoneind;
 		break;
 	case MapTool_YankMode::TileBox:
 		pasteTileBox();
@@ -355,18 +304,8 @@ void UwmfTool::pasteTile()
 
 void UwmfTool::removeTile()
 {
-	MapTool_Map_t *map;
-
-	map = &priv.maps[priv.mapIndex];
-
-	if (CURMAPSPOT_ISSOLID() || CURMAPSPOT(0) == AMBUSHTILE)
-	{
-		removeSolidWall();
-	}
-	else
-	{
-		CURMAPSPOT(1) = 0;
-	}
+	Map &map = getMap(priv.mapIndex);
+	curMapSpot(map).tileind = -1;
 }
 
 void UwmfTool::tileManip()
