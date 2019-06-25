@@ -967,10 +967,11 @@ void UwmfTool::draw(Gl *gl)
 	gl->translateMatrix(lwlib_ExpandVector(priv.pan));
 
 	const int grid = priv.grid;
+	Map &map = getMap(priv.mapIndex);
 
 	drawTiles();
 
-	priv.gl->drawBox(0, 0, MAPSIZE * grid, MAPSIZE * grid, 
+	priv.gl->drawBox(0, 0, map.globProp.width * grid, map.globProp.height * grid, 
 		GAMEPAL_RGBA(LWLIB_MAPTOOL_WHITE, 0), true);
 
 	priv.gl->drawBox(lwlib_X(priv.tilePos) * grid, 
