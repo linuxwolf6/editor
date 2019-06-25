@@ -284,3 +284,25 @@ nativeTextures
 extTextures
 {
 }
+
+actor
+{
+	name = "Guard";
+	rotations = 8;
+	standSprite = "GARDA1";
+	patrolSprite = "GARDB1";
+}
+
+actor
+{
+	name = "WolfensteinSS";
+	rotations = 8;
+	standSprite = "SSWVW1";
+	patrolSprite = "SSWVA1";
+}
+
+actor
+{
+	name = "Clip";
+	standSprite = "CLIPA0";
+}
