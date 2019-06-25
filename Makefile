@@ -236,7 +236,7 @@ ifeq ($(LEGACYENGINE_CROSSCOMPILE),y)
 #ICORES  = Legacy.res
 endif
 
-PARSERLANGS = uwmf
+PARSERLANGS = uwmf uwef
 PARSERSRCS = $(foreach lang,$(PARSERLANGS),$(lang).yy.cc $(lang).tab.cc)
 PARSEROBJS = $(foreach lang,$(PARSERLANGS),$(lang).yy.o $(lang).tab.o)
 PARSERSRCHEADERS = $(foreach lang,$(PARSERLANGS),$(lang).tab.h)
@@ -282,12 +282,12 @@ endif
 	@echo '===> CXX $<'
 	$(Q)$(CXX) $(PARSERCFLAGS) -c $< -o $@
 
-parser: $(PARSERSRCS)
+%parser: %.yy.cc %.tab.cc
 	@echo '===> LD $@'
-	$(Q)$(CXX) -DSTANDALONEPARSER $(PARSERCFLAGS) $(PARSERSRCS) uwmfdoc.cpp -o parser
+	( PARSELANG="$(call getlang,$<,yy.cc)"; $(Q)$(CXX) -DSTANDALONEPARSER $(PARSERCFLAGS) $${PARSELANG}.yy.cc $${PARSELANG}.tab.cc $${PARSELANG}doc.cpp -o $${PARSELANG}parser )
 
 cleanparser:
-	$(RM) $(PARSEROBJS) $(PARSERSRCS) $(PARSERSRCHEADERS) parser
+	$(RM) $(PARSEROBJS) $(PARSERSRCS) $(PARSERSRCHEADERS) $(patsubst %,%parser,$(PARSERLANGS))
 
 $(BINARY): $(OBJS) $(ICORES)
 	@echo '===> LD $@'
