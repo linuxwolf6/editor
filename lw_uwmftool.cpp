@@ -816,7 +816,6 @@ void UwmfTool::updateFrame()
 {
 	Yank *yank;
 
-	Map &map = getMap(priv.mapIndex);
 	yank = &priv.yank;
 
 	if (priv.loadMaps)
@@ -879,6 +878,7 @@ void UwmfTool::updateFrame()
 
 	if (priv.commandSet.clearMap->pending())
 	{
+		Map &map = getMap(priv.mapIndex);
 		typedef std::vector<UwmfDoc::Planemap> PlanemapVec;
 		for (PlanemapVec::iterator it = map.planemaps.begin(); it != map.planemaps.end(); ++it)
 		{
@@ -907,13 +907,13 @@ void UwmfTool::updateFrame()
 		lwlib_box_upper(yank->tileBox) = priv.tilePos;
 	}
 
-	if (priv.commandSet.nextMap->pending())
+	if (priv.commandSet.nextMap->pending() && maps.size() > 0)
 	{
-		priv.mapIndex = (priv.mapIndex + 1) % NUMMAPS;
+		priv.mapIndex = (unsigned)(priv.mapIndex + 1) % maps.size();
 	}
-	if (priv.commandSet.prevMap->pending())
+	if (priv.commandSet.prevMap->pending() && maps.size() > 0)
 	{
-		priv.mapIndex = (priv.mapIndex + NUMMAPS - 1) % NUMMAPS;
+		priv.mapIndex = (unsigned)(priv.mapIndex + maps.size() - 1) % maps.size();
 	}
 
 	if (priv.commandSet.moveTileLeft->pending())

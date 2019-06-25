@@ -8,6 +8,7 @@
 #include <string>
 #include "lw_glfw.h"
 #include "lw.h"
+#include "lw_uwmftool.h"
 #include "wl_def.h"
 #include "wl_shade.h"
 
@@ -20,6 +21,7 @@
 
 typedef enum ED_ToolId_e
 {
+	ED_ToolId_UwmfTool,
 	ED_ToolId_MapTool,
 	ED_ToolId_TileViewer,
 	ED_ToolId_PicViewer,
@@ -29,6 +31,7 @@ typedef enum ED_ToolId_e
 
 lwlib_EnumStr(
 	ED_ToolId,
+	"uwmfTool",
 	"mapTool",
 	"tileViewer",
 	"picViewer",
@@ -182,6 +185,7 @@ typedef struct ED_Priv_s
 	ED_StatInfoSeq_t statInfos;
 	lwlib_IntMap_t statInfoMap;
 	lwlib::MapTool *mapTool;
+	UwmfToolLib::UwmfTool *uwmfTool;
 	lwlib::Picker *picker;
 	lwlib::ToolPtrSeq_t toolPtrs;
 	ED_ToolId_t activeTool;
@@ -661,7 +665,16 @@ ED_t ED_New(void)
 		priv->picker
 		);
 
+	priv->uwmfTool = new UwmfToolLib::UwmfTool(
+		priv->gl,
+		priv->mouse,
+		priv->keys,
+		priv->edit,
+		priv->font
+		);
+
 	// create generic vector of tools
+	vec_push(priv->toolPtrs, lwlib::ToolPtr_t, priv->uwmfTool);
 	vec_push(priv->toolPtrs, lwlib::ToolPtr_t, priv->mapTool);
 	vec_push(priv->toolPtrs, lwlib::ToolPtr_t, tileViewer);
 	vec_push(priv->toolPtrs, lwlib::ToolPtr_t, priv->picViewer);
