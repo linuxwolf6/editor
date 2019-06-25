@@ -108,6 +108,7 @@ namespace UwmfToolLib
 	{
 	public:
 		int mapIndex;
+		int plane;
 		std::vector<Map> maps;
 		bool loadMaps;
 		bool saveMaps;
@@ -136,9 +137,9 @@ namespace UwmfToolLib
 		UwmfToolData priv;
 		MapToolDisp disp;
 
-		bool tileInMap(Map &map, int x, int y);
+		bool tileInMap(Map &map, int x, int y, int plane);
 
-		MapSpot &getMapSpot(Map &map, int x, int y);
+		MapSpot &getMapSpot(Map &map, int x, int y, int plane);
 
 		MapSpot &curMapSpot(Map &map);
 
@@ -146,11 +147,11 @@ namespace UwmfToolLib
 
 		Map &getMap(int mapIndex);
 
-		bool mapSpotIsSolid(Map &map, int x, int y);
+		bool mapSpotIsSolid(Map &map, int x, int y, int plane);
 
 		lwlib::Img_t getTexture(const std::string &name);
 
-		lwlib::Img_t getTileTexture(Map &map, int x, int y);
+		lwlib::Img_t getTileTexture(Map &map, int x, int y, int plane);
 
 		void map_UpdateEdit(lwlib::Edit *edit);
 

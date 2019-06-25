@@ -46,22 +46,27 @@ using namespace lwlib;
 #define BOX_USE_LINES true
 #endif
 
-bool UwmfTool::tileInMap(Map &map, int x, int y)
+bool UwmfTool::tileInMap(Map &map, int x, int y, int plane)
 {
-	return !map.planemaps.empty() &&
+	return (unsigned)plane < map.planemaps.size() &&
 		(unsigned)x < (unsigned)map.globProp.width &&
 		(unsigned)y < (unsigned)map.globProp.height;
 }
 
-MapSpot &UwmfTool::getMapSpot(Map &map, int x, int y)
+MapSpot &UwmfTool::getMapSpot(Map &map, int x, int y, int plane)
 {
-	assert(tileInMap(map,x,y));
-	return map.planemaps[0].spots[y * map.globProp.width + x];
+	if (!tileInMap(map,x,y,plane))
+	{
+		fprintf(stderr, "Invalid tile (%d,%d,%d)\n", x, y, plane);
+		exit(1);
+	}
+
+	return map.planemaps[plane].spots[y * map.globProp.width + x];
 }
 
 MapSpot &UwmfTool::curMapSpot(Map &map)
 {
-	return getMapSpot(map, priv.tilePos.v[0], priv.tilePos.v[1]);
+	return getMapSpot(map, priv.tilePos.v[0], priv.tilePos.v[1], priv.plane);
 }
 
 bool UwmfTool::curMapSpotIsSolid(Map &map)
@@ -76,9 +81,9 @@ Map &UwmfTool::getMap(int mapIndex)
     return priv.maps[mapIndex];
 }
 
-bool UwmfTool::mapSpotIsSolid(Map &map, int x, int y)
+bool UwmfTool::mapSpotIsSolid(Map &map, int x, int y, int plane)
 {
-	return tileInMap(map, x, y) && getMapSpot(map, x, y).tileind != -1;
+	return tileInMap(map, x, y) && getMapSpot(map, x, y, plane).tileind != -1;
 }
 
 Img_t UwmfTool::getTexture(const std::string &name)
@@ -86,33 +91,33 @@ Img_t UwmfTool::getTexture(const std::string &name)
 	return captionImg(name);
 }
 
-Img_t UwmfTool::getTileTexture(Map &map, int x, int y)
+Img_t UwmfTool::getTileTexture(Map &map, int x, int y, int plane)
 {
 	Img_t img;
 	lwlib_Zero(img);
 
-	MapSpot spot = getMapSpot(map, x, y);
+	MapSpot spot = getMapSpot(map, x, y, plane);
 	UwmfDoc::Tile tile = map.tiles[spot.tileind];
 
-	if (x+1 < map.globProp.width && !mapSpotIsSolid(map, x+1, y))
+	if (x+1 < map.globProp.width && !mapSpotIsSolid(map, x+1, y, plane))
 	{
 		img = getTexture(tile.textureEast);
 	}
-	if (x-1 > -1 && !mapSpotIsSolid(map, x-1, y))
+	if (x-1 > -1 && !mapSpotIsSolid(map, x-1, y, plane))
 	{
 		img = getTexture(tile.textureWest);
 	}
-	if (y+1 < map.globProp.height && !mapSpotIsSolid(map, y+1, y))
+	if (y+1 < map.globProp.height && !mapSpotIsSolid(map, y+1, y, plane))
 	{
 		img = getTexture(tile.textureSouth);
 	}
-	if (y-1 > -1 && !mapSpotIsSolid(map, y-1, y))
+	if (y-1 > -1 && !mapSpotIsSolid(map, y-1, y, plane))
 	{
 		img = getTexture(tile.textureNorth);
 	}
 
 	if (!img)
-		img = getTexture("NOTEX");
+		img = captionImg("NOTEX");
 
 	return img;
 }
@@ -556,7 +561,7 @@ void UwmfTool::drawTiles()
 	{
 		for (x = lwlib_X(p1); x < lwlib_X(p2); x++)
 		{
-			MapSpot spot = getMapSpot(map, x, y);
+			MapSpot spot = getMapSpot(map, x, y, priv.plane);
 
 			if (spot.tileind == -1 && (unsigned)spot.zoneind < map.zones.size())
 			{
@@ -668,6 +673,7 @@ void UwmfTool::commandSet_AddToEdit(Edit *edit)
 
 UwmfToolData::UwmfToolData() :
 	mapIndex(0),
+	plane(0),
 	loadMaps(false),
 	saveMaps(false),
 	gl(NULL),
