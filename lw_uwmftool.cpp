@@ -112,7 +112,30 @@ Img_t UwmfTool::getTexture(const std::string &name)
 			}
 			else if (resourceInfo.nativeInd != -1 && resourceInfo.path.empty())
 			{
-				// TODO: native sprites/textures
+				int tile;
+				if (resourceInfo.type == ResourceInfoMan::Record::texture &&
+					(tile = resourceInfo.nativeInd) < PMSpriteStart)
+				{
+					source = (byte *)PM_GetPage(tile);
+					img = new Img();
+					img->fromSource(source, TEXTURESIZE, TEXTURESIZE, 1, 
+						TEXTURESIZE, false, gamepal);
+				}
+				else if (resourceInfo.type == ResourceInfoMan::Record::sprite &&
+					(tile = resourceInfo.nativeInd) < PMSoundStart)
+				{
+					source = lwlib_CallocMany(byte, TEXTURESIZE * TEXTURESIZE);
+					PM_ShapeToImage(tile - PMSpriteStart, source);
+					img = new Img();
+					img->fromSource(source, TEXTURESIZE, TEXTURESIZE, 1, 
+						TEXTURESIZE, true, gamepal);
+				}
+
+				if (img != NULL)
+				{
+					img->transpose();
+					img->expandPalette(true);
+				}
 			}
 
 			m[name] = img;
