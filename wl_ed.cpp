@@ -1921,7 +1921,7 @@ lwlib::Img_t ED_ExtSprImg(ED_t ed, std::string name)
 const char *ED_GameExtension(ED_t ed)
 {
 	lwlib_GetPrivAssert(ED_Priv_t, ed);
-	return priv->gameExt;
+	return priv->uwefDoc->nativeGameExt.c_str();
 }
 
 ED_State_t *ED_StateForSpawn(ED_t ed, const ED_Spawn_t &spawn)
