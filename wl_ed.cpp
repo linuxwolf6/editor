@@ -18,6 +18,7 @@
 #else
 #define ED_STATEFILE "editstate.wle"
 #endif
+#define ED_GAMEDESC_UWEF "gamedesc.uwef"
 
 typedef enum ED_ToolId_e
 {
@@ -221,6 +222,7 @@ typedef struct ED_Priv_s
 	int lrPack;
 	ED_AmbientSettings_t ambientSettings;
 	lwlib_String_t gameExt;
+	UwefDoc::Document *uwefDoc;
 } ED_Priv_t;
 
 extern byte signon[];
@@ -644,6 +646,13 @@ ED_t ED_New(void)
 			ED_PickerDelegateGetDoorTile);
 	}
 
+	{
+		priv->uwefDoc = new UwefDoc::Document();
+		FILE *fp = fopen(ED_GAMEDESC_UWEF, "r");
+		UwefDoc::parse(fp, *(priv->uwefDoc));
+		fclose(fp);
+	}
+
 	priv->picker = new lwlib::Picker(
 		priv->keys,
 		priv->gl,
@@ -670,7 +679,8 @@ ED_t ED_New(void)
 		priv->mouse,
 		priv->keys,
 		priv->edit,
-		priv->font
+		priv->font,
+		priv->uwefDoc
 		);
 
 	// create generic vector of tools

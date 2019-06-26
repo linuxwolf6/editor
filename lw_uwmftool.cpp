@@ -697,7 +697,8 @@ UwmfTool::UwmfTool(
 	Mouse_t mouse,
 	lwlib_Keys_t keys,
 	Edit *edit,
-	Font *font
+	Font *font,
+	UwefDoc::Document *uwefDoc
 	)
 {
 	priv.gl = gl;
@@ -706,6 +707,7 @@ UwmfTool::UwmfTool(
 	priv.edit = edit;
 	priv.font = font;
 	priv.loadMaps = true;
+	priv.uwefDoc = uwefDoc;
 
 	priv.commandSet.yankTile = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,

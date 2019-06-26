@@ -25,6 +25,7 @@
 #include "lw_keys.h"
 #include "lw_command.h"
 #include "uwmfdoc.h"
+#include "uwefdoc.h"
 
 namespace UwmfToolLib
 {
@@ -128,6 +129,7 @@ namespace UwmfToolLib
 		CommandSet commandSet;
 		Map drawCache;
 		bool showGrid;
+		UwefDoc::Document *uwefDoc;
 
 		UwmfToolData();
 	};
@@ -196,7 +198,8 @@ namespace UwmfToolLib
 			lwlib::Mouse_t mouse,
 			lwlib_Keys_t keys,
 			lwlib::Edit *edit,
-			lwlib::Font *font
+			lwlib::Font *font,
+			UwefDoc::Document *uwefDoc
 			);
 
 		virtual ~UwmfTool();
