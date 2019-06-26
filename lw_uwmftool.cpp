@@ -86,9 +86,45 @@ bool UwmfTool::mapSpotIsSolid(Map &map, int x, int y, int plane)
 	return tileInMap(map, x, y) && getMapSpot(map, x, y, plane).tileind != -1;
 }
 
+bool UwmfTool::pathForTexture(std::string name, std::string &path)
+{
+	return false;
+}
+
 Img_t UwmfTool::getTexture(const std::string &name)
 {
-	return captionImg(name);
+	lwlib::Img_t img = NULL;
+
+	std::string path;
+	if (pathForTexture(name, path))
+	{
+		static std::map<std::string, lwlib::Img_t> m;
+		if (m.find(name) == m.end())
+		{
+			SDL_Surface *surf = SDL_LoadBMP(path.c_str());
+			if (surf != NULL)
+			{
+				byte *source = lwlib_CallocMany(byte,
+					TEXTURESIZE * TEXTURESIZE);
+				memcpy(source, surf->pixels, TEXTURESIZE * TEXTURESIZE);
+				img = new lwlib::Img();
+				img->fromSource(source, TEXTURESIZE, TEXTURESIZE, 1,
+					TEXTURESIZE, true, gamepal);
+				img->expandPalette(true);
+			}
+
+			m[name] = img;
+		}
+		else
+		{
+			img = m[name];
+		}
+	}
+
+	if (!img)
+		img = captionImg(name);
+	
+	return img;
 }
 
 Img_t UwmfTool::getTileTexture(Map &map, int x, int y, int plane)

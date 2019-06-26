@@ -17,6 +17,8 @@ false                     { yyuweflval.enabled = false; return TOK_BOOL; }
 [/][/].*                  { /* DO NOTHING */ }
 
 nativeGameExt             { return TOK_NATIVEGAMEEXT; }
+extSpritePath             { return TOK_EXTSPRITEPATH; }
+extTexturePath            { return TOK_EXTTEXTUREPATH; }
 nativeSprites             { return TOK_NATIVESPRITES; }
 nativeTextures            { return TOK_NATIVETEXTURES; }
 extSprites                { return TOK_EXTSPRITES; }

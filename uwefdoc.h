@@ -57,11 +57,15 @@ namespace UwefDoc
     {
     public:
         std::string nativeGameExt;
+        std::string extSpritePath;
+        std::string extTexturePath;
         std::vector<std::string> nativeSprites;
         std::vector<std::string> nativeTextures;
         std::vector<std::string> extSprites;
         std::vector<std::string> extTextures;
         std::vector<Actor> actors;
+
+        Document();
     };
 
     void parse(FILE *fp, Document &doc);

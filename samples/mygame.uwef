@@ -1,4 +1,6 @@
 nativeGameExt = "sod";
+//extSpritePath = "sprites/";
+//extTexturePath = "textures/";
 
 nativeSprites
 {

@@ -151,6 +151,8 @@ namespace UwmfToolLib
 
 		bool mapSpotIsSolid(Map &map, int x, int y, int plane);
 
+		bool pathForTexture(std::string name, std::string &path);
+
 		lwlib::Img_t getTexture(const std::string &name);
 
 		lwlib::Img_t getTileTexture(Map &map, int x, int y, int plane);
