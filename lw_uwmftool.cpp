@@ -370,6 +370,24 @@ void UwmfTool::yankTile()
 	}
 }
 
+void UwmfTool::insertPicked()
+{
+	UwefPickerLib::ObjType::e pickerObjType;
+
+	Map &map = getMap(priv.mapIndex);
+
+	std::string name; // texture or actor name
+	pickerObjType = priv.picker->getObjType(name);
+
+	switch (pickerObjType)
+	{
+	case UwefPickerLib::ObjType::Texture:
+		break;
+	case UwefPickerLib::ObjType::Actor:
+		break;
+	}
+}
+
 void UwmfTool::pasteTileBox()
 {
 	Point2i pos;
@@ -405,6 +423,9 @@ void UwmfTool::pasteTile()
 		break;
 	case YankMode::Zone:
 		curMapSpot(map).zoneind = priv.yank.spot.zoneind;
+		break;
+	case YankMode::Picker:
+		insertPicked();
 		break;
 	case YankMode::TileBox:
 		pasteTileBox();
@@ -696,6 +717,8 @@ void UwmfTool::commandSet_AddToEdit(Edit *edit)
 		priv.commandSet.saveMaps->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "loadMaps",
 		priv.commandSet.loadMaps->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "picker",
+		priv.commandSet.picker->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "removeTile",
 		priv.commandSet.removeTile->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "nextDir",
@@ -747,9 +770,11 @@ UwmfToolData::UwmfToolData(
 	mouse(NULL),
 	edit(NULL),
 	font(NULL),
+	picker(NULL),
 	grid(0),
 	tileCursorSize(0.0),
 	ceilingMode(false),
+	pickerPending(false),
 	showGrid(false),
 	uwefDoc(uwefDoc_),
 	resourceInfoMan(*uwefDoc)
@@ -763,6 +788,7 @@ UwmfTool::UwmfTool(
 	lwlib_Keys_t keys,
 	Edit *edit,
 	Font *font,
+	UwefPickerLib::Picker *picker,
 	UwefDoc::Document *uwefDoc
 	) :
 	priv(uwefDoc)
@@ -772,6 +798,7 @@ UwmfTool::UwmfTool(
 	priv.keys = keys;
 	priv.edit = edit;
 	priv.font = font;
+	priv.picker = picker;
 	priv.loadMaps = true;
 
 	priv.commandSet.yankTile = new Command();
@@ -804,6 +831,9 @@ UwmfTool::UwmfTool(
 	priv.commandSet.loadMaps = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.loadMaps);
+	priv.commandSet.picker = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.picker);
 	priv.commandSet.removeTile = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.removeTile);
@@ -935,6 +965,11 @@ void UwmfTool::updateFrame()
 	{
 		priv.loadMaps = true;
 	}
+	if (priv.commandSet.picker->pending())
+	{
+		priv.pickerPending = true;
+		setYankMode(YankMode::Picker);
+	}
 
 	if (priv.commandSet.removeTile->pending())
 	{
@@ -1057,6 +1092,19 @@ void UwmfTool::draw(Gl *gl)
 	gl->popMatrix();
 
 	drawTileInfo();
+}
+
+bool UwmfTool::pickerPending()
+{
+	bool pending;
+
+	pending = priv.pickerPending;
+	if (pending)
+	{
+		priv.pickerPending = false;
+	}
+
+	return pending;
 }
 
 ResourceInfoMan::ResourceInfoMan(const UwefDoc::Document &uwefDoc)

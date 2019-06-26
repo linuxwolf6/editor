@@ -89,8 +89,6 @@ namespace UwefPickerLib
 
 		void drawTileInfo();
 
-		void handleObjMove();
-
 	public:
 		UwefPicker(
 			lwlib_Keys_t keys,

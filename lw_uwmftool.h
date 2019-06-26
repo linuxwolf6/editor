@@ -26,6 +26,7 @@
 #include "lw_command.h"
 #include "uwmfdoc.h"
 #include "uwefdoc.h"
+#include "lw_uwefpicker.h"
 
 namespace UwmfToolLib
 {
@@ -36,6 +37,7 @@ namespace UwmfToolLib
 			Tile,
 			Sector,
 			Zone,
+			Picker,
 			TileBox,
 			Max,
 		};
@@ -54,6 +56,7 @@ namespace UwmfToolLib
 		lwlib::Command *toggleGrid;
 		lwlib::Command *saveMaps;
 		lwlib::Command *loadMaps;
+		lwlib::Command *picker;
 		lwlib::Command *removeTile;
 		lwlib::Command *nextDir;
 		lwlib::Command *nextSkill;
@@ -157,11 +160,13 @@ namespace UwmfToolLib
 		lwlib_Keys_t keys;
 		lwlib::Edit *edit;
 		lwlib::Font *font;
+		lwlib::Picker *picker;
 		int grid;
 		Yank yank;
 		double tileCursorSize;
 		bool ceilingMode;
 		CommandSet commandSet;
+		bool pickerPending;
 		Map drawCache;
 		bool showGrid;
 		UwefDoc::Document *uwefDoc;
@@ -212,6 +217,8 @@ namespace UwmfToolLib
 
 		void yankTile();
 
+		void insertPicked();
+
 		void pasteTileBox();
 
 		void pasteTile();
@@ -239,6 +246,7 @@ namespace UwmfToolLib
 			lwlib_Keys_t keys,
 			lwlib::Edit *edit,
 			lwlib::Font *font,
+			UwefPickerLib::Picker *picker,
 			UwefDoc::Document *uwefDoc
 			);
 
@@ -251,6 +259,8 @@ namespace UwmfToolLib
 		virtual void updateFrame();
 
 		virtual void draw(lwlib::Gl *gl);
+
+		bool pickerPending();
 	};
 }
 

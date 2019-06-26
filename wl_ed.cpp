@@ -27,6 +27,7 @@ typedef enum ED_ToolId_e
 	ED_ToolId_TileViewer,
 	ED_ToolId_PicViewer,
 	ED_ToolId_Picker,
+	ED_ToolId_UwefPicker,
 	ED_ToolId_Last = ED_ToolId_Picker,
 } ED_ToolId_t;
 
@@ -37,6 +38,7 @@ lwlib_EnumStr(
 	"tileViewer",
 	"picViewer",
 	"picker",
+	"uwefPicker",
 );
 
 typedef struct ED_StateHandler_s
@@ -222,6 +224,7 @@ typedef struct ED_Priv_s
 	int lrPack;
 	ED_AmbientSettings_t ambientSettings;
 	lwlib_String_t gameExt;
+	UwefPickerLib::Picker *uwefPicker;
 	UwefDoc::Document *uwefDoc;
 } ED_Priv_t;
 
@@ -571,6 +574,16 @@ static void ED_UpdateFrame(ED_t ed)
 	{
 		priv->activeTool = ED_ToolId_MapTool;
 	}
+
+	if (priv->uwmfTool->pickerPending())
+	{
+		priv->activeTool = ED_ToolId_UwefPicker;
+	}
+
+	if (priv->uwefPicker->uwmfToolPending())
+	{
+		priv->activeTool = ED_ToolId_UwmfTool;
+	}
 }
 
 static int ED_PickerDelegateGetDoorTile(void *obj, int lock)
@@ -674,12 +687,21 @@ ED_t ED_New(void)
 		priv->picker
 		);
 
+	priv->uwefPicker = new UwefPickerLib::Picker(
+		priv->keys,
+		priv->gl,
+		priv->font,
+		priv->edit,
+		priv->mouse
+		);
+
 	priv->uwmfTool = new UwmfToolLib::UwmfTool(
 		priv->gl,
 		priv->mouse,
 		priv->keys,
 		priv->edit,
 		priv->font,
+		priv->uwefPicker,
 		priv->uwefDoc
 		);
 
