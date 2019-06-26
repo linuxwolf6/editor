@@ -223,7 +223,9 @@ SRCS += lw_command.cpp
 SRCS += lw_camera.cpp
 SRCS += lw_color.cpp
 SRCS += lw_uwmftool.cpp
+SRCS += lw_uwefpicker.cpp
 SRCS += uwmfdoc.cpp
+SRCS += uwefdoc.cpp
 SRCS += asmcomp.cpp
 SRCS += vieasm.cpp
 ifneq ($(USE_GLFW),)
@@ -255,7 +257,7 @@ all: $(BINARY)
 ifndef NO_DEPS
 depend: $(DEPS)
 
-ifeq ($(findstring $(MAKECMDGOALS), clean depend Data latest parser cleanparser),)
+ifeq ($(findstring $(MAKECMDGOALS), clean depend Data latest $(patsubst %,%parser,$(PARSERLANGS)) cleanparser),)
 -include $(DEPS)
 endif
 endif
@@ -284,7 +286,7 @@ endif
 
 %parser: %.yy.cc %.tab.cc
 	@echo '===> LD $@'
-	( PARSELANG="$(call getlang,$<,yy.cc)"; $(Q)$(CXX) -DSTANDALONEPARSER $(PARSERCFLAGS) $${PARSELANG}.yy.cc $${PARSELANG}.tab.cc $${PARSELANG}doc.cpp -o $${PARSELANG}parser )
+	$(Q)( PARSELANG="$(call getlang,$<,yy.cc)"; $(CXX) -DSTANDALONEPARSER $(PARSERCFLAGS) $${PARSELANG}.yy.cc $${PARSELANG}.tab.cc $${PARSELANG}doc.cpp -o $${PARSELANG}parser )
 
 cleanparser:
 	$(RM) $(PARSEROBJS) $(PARSERSRCS) $(PARSERSRCHEADERS) $(patsubst %,%parser,$(PARSERLANGS))

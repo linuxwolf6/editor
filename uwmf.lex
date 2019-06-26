@@ -92,7 +92,7 @@ void yyuwmfpushbuffer(FILE *fp)
     yy_switch_to_buffer(yy_create_buffer(yyuwmfin, YY_BUF_SIZE));
 }
 
-void yyumwfpopbuffer(void)
+void yyuwmfpopbuffer(void)
 {
     if (--include_stack_ptr >= 0)
     {

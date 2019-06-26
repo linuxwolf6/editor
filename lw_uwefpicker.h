@@ -78,7 +78,7 @@ namespace UwefPickerLib
 		UwefPickerData();
 	};
 
-	class UwefPicker : public Tool
+	class UwefPicker : public lwlib::Tool
 	{
 		UwefPickerData priv;
 
@@ -103,13 +103,13 @@ namespace UwefPickerLib
 
 		virtual ~UwefPicker();
 
-		virtual void addToEdit(Edit *edit);
+		virtual void addToEdit(lwlib::Edit *edit);
 
-		virtual void updateEdit(Edit *edit);
+		virtual void updateEdit(lwlib::Edit *edit);
 
 		virtual void updateFrame();
 
-		virtual void draw(Gl *gl);
+		virtual void draw(lwlib::Gl *gl);
 
 		bool uwmfToolPending();
 

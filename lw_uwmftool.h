@@ -132,7 +132,7 @@ namespace UwmfToolLib
 
 		explicit ResourceInfoMan(const UwefDoc::Document &uwefDoc);
 
-		bool get(std::string name, Record &path) const;
+		bool get(std::string name, Record &rec) const;
 
 	private:
 		void addNativeToIndex(const std::vector<std::string> &names, Record::Type type);

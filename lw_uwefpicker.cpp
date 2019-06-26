@@ -39,11 +39,7 @@ lwlib_EnumStr(
 
 Img_t UwefPicker::getTileImg(int tile)
 {
-	byte *source;
 	Img_t img;
-	int origtile;
-
-	origtile = tile;
 
 	lwlib_Zero(img);
 	if (tile < 0)
@@ -149,10 +145,7 @@ UwefPicker::UwefPicker(
 	priv.gl = gl;
 	priv.font = font;
 	priv.edit = edit;
-	priv.tileViewer = tileViewer;
 	priv.mouse = mouse;
-	priv.palette = palette;
-	priv.delegateAPI = delegateAPI;
 	priv.tilesAcross = 4;
 	priv.tilesDown = 1;
 	priv.tileMoveSensitivity = 0.005;
@@ -169,9 +162,9 @@ UwefPicker::UwefPicker(
 	priv.commandSet.prevPage = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.prevPage);
-	priv.commandSet.mapToolPending = new Command();
+	priv.commandSet.uwmfToolPending = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
-		priv.commandSet.mapToolPending);
+		priv.commandSet.uwmfToolPending);
 	priv.commandSet.moveLeft = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.moveLeft);
@@ -225,41 +218,13 @@ void UwefPicker::updateFrame()
 		priv.tileSelector = 0;
 	}
 
-	if (priv.commandSet.wall->pending())
+	if (priv.commandSet.texture->pending())
 	{
-		priv.objType = ObjType::Wall;
+		priv.objType = ObjType::Texture;
 	}
-	if (priv.commandSet.floor->pending())
+	if (priv.commandSet.actor->pending())
 	{
-		priv.objType = ObjType::Floor;
-	}
-	if (priv.commandSet.ceiling->pending())
-	{
-		priv.objType = ObjType::Ceiling;
-	}
-	if (priv.commandSet.wallPatch->pending())
-	{
-		priv.objType = ObjType::WallPatch;
-	}
-	if (priv.commandSet.statActor->pending())
-	{
-		priv.objType = ObjType::StatActor;
-	}
-	if (priv.commandSet.enemyActor->pending())
-	{
-		priv.objType = ObjType::EnemyActor;
-	}
-	if (priv.commandSet.door->pending())
-	{
-		priv.objType = ObjType::Door;
-	}
-	if (priv.commandSet.area->pending())
-	{
-		priv.objType = ObjType::Area;
-	}
-	if (priv.commandSet.colorIndex->pending())
-	{
-		priv.objType = ObjType::ColorIndex;
+		priv.objType = ObjType::Actor;
 	}
 
 	if (!priv.edit->isActive())
@@ -388,9 +353,9 @@ void UwefPicker::updateFrame()
 		tileSelector -= tilesPerPage;
 	}
 
-	if (priv.commandSet.mapToolPending->pending())
+	if (priv.commandSet.uwmfToolPending->pending())
 	{
-		priv.mapToolPending = true;
+		priv.uwmfToolPending = true;
 	}
 
 	//Img_t img = getTileImg(tileSelector);
@@ -481,5 +446,5 @@ bool UwefPicker::uwmfToolPending()
 ObjType::e UwefPicker::getObjType(std::string &name)
 {
 	//return priv.tileSelector;
-	//return priv.curObjType;
+	return priv.curObjType;
 }

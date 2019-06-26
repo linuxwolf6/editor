@@ -39,8 +39,6 @@ namespace UwefDoc
 %token TOK_STANDSPRITE
 %token TOK_PATROLSPRITE
 
-%type <dnum> getnumber
-
 %%
 document:       elemseq
               ;

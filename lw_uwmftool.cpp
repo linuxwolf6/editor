@@ -83,7 +83,7 @@ Map &UwmfTool::getMap(int mapIndex)
 
 bool UwmfTool::mapSpotIsSolid(Map &map, int x, int y, int plane)
 {
-	return tileInMap(map, x, y) && getMapSpot(map, x, y, plane).tileind != -1;
+	return tileInMap(map, x, y, plane) && getMapSpot(map, x, y, plane).tileind != -1;
 }
 
 Img_t UwmfTool::getTexture(const std::string &name)
@@ -91,14 +91,14 @@ Img_t UwmfTool::getTexture(const std::string &name)
 	lwlib::Img_t img = NULL;
 
 	ResourceInfoMan::Record resourceInfo;
-	if (resourceInfoMan.get(name, resourceInfo))
+	if (priv.resourceInfoMan.get(name, resourceInfo))
 	{
 		static std::map<std::string, lwlib::Img_t> m;
 		if (m.find(name) == m.end())
 		{
 			if (resourceInfo.nativeInd == -1 && !resourceInfo.path.empty())
 			{
-				SDL_Surface *surf = SDL_LoadBMP(path.c_str());
+				SDL_Surface *surf = SDL_LoadBMP(resourceInfo.path.c_str());
 				if (surf != NULL)
 				{
 					byte *source = lwlib_CallocMany(byte,
@@ -116,7 +116,7 @@ Img_t UwmfTool::getTexture(const std::string &name)
 				if (resourceInfo.type == ResourceInfoMan::Record::texture &&
 					(tile = resourceInfo.nativeInd) < PMSpriteStart)
 				{
-					source = (byte *)PM_GetPage(tile);
+					byte *source = (byte *)PM_GetPage(tile);
 					img = new Img();
 					img->fromSource(source, TEXTURESIZE, TEXTURESIZE, 1, 
 						TEXTURESIZE, false, gamepal);
@@ -124,8 +124,8 @@ Img_t UwmfTool::getTexture(const std::string &name)
 				else if (resourceInfo.type == ResourceInfoMan::Record::sprite &&
 					(tile = resourceInfo.nativeInd) < PMSoundStart)
 				{
-					source = lwlib_CallocMany(byte, TEXTURESIZE * TEXTURESIZE);
-					PM_ShapeToImage(tile - PMSpriteStart, source);
+					byte *source = lwlib_CallocMany(byte, TEXTURESIZE * TEXTURESIZE);
+					PM_ShapeToImage(tile - PMSpriteStart, source, 0xff);
 					img = new Img();
 					img->fromSource(source, TEXTURESIZE, TEXTURESIZE, 1, 
 						TEXTURESIZE, true, gamepal);
@@ -424,7 +424,7 @@ void UwmfTool::tileManip()
 {
 	Map &map = getMap(priv.mapIndex);
 
-	if (!tileInMap(map, priv.tilePos.v[0], priv.tilePos.v[1]))
+	if (!tileInMap(map, priv.tilePos.v[0], priv.tilePos.v[1], priv.plane))
 	{
 		return;
 	}
@@ -651,7 +651,7 @@ void UwmfTool::drawTiles()
 
 			if ((unsigned)spot.tileind < map.tiles.size())
 			{
-				img = getTileTexture(map, x, y);
+				img = getTileTexture(map, x, y, priv.plane);
 				img->drawScaled(gl, x * grid, y * grid, grid, grid, false);
 			}
 		}
@@ -750,7 +750,7 @@ UwmfToolData::UwmfToolData(
 	grid(0),
 	tileCursorSize(0.0),
 	ceilingMode(false),
-	showGrid(false)
+	showGrid(false),
 	uwefDoc(uwefDoc_),
 	resourceInfoMan(*uwefDoc)
 {
@@ -980,13 +980,13 @@ void UwmfTool::updateFrame()
 		lwlib_box_upper(yank->tileBox) = priv.tilePos;
 	}
 
-	if (priv.commandSet.nextMap->pending() && maps.size() > 0)
+	if (priv.commandSet.nextMap->pending() && priv.maps.size() > 0)
 	{
-		priv.mapIndex = (unsigned)(priv.mapIndex + 1) % maps.size();
+		priv.mapIndex = (unsigned)(priv.mapIndex + 1) % priv.maps.size();
 	}
-	if (priv.commandSet.prevMap->pending() && maps.size() > 0)
+	if (priv.commandSet.prevMap->pending() && priv.maps.size() > 0)
 	{
-		priv.mapIndex = (unsigned)(priv.mapIndex + maps.size() - 1) % maps.size();
+		priv.mapIndex = (unsigned)(priv.mapIndex + priv.maps.size() - 1) % priv.maps.size();
 	}
 
 	if (priv.commandSet.moveTileLeft->pending())
@@ -1067,7 +1067,7 @@ ResourceInfoMan::ResourceInfoMan(const UwefDoc::Document &uwefDoc)
 	addExtToIndex(uwefDoc.extTexturePath, uwefDoc.extTextures, Record::texture);
 }
 
-void ResourceInfoMan::addNativeToIndex(const std::vector<std::string> &names, Record::Type type);
+void ResourceInfoMan::addNativeToIndex(const std::vector<std::string> &names, Record::Type type)
 {
 	int nativeInd = 0;
 
@@ -1081,7 +1081,7 @@ void ResourceInfoMan::addNativeToIndex(const std::vector<std::string> &names, Re
 	}
 }
 
-void ResourceInfoMan::addExtToIndex(std::string path, const std::vector<std::string> &names, Record::Type type);
+void ResourceInfoMan::addExtToIndex(std::string path, const std::vector<std::string> &names, Record::Type type)
 {
 	typedef std::vector<std::string> Vec;
 	for (Vec::const_iterator it = names.begin(); it != names.end(); ++it)
@@ -1093,11 +1093,11 @@ void ResourceInfoMan::addExtToIndex(std::string path, const std::vector<std::str
 	}
 }
 
-bool ResourceInfoMan::get(std::string name, std::string &path) const
+bool ResourceInfoMan::get(std::string name, Record &rec) const
 {
 	if (m.find(name) != m.end())
 	{
-		path = m.find(name)->second;
+		rec = m.find(name)->second;
 		return true;
 	}
 	return false;

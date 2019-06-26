@@ -5,7 +5,7 @@
 int yyuwmflex();
 int yyuwmferror(char *s);
 void yyuwmfpushbuffer(FILE *fp);
-void yyumwfpopbuffer();
+void yyuwmfpopbuffer();
 
 namespace UwmfDoc
 {
@@ -312,7 +312,7 @@ namespace UwmfDoc
 
         yyuwmfpushbuffer(fp);
         yyuwmfparse();
-        yyumwfpopbuffer();
+        yyuwmfpopbuffer();
     }
 }
 

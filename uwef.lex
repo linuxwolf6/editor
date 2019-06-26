@@ -51,7 +51,7 @@ void yyuwefpushbuffer(FILE *fp)
     yy_switch_to_buffer(yy_create_buffer(yyuwefin, YY_BUF_SIZE));
 }
 
-void yyumwfpopbuffer(void)
+void yyuwefpopbuffer(void)
 {
     if (--include_stack_ptr >= 0)
     {
