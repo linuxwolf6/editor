@@ -108,27 +108,23 @@ void UwefPicker::drawTileInfo()
 	}
 }
 
-static void lwlib_UwefPicker_CommandSet_AddToEdit(
-	CommandSet *commandSet, Edit *edit)
+UwefPickerData::UwefPickerData() :
+	gl(0),
+	font(0),
+	edit(0),
+	mouse(0),
+	tileSelector(0),
+	tilesAcross(0),
+	tilesDown(0),
+	objType(ObjType::Texture),
+	curObjType(ObjType::Texture),
+	tilePos(lwlib::vec2i_zero()),
+	tileMove(lwlib::vec2f_zero()),
+	tileMoveSensitivity(0.0),
+	tileCursorSize(0.0),
+	uwmfToolPending(false)
 {
-	lwlib_Edit_AddGroup(edit, "texture",
-		commandSet->texture->addToEdit(edit));
-	lwlib_Edit_AddGroup(edit, "actor",
-		commandSet->actor->addToEdit(edit));
-	lwlib_Edit_AddGroup(edit, "nextPage",
-		commandSet->nextPage->addToEdit(edit));
-	lwlib_Edit_AddGroup(edit, "prevPage",
-		commandSet->prevPage->addToEdit(edit));
-	lwlib_Edit_AddGroup(edit, "uwmfToolPending",
-		commandSet->uwmfToolPending->addToEdit(edit));
-	lwlib_Edit_AddGroup(edit, "moveLeft",
-		commandSet->moveLeft->addToEdit(edit));
-	lwlib_Edit_AddGroup(edit, "moveRight",
-		commandSet->moveRight->addToEdit(edit));
-	lwlib_Edit_AddGroup(edit, "moveDown",
-		commandSet->moveDown->addToEdit(edit));
-	lwlib_Edit_AddGroup(edit, "moveUp",
-		commandSet->moveUp->addToEdit(edit));
+	lwlib_Zero(keys);
 }
 
 UwefPicker::UwefPicker(
@@ -192,8 +188,26 @@ void UwefPicker::addToEdit(Edit *edit)
 	edit->addItem_int("tilesAcross", &priv.tilesAcross);
 	edit->addItem_int("tilesDown", &priv.tilesDown);
 	edit->addItem_enum("objType", (int *)&priv.objType, ObjType_Str, NULL, ObjType_StrCount);
-	lwlib_Edit_AddGroup(edit, "commandSet", 
-		lwlib_UwefPicker_CommandSet_AddToEdit(&priv.commandSet, edit));
+	edit->addItem_group("commandSet");
+	lwlib_Edit_AddGroup(edit, "texture",
+		priv.commandSet.texture->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "actor",
+		priv.commandSet.actor->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "nextPage",
+		priv.commandSet.nextPage->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "prevPage",
+		priv.commandSet.prevPage->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "uwmfToolPending",
+		priv.commandSet.uwmfToolPending->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "moveLeft",
+		priv.commandSet.moveLeft->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "moveRight",
+		priv.commandSet.moveRight->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "moveDown",
+		priv.commandSet.moveDown->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "moveUp",
+		priv.commandSet.moveUp->addToEdit(edit));
+	edit->navigateBack();
 }
 
 void UwefPicker::updateEdit(Edit *edit)
@@ -209,8 +223,6 @@ void UwefPicker::updateFrame()
 	int tilesPerPage;
 	int page, cell;
 	Point2i mouseMove;
-
-	handleObjMove();
 
 	if (priv.curObjType != priv.objType)
 	{

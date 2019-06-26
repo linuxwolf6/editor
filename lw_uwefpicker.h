@@ -62,7 +62,6 @@ namespace UwefPickerLib
 		lwlib::Font *font;
 		lwlib::Edit *edit;
 		lwlib::Mouse_t mouse;
-		SDL_Color *palette;
 		int tileSelector;
 		int tilesAcross;
 		int tilesDown;

@@ -271,10 +271,14 @@ endif
 	@echo '===> FLEX $< -> $@'
 	flex -Pyy$(call getlang,$@,yy.cc) -o$@ $<
 
+# hack below for multiple parsers and my version of bison
 %.tab.cc: %.y
 	@echo '===> BISON $< -> $@'
 	bison -p yy$(call getlang,$<,y) $< -o $@
-	sed -i 's/YY_parse_DEBUG != 0/1/g' $@
+	( \
+	  PARSELANG="$(call getlang,$<,y)"; \
+	  sed -i "s/YY_parse_DEBUG != 0/1/g;s/yynerrs/yy$${PARSELANG}nerrs/g" $@ \
+	)
 
 %.yy.o: %.yy.cc
 	@echo '===> CXX $<'
