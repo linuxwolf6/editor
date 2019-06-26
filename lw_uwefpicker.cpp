@@ -1,0 +1,485 @@
+/************************************************************************* ** Wolf3D Legacy
+** Copyright (C) 2012 by LinuxWolf - Team RayCAST
+**
+** This program is free software; you can redistribute it and/or
+** modify it under the terms of the GNU General Public License
+** as published by the Free Software Foundation; either version 2
+** of the License, or (at your option) any later version.
+**
+** This program is distributed in the hope that it will be useful,
+** but WITHOUT ANY WARRANTY; without even the implied warranty of
+** MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+** GNU General Public License for more details.
+**************************************************************************
+** LinuxWolf Library for Wolf3D Legacy
+*************************************************************************/
+
+#include <map>
+#include "lw_uwefpicker.h"
+#include "lw_img.h"
+#include "lw_intmap.h"
+#include "lw_command.h"
+#include "wl_def.h"
+using namespace lwlib;
+using namespace UwefPickerLib;
+
+#define LWLIB_PICKER_BORDER 0.015
+#define LWLIB_PICKER_MAXACROSS 20
+#define LWLIB_PICKER_MAXDOWN 15
+#define LWLIB_PICKER_RED 4
+#define LWLIB_PICKER_BLUE 7
+
+typedef lwlib_Byte_t byte;
+
+lwlib_EnumStr(
+	ObjType,
+	"Texture",
+	"Actor",
+);
+
+Img_t UwefPicker::getTileImg(int tile)
+{
+	byte *source;
+	Img_t img;
+	int origtile;
+
+	origtile = tile;
+
+	lwlib_Zero(img);
+	if (tile < 0)
+	{
+		return img;
+	}
+
+	switch (priv.curObjType)
+	{
+	case ObjType::Texture:
+		break;
+	case ObjType::Actor:
+		break;
+	}
+
+	if (tile != -1)
+	{
+		// TODO: get img
+		//img = priv.tileViewer->getTileImg(tile);
+	}
+
+	return img;
+}
+
+void UwefPicker::drawTile(int tile, int cx, int cy, int sw, int sh)
+{
+	Gl *gl;
+	Img_t img;
+
+	gl = priv.gl;
+
+	img = getTileImg(tile);
+	if (img != NULL)
+	{
+		img->drawScaled(gl, cx, cy, sw, sh, false);
+	}
+}
+
+void UwefPicker::drawTileInfo()
+{
+	int tile;
+	lwlib_String_t infoStr;
+
+	if (priv.edit->isActive())
+	{
+		return;
+	}
+
+	tile = priv.tileSelector;
+
+	lwlib_Zero(infoStr);
+
+	switch (priv.curObjType)
+	{
+	case ObjType::Texture:
+		lwlib_Snprintf(infoStr, "texture: %d", tile);
+		break;
+	case ObjType::Actor:
+		lwlib_Snprintf(infoStr, "actor: %d", tile);
+		break;
+	}
+
+	if (infoStr[0] != '\0')
+	{
+		priv.font->printPosFit(vec2i(0, 0), infoStr);
+	}
+}
+
+static void lwlib_UwefPicker_CommandSet_AddToEdit(
+	CommandSet *commandSet, Edit *edit)
+{
+	lwlib_Edit_AddGroup(edit, "texture",
+		commandSet->texture->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "actor",
+		commandSet->actor->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "nextPage",
+		commandSet->nextPage->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "prevPage",
+		commandSet->prevPage->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "uwmfToolPending",
+		commandSet->uwmfToolPending->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "moveLeft",
+		commandSet->moveLeft->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "moveRight",
+		commandSet->moveRight->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "moveDown",
+		commandSet->moveDown->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "moveUp",
+		commandSet->moveUp->addToEdit(edit));
+}
+
+UwefPicker::UwefPicker(
+	lwlib_Keys_t keys,
+	Gl *gl,
+	Font *font,
+	Edit *edit,
+	Mouse_t mouse
+	)
+{
+	lwlib_Zero(priv);
+
+	priv.keys = keys;
+	priv.gl = gl;
+	priv.font = font;
+	priv.edit = edit;
+	priv.tileViewer = tileViewer;
+	priv.mouse = mouse;
+	priv.palette = palette;
+	priv.delegateAPI = delegateAPI;
+	priv.tilesAcross = 4;
+	priv.tilesDown = 1;
+	priv.tileMoveSensitivity = 0.005;
+	priv.tileCursorSize = 0.2;
+	priv.commandSet.texture = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.texture);
+	priv.commandSet.actor = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.actor);
+	priv.commandSet.nextPage = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.nextPage);
+	priv.commandSet.prevPage = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.prevPage);
+	priv.commandSet.mapToolPending = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.mapToolPending);
+	priv.commandSet.moveLeft = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.moveLeft);
+	priv.commandSet.moveRight = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.moveRight);
+	priv.commandSet.moveDown = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.moveDown);
+	priv.commandSet.moveUp = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.moveUp);
+}
+
+UwefPicker::~UwefPicker()
+{
+	vec_repeat(priv.commandSet.all, CommandPtr_t, delete x);
+	vec_free(priv.commandSet.all, CommandPtr_t);
+}
+
+void UwefPicker::addToEdit(Edit *edit)
+{
+
+	edit->addItem_int("tileSelector", &priv.tileSelector);
+	edit->addItem_int("tilesAcross", &priv.tilesAcross);
+	edit->addItem_int("tilesDown", &priv.tilesDown);
+	edit->addItem_enum("objType", (int *)&priv.objType, ObjType_Str, NULL, ObjType_StrCount);
+	lwlib_Edit_AddGroup(edit, "commandSet", 
+		lwlib_UwefPicker_CommandSet_AddToEdit(&priv.commandSet, edit));
+}
+
+void UwefPicker::updateEdit(Edit *edit)
+{
+}
+
+void UwefPicker::updateFrame()
+{
+	int i;
+	int goRight, goLeft, goUp, goDown;
+	int tileSelector;
+	int nw, nh;
+	int tilesPerPage;
+	int page, cell;
+	Point2i mouseMove;
+
+	handleObjMove();
+
+	if (priv.curObjType != priv.objType)
+	{
+		priv.curObjType = priv.objType;
+		priv.tileSelector = 0;
+	}
+
+	if (priv.commandSet.wall->pending())
+	{
+		priv.objType = ObjType::Wall;
+	}
+	if (priv.commandSet.floor->pending())
+	{
+		priv.objType = ObjType::Floor;
+	}
+	if (priv.commandSet.ceiling->pending())
+	{
+		priv.objType = ObjType::Ceiling;
+	}
+	if (priv.commandSet.wallPatch->pending())
+	{
+		priv.objType = ObjType::WallPatch;
+	}
+	if (priv.commandSet.statActor->pending())
+	{
+		priv.objType = ObjType::StatActor;
+	}
+	if (priv.commandSet.enemyActor->pending())
+	{
+		priv.objType = ObjType::EnemyActor;
+	}
+	if (priv.commandSet.door->pending())
+	{
+		priv.objType = ObjType::Door;
+	}
+	if (priv.commandSet.area->pending())
+	{
+		priv.objType = ObjType::Area;
+	}
+	if (priv.commandSet.colorIndex->pending())
+	{
+		priv.objType = ObjType::ColorIndex;
+	}
+
+	if (!priv.edit->isActive())
+	{
+		vec_repeat(priv.commandSet.all, CommandPtr_t,
+			x->processEvents(priv.keys, priv.mouse));
+
+		mouseMove = priv.mouse->getMove();
+	}
+	else
+	{
+		mouseMove = vec2i_zero();
+	}
+
+	for (i = 0; i < 2; i++)
+	{
+		if (lwlib_C(mouseMove, i) == 0)
+		{
+			continue;
+		}
+
+		lwlib_C(priv.tileMove, i) += (double)lwlib_C(mouseMove, i) *
+			priv.tileMoveSensitivity;
+		while (lwlib_C(priv.tileMove, i) >= 1.0)
+		{
+			lwlib_C(priv.tilePos, i)++;
+			lwlib_C(priv.tileMove, i)--;
+		}
+		while (lwlib_C(priv.tileMove, i) < 0.0)
+		{
+			lwlib_C(priv.tilePos, i)--;
+			lwlib_C(priv.tileMove, i)++;
+		}
+	}
+
+	tileSelector = priv.tileSelector;
+	nw = lwlib_CLIP(priv.tilesAcross, 1, LWLIB_PICKER_MAXACROSS - 1);
+	nh = lwlib_CLIP(priv.tilesDown, 1, LWLIB_PICKER_MAXDOWN - 1);
+	tilesPerPage = nw * nh;
+	page = tileSelector / tilesPerPage;
+	cell = tileSelector % tilesPerPage;
+
+	goRight = goLeft = goUp = goDown = 0;
+
+	if (lwlib_X(priv.tilePos) > 0)
+	{
+		goRight += lwlib_X(priv.tilePos);
+	}
+	if (lwlib_X(priv.tilePos) < 0)
+	{
+		goLeft -= lwlib_X(priv.tilePos);
+	}
+	if (lwlib_Y(priv.tilePos) > 0)
+	{
+		goDown += lwlib_Y(priv.tilePos);
+	}
+	if (lwlib_Y(priv.tilePos) < 0)
+	{
+		goUp -= lwlib_Y(priv.tilePos);
+	}
+
+	priv.tilePos = vec2i_zero();
+
+	if (priv.commandSet.moveLeft->pending())
+	{
+		goLeft++;
+	}
+	if (priv.commandSet.moveRight->pending())
+	{
+		goRight++;
+	}
+	if (priv.commandSet.moveDown->pending())
+	{
+		goDown++;
+	}
+	if (priv.commandSet.moveUp->pending())
+	{
+		goUp++;
+	}
+
+	while (goRight)
+	{
+		if ((cell % nw) == nw - 1)
+		{
+			tileSelector = (page + 1) * tilesPerPage + ((cell / nw) * nw);
+		}
+		else
+		{
+			tileSelector++;
+		}
+		goRight--;
+	}
+
+	while (goLeft)
+	{
+		if ((cell % nw) == 0)
+		{
+			tileSelector = (page - 1) * tilesPerPage + ((cell / nw) * nw + nw - 1);
+		}
+		else
+		{
+			tileSelector--;
+		}
+		goLeft--;
+	}
+
+	while (goDown)
+	{
+		tileSelector += nw;
+		goDown--;
+	}
+
+	while (goUp)
+	{
+		tileSelector -= nw;
+		goUp--;
+	}
+
+	if (priv.commandSet.nextPage->pending())
+	{
+		tileSelector += tilesPerPage;
+	}
+
+	if (priv.commandSet.prevPage->pending())
+	{
+		tileSelector -= tilesPerPage;
+	}
+
+	if (priv.commandSet.mapToolPending->pending())
+	{
+		priv.mapToolPending = true;
+	}
+
+	//Img_t img = getTileImg(tileSelector);
+	//if (img != NULL)
+	if (tileSelector >= 0)
+	{
+		priv.tileSelector = tileSelector;
+	}
+}
+
+void UwefPicker::draw(Gl *gl)
+{
+	int x, y;
+	int sw, sh, cx, cy;
+	int nw, nh;
+	int bw, bh;
+	int px, py;
+	int tileStart, tileRem;
+
+	nw = lwlib_CLIP(priv.tilesAcross, 1, LWLIB_PICKER_MAXACROSS - 1);
+	nh = lwlib_CLIP(priv.tilesDown, 1, LWLIB_PICKER_MAXDOWN - 1);
+
+	sw = priv.gl->getWidth();
+	sh = priv.gl->getHeight();
+
+	bw = (int)(LWLIB_PICKER_BORDER * (double)sw);
+	bh = (int)(LWLIB_PICKER_BORDER * (double)sh);
+
+	cx = (sw / 2);
+	cy = (sh / 2);
+
+	sw = TEXTURESIZE;
+	cx = cx - (sw + 2 * bw) * nw / 2;
+
+	sh = TEXTURESIZE;
+	cy = cy - (sh + 2 * bh) * nh / 2;
+
+	tileStart = (priv.tileSelector / (nw * nh)) * (nw * nh);
+	tileRem = priv.tileSelector % (nw * nh);
+
+	for (x = 0; x < nw; x++)
+	{
+		for (y = 0; y < nh; y++)
+		{
+			px = cx + (sw + 2 * bw) * x + bw;
+			py = cy + (sh + 2 * bh) * y + bh;
+
+			if (y * nw + x == tileRem)
+			{
+				priv.gl->drawBox(px - bw, 
+					py - bh, sw + 2 * bw, 
+					sh + 2 * bh, GAMEPAL_RGBA(LWLIB_PICKER_RED, 0), false);
+			}
+
+			drawTile(tileStart + y * nw + x, px, py, sw, sh);
+
+			if (y * nw + x == tileRem)
+			{
+				priv.gl->drawBox(px - bw + (lwlib_X(priv.tileMove) * sw),
+					py - bh + (lwlib_Y(priv.tileMove) * sh), 
+					priv.tileCursorSize * sw, 
+					priv.tileCursorSize * sh, 
+					GAMEPAL_RGBA(LWLIB_PICKER_BLUE, 0), false);
+			}
+		}
+	}
+
+	drawTileInfo();
+
+	if (!priv.edit->isActive())
+	{
+	}
+}
+
+bool UwefPicker::uwmfToolPending()
+{
+	bool pending;
+
+	pending = priv.uwmfToolPending;
+	if (pending)
+	{
+		priv.uwmfToolPending = false;
+	}
+
+	return pending;
+}
+
+ObjType::e UwefPicker::getObjType(std::string &name)
+{
+	//return priv.tileSelector;
+	//return priv.curObjType;
+}

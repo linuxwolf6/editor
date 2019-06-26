@@ -34,8 +34,8 @@ namespace UwefPickerLib
 	{
 		enum e
 		{
-			texture,
-			actor,
+			Texture,
+			Actor,
 		};
 	}
 
@@ -68,7 +68,6 @@ namespace UwefPickerLib
 		int tilesDown;
 		ObjType::e objType;
 		ObjType::e curObjType;
-		int objMove;
 		lwlib::Point2i tilePos;
 		lwlib::Point2f tileMove;
 		double tileMoveSensitivity;
@@ -99,8 +98,7 @@ namespace UwefPickerLib
 			lwlib::Gl *gl,
 			lwlib::Font *font,
 			lwlib::Edit *edit,
-			lwlib::Mouse_t mouse,
-			SDL_Color *palette
+			lwlib::Mouse_t mouse
 			);
 
 		virtual ~UwefPicker();
