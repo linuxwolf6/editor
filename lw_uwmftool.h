@@ -105,6 +105,41 @@ namespace UwmfToolLib
 		}
 	};
 
+	class ResourceInfoMan
+	{
+	public:
+		class Record
+		{
+		public:
+			enum Type
+			{
+				none,
+				texture,
+				sprite,
+			};
+
+			std::string path;
+			enum Type type;
+			int nativeInd; // index to wall or sprite in native vswap
+
+			Record() :
+				type(none),
+				nativeInd(-1)
+			{
+			}
+		};
+		std::map<std::string, Record> m;
+
+		explicit ResourceInfoMan(const UwefDoc::Document &uwefDoc);
+
+		bool get(std::string name, Record &path) const;
+
+	private:
+		void addNativeToIndex(const std::vector<std::string> &names, Record::Type type);
+
+		void addExtToIndex(std::string path, const std::vector<std::string> &names, Record::Type type);
+	};
+
 	class UwmfToolData
 	{
 	public:
@@ -130,8 +165,11 @@ namespace UwmfToolLib
 		Map drawCache;
 		bool showGrid;
 		UwefDoc::Document *uwefDoc;
+		ResourceInfoMan resourceInfoMan;
 
-		UwmfToolData();
+		explicit UwmfToolData(
+			UwefDoc::Document *uwefDoc
+			);
 	};
 
 	class UwmfTool : public lwlib::Tool

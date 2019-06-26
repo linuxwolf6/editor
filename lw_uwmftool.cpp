@@ -86,31 +86,33 @@ bool UwmfTool::mapSpotIsSolid(Map &map, int x, int y, int plane)
 	return tileInMap(map, x, y) && getMapSpot(map, x, y, plane).tileind != -1;
 }
 
-bool UwmfTool::pathForTexture(std::string name, std::string &path)
-{
-	return false;
-}
-
 Img_t UwmfTool::getTexture(const std::string &name)
 {
 	lwlib::Img_t img = NULL;
 
-	std::string path;
-	if (pathForTexture(name, path))
+	ResourceInfoMan::Record resourceInfo;
+	if (resourceInfoMan.get(name, resourceInfo))
 	{
 		static std::map<std::string, lwlib::Img_t> m;
 		if (m.find(name) == m.end())
 		{
-			SDL_Surface *surf = SDL_LoadBMP(path.c_str());
-			if (surf != NULL)
+			if (resourceInfo.nativeInd == -1 && !resourceInfo.path.empty())
 			{
-				byte *source = lwlib_CallocMany(byte,
-					TEXTURESIZE * TEXTURESIZE);
-				memcpy(source, surf->pixels, TEXTURESIZE * TEXTURESIZE);
-				img = new lwlib::Img();
-				img->fromSource(source, TEXTURESIZE, TEXTURESIZE, 1,
-					TEXTURESIZE, true, gamepal);
-				img->expandPalette(true);
+				SDL_Surface *surf = SDL_LoadBMP(path.c_str());
+				if (surf != NULL)
+				{
+					byte *source = lwlib_CallocMany(byte,
+						TEXTURESIZE * TEXTURESIZE);
+					memcpy(source, surf->pixels, TEXTURESIZE * TEXTURESIZE);
+					img = new lwlib::Img();
+					img->fromSource(source, TEXTURESIZE, TEXTURESIZE, 1,
+						TEXTURESIZE, true, gamepal);
+					img->expandPalette(true);
+				}
+			}
+			else if (resourceInfo.nativeInd != -1 && resourceInfo.path.empty())
+			{
+				// TODO: native sprites/textures
 			}
 
 			m[name] = img;
@@ -707,7 +709,9 @@ void UwmfTool::commandSet_AddToEdit(Edit *edit)
 		priv.commandSet.panView->addToEdit(edit));
 }
 
-UwmfToolData::UwmfToolData() :
+UwmfToolData::UwmfToolData(
+	UwefDoc::Document *uwefDoc_
+) :
 	mapIndex(0),
 	plane(0),
 	loadMaps(false),
@@ -724,6 +728,8 @@ UwmfToolData::UwmfToolData() :
 	tileCursorSize(0.0),
 	ceilingMode(false),
 	showGrid(false)
+	uwefDoc(uwefDoc_),
+	resourceInfoMan(*uwefDoc)
 {
 	lwlib_Zero(keys);
 }
@@ -735,7 +741,8 @@ UwmfTool::UwmfTool(
 	Edit *edit,
 	Font *font,
 	UwefDoc::Document *uwefDoc
-	)
+	) :
+	priv(uwefDoc)
 {
 	priv.gl = gl;
 	priv.mouse = mouse;
@@ -743,7 +750,6 @@ UwmfTool::UwmfTool(
 	priv.edit = edit;
 	priv.font = font;
 	priv.loadMaps = true;
-	priv.uwefDoc = uwefDoc;
 
 	priv.commandSet.yankTile = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
@@ -1028,4 +1034,48 @@ void UwmfTool::draw(Gl *gl)
 	gl->popMatrix();
 
 	drawTileInfo();
+}
+
+ResourceInfoMan::ResourceInfoMan(const UwefDoc::Document &uwefDoc)
+{
+	addNativeToIndex(uwefDoc.nativeSprites, Record::sprite);
+	addNativeToIndex(uwefDoc.nativeTextures, Record::texture);
+	addExtToIndex(uwefDoc.extSpritePath, uwefDoc.extSprites, Record::sprite);
+	addExtToIndex(uwefDoc.extTexturePath, uwefDoc.extTextures, Record::texture);
+}
+
+void ResourceInfoMan::addNativeToIndex(const std::vector<std::string> &names, Record::Type type);
+{
+	int nativeInd = 0;
+
+	typedef std::vector<std::string> Vec;
+	for (Vec::const_iterator it = names.begin(); it != names.end(); ++it)
+	{
+		Record &rec = m[*it];
+		rec.nativeInd = nativeInd++;
+		rec.type = type;
+		rec.path.clear();
+	}
+}
+
+void ResourceInfoMan::addExtToIndex(std::string path, const std::vector<std::string> &names, Record::Type type);
+{
+	typedef std::vector<std::string> Vec;
+	for (Vec::const_iterator it = names.begin(); it != names.end(); ++it)
+	{
+		Record &rec = m[*it];
+		rec.path = path + *it;
+		rec.type = type;
+		rec.nativeInd = -1;
+	}
+}
+
+bool ResourceInfoMan::get(std::string name, std::string &path) const
+{
+	if (m.find(name) != m.end())
+	{
+		path = m.find(name)->second;
+		return true;
+	}
+	return false;
 }
