@@ -126,7 +126,7 @@ namespace UwmfToolLib
 		lwlib_Keys_t keys;
 		lwlib::Edit *edit;
 		lwlib::Font *font;
-		lwlib::Picker *picker;
+		UwefPickerLib::Picker *picker;
 		int grid;
 		Yank yank;
 		double tileCursorSize;

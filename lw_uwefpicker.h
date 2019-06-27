@@ -27,6 +27,7 @@
 #include "lw_misc.h"
 #include "lw_gl.h"
 #include "lw_command.h"
+#include "lw_resourcelib.h"
 
 namespace UwefPickerLib
 {
@@ -54,7 +55,7 @@ namespace UwefPickerLib
 		lwlib::CommandPtrVec_t all;
 	};
 
-	class UwefPickerData
+	class PickerData
 	{
 	public:
 		lwlib_Keys_t keys;
@@ -76,12 +77,12 @@ namespace UwefPickerLib
 		UwefDoc::Document *uwefDoc;
 		ResourceLib::ResourceMgr *resourceMgr;
 
-		UwefPickerData();
+		PickerData();
 	};
 
-	class UwefPicker : public lwlib::Tool
+	class Picker : public lwlib::Tool
 	{
-		UwefPickerData priv;
+		PickerData priv;
 
 		lwlib::Img_t captionImg(const std::string &str);
 
@@ -92,7 +93,7 @@ namespace UwefPickerLib
 		void drawTileInfo();
 
 	public:
-		UwefPicker(
+		Picker(
 			lwlib_Keys_t keys,
 			lwlib::Gl *gl,
 			lwlib::Font *font,
@@ -102,7 +103,7 @@ namespace UwefPickerLib
 			ResourceLib::ResourceMgr *resourceMgr
 			);
 
-		virtual ~UwefPicker();
+		virtual ~Picker();
 
 		virtual void addToEdit(lwlib::Edit *edit);
 

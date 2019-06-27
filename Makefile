@@ -265,18 +265,18 @@ endif
 
 %.tab.h: %.y
 	@echo '===> BISON $< -> $@'
-	bison -d -p yy$(call getlang,$<,y) $<
-	rm $(call getlang,$<,y).tab.c # don't want the C file
+	$(Q)bison -d -p yy$(call getlang,$<,y) $<
+	$(Q)rm $(call getlang,$<,y).tab.c # don't want the C file
 
 %.yy.cc: %.lex %.tab.h
 	@echo '===> FLEX $< -> $@'
-	flex -Pyy$(call getlang,$@,yy.cc) -o$@ $<
+	$(Q)flex -Pyy$(call getlang,$@,yy.cc) -o$@ $<
 
 # hack below for multiple parsers and my version of bison
 %.tab.cc: %.y
 	@echo '===> BISON $< -> $@'
-	bison -p yy$(call getlang,$<,y) $< -o $@
-	( \
+	$(Q)bison -p yy$(call getlang,$<,y) $< -o $@
+	$(Q)( \
 	  PARSELANG="$(call getlang,$<,y)"; \
 	  sed -i "s/YY_parse_DEBUG != 0/1/g;s/yynerrs/yy$${PARSELANG}nerrs/g" $@ \
 	)

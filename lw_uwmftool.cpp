@@ -88,7 +88,7 @@ bool UwmfTool::mapSpotIsSolid(Map &map, int x, int y, int plane)
 
 Img_t UwmfTool::getTexture(const std::string &name)
 {
-	return resourceMgr->getTexture(name);
+	return priv.resourceMgr->getTexture(name);
 }
 
 Img_t UwmfTool::getTileTexture(Map &map, int x, int y, int plane)
@@ -313,7 +313,7 @@ void UwmfTool::insertPicked()
 {
 	UwefPickerLib::ObjType::e pickerObjType;
 
-	Map &map = getMap(priv.mapIndex);
+	//Map &map = getMap(priv.mapIndex);
 
 	std::string name; // texture or actor name
 	pickerObjType = priv.picker->getObjType(name);
@@ -321,8 +321,10 @@ void UwmfTool::insertPicked()
 	switch (pickerObjType)
 	{
 	case UwefPickerLib::ObjType::Texture:
+		// TODO: insert texture into current tile or sector
 		break;
 	case UwefPickerLib::ObjType::Actor:
+		// TODO: insert actor as a new thing
 		break;
 	}
 }
