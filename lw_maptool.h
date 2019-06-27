@@ -215,6 +215,7 @@ namespace lwlib
 			MapTool_Map_t maps[MapTool_Const::NumMaps];
 			bool loadMaps;
 			bool saveMaps;
+			bool loadMapsPending;
 			MapTool_FileFormat::e fileFormat;
 			lwlib_String_t rawFileName;
 			Gl *gl;
