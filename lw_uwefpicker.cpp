@@ -47,15 +47,29 @@ Img_t UwefPicker::getTileImg(int tile)
 		return img;
 	}
 
+	std::string texname;
 	switch (priv.curObjType)
 	{
 	case ObjType::Texture:
+		if ((unsigned)tile < uwefDoc->nativeTextures.size())
+		{
+			texname = uwefDoc->nativeTextures[tile];
+		}
+		else if ((unsigned)tile - uwefDoc->nativeTextures.size() <
+			uwefDoc->extTextures.size())
+		{
+			texname = uwefDoc->extTextures[(unsigned)tile - uwefDoc->nativeTextures.size()]:
+		}
 		break;
 	case ObjType::Actor:
+		if ((unsigned)tile < uwefDoc->actors.size())
+		{
+			texname = uwefDoc->actors[tile].standSprite;
+		}
 		break;
 	}
 
-	if (tile != -1)
+	if (!texname.empty())
 	{
 		// TODO: get img
 		//img = priv.tileViewer->getTileImg(tile);
