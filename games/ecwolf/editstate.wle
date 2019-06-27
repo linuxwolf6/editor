@@ -779,6 +779,86 @@ false                            mouseEnabled
                              [moveUp]
                          [commandSet]
                      [picker]
+                     [uwefPicker]
+0                        tileSelector
+4                        tilesAcross
+3                        tilesDown
+0                        objType 0:Texture
+                         [commandSet]
+                             [texture]
+"t"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [texture]
+                             [actor]
+"a"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [actor]
+                             [nextPage]
+"pgdn"                           key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [nextPage]
+                             [prevPage]
+"pgup"                           key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [prevPage]
+                             [uwmfToolPending]
+"tab"                            key
+false                            go
+1                                event 1:Pressed
+true                             mouseEnabled
+0                                mouseButton 0:Left
+1                                mouseEvent 1:Pressed
+                             [uwmfToolPending]
+                             [moveLeft]
+"left-arrow"                     key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [moveLeft]
+                             [moveRight]
+"right-arrow"                    key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [moveRight]
+                             [moveDown]
+"down-arrow"                     key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [moveDown]
+                             [moveUp]
+"up-arrow"                       key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [moveUp]
+                         [commandSet]
+                     [uwefPicker]
                      [inject]
 ""                       actorName
 0                        tilex
