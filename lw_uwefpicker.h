@@ -73,6 +73,8 @@ namespace UwefPickerLib
 		double tileCursorSize;
 		CommandSet commandSet;
 		bool uwmfToolPending;
+		UwefDoc::Document *uwefDoc;
+		ResourceLib::ResourceMgr *resourceMgr;
 
 		UwefPickerData();
 	};
@@ -95,7 +97,9 @@ namespace UwefPickerLib
 			lwlib::Gl *gl,
 			lwlib::Font *font,
 			lwlib::Edit *edit,
-			lwlib::Mouse_t mouse
+			lwlib::Mouse_t mouse,
+			UwefDoc::Document *uwefDoc,
+			ResourceLib::ResourceMgr *resourceMgr
 			);
 
 		virtual ~UwefPicker();

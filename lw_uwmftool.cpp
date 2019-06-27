@@ -88,68 +88,7 @@ bool UwmfTool::mapSpotIsSolid(Map &map, int x, int y, int plane)
 
 Img_t UwmfTool::getTexture(const std::string &name)
 {
-	lwlib::Img_t img = NULL;
-
-	ResourceInfoMan::Record resourceInfo;
-	if (priv.resourceInfoMan.get(name, resourceInfo))
-	{
-		static std::map<std::string, lwlib::Img_t> m;
-		if (m.find(name) == m.end())
-		{
-			if (resourceInfo.nativeInd == -1 && !resourceInfo.path.empty())
-			{
-				SDL_Surface *surf = SDL_LoadBMP(resourceInfo.path.c_str());
-				if (surf != NULL)
-				{
-					byte *source = lwlib_CallocMany(byte,
-						TEXTURESIZE * TEXTURESIZE);
-					memcpy(source, surf->pixels, TEXTURESIZE * TEXTURESIZE);
-					img = new lwlib::Img();
-					img->fromSource(source, TEXTURESIZE, TEXTURESIZE, 1,
-						TEXTURESIZE, true, gamepal);
-					img->expandPalette(true);
-				}
-			}
-			else if (resourceInfo.nativeInd != -1 && resourceInfo.path.empty())
-			{
-				int tile;
-				if (resourceInfo.type == ResourceInfoMan::Record::texture &&
-					(tile = resourceInfo.nativeInd) < PMSpriteStart)
-				{
-					byte *source = (byte *)PM_GetPage(tile);
-					img = new Img();
-					img->fromSource(source, TEXTURESIZE, TEXTURESIZE, 1, 
-						TEXTURESIZE, false, gamepal);
-				}
-				else if (resourceInfo.type == ResourceInfoMan::Record::sprite &&
-					(tile = resourceInfo.nativeInd) < PMSoundStart)
-				{
-					byte *source = lwlib_CallocMany(byte, TEXTURESIZE * TEXTURESIZE);
-					PM_ShapeToImage(tile - PMSpriteStart, source, 0xff);
-					img = new Img();
-					img->fromSource(source, TEXTURESIZE, TEXTURESIZE, 1, 
-						TEXTURESIZE, true, gamepal);
-				}
-
-				if (img != NULL)
-				{
-					img->transpose();
-					img->expandPalette(true);
-				}
-			}
-
-			m[name] = img;
-		}
-		else
-		{
-			img = m[name];
-		}
-	}
-
-	if (!img)
-		img = captionImg(name);
-	
-	return img;
+	return resourceMgr->getTexture(name);
 }
 
 Img_t UwmfTool::getTileTexture(Map &map, int x, int y, int plane)
@@ -178,7 +117,7 @@ Img_t UwmfTool::getTileTexture(Map &map, int x, int y, int plane)
 	}
 
 	if (!img)
-		img = captionImg("NOTEX");
+		img = getTexture("NOTILETEX");
 
 	return img;
 }
@@ -558,37 +497,6 @@ void UwmfTool::drawTileBox()
 		true);
 }
 
-Img_t UwmfTool::captionImg(const std::string &str)
-{
-	const std::string caption = str;
-	Img_t img = NULL;
-
-	static std::map<std::string, Img_t> m;
-	if (m.find(caption) != m.end())
-	{
-		img = m[caption];
-	}
-	else
-	{
-		uint8_t *data = (uint8_t *)malloc(TEXTURESIZE *
-			TEXTURESIZE);
-		CHECKMALLOCRESULT(data);
-		memset(data, 0xff, TEXTURESIZE * TEXTURESIZE);
-
-		int yoff = 0;
-		PM_RenderText(caption, data, yoff);
-
-		img = new Img();
-		img->fromSource(data, TEXTURESIZE, TEXTURESIZE, 1, 
-			TEXTURESIZE, true, gamepal);
-		img->expandPalette(true);
-
-		m[caption] = img;
-	}
-
-	return img;
-}
-
 void UwmfTool::drawTiles()
 {
 	int x, y;
@@ -756,7 +664,8 @@ void UwmfTool::commandSet_AddToEdit(Edit *edit)
 }
 
 UwmfToolData::UwmfToolData(
-	UwefDoc::Document *uwefDoc_
+	UwefDoc::Document *uwefDoc_,
+	ResourceLib::ResourceMgr *resourceMgr_
 ) :
 	mapIndex(0),
 	plane(0),
@@ -777,7 +686,7 @@ UwmfToolData::UwmfToolData(
 	pickerPending(false),
 	showGrid(false),
 	uwefDoc(uwefDoc_),
-	resourceInfoMan(*uwefDoc)
+	resourceMgr(resourceMgr_)
 {
 	lwlib_Zero(keys);
 }
@@ -789,9 +698,10 @@ UwmfTool::UwmfTool(
 	Edit *edit,
 	Font *font,
 	UwefPickerLib::Picker *picker,
-	UwefDoc::Document *uwefDoc
+	UwefDoc::Document *uwefDoc,
+	ResourceLib::ResourceMgr *resourceMgr
 	) :
-	priv(uwefDoc)
+	priv(uwefDoc, resourceMgr)
 {
 	priv.gl = gl;
 	priv.mouse = mouse;
@@ -1105,48 +1015,4 @@ bool UwmfTool::pickerPending()
 	}
 
 	return pending;
-}
-
-ResourceInfoMan::ResourceInfoMan(const UwefDoc::Document &uwefDoc)
-{
-	addNativeToIndex(uwefDoc.nativeSprites, Record::sprite);
-	addNativeToIndex(uwefDoc.nativeTextures, Record::texture);
-	addExtToIndex(uwefDoc.extSpritePath, uwefDoc.extSprites, Record::sprite);
-	addExtToIndex(uwefDoc.extTexturePath, uwefDoc.extTextures, Record::texture);
-}
-
-void ResourceInfoMan::addNativeToIndex(const std::vector<std::string> &names, Record::Type type)
-{
-	int nativeInd = 0;
-
-	typedef std::vector<std::string> Vec;
-	for (Vec::const_iterator it = names.begin(); it != names.end(); ++it)
-	{
-		Record &rec = m[*it];
-		rec.nativeInd = nativeInd++;
-		rec.type = type;
-		rec.path.clear();
-	}
-}
-
-void ResourceInfoMan::addExtToIndex(std::string path, const std::vector<std::string> &names, Record::Type type)
-{
-	typedef std::vector<std::string> Vec;
-	for (Vec::const_iterator it = names.begin(); it != names.end(); ++it)
-	{
-		Record &rec = m[*it];
-		rec.path = path + *it;
-		rec.type = type;
-		rec.nativeInd = -1;
-	}
-}
-
-bool ResourceInfoMan::get(std::string name, Record &rec) const
-{
-	if (m.find(name) != m.end())
-	{
-		rec = m.find(name)->second;
-		return true;
-	}
-	return false;
 }

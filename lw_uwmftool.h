@@ -27,6 +27,7 @@
 #include "uwmfdoc.h"
 #include "uwefdoc.h"
 #include "lw_uwefpicker.h"
+#include "lw_resourcelib.h"
 
 namespace UwmfToolLib
 {
@@ -108,41 +109,6 @@ namespace UwmfToolLib
 		}
 	};
 
-	class ResourceInfoMan
-	{
-	public:
-		class Record
-		{
-		public:
-			enum Type
-			{
-				none,
-				texture,
-				sprite,
-			};
-
-			std::string path;
-			enum Type type;
-			int nativeInd; // index to wall or sprite in native vswap
-
-			Record() :
-				type(none),
-				nativeInd(-1)
-			{
-			}
-		};
-		std::map<std::string, Record> m;
-
-		explicit ResourceInfoMan(const UwefDoc::Document &uwefDoc);
-
-		bool get(std::string name, Record &rec) const;
-
-	private:
-		void addNativeToIndex(const std::vector<std::string> &names, Record::Type type);
-
-		void addExtToIndex(std::string path, const std::vector<std::string> &names, Record::Type type);
-	};
-
 	class UwmfToolData
 	{
 	public:
@@ -170,10 +136,11 @@ namespace UwmfToolLib
 		Map drawCache;
 		bool showGrid;
 		UwefDoc::Document *uwefDoc;
-		ResourceInfoMan resourceInfoMan;
+		ResourceLib::ResourceMgr *resourceMgr;
 
 		explicit UwmfToolData(
-			UwefDoc::Document *uwefDoc
+			UwefDoc::Document *uwefDoc,
+			ResourceLib::ResourceMgr *resourceMgr
 			);
 	};
 
@@ -233,8 +200,6 @@ namespace UwmfToolLib
 
 		void drawTileBox();
 
-		lwlib::Img_t captionImg(const std::string &str);
-
 		void drawTiles();
 
 		void commandSet_AddToEdit(lwlib::Edit *edit);
@@ -247,7 +212,8 @@ namespace UwmfToolLib
 			lwlib::Edit *edit,
 			lwlib::Font *font,
 			UwefPickerLib::Picker *picker,
-			UwefDoc::Document *uwefDoc
+			UwefDoc::Document *uwefDoc,
+			ResourceLib::ResourceMgr *resourceMgr
 			);
 
 		virtual ~UwmfTool();

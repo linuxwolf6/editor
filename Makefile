@@ -224,6 +224,7 @@ SRCS += lw_camera.cpp
 SRCS += lw_color.cpp
 SRCS += lw_uwmftool.cpp
 SRCS += lw_uwefpicker.cpp
+SRCS += lw_resourcelib.cpp
 SRCS += uwmfdoc.cpp
 SRCS += uwefdoc.cpp
 SRCS += asmcomp.cpp

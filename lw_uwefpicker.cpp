@@ -51,28 +51,27 @@ Img_t UwefPicker::getTileImg(int tile)
 	switch (priv.curObjType)
 	{
 	case ObjType::Texture:
-		if ((unsigned)tile < uwefDoc->nativeTextures.size())
+		if ((unsigned)tile < priv.uwefDoc->nativeTextures.size())
 		{
-			texname = uwefDoc->nativeTextures[tile];
+			texname = priv.uwefDoc->nativeTextures[tile];
 		}
-		else if ((unsigned)tile - uwefDoc->nativeTextures.size() <
-			uwefDoc->extTextures.size())
+		else if ((unsigned)tile - priv.uwefDoc->nativeTextures.size() <
+			priv.uwefDoc->extTextures.size())
 		{
-			texname = uwefDoc->extTextures[(unsigned)tile - uwefDoc->nativeTextures.size()]:
+			texname = priv.uwefDoc->extTextures[(unsigned)tile - priv.uwefDoc->nativeTextures.size()]:
 		}
 		break;
 	case ObjType::Actor:
-		if ((unsigned)tile < uwefDoc->actors.size())
+		if ((unsigned)tile < priv.uwefDoc->actors.size())
 		{
-			texname = uwefDoc->actors[tile].standSprite;
+			texname = priv.uwefDoc->actors[tile].standSprite;
 		}
 		break;
 	}
 
 	if (!texname.empty())
 	{
-		// TODO: get img
-		//img = priv.tileViewer->getTileImg(tile);
+		img = priv.resourceMgr->getTexture(texname);
 	}
 
 	return img;
@@ -136,7 +135,9 @@ UwefPickerData::UwefPickerData() :
 	tileMove(lwlib::vec2f_zero()),
 	tileMoveSensitivity(0.0),
 	tileCursorSize(0.0),
-	uwmfToolPending(false)
+	uwmfToolPending(false),
+	uwefDoc(0),
+	resourceMgr(0)
 {
 	lwlib_Zero(keys);
 }
@@ -146,7 +147,9 @@ UwefPicker::UwefPicker(
 	Gl *gl,
 	Font *font,
 	Edit *edit,
-	Mouse_t mouse
+	Mouse_t mouse,
+	UwefDoc::Document *uwefDoc,
+	ResourceLib::ResourceMgr *resourceMgr
 	)
 {
 	lwlib_Zero(priv);
@@ -187,6 +190,8 @@ UwefPicker::UwefPicker(
 	priv.commandSet.moveUp = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.moveUp);
+	priv.uwefDoc = uwefDoc;
+	priv.resourceMgr = resourceMgr;
 }
 
 UwefPicker::~UwefPicker()

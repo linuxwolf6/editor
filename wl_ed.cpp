@@ -226,6 +226,8 @@ typedef struct ED_Priv_s
 	lwlib_String_t gameExt;
 	UwefPickerLib::Picker *uwefPicker;
 	UwefDoc::Document *uwefDoc;
+	ResourceLib::ResourceInfoMan *resourceInfoMan;
+	ResourceLib::ResourceMgr *resourceMgr;
 } ED_Priv_t;
 
 extern byte signon[];
@@ -687,14 +689,19 @@ ED_t ED_New(void)
 		priv->picker
 		);
 
+	priv->resourceInfoMan = new ResourceLib::ResourceInfoMan(*(priv->uwefDoc));
+	priv->resourceMgr = new ResourceLib::ResourceMgr(priv->resourceInfoMan);
+
 	priv->uwefPicker = new UwefPickerLib::Picker(
 		priv->keys,
 		priv->gl,
 		priv->font,
 		priv->edit,
-		priv->mouse
+		priv->mouse,
+		priv->uwefDoc,
+		priv->resourceMgr
 		);
-
+	
 	priv->uwmfTool = new UwmfToolLib::UwmfTool(
 		priv->gl,
 		priv->mouse,
@@ -702,7 +709,8 @@ ED_t ED_New(void)
 		priv->edit,
 		priv->font,
 		priv->uwefPicker,
-		priv->uwefDoc
+		priv->uwefDoc,
+		priv->resourceMgr
 		);
 
 	// create generic vector of tools
