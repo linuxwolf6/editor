@@ -1866,8 +1866,6 @@ MapTool::MapTool(
 	priv.edit = edit;
 	priv.font = font;
 	priv.picker = picker;
-	priv.loadMapsPending = true;
-	priv.loadMaps = false;
 
 	priv.commandSet.yankTile = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
@@ -2222,12 +2220,6 @@ void MapTool::updateFrame()
 
 	map = &priv.maps[priv.mapIndex];
 	yank = &priv.yank;
-
-	if (priv.loadMapsPending)
-	{
-		priv.loadMapsPending = false;
-		priv.loadMaps = true;
-	}
 
 	if (priv.loadMaps)
 	{
@@ -2609,6 +2601,12 @@ void MapTool::draw(Gl *gl)
 		drawView3D(gl);
 
 	drawTileInfo();
+}
+
+void MapTool::startup()
+{
+	Tool::startup();
+	priv.loadMaps = true;
 }
 
 bool MapTool::pickerPending()

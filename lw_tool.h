@@ -26,7 +26,13 @@ namespace lwlib
 {
 	class Tool
 	{
+		bool mStarted;
+
 	public:
+		Tool() : mStarted(false)
+		{
+		}
+
 		virtual ~Tool()
 		{
 		}
@@ -35,6 +41,12 @@ namespace lwlib
 		virtual void addToEdit(Edit *edit) = 0;
 		virtual void updateEdit(Edit *edit) = 0;
 		virtual void updateFrame() = 0;
+		virtual void startup() { mStarted = false; }
+
+		bool started() const
+		{
+			return mStarted;
+		}
 	};
 
 	typedef Tool *ToolPtr_t;

@@ -554,6 +554,8 @@ static void ED_UpdateFrame(ED_t ed)
 		tool = vec_at(priv->toolPtrs, i);
 		if (priv->activeTool == i)
 		{
+			if (!tool->started())
+				tool->startup();
 			tool->updateFrame();
 			break;
 		}
