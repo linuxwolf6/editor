@@ -664,10 +664,13 @@ ED_t ED_New(void)
 	}
 
 	{
-		priv->uwefDoc = new UwefDoc::Document();
 		FILE *fp = fopen(ED_GAMEDESC_UWEF, "r");
-		UwefDoc::parse(fp, *(priv->uwefDoc));
-		fclose(fp);
+		if (fp != NULL)
+		{
+			priv->uwefDoc = new UwefDoc::Document();
+			UwefDoc::parse(fp, *(priv->uwefDoc));
+			fclose(fp);
+		}
 	}
 
 	priv->picker = new lwlib::Picker(
@@ -691,8 +694,11 @@ ED_t ED_New(void)
 		priv->picker
 		);
 
-	priv->resourceInfoMan = new ResourceLib::ResourceInfoMan(*(priv->uwefDoc));
-	priv->resourceMgr = new ResourceLib::ResourceMgr(priv->resourceInfoMan);
+	if (priv->uwefDoc)
+	{
+		priv->resourceInfoMan = new ResourceLib::ResourceInfoMan(*(priv->uwefDoc));
+		priv->resourceMgr = new ResourceLib::ResourceMgr(priv->resourceInfoMan);
+	}
 
 	priv->uwefPicker = new UwefPickerLib::Picker(
 		priv->keys,
@@ -896,6 +902,9 @@ ED_t ED_Free(ED_t ed)
 		lwlib_Keys_Free(priv->keys);
 		delete priv->signonImg;
 		delete priv->gl;
+		delete priv->uwefDoc;
+		delete priv->resourceInfoMan;
+		delete priv->resourceMgr;
 		free(priv);
 	}
 
@@ -1953,7 +1962,9 @@ lwlib::Img_t ED_ExtSprImg(ED_t ed, std::string name)
 const char *ED_GameExtension(ED_t ed)
 {
 	lwlib_GetPrivAssert(ED_Priv_t, ed);
-	return priv->uwefDoc->nativeGameExt.c_str();
+	if (priv->uwefDoc)
+		return priv->uwefDoc->nativeGameExt.c_str();
+	return priv->gameExt;
 }
 
 ED_State_t *ED_StateForSpawn(ED_t ed, const ED_Spawn_t &spawn)
