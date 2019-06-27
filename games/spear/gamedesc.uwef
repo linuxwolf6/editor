@@ -457,3 +457,27 @@ actor
 	name = "Basket";
 	standSprite = "BASKA0";
 }
+
+actor
+{
+	name = "Food";
+	standSprite = "FOODA0";
+}
+
+actor
+{
+	name = "Medikit";
+	standSprite = "MEDIA0";
+}
+
+actor
+{
+	name = "Clip";
+	standSprite = "CLIPA0";
+}
+
+actor
+{
+	name = "MachineGun";
+	standSprite = "MGUNA0";
+}
