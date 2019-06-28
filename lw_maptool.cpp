@@ -146,6 +146,7 @@ int MapTool::map_ComputeSecretLevel(MapTool_Map_t *map)
 }
 
 void CAL_SetupMapFile (void);
+void CAL_MapFilePresent (void);
 
 void MapTool::loadMaps_FileFormatGame()
 {
@@ -2607,6 +2608,11 @@ void MapTool::startup()
 {
 	Tool::startup();
 	priv.loadMaps = true;
+}
+
+bool MapTool::requestsDefaultRun() const
+{
+	return CAL_MapFilePresent ();
 }
 
 bool MapTool::pickerPending()

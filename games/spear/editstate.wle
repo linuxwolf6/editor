@@ -2713,7 +2713,7 @@ true                         patrol
 1                            rotate
                          [spawns:134]
                      [spawns]
-0                    activeTool 0:mapTool
+0                    activeTool 0:uwmfTool
                      [uwmfTool]
 0                        mapIndex
 33                       tilePos.x

@@ -734,7 +734,6 @@ UwmfTool::UwmfTool(
 	priv.edit = edit;
 	priv.font = font;
 	priv.picker = picker;
-	priv.loadMaps = true;
 
 	priv.commandSet.yankTile = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
@@ -1027,6 +1026,17 @@ void UwmfTool::draw(Gl *gl)
 	gl->popMatrix();
 
 	drawTileInfo();
+}
+
+void UwmfTool::startup()
+{
+	Tool::startup();
+	priv.loadMaps = true;
+}
+
+bool UwmfTool::requestsDefaultRun() const
+{
+	return uwefDoc && uwefDoc->numMaps > 0;
 }
 
 bool UwmfTool::pickerPending()

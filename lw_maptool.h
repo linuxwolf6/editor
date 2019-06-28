@@ -370,6 +370,8 @@ namespace lwlib
 
 		virtual void startup();
 
+		virtual bool requestsDefaultRun() const;
+
 		bool pickerPending();
 
 		int getPickerDoorTile(int lock);

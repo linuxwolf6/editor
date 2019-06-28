@@ -38,10 +38,16 @@ namespace lwlib
 		}
 
 		virtual void draw(Gl *gl) = 0;
+
 		virtual void addToEdit(Edit *edit) = 0;
+
 		virtual void updateEdit(Edit *edit) = 0;
+
 		virtual void updateFrame() = 0;
+
 		virtual void startup() { mStarted = false; }
+
+		virtual bool requestsDefaultRun() const { return false; }
 
 		bool started() const
 		{

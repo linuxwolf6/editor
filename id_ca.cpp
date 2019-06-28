@@ -668,6 +668,55 @@ void CAL_SetupMapFile (void)
 }
 
 
+/*
+======================
+=
+= CAL_MapFilePresent
+=
+======================
+*/
+
+bool CAL_MapFilePresent (void)
+{
+    int handle;
+    char fname[13];
+
+//
+// load maphead.ext (offsets and tileinfo for map file)
+//
+    strcpy(fname,mheadname);
+    strcat(fname,extension);
+
+    handle = open(fname, O_RDONLY | O_BINARY);
+    if (handle == -1)
+        return false;
+    close(handle);
+
+//
+// open the data file
+//
+#ifdef CARMACIZED
+    strcpy(fname, "gamemaps.");
+    strcat(fname, extension);
+
+    maphandle = open(fname, O_RDONLY | O_BINARY);
+    if (maphandle == -1)
+        return false;
+    close(maphandle);
+#else
+    strcpy(fname,mfilename);
+    strcat(fname,extension);
+
+    maphandle = open(fname, O_RDONLY | O_BINARY);
+    if (maphandle == -1)
+        return false;
+    close(maphandle);
+#endif
+
+    return true;
+}
+
+
 //==========================================================================
 
 #ifndef VIEASM

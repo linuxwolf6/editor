@@ -226,6 +226,10 @@ namespace UwmfToolLib
 
 		virtual void draw(lwlib::Gl *gl);
 
+		virtual void startup();
+
+		virtual bool requestsDefaultRun() const;
+
 		bool pickerPending();
 	};
 }

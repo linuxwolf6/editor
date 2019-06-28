@@ -727,6 +727,7 @@ ED_t ED_New(void)
 	vec_push(priv->toolPtrs, lwlib::ToolPtr_t, tileViewer);
 	vec_push(priv->toolPtrs, lwlib::ToolPtr_t, priv->picViewer);
 	vec_push(priv->toolPtrs, lwlib::ToolPtr_t, priv->picker);
+	vec_push(priv->toolPtrs, lwlib::ToolPtr_t, priv->uwefPicker);
 
 	ED_Load(ed);
 	ED_RefreshEditItems(ed);
@@ -839,6 +840,17 @@ ED_t ED_New(void)
 	priv->ambientSettings.radius = 
 		lwlib_MIN(priv->ambientSettings.radius, 
 		ED_VISFACTOR_MATRIX_SIZE / 2);
+
+	// set activeTool to a sensible default
+	for (i = 0; (size_t)i < vec_size(priv->toolPtrs); i++)
+	{
+		tool = vec_at(priv->toolPtrs, i);
+		if (tool->requestsDefaultRun())
+		{
+			priv->activeTool = (ED_ToolId_t)i;
+			break;
+		}
+	}
 
 	return ed;
 }
