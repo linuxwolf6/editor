@@ -121,6 +121,8 @@ namespace UwmfToolLib
 		};
 	}
 
+	typedef std::vector<int> TileUseCountVec;
+
 	class UwmfToolData
 	{
 	public:
@@ -150,6 +152,7 @@ namespace UwmfToolLib
 		UwefDoc::Document *uwefDoc;
 		ResourceLib::ResourceMgr *resourceMgr;
 		TileMode::e tileMode;
+		std::map<int, TileUseCountVec> tileUseCounts;
 
 		explicit UwmfToolData(
 			UwefDoc::Document *uwefDoc,
@@ -199,6 +202,10 @@ namespace UwmfToolLib
 
 		void yankTile();
 
+		int &tileUseCount(int tileind);
+
+		void addNewTile(UwmfDoc::Tile tile, int &tileind);
+
 		void insertPicked();
 
 		void pasteTileBox();
@@ -247,6 +254,17 @@ namespace UwmfToolLib
 
 		bool pickerPending();
 	};
+
+	class SameTileProperties
+	{
+		UwmfDoc::Tile tile;
+
+	public:
+		explicit SameTileProperties(UwmfDoc::Tile tile);
+
+		bool operator()(const UwmfDoc::Tile &tile) const;
+	};
+
 }
 
 #endif

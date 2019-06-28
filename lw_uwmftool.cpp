@@ -351,6 +351,37 @@ void UwmfTool::yankTile()
 	}
 }
 
+int &UwmfTool::tileUseCount(int tileind)
+{
+	typedef std::vector<int> Counts;
+	Counts &v = priv.tileUseCounts[priv.mapIndex];
+	if (tileind >= v.size())
+		v.resize(tileind + 1);
+	return v[tileind];
+}
+
+void UwmfTool::addNewTile(UwmfDoc::Tile tile, int &tileind)
+{
+	Map &map = getMap(priv.mapIndex);
+
+	typedef std::vector<int> Counts;
+	const Counts &v = priv.tileUseCounts[priv.mapIndex];
+
+	Counts::const_iterator it = std::find(v.begin(), v.end(), 0);
+	if (it != v.end())
+	{
+		tileind = (int)it - v.begin();
+	}
+	else
+	{
+		map.tiles.push_back(UwmfDoc::Tile());
+		tileind = map.tiles.size() - 1;
+	}
+
+	map.tiles[tileind] = tile;
+	tileUseCount(tileind)++;
+}
+
 void UwmfTool::insertPicked()
 {
 	UwefPickerLib::ObjType::e pickerObjType;
@@ -376,9 +407,13 @@ void UwmfTool::insertPicked()
 			typedef std::vector<UwmfDoc::Tile> TileVec;
 			TileVec::const_iterator it = std::find_if(map.tiles.begin(), map.tiles.end(), SameTileProperties(tile));
 			if (it != map.tiles.end())
+			{
 				spot.tileind = it - map.tiles.begin();
+				tileUseCount(spot.tileind)++;
+			}
 			else
 			{
+				tileUseCount(spot.tileind)--;
 				spot.tileind = -1;
 				addNewTile(tile, spot.tileind);
 			}
@@ -1094,4 +1129,28 @@ bool UwmfTool::pickerPending()
 	}
 
 	return pending;
+}
+
+SameTileProperties::SameTileProperties(UwmfDoc::Tile tile_) : tile(tile_)
+{
+}
+
+bool SameTileProperties::operator()(const UwmfDoc::Tile &t) const
+{
+    return
+		tile.textureEast == t.textureEast &&
+		tile.textureNorth == t.textureNorth &&
+		tile.textureSouth == t.textureSouth &&
+		tile.textureWest == t.textureWest &&
+		tile.blockingEast == t.blockingEast &&
+		tile.blockingNorth == t.blockingNorth &&
+		tile.blockingSouth == t.blockingSouth &&
+		tile.blockingWest == t.blockingWest &&
+		tile.offsetVertical == t.offsetVertical &&
+		tile.offsetHorizontal == t.offsetHorizontal &&
+		tile.dontOverlay == t.dontOverlay &&
+		tile.mapped == t.mapped &&
+		tile.comment == t.comment &&
+		tile.soundSequence == t.soundSequence &&
+		tile.textureOverhead == t.textureOverhead;
 }
