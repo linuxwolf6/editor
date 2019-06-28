@@ -146,7 +146,7 @@ void UwmfTool::loadMaps()
 		Map &map = *it;
 
 		std::stringstream ss;
-		ss << uwefDoc->mapPath << "map" << std::hex << std::dec(2) << (it - priv.maps.begin());
+		ss << uwefDoc->mapPath << "map" << std::hex << std::dec(2) << (it - priv.maps.begin()) << ".uwmf";
 		const std::string path = ss.str();
 
 		FILE *fp = fopen(path.c_str(), "r");
