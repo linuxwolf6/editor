@@ -4,7 +4,9 @@ using namespace UwefDoc;
 Document::Document() :
     nativeGameExt("-"),
     extSpritePath("sprites/"),
-    extTexturePath("textures/")
+    extTexturePath("textures/"),
+    mapPath("maps/"),
+    numMaps(0)
 {
 }
 

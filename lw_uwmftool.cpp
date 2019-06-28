@@ -133,6 +133,29 @@ void UwmfTool::map_UpdateEdit(lwlib::Edit *edit)
 
 void UwmfTool::loadMaps()
 {
+	typedef std::vector<Map> MapVec;
+
+	if (uwefDoc->numMaps > 0)
+		priv.mapIndex = std::min(uwefDoc->numMaps - 1, priv.mapIndex);
+	else
+		priv.mapIndex = 0;
+
+	priv.maps.resize(uwefDoc->numMaps);
+	for (MapVec::iterator it = priv.maps.begin(); it != priv.maps.end(); ++it)
+	{
+		Map &map = *it;
+
+		std::stringstream ss;
+		ss << uwefDoc->mapPath << "map" << std::hex << std::dec(2) << (it - priv.maps.begin());
+		const std::string path = ss.str();
+
+		FILE *fp = fopen(path.c_str(), "r");
+		if (fp != NULL)
+		{
+			parse(fp, map);
+			fclose(fp);
+		}
+	}
 }
 
 void UwmfTool::saveMaps()

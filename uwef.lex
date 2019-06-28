@@ -19,6 +19,8 @@ false                     { yyuweflval.enabled = false; return TOK_BOOL; }
 nativeGameExt             { return TOK_NATIVEGAMEEXT; }
 extSpritePath             { return TOK_EXTSPRITEPATH; }
 extTexturePath            { return TOK_EXTTEXTUREPATH; }
+mapPath                   { return TOK_MAPPATH; }
+numMaps                   { return TOK_NUMMAPS; }
 nativeSprites             { return TOK_NATIVESPRITES; }
 nativeTextures            { return TOK_NATIVETEXTURES; }
 extSprites                { return TOK_EXTSPRITES; }

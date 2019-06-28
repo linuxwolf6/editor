@@ -8,6 +8,8 @@
 nativeGameExt = "sod";
 //extSpritePath = "sprites/";
 //extTexturePath = "textures/";
+//mapPath = "maps/";
+numMaps = 1;
 
 nativeSprites
 {
