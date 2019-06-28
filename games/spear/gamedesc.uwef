@@ -483,3 +483,273 @@ actor
 	name = "MachineGun";
 	standSprite = "MGUNA0";
 }
+
+actor
+{
+	name = "GatlingGunUpgrade";
+	standSprite = "CGUNA0";
+}
+
+actor
+{
+	name = "Cross";
+	standSprite = "CROSA0";
+}
+
+actor
+{
+	name = "Chalice";
+	standSprite = "CHALA0";
+}
+
+actor
+{
+	name = "ChestofJewels";
+	standSprite = "JEWLA0";
+}
+
+actor
+{
+	name = "Crown";
+	standSprite = "CRWNA0";
+}
+
+actor
+{
+	name = "OneUp";
+	standSprite = "ONUPA0";
+}
+
+actor
+{
+	name = "Gibs";
+	standSprite = "GIBSA0";
+}
+
+actor
+{
+	name = "Barrel";
+	standSprite = "BARLA0";
+}
+
+actor
+{
+	name = "Well";
+	standSprite = "WEL1A0";
+}
+
+actor
+{
+	name = "EmptyWell";
+	standSprite = "WEL2A0";
+}
+
+actor
+{
+	name = "Blood";
+	standSprite = "BLUDA0";
+}
+
+actor
+{
+	name = "Flag";
+	standSprite = "FLAGA0";
+}
+
+actor
+{
+	name = "CallApogee";
+	standSprite = "AARDA0";
+}
+
+actor
+{
+	name = "Bones2";
+	standSprite = "BON2A0";
+}
+
+actor
+{
+	name = "Bones3";
+	standSprite = "BON3A0";
+}
+
+actor
+{
+	name = "Bones4";
+	standSprite = "BON4A0";
+}
+
+actor
+{
+	name = "Pots";
+	standSprite = "POT2A0";
+}
+
+actor
+{
+	name = "Stove";
+	standSprite = "STOVA0";
+}
+
+actor
+{
+	name = "Spears";
+	standSprite = "RACKA0";
+}
+
+actor
+{
+	name = "Vines";
+	standSprite = "VINEA0";
+}
+
+actor
+{
+	name = "DeadGuard";
+	standSprite = "GARDN0";
+}
+
+actor
+{
+	name = "Skewer";
+	standSprite = "SKWRA0";
+}
+
+actor
+{
+	name = "TruckRear";
+	standSprite = "TRUKA0";
+}
+
+actor
+{
+	name = "SpearOfDestiny";
+	standSprite = "SPODA0";
+}
+
+// INSERT HERE: PATROL POINTS
+
+actor
+{
+	name = "Spectre";
+	standSprite = "SPCTA0";
+}
+
+actor
+{
+	name = "AngelOfDeath";
+	standSprite = "ANGLA0";
+}
+
+actor
+{
+	name = "Guard";
+	rotations = 8;
+	standSprite = "GARDA1";
+	patrolSprite = "GARDB1";
+}
+
+actor
+{
+	name = "Officer";
+	rotations = 8;
+	standSprite = "OFFIA1";
+	patrolSprite = "OFFIB1";
+}
+
+actor
+{
+	name = "Trans";
+	standSprite = "TRNSA0";
+}
+
+actor
+{
+	name = "WolfensteinSS";
+	rotations = 8;
+	standSprite = "SSWVW1";
+	patrolSprite = "SSWVA1";
+}
+
+actor
+{
+	name = "Dog";
+	rotations = 8;
+	standSprite = "DOGYA1";
+	patrolSprite = "DOGYA1";
+}
+
+actor
+{
+	name = "UberMutant";
+	standSprite = "UBERA0";
+}
+
+actor
+{
+	name = "Wilhelm";
+	standSprite = "WILLA0";
+}
+
+actor
+{
+	name = "DeathKnight";
+	standSprite = "DKNTA0";
+}
+
+actor
+{
+	name = "Mutant";
+	rotations = 8;
+	standSprite = "MTNTA1";
+	patrolSprite = "MTNTB1";
+}
+
+actor
+{
+	name = "CageWithGore";
+	standSprite = "CAG3A0";
+}
+
+actor
+{
+	name = "CageWithSkulls";
+	standSprite = "CAG4A0";
+}
+
+actor
+{
+	name = "RedCeilingLight";
+	standSprite = "RLMPA0";
+}
+
+actor
+{
+	name = "CowCarcass";
+	standSprite = "COWCA0";
+}
+
+actor
+{
+	name = "WellWithBlood";
+	standSprite = "WEL3A0";
+}
+
+actor
+{
+	name = "SatanStatue";
+	standSprite = "STATA0";
+}
+
+actor
+{
+	name = "BrownColumn";
+	standSprite = "COL2A0";
+}
+
+actor
+{
+	name = "ClipBox";
+	standSprite = "AMMOA0";
+}
