@@ -187,6 +187,8 @@ namespace UwmfToolLib
 
 		void map_UpdateEdit(lwlib::Edit *edit);
 
+		void resetTileUseCount(const Map &map, TileUseCountVec &v);
+
 		void loadMaps();
 
 		void saveMaps();

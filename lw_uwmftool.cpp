@@ -150,6 +150,23 @@ void UwmfTool::map_UpdateEdit(lwlib::Edit *edit)
 	edit->addItem_string("name", &map.globProp.name);
 }
 
+void UwmfTool::resetTileUseCount(const Map &map, TileUseCountVec &v)
+{
+	v.clear();
+	v.resize(map.tiles.size());
+
+	typedef std::vector<UwmfDoc::Planemap> PlanemapVec;
+	for (PlanemapVec::const_iterator it = map.planemaps.begin(); it != map.planemaps.end(); ++it)
+	{
+		typedef std::vector<UwmfDoc::Planemap::Spot> SpotVec;
+		for (SpotVec::const_iterator it2 = map.spots.begin(); it2 != map.spots.end(); ++it2)
+		{
+			if ((unsigned)it2->tileind < map.tiles.size())
+				v[it2->tileind]++;
+		}
+	}
+}
+
 void UwmfTool::loadMaps()
 {
 	typedef std::vector<Map> MapVec;
@@ -159,10 +176,15 @@ void UwmfTool::loadMaps()
 	else
 		priv.mapIndex = 0;
 
+	priv.maps.clear();
 	priv.maps.resize(uwefDoc->numMaps);
 	for (MapVec::iterator it = priv.maps.begin(); it != priv.maps.end(); ++it)
 	{
 		Map &map = *it;
+
+		unsigned int mapInd = it - priv.maps.begin();
+		TileUseCountVec &tileUseCount = priv.tileUseCounts[mapInd];
+		tileUseCount.clear();
 
 		std::stringstream ss;
 		ss << uwefDoc->mapPath << "map" << std::hex << std::dec(2) << (it - priv.maps.begin()) << ".uwmf";
@@ -172,6 +194,7 @@ void UwmfTool::loadMaps()
 		if (fp != NULL)
 		{
 			parse(fp, map);
+			resetTileUseCount(map, tileUseCount);
 			fclose(fp);
 		}
 	}
@@ -355,7 +378,7 @@ int &UwmfTool::tileUseCount(int tileind)
 {
 	typedef std::vector<int> Counts;
 	Counts &v = priv.tileUseCounts[priv.mapIndex];
-	if (tileind >= v.size())
+	if ((unsigned)tileind >= v.size())
 		v.resize(tileind + 1);
 	return v[tileind];
 }
