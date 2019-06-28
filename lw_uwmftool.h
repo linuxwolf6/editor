@@ -109,6 +109,18 @@ namespace UwmfToolLib
 		}
 	};
 
+	namespace TileMode
+	{
+		enum e
+		{
+			east,
+			north,
+			south,
+			west,
+			max,
+		};
+	}
+
 	class UwmfToolData
 	{
 	public:
@@ -137,6 +149,7 @@ namespace UwmfToolLib
 		bool showGrid;
 		UwefDoc::Document *uwefDoc;
 		ResourceLib::ResourceMgr *resourceMgr;
+		TileMode::e tileMode;
 
 		explicit UwmfToolData(
 			UwefDoc::Document *uwefDoc,
@@ -150,6 +163,8 @@ namespace UwmfToolLib
 		MapToolDisp disp;
 
 		bool tileInMap(Map &map, int x, int y, int plane);
+
+		bool curTileInMap(Map &map);
 
 		MapSpot &getMapSpot(Map &map, int x, int y, int plane);
 

@@ -46,11 +46,30 @@ using namespace lwlib;
 #define BOX_USE_LINES true
 #endif
 
+namespace UwmfToolLib
+{
+	namespace TileMode
+	{
+		const char *strs[] =
+		{
+			"east",
+			"north",
+			"south",
+			"west",
+		};
+	}
+}
+
 bool UwmfTool::tileInMap(Map &map, int x, int y, int plane)
 {
 	return (unsigned)plane < map.planemaps.size() &&
 		(unsigned)x < (unsigned)map.globProp.width &&
 		(unsigned)y < (unsigned)map.globProp.height;
+}
+
+bool UwmfTool::curTileInMap(Map &map)
+{
+	return tileInMap(map, priv.tilePos.v[0], priv.tilePos.v[1], priv.plane);
 }
 
 MapSpot &UwmfTool::getMapSpot(Map &map, int x, int y, int plane)
@@ -336,7 +355,11 @@ void UwmfTool::insertPicked()
 {
 	UwefPickerLib::ObjType::e pickerObjType;
 
-	//Map &map = getMap(priv.mapIndex);
+	Map &map = getMap(priv.mapIndex);
+	if (!curTileInMap(map))
+		return;
+
+	MapSpot &spot = curMapSpot(map);
 
 	std::string name; // texture or actor name
 	pickerObjType = priv.picker->getObjType(name);
@@ -345,6 +368,24 @@ void UwmfTool::insertPicked()
 	{
 	case UwefPickerLib::ObjType::Texture:
 		// TODO: insert texture into current tile or sector
+		if ((unsigned)spot.tileind < map.tiles.size())
+		{
+			UwmfDoc::Tile tile = map.tiles[spot.tileind];
+			modifyTileTexture(tile, tileMode, name);
+
+			typedef std::vector<UwmfDoc::Tile> TileVec;
+			TileVec::const_iterator it = std::find_if(map.tiles.begin(), map.tiles.end(), SameTileProperties(tile));
+			if (it != map.tiles.end())
+				spot.tileind = it - map.tiles.begin();
+			else
+			{
+				spot.tileind = -1;
+				addNewTile(tile, spot.tileind);
+			}
+		}
+		else if ((unsigned)spot.sectorind < map.sectors.size())
+		{
+		}
 		break;
 	case UwefPickerLib::ObjType::Actor:
 		// TODO: insert actor as a new thing
@@ -711,7 +752,8 @@ UwmfToolData::UwmfToolData(
 	pickerPending(false),
 	showGrid(false),
 	uwefDoc(uwefDoc_),
-	resourceMgr(resourceMgr_)
+	resourceMgr(resourceMgr_),
+	tileMode(TileMode::east),
 {
 	lwlib_Zero(keys);
 }
@@ -840,6 +882,8 @@ void UwmfTool::addToEdit(Edit *edit)
 	lwlib_Edit_AddGroup(edit, "commandSet",
 		commandSet_AddToEdit(edit));
 	edit->addItem_bool("showGrid", &priv.showGrid);
+	edit->addItem_enum("tileMode", (int *)&priv.tileMode,
+		TileMode::strs, NULL, TileMode::max);
 }
 
 void UwmfTool::updateEdit(Edit *edit)
