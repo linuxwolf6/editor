@@ -403,30 +403,41 @@ namespace UwmfToolLib
 	}
 
 	template <typename SpotContentType>
-	void addNewTile(SpotContentType contentType, Map &map, UwmfContent tile,
+	void addNewTile(SpotContentType contentType, Map &map, UwmfContent uwmfContent,
 		int &tileind, UseCountVec &tileUseCounts)
 	{
-		UseCountVec &v = tileUseCounts;
+		auto tile = uwmfContent.resolve(contentType);
 
-		UseCountVec::iterator it = std::find(v.begin(), v.end(), 0);
-		if (it != v.end())
+		auto var = MakeSpotContentVariant3(map.tiles, map.sectors, map.zones);
+		auto &tiles = var.resolve(contentType);
+
+		auto it = std::find_if(tiles.begin(), tiles.end(), SameTileProperties(tile));
+		if (it != tiles.end())
 		{
-			tileind = (int)(it - v.begin());
+			tileind = it - tiles.begin();
+			tileUseCount(tileind, tileUseCounts)++;
 		}
 		else
 		{
-			auto var = MakeSpotContentVariant3(map.tiles, map.sectors, map.zones);
-			auto &tiles = var.resolve(contentType);
-			tiles.resize(tiles.size()+1);
-			tileind = tiles.size() - 1;
-		}
+			tileUseCount(tileind, tileUseCounts)--;
+			tileind = -1;
 
-		{
-			auto var = MakeSpotContentVariant3(map.tiles, map.sectors, map.zones);
-			auto &tiles = var.resolve(contentType);
-			tiles[tileind] = tile.resolve(contentType);
+			UseCountVec &v = tileUseCounts;
+
+			UseCountVec::iterator it = std::find(v.begin(), v.end(), 0);
+			if (it != v.end())
+			{
+				tileind = (int)(it - v.begin());
+			}
+			else
+			{
+				tiles.resize(tiles.size()+1);
+				tileind = tiles.size() - 1;
+			}
+
+			tiles[tileind] = tile;
+			tileUseCount(tileind, v)++;
 		}
-		tileUseCount(tileind, v)++;
 	}
 }
 
@@ -452,24 +463,11 @@ void UwmfTool::insertPicked()
 			UwmfDoc::Tile tile = map.tiles[spot.tileind];
 			//modifyTileTexture(tile, tileMode, name);
 
-			typedef std::vector<UwmfDoc::Tile> TileVec;
-			TileVec::const_iterator it = std::find_if(map.tiles.begin(), map.tiles.end(), SameTileProperties(tile));
-			if (it != map.tiles.end())
-			{
-				spot.tileind = it - map.tiles.begin();
-				tileUseCount(spot.tileind, priv.tileUseCounts[priv.mapIndex])++;
-			}
-			else
-			{
-				tileUseCount(spot.tileind, priv.tileUseCounts[priv.mapIndex])--;
-				spot.tileind = -1;
-
-				UwmfDoc::Sector sector;
-				UwmfDoc::Zone zone;
-				addNewTile(SpotContentTypes::Tile(), map,
-					UwmfContent(tile,sector,zone), spot.tileind,
-					priv.tileUseCounts[priv.mapIndex]);
-			}
+			UwmfDoc::Sector sector;
+			UwmfDoc::Zone zone;
+			addNewTile(SpotContentTypes::Tile(), map,
+				UwmfContent(tile,sector,zone), spot.tileind,
+				priv.tileUseCounts[priv.mapIndex]);
 		}
 		else if ((unsigned)spot.sectorind < map.sectors.size())
 		{
