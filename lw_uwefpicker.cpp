@@ -38,16 +38,8 @@ lwlib_EnumStr(
 	"Actor",
 );
 
-Img_t Picker::getTileImg(int tile)
+std::string Picker::texNameForTile(int tile)
 {
-	Img_t img;
-
-	lwlib_Zero(img);
-	if (tile < 0)
-	{
-		return img;
-	}
-
 	std::string texname;
 	switch (priv.curObjType)
 	{
@@ -69,7 +61,20 @@ Img_t Picker::getTileImg(int tile)
 		}
 		break;
 	}
+	return texname;
+}
 
+Img_t Picker::getTileImg(int tile)
+{
+	Img_t img;
+
+	lwlib_Zero(img);
+	if (tile < 0)
+	{
+		return img;
+	}
+
+	const std::string texname = texNameForTile(tile);
 	if (!texname.empty())
 	{
 		img = priv.resourceMgr->getTexture(texname);
@@ -477,6 +482,6 @@ bool Picker::uwmfToolPending()
 
 ObjType::e Picker::getObjType(std::string &name)
 {
-	//return priv.tileSelector;
+	name = texNameForTile(priv.tileSelector);
 	return priv.curObjType;
 }

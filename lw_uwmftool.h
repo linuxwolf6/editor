@@ -205,6 +205,8 @@ namespace UwmfToolLib
 
 		TileSides::Resolver getTileSideToDraw(Map &map, int x, int y, int plane);
 
+		TileSides::Resolver getCurTileSideToDraw(Map &map);
+
 		void map_UpdateEdit(lwlib::Edit *edit);
 
 		void loadMaps();

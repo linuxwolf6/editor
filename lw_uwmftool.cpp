@@ -275,6 +275,11 @@ TileSides::Resolver UwmfTool::getTileSideToDraw(Map &map, int x, int y, int plan
 	return TileSides::Resolver(TileMode::east);
 }
 
+TileSides::Resolver UwmfTool::getCurTileSideToDraw(Map &map)
+{
+	return getTileSideToDraw(map, priv.tilePos.v[0], priv.tilePos.v[1], priv.plane);
+}
+
 Img_t UwmfTool::getTileTexture(Map &map, int x, int y, int plane)
 {
 	Img_t img;
@@ -788,11 +793,10 @@ void UwmfTool::insertPicked()
 	switch (pickerObjType)
 	{
 	case UwefPickerLib::ObjType::Texture:
-		// TODO: insert texture into current tile or sector
 		if ((unsigned)spot.tileind < map.tiles.size())
 		{
 			UwmfDoc::Tile tile = map.tiles[spot.tileind];
-			auto side = TileSides::Resolver(priv.tileMode);
+			auto side = getCurTileSideToDraw(map);
 			AccessTexture(tile, side) = name;
 
 			UwmfDoc::Sector sector;

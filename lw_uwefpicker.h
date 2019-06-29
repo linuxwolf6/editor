@@ -86,6 +86,8 @@ namespace UwefPickerLib
 
 		lwlib::Img_t captionImg(const std::string &str);
 
+		std::string texNameForTile(int tile);
+
 		lwlib::Img_t getTileImg(int tile);
 
 		void drawTile(int tile, int cx, int cy, int sw, int sh);
