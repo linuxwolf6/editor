@@ -3,6 +3,7 @@
 #define MAX_INCLUDE_DEPTH 10
 static YY_BUFFER_STATE include_stack[MAX_INCLUDE_DEPTH];
 static int include_stack_ptr = 0;
+static char *extractlit(char *p);
 %}
 
 DIGIT        [0-9]
@@ -11,7 +12,7 @@ DIGIT        [0-9]
 
 [+-]?[0-9]*[.][0-9]+      { yyuwmflval.dnum = strtod(yytext, NULL); return TOK_DOUBLE; }
 [+-]?[0-9]+               { yyuwmflval.num = atoi(yytext); return TOK_NUM; }
-\"(\\.|[^"\\])*\"         { yyuwmflval.lit = yytext; return TOK_STRING; }
+\"(\\.|[^"\\])*\"         { yyuwmflval.lit = extractlit(yytext); return TOK_STRING; }
 true                      { yyuwmflval.enabled = true; return TOK_BOOL; }
 false                     { yyuwmflval.enabled = false; return TOK_BOOL; }
 [/][/].*                  { /* DO NOTHING */ }
@@ -99,4 +100,19 @@ void yyuwmfpopbuffer(void)
         yy_delete_buffer(YY_CURRENT_BUFFER);
         yy_switch_to_buffer(include_stack[include_stack_ptr]);
     }
+}
+
+static char *extractlit(char *p)
+{
+    p++; // skip first double-quote
+    char *start = p;
+    while (*p != '"')
+    {
+        if (*p == '\\')
+            p++;
+        p++;
+    }
+    // add nul
+    *p = '\0';
+    return start;
 }
