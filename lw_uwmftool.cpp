@@ -301,9 +301,25 @@ void UwmfTool::map_UpdateEdit(lwlib::Edit *edit)
 {
 	Map &map = getMap(priv.mapIndex);
 
+	edit->addItem_int("tilePos.x", &lwlib_X(priv.tilePos));
+	edit->addItem_int("tilePos.y", &lwlib_Y(priv.tilePos));
 	edit->addItem_int("width", &map.globProp.width);
 	edit->addItem_int("height", &map.globProp.height);
 	edit->addItem_string("name", &map.globProp.name);
+
+	static UwmfDoc::Tile readTile;
+	readTile = UwmfDoc::Tile();
+	if (curTileInMap(map))
+	{
+		MapSpot &spot = curMapSpot(map);
+		if ((unsigned)spot.tileind < map.tiles.size())
+			readTile = map.tiles[spot.tileind];
+	}
+
+	edit->addItem_string("textureEast", &readTile.textureEast);
+	edit->addItem_string("textureNorth", &readTile.textureNorth);
+	edit->addItem_string("textureSouth", &readTile.textureSouth);
+	edit->addItem_string("textureWest", &readTile.textureWest);
 }
 
 namespace UwmfToolLib
