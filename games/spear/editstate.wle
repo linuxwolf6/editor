@@ -2803,6 +2803,14 @@ false                            mouseEnabled
 0                                mouseButton 0:Left
 0                                mouseEvent 0:Down
                              [loadMaps]
+                             [picker]
+"tab"                            key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [picker]
                              [removeTile]
 "d"                              key
 false                            go
@@ -2941,6 +2949,7 @@ false                            mouseEnabled
                              [panView]
                          [commandSet]
 false                    showGrid
+0                        tileMode 0:east
                      [uwmfTool]
                      [mapTool]
 0                        mapIndex
