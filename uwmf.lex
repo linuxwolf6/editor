@@ -71,6 +71,7 @@ repeatable        { return TOK_REPEATABLE; }
 secret            { return TOK_SECRET; }
 trigger           { return TOK_TRIGGER; }
 [,{};=xyz]        { return *yytext; }
+.|\n|\r           { /* NO ECHO */ }
 
 %%
 

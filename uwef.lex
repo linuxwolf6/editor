@@ -32,6 +32,7 @@ rotations                 { return TOK_ROTATIONS; }
 standSprite               { return TOK_STANDSPRITE; }
 patrolSprite              { return TOK_PATROLSPRITE; }
 [,{};=]                   { return *yytext; }
+.|\n|\r                   { /* NO ECHO */ }
 
 %%
 

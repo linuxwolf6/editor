@@ -668,7 +668,7 @@ ED_t ED_New(void)
 		if (fp != NULL)
 		{
 			priv->uwefDoc = new UwefDoc::Document();
-			UwefDoc::parse(fp, *(priv->uwefDoc));
+			parse(fp, *(priv->uwefDoc));
 			fclose(fp);
 		}
 	}
