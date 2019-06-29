@@ -832,6 +832,9 @@ void UwmfTool::drawTileInfo()
 	}
 
 	Map &map = getMap(priv.mapIndex);
+	if (!curTileInMap(map))
+		return;
+
 	MapSpot &spot = curMapSpot(map);
 
 	pos = vec2i_zero();
@@ -967,6 +970,9 @@ void UwmfTool::drawTiles()
 	{
 		for (x = lwlib_X(p1); x < lwlib_X(p2); x++)
 		{
+			if (!tileInMap(map, x, y, priv.plane))
+				continue;
+
 			MapSpot spot = getMapSpot(map, x, y, priv.plane);
 
 			if (spot.tileind == -1 && (unsigned)spot.zoneind < map.zones.size())
