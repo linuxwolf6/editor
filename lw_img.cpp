@@ -937,7 +937,8 @@ void Img::subImage(Img_t subImg, int ix, int iy, int iw, int ih)
 void Img::expandPalette(bool transparent)
 {
 	int x, y, w, h, srcp, size;
-	byte *ssrc, *src, *dst, *data;
+	//byte *ssrc;
+	byte *src, *dst, *data;
 	int dstbpp;
 
 	assert(priv.data != NULL && priv.bpp == 1 && 
@@ -948,7 +949,7 @@ void Img::expandPalette(bool transparent)
 	w = priv.w;
 	h = priv.h;
 
-	ssrc = src;
+	//ssrc = src;
 	size = w * h;
 
 	dstbpp = transparent ? 4 : 3;
@@ -962,24 +963,25 @@ void Img::expandPalette(bool transparent)
 			srcp = *src++;
 			if (transparent && srcp == 255)
 			{
-				int r, g, b, i, c;
-				int u, v;
+				//int i;
+				int r, g, b, c;
+				//int u, v;
 
 				r = g = b = c = 0;
-				for (v = y - 1; v <= y + 1; v++)
-				{
-					for (u = x - 1; u <= x + 1; u++)
-					{
-						if (u > 0 && u < w && v > 0 && v < h
-							&& (i = ssrc[v * w + u]) != 255)
-						{
-							r += priv.palette[i].r;
-							g += priv.palette[i].g;
-							b += priv.palette[i].b;
-							c++;
-						}
-					}
-				}
+				//for (v = y - 1; v <= y + 1; v++)
+				//{
+				//	for (u = x - 1; u <= x + 1; u++)
+				//	{
+				//		if (u >= 0 && u < w && v >= 0 && v < h
+				//			&& (i = ssrc[v * w + u]) != 255)
+				//		{
+				//			r += priv.palette[i].r;
+				//			g += priv.palette[i].g;
+				//			b += priv.palette[i].b;
+				//			c++;
+				//		}
+				//	}
+				//}
 				if (!c)
 					c = 1;
 				*dst++ = (byte) (r / c);

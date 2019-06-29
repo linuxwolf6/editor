@@ -57,7 +57,137 @@ namespace UwmfToolLib
 			"south",
 			"west",
 		};
+
+		const std::vector<enum e> all = { east, north, south, west };
 	}
+
+	namespace TileSides
+	{
+		class East { };
+		class North { };
+		class South { };
+		class West { };
+
+		template <typename TileSide>
+		std::string &AccessTexture(UwmfDoc::Tile &tile, TileSide tileSide);
+
+		template <typename TileSide>
+		void PosOffset(TileSide tileSide, int &x, int &y);
+
+		template <>
+		std::string &AccessTexture<East>(UwmfDoc::Tile &tile, East tileSide)
+		{
+			return tile.textureEast;
+		}
+
+		template <>
+		std::string &AccessTexture<North>(UwmfDoc::Tile &tile, North tileSide)
+		{
+			return tile.textureNorth;
+		}
+
+		template <>
+		std::string &AccessTexture<South>(UwmfDoc::Tile &tile, South tileSide)
+		{
+			return tile.textureSouth;
+		}
+
+		template <>
+		std::string &AccessTexture<West>(UwmfDoc::Tile &tile, West tileSide)
+		{
+			return tile.textureWest;
+		}
+
+		template <>
+		void PosOffset<East>(East tileSide, int &x, int &y)
+		{
+			x += 1;
+		}
+
+		template <>
+		void PosOffset<North>(North tileSide, int &x, int &y)
+		{
+			y -= 1;
+		}
+
+		template <>
+		void PosOffset<South>(South tileSide, int &x, int &y)
+		{
+			y += 1;
+		}
+
+		template <>
+		void PosOffset<West>(West tileSide, int &x, int &y)
+		{
+			x -= 1;
+		}
+
+		class Resolver
+		{
+		public:
+			bool east;
+			bool north;
+			bool south;
+			bool west;
+
+			Resolver(bool east_, bool north_, bool south_, bool west_) :
+				east(east_),
+				north(north_),
+				south(south_),
+				west(west_)
+			{
+			}
+
+			explicit Resolver(TileMode::e tileMode) :
+				east(tileMode == TileMode::east),
+				north(tileMode == TileMode::north),
+				south(tileMode == TileMode::south),
+				west(tileMode == TileMode::west)
+			{
+			}
+		};
+
+		std::string &AccessTexture(UwmfDoc::Tile &tile, Resolver resolver)
+		{
+			if (resolver.east)
+				return AccessTexture(tile, East());
+			if (resolver.north)
+				return AccessTexture(tile, North());
+			if (resolver.south)
+				return AccessTexture(tile, South());
+			if (resolver.west)
+				return AccessTexture(tile, West());
+			fprintf(stderr, "AccessTexture: Cannot resolve tile side\n");
+			exit(1);
+		}
+
+		void PosOffset(Resolver resolver, int &x, int &y)
+		{
+			if (resolver.east)
+			{
+				PosOffset(East(), x, y);
+				return;
+			}
+			if (resolver.north)
+			{
+				PosOffset(North(), x, y);
+				return;
+			}
+			if (resolver.south)
+			{
+				PosOffset(South(), x, y);
+				return;
+			}
+			if (resolver.west)
+			{
+				PosOffset(West(), x, y);
+				return;
+			}
+			fprintf(stderr, "PosOffset: Cannot resolve tile side\n");
+			exit(1);
+		}
+	}
+
 }
 
 bool UwmfTool::tileInMap(Map &map, int x, int y, int plane)
@@ -118,25 +248,22 @@ Img_t UwmfTool::getTileTexture(Map &map, int x, int y, int plane)
 	MapSpot spot = getMapSpot(map, x, y, plane);
 	UwmfDoc::Tile tile = map.tiles[spot.tileind];
 
-	if (x+1 < map.globProp.width && !mapSpotIsSolid(map, x+1, y, plane))
+	auto modes = TileMode::all;
+	std::swap(modes[0], modes[priv.tileMode]);
+
+	for (auto mode : modes)
 	{
-		img = getTexture(tile.textureEast);
-	}
-	if (x-1 > -1 && !mapSpotIsSolid(map, x-1, y, plane))
-	{
-		img = getTexture(tile.textureWest);
-	}
-	if (y+1 < map.globProp.height && !mapSpotIsSolid(map, y+1, y, plane))
-	{
-		img = getTexture(tile.textureSouth);
-	}
-	if (y-1 > -1 && !mapSpotIsSolid(map, y-1, y, plane))
-	{
-		img = getTexture(tile.textureNorth);
+		auto side = TileSides::Resolver(mode);
+		int x2=x,y2=y;
+		PosOffset(side, x2, y2);
+		if (!img && !mapSpotIsSolid(map, x2, y2, plane))
+		{
+			img = getTexture(AccessTexture(tile, side));
+		}
 	}
 
 	if (!img)
-		img = getTexture("NOTILETEX");
+		img = getTexture("NOTILE");
 
 	return img;
 }
@@ -281,7 +408,7 @@ void UwmfTool::loadMaps()
 		priv.zoneUseCounts[mapInd].clear();
 
 		std::stringstream ss;
-		ss << priv.uwefDoc->mapPath << "map" << std::hex << std::setw(2) << std::setfill('0') << (it - priv.maps.begin()) << ".uwmf";
+		ss << priv.uwefDoc->mapPath << "map" << std::hex << std::setw(2) << std::setfill('0') << (it - priv.maps.begin()) + 1 << ".uwmf";
 		const std::string path = ss.str();
 
 		FILE *fp = fopen(path.c_str(), "r");
@@ -529,80 +656,6 @@ namespace UwmfToolLib
 	SameTileProperties<T> MakeSameTileProperties(T x)
 	{
 		return SameTileProperties<T>(x);
-	}
-
-	namespace TileSides
-	{
-		class East { };
-		class North { };
-		class South { };
-		class West { };
-
-		template <typename TileSide>
-		std::string &AccessTexture(UwmfDoc::Tile &tile, TileSide tileSide);
-
-		template <>
-		std::string &AccessTexture<East>(UwmfDoc::Tile &tile, East tileSide)
-		{
-			return tile.textureEast;
-		}
-
-		template <>
-		std::string &AccessTexture<North>(UwmfDoc::Tile &tile, North tileSide)
-		{
-			return tile.textureNorth;
-		}
-
-		template <>
-		std::string &AccessTexture<South>(UwmfDoc::Tile &tile, South tileSide)
-		{
-			return tile.textureSouth;
-		}
-
-		template <>
-		std::string &AccessTexture<West>(UwmfDoc::Tile &tile, West tileSide)
-		{
-			return tile.textureWest;
-		}
-
-		class Resolver
-		{
-		public:
-			bool east;
-			bool north;
-			bool south;
-			bool west;
-
-			Resolver(bool east_, bool north_, bool south_, bool west_) :
-				east(east_),
-				north(north_),
-				south(south_),
-				west(west_)
-			{
-			}
-
-			explicit Resolver(TileMode::e tileMode) :
-				east(tileMode == TileMode::east),
-				north(tileMode == TileMode::north),
-				south(tileMode == TileMode::south),
-				west(tileMode == TileMode::west)
-			{
-			}
-		};
-
-		std::string &AccessTexture(UwmfDoc::Tile &tile, Resolver resolver)
-		{
-			if (resolver.east)
-				return AccessTexture(tile, East());
-			if (resolver.north)
-				return AccessTexture(tile, North());
-			if (resolver.south)
-				return AccessTexture(tile, South());
-			if (resolver.west)
-				return AccessTexture(tile, West());
-			fprintf(stderr, "Cannot resolve tile side\n");
-			exit(1);
-		}
 	}
 
 	namespace SectorSides
@@ -988,11 +1041,14 @@ void UwmfTool::drawTiles()
 
 			if (spot.tileind == -1 && (unsigned)spot.sectorind < map.sectors.size())
 			{
-				const UwmfDoc::Sector &sector = map.sectors[spot.sectorind];
-				if (disp.ceil)
-					img = getTexture(sector.textureCeiling);
-				else if (disp.floor)
-					img = getTexture(sector.textureFloor);
+				lwlib_Zero(img);
+				UwmfDoc::Sector sector = map.sectors[spot.sectorind];
+
+				auto side = SectorSides::Resolver(priv.ceilingMode, !priv.ceilingMode);
+				img = getTexture(AccessTexture(sector, side));
+
+				if (!img)
+					img = getTexture("NOSECTOR");
 
 				gl->setCurColor(vec4b(128, 128, 128, 255));
 				img->drawScaled(gl, x * grid, y * grid, grid, 

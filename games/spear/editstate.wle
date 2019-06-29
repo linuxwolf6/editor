@@ -2716,8 +2716,8 @@ true                         patrol
 0                    activeTool 0:uwmfTool
                      [uwmfTool]
 0                        mapIndex
-33                       tilePos.x
-57                       tilePos.y
+0                        tilePos.x
+0                        tilePos.y
 0.020000                 tileMoveSensitivity
 32                       grid
 0.200000                 tileCursorSize
