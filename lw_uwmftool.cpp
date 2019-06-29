@@ -152,6 +152,83 @@ void UwmfTool::map_UpdateEdit(lwlib::Edit *edit)
 
 namespace UwmfToolLib
 {
+	namespace SpotContentTypes
+	{
+		class Tile { };
+		class Sector { };
+		class Zone { };
+	}
+
+	template <typename T>
+	class SpotContentVariant
+	{
+	public:
+		T &tile, &sector, &zone;
+
+		SpotContentVariant(T &tile_, T &sector_, T &zone_) :
+			tile(tile_), sector(sector_), zone(zone_)
+		{
+		}
+
+		T &resolve(SpotContentTypes::Tile x)
+		{
+			return tile;
+		}
+
+		T &resolve(SpotContentTypes::Sector x)
+		{
+			return sector;
+		}
+
+		T &resolve(SpotContentTypes::Zone x)
+		{
+			return zone;
+		}
+	};
+
+	template <typename T>
+	SpotContentVariant<T> MakeSpotContentVariant(T &tile, T &sector, T &zone)
+	{
+		return SpotContentVariant<T>(tile,sector,zone);
+	}
+
+	template <typename T1, typename T2, typename T3>
+	class SpotContentVariant3
+	{
+	public:
+		T1 &tile;
+		T2 &sector;
+		T3 &zone;
+
+		SpotContentVariant3(T1 &tile_, T2 &sector_, T3 &zone_) :
+			tile(tile_), sector(sector_), zone(zone_)
+		{
+		}
+
+		T1 &resolve(SpotContentTypes::Tile x)
+		{
+			return tile;
+		}
+
+		T2 &resolve(SpotContentTypes::Sector x)
+		{
+			return sector;
+		}
+
+		T3 &resolve(SpotContentTypes::Zone x)
+		{
+			return zone;
+		}
+	};
+
+	template <typename T1, typename T2, typename T3>
+	SpotContentVariant3<T1,T2,T3> MakeSpotContentVariant3(T1 &tile, T2 &sector, T3 &zone)
+	{
+		return SpotContentVariant3<T1,T2,T3>(tile,sector,zone);
+	}
+
+	typedef SpotContentVariant3<UwmfDoc::Tile, UwmfDoc::Sector, UwmfDoc::Zone> UwmfContent;
+
 	template <typename SpotContentType>
 	void resetTileUseCount(SpotContentType contentType, const Map &map, UseCountVec &v)
 	{
@@ -395,6 +472,183 @@ void UwmfTool::yankTile()
 
 namespace UwmfToolLib
 {
+	template <typename T>
+	class SameTileProperties;
+
+	template <>
+	class SameTileProperties<UwmfDoc::Tile>
+	{
+		UwmfDoc::Tile tile;
+
+	public:
+		explicit SameTileProperties(UwmfDoc::Tile tile_) : tile(tile_)
+		{
+		}
+
+		bool operator()(const UwmfDoc::Tile &t) const
+		{
+			return
+				tile.textureEast == t.textureEast &&
+				tile.textureNorth == t.textureNorth &&
+				tile.textureSouth == t.textureSouth &&
+				tile.textureWest == t.textureWest &&
+				tile.blockingEast == t.blockingEast &&
+				tile.blockingNorth == t.blockingNorth &&
+				tile.blockingSouth == t.blockingSouth &&
+				tile.blockingWest == t.blockingWest &&
+				tile.offsetVertical == t.offsetVertical &&
+				tile.offsetHorizontal == t.offsetHorizontal &&
+				tile.dontOverlay == t.dontOverlay &&
+				tile.mapped == t.mapped &&
+				tile.comment == t.comment &&
+				tile.soundSequence == t.soundSequence &&
+				tile.textureOverhead == t.textureOverhead;
+		}
+	};
+
+	template <>
+	class SameTileProperties<UwmfDoc::Sector>
+	{
+		UwmfDoc::Sector sector;
+
+	public:
+		explicit SameTileProperties(UwmfDoc::Sector sector_) : sector(sector_)
+		{
+		}
+
+		bool operator()(const UwmfDoc::Sector &t) const
+		{
+			return
+				sector.textureCeiling == t.textureCeiling &&
+				sector.textureFloor == t.textureFloor &&
+				sector.comment == t.comment;
+		}
+	};
+
+	template <typename T>
+	SameTileProperties<T> MakeSameTileProperties(T x)
+	{
+		return SameTileProperties<T>(x);
+	}
+
+	namespace TileSides
+	{
+		class East { };
+		class North { };
+		class South { };
+		class West { };
+
+		template <typename TileSide>
+		std::string &AccessTexture(UwmfDoc::Tile &tile, TileSide tileSide);
+
+		template <>
+		std::string &AccessTexture<East>(UwmfDoc::Tile &tile, East tileSide)
+		{
+			return tile.textureEast;
+		}
+
+		template <>
+		std::string &AccessTexture<North>(UwmfDoc::Tile &tile, North tileSide)
+		{
+			return tile.textureNorth;
+		}
+
+		template <>
+		std::string &AccessTexture<South>(UwmfDoc::Tile &tile, South tileSide)
+		{
+			return tile.textureSouth;
+		}
+
+		template <>
+		std::string &AccessTexture<West>(UwmfDoc::Tile &tile, West tileSide)
+		{
+			return tile.textureWest;
+		}
+
+		class Resolver
+		{
+		public:
+			bool east;
+			bool north;
+			bool south;
+			bool west;
+
+			Resolver(bool east_, bool north_, bool south_, bool west_) :
+				east(east_),
+				north(north_),
+				south(south_),
+				west(west_)
+			{
+			}
+
+			explicit Resolver(TileMode::e tileMode) :
+				east(tileMode == TileMode::east),
+				north(tileMode == TileMode::north),
+				south(tileMode == TileMode::south),
+				west(tileMode == TileMode::west)
+			{
+			}
+		};
+
+		std::string &AccessTexture(UwmfDoc::Tile &tile, Resolver resolver)
+		{
+			if (resolver.east)
+				return AccessTexture(tile, East());
+			if (resolver.north)
+				return AccessTexture(tile, North());
+			if (resolver.south)
+				return AccessTexture(tile, South());
+			if (resolver.west)
+				return AccessTexture(tile, West());
+			fprintf(stderr, "Cannot resolve tile side\n");
+			exit(1);
+		}
+	}
+
+	namespace SectorSides
+	{
+		class Ceiling { };
+		class Floor { };
+
+		template <typename SectorSide>
+		std::string &AccessTexture(UwmfDoc::Sector &sector, SectorSide sectorSide);
+
+		template <>
+		std::string &AccessTexture<Ceiling>(UwmfDoc::Sector &sector, Ceiling sectorSide)
+		{
+			return sector.textureCeiling;
+		}
+
+		template <>
+		std::string &AccessTexture<Floor>(UwmfDoc::Sector &sector, Floor sectorSide)
+		{
+			return sector.textureFloor;
+		}
+
+		class Resolver
+		{
+		public:
+			bool ceiling;
+			bool floor;
+
+			Resolver(bool ceiling_, bool floor_) :
+				ceiling(ceiling_),
+				floor(floor_)
+			{
+			}
+		};
+
+		std::string &AccessTexture(UwmfDoc::Sector &sector, Resolver resolver)
+		{
+			if (resolver.ceiling)
+				return AccessTexture(sector, Ceiling());
+			if (resolver.floor)
+				return AccessTexture(sector, Floor());
+			fprintf(stderr, "Cannot resolve sector side\n");
+			exit(1);
+		}
+	}
+
 	inline int &tileUseCount(int tileind, UseCountVec &v)
 	{
 		if ((unsigned)tileind >= v.size())
@@ -411,7 +665,7 @@ namespace UwmfToolLib
 		auto var = MakeSpotContentVariant3(map.tiles, map.sectors, map.zones);
 		auto &tiles = var.resolve(contentType);
 
-		auto it = std::find_if(tiles.begin(), tiles.end(), SameTileProperties(tile));
+		auto it = std::find_if(tiles.begin(), tiles.end(), MakeSameTileProperties(tile));
 		if (it != tiles.end())
 		{
 			tileind = it - tiles.begin();
@@ -461,7 +715,8 @@ void UwmfTool::insertPicked()
 		if ((unsigned)spot.tileind < map.tiles.size())
 		{
 			UwmfDoc::Tile tile = map.tiles[spot.tileind];
-			//modifyTileTexture(tile, tileMode, name);
+			auto side = TileSides::Resolver(priv.tileMode);
+			AccessTexture(tile, side) = name;
 
 			UwmfDoc::Sector sector;
 			UwmfDoc::Zone zone;
@@ -471,6 +726,15 @@ void UwmfTool::insertPicked()
 		}
 		else if ((unsigned)spot.sectorind < map.sectors.size())
 		{
+			UwmfDoc::Sector sector = map.sectors[spot.sectorind];
+			auto side = SectorSides::Resolver(priv.ceilingMode, !priv.ceilingMode);
+			AccessTexture(sector, side) = name;
+
+			UwmfDoc::Tile tile;
+			UwmfDoc::Zone zone;
+			addNewTile(SpotContentTypes::Sector(), map,
+				UwmfContent(tile,sector,zone), spot.sectorind,
+				priv.sectorUseCounts[priv.mapIndex]);
 		}
 		break;
 	case UwefPickerLib::ObjType::Actor:
@@ -1180,28 +1444,4 @@ bool UwmfTool::pickerPending()
 	}
 
 	return pending;
-}
-
-SameTileProperties::SameTileProperties(UwmfDoc::Tile tile_) : tile(tile_)
-{
-}
-
-bool SameTileProperties::operator()(const UwmfDoc::Tile &t) const
-{
-    return
-		tile.textureEast == t.textureEast &&
-		tile.textureNorth == t.textureNorth &&
-		tile.textureSouth == t.textureSouth &&
-		tile.textureWest == t.textureWest &&
-		tile.blockingEast == t.blockingEast &&
-		tile.blockingNorth == t.blockingNorth &&
-		tile.blockingSouth == t.blockingSouth &&
-		tile.blockingWest == t.blockingWest &&
-		tile.offsetVertical == t.offsetVertical &&
-		tile.offsetHorizontal == t.offsetHorizontal &&
-		tile.dontOverlay == t.dontOverlay &&
-		tile.mapped == t.mapped &&
-		tile.comment == t.comment &&
-		tile.soundSequence == t.soundSequence &&
-		tile.textureOverhead == t.textureOverhead;
 }

@@ -123,83 +123,6 @@ namespace UwmfToolLib
 
 	typedef std::vector<int> UseCountVec;
 
-	namespace SpotContentTypes
-	{
-		class Tile { };
-		class Sector { };
-		class Zone { };
-	}
-
-	template <typename T>
-	class SpotContentVariant
-	{
-	public:
-		T &tile, &sector, &zone;
-
-		SpotContentVariant(T &tile_, T &sector_, T &zone_) :
-			tile(tile_), sector(sector_), zone(zone_)
-		{
-		}
-
-		T &resolve(SpotContentTypes::Tile x)
-		{
-			return tile;
-		}
-
-		T &resolve(SpotContentTypes::Sector x)
-		{
-			return sector;
-		}
-
-		T &resolve(SpotContentTypes::Zone x)
-		{
-			return zone;
-		}
-	};
-
-	template <typename T>
-	SpotContentVariant<T> MakeSpotContentVariant(T &tile, T &sector, T &zone)
-	{
-		return SpotContentVariant<T>(tile,sector,zone);
-	}
-
-	template <typename T1, typename T2, typename T3>
-	class SpotContentVariant3
-	{
-	public:
-		T1 &tile;
-		T2 &sector;
-		T3 &zone;
-
-		SpotContentVariant3(T1 &tile_, T2 &sector_, T3 &zone_) :
-			tile(tile_), sector(sector_), zone(zone_)
-		{
-		}
-
-		T1 &resolve(SpotContentTypes::Tile x)
-		{
-			return tile;
-		}
-
-		T2 &resolve(SpotContentTypes::Sector x)
-		{
-			return sector;
-		}
-
-		T3 &resolve(SpotContentTypes::Zone x)
-		{
-			return zone;
-		}
-	};
-
-	template <typename T1, typename T2, typename T3>
-	SpotContentVariant3<T1,T2,T3> MakeSpotContentVariant3(T1 &tile, T2 &sector, T3 &zone)
-	{
-		return SpotContentVariant3<T1,T2,T3>(tile,sector,zone);
-	}
-
-	typedef SpotContentVariant3<UwmfDoc::Tile, UwmfDoc::Sector, UwmfDoc::Zone> UwmfContent;
-
 	class UwmfToolData
 	{
 	public:
@@ -328,16 +251,6 @@ namespace UwmfToolLib
 		virtual bool requestsDefaultRun() const;
 
 		bool pickerPending();
-	};
-
-	class SameTileProperties
-	{
-		UwmfDoc::Tile tile;
-
-	public:
-		explicit SameTileProperties(UwmfDoc::Tile tile);
-
-		bool operator()(const UwmfDoc::Tile &tile) const;
 	};
 }
 
