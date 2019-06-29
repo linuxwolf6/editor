@@ -122,30 +122,21 @@ namespace UwmfToolLib
 			x -= 1;
 		}
 
-		class Resolver
+		Resolver::Resolver(bool east_, bool north_, bool south_, bool west_) :
+			east(east_),
+			north(north_),
+			south(south_),
+			west(west_)
 		{
-		public:
-			bool east;
-			bool north;
-			bool south;
-			bool west;
+		}
 
-			Resolver(bool east_, bool north_, bool south_, bool west_) :
-				east(east_),
-				north(north_),
-				south(south_),
-				west(west_)
-			{
-			}
-
-			explicit Resolver(TileMode::e tileMode) :
-				east(tileMode == TileMode::east),
-				north(tileMode == TileMode::north),
-				south(tileMode == TileMode::south),
-				west(tileMode == TileMode::west)
-			{
-			}
-		};
+		Resolver::Resolver(TileMode::e tileMode) :
+			east(tileMode == TileMode::east),
+			north(tileMode == TileMode::north),
+			south(tileMode == TileMode::south),
+			west(tileMode == TileMode::west)
+		{
+		}
 
 		std::string &AccessTexture(UwmfDoc::Tile &tile, Resolver resolver)
 		{
@@ -240,28 +231,61 @@ Img_t UwmfTool::getTexture(const std::string &name)
 	return priv.resourceMgr->getTexture(name);
 }
 
+TileSides::Resolver UwmfTool::getTileSideToDraw(Map &map, int x, int y, int plane)
+{
+	MapSpot spot = getMapSpot(map, x, y, plane);
+	UwmfDoc::Tile tile = map.tiles[spot.tileind];
+
+	enum RequiresValidSector
+	{
+		reqSectorNo,
+		reqSectorYes,
+	};
+	typedef std::pair<enum RequiresValidSector, TileMode::e> Pref;
+	auto modes = TileMode::all;
+	std::swap(modes[0], modes[priv.tileMode]);
+
+	std::vector<Pref> prefs = {
+		std::make_pair(reqSectorYes, modes[0]),
+		std::make_pair(reqSectorNo, modes[0])
+		};
+	modes.erase(modes.begin());
+	for (auto mode : modes)
+		prefs.push_back(std::make_pair(reqSectorYes, mode));
+	for (auto mode : modes)
+		prefs.push_back(std::make_pair(reqSectorNo, mode));
+
+	for (auto pref : prefs)
+	{
+		auto reqSector = pref.first;
+		auto mode = pref.second;
+
+		auto side = TileSides::Resolver(mode);
+		int x2=x,y2=y;
+		PosOffset(side, x2, y2);
+
+		const bool foundSector = (reqSector == reqSectorYes &&
+			tileInMap(map, x2, y2, plane) &&
+			(unsigned)getMapSpot(map, x2, y2, plane).sectorind < map.sectors.size());
+
+		if (!mapSpotIsSolid(map, x2, y2, plane) && (!reqSector || foundSector))
+			return side;
+	}
+
+	return TileSides::Resolver(TileMode::east);
+}
+
 Img_t UwmfTool::getTileTexture(Map &map, int x, int y, int plane)
 {
 	Img_t img;
 	lwlib_Zero(img);
 
+	auto side = getTileSideToDraw(map, x, y, plane);
+
 	MapSpot spot = getMapSpot(map, x, y, plane);
 	UwmfDoc::Tile tile = map.tiles[spot.tileind];
 
-	auto modes = TileMode::all;
-	std::swap(modes[0], modes[priv.tileMode]);
-
-	for (auto mode : modes)
-	{
-		auto side = TileSides::Resolver(mode);
-		int x2=x,y2=y;
-		PosOffset(side, x2, y2);
-		if (!img && !mapSpotIsSolid(map, x2, y2, plane))
-		{
-			img = getTexture(AccessTexture(tile, side));
-		}
-	}
-
+	img = getTexture(AccessTexture(tile, side));
 	if (!img)
 		img = getTexture("NOTILE");
 

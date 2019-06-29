@@ -123,6 +123,22 @@ namespace UwmfToolLib
 
 	typedef std::vector<int> UseCountVec;
 
+	namespace TileSides
+	{
+		class Resolver
+		{
+		public:
+			bool east;
+			bool north;
+			bool south;
+			bool west;
+
+			Resolver(bool east, bool north, bool south, bool west);
+
+			explicit Resolver(TileMode::e tileMode);
+		};
+	}
+
 	class UwmfToolData
 	{
 	public:
@@ -186,6 +202,8 @@ namespace UwmfToolLib
 		lwlib::Img_t getTexture(const std::string &name);
 
 		lwlib::Img_t getTileTexture(Map &map, int x, int y, int plane);
+
+		TileSides::Resolver getTileSideToDraw(Map &map, int x, int y, int plane);
 
 		void map_UpdateEdit(lwlib::Edit *edit);
 
