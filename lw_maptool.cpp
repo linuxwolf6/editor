@@ -146,7 +146,7 @@ int MapTool::map_ComputeSecretLevel(MapTool_Map_t *map)
 }
 
 void CAL_SetupMapFile (void);
-void CAL_MapFilePresent (void);
+bool CAL_MapFilePresent (void);
 
 void MapTool::loadMaps_FileFormatGame()
 {

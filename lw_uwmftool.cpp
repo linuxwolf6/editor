@@ -150,19 +150,35 @@ void UwmfTool::map_UpdateEdit(lwlib::Edit *edit)
 	edit->addItem_string("name", &map.globProp.name);
 }
 
-void UwmfTool::resetTileUseCount(const Map &map, TileUseCountVec &v)
+namespace UwmfToolLib
 {
-	v.clear();
-	v.resize(map.tiles.size());
-
-	typedef std::vector<UwmfDoc::Planemap> PlanemapVec;
-	for (PlanemapVec::const_iterator it = map.planemaps.begin(); it != map.planemaps.end(); ++it)
+	template <typename SpotContentType>
+	void resetTileUseCount(SpotContentType contentType, const Map &map, UseCountVec &v)
 	{
-		typedef std::vector<UwmfDoc::Planemap::Spot> SpotVec;
-		for (SpotVec::const_iterator it2 = map.spots.begin(); it2 != map.spots.end(); ++it2)
+		unsigned ntiles = map.tiles.size();
+		unsigned nsectors = map.sectors.size();
+		unsigned nzones = map.zones.size();
+		unsigned int ncontent;
 		{
-			if ((unsigned)it2->tileind < map.tiles.size())
-				v[it2->tileind]++;
+			auto var = MakeSpotContentVariant(ntiles, nsectors, nzones);
+			ncontent = var.resolve(contentType);
+		}
+
+		v.clear();
+		v.resize(ncontent);
+
+		for (const auto &planemap : map.planemaps)
+		{
+			for (const auto &spot : planemap.spots)
+			{
+				int contentind;
+				{
+					auto var = MakeSpotContentVariant(spot.tileind, spot.sectorind, spot.zoneind);
+					contentind = var.resolve(contentType);
+				}
+				if ((unsigned)contentind < ncontent)
+					v[contentind]++;
+			}
 		}
 	}
 }
@@ -171,30 +187,33 @@ void UwmfTool::loadMaps()
 {
 	typedef std::vector<Map> MapVec;
 
-	if (uwefDoc->numMaps > 0)
-		priv.mapIndex = std::min(uwefDoc->numMaps - 1, priv.mapIndex);
+	if (priv.uwefDoc->numMaps > 0)
+		priv.mapIndex = std::min(priv.uwefDoc->numMaps - 1, priv.mapIndex);
 	else
 		priv.mapIndex = 0;
 
 	priv.maps.clear();
-	priv.maps.resize(uwefDoc->numMaps);
+	priv.maps.resize(priv.uwefDoc->numMaps);
 	for (MapVec::iterator it = priv.maps.begin(); it != priv.maps.end(); ++it)
 	{
 		Map &map = *it;
 
 		unsigned int mapInd = it - priv.maps.begin();
-		TileUseCountVec &tileUseCount = priv.tileUseCounts[mapInd];
-		tileUseCount.clear();
+		priv.tileUseCounts[mapInd].clear();
+		priv.sectorUseCounts[mapInd].clear();
+		priv.zoneUseCounts[mapInd].clear();
 
 		std::stringstream ss;
-		ss << uwefDoc->mapPath << "map" << std::hex << std::dec(2) << (it - priv.maps.begin()) << ".uwmf";
+		ss << priv.uwefDoc->mapPath << "map" << std::hex << std::setw(2) << std::setfill('0') << (it - priv.maps.begin()) << ".uwmf";
 		const std::string path = ss.str();
 
 		FILE *fp = fopen(path.c_str(), "r");
 		if (fp != NULL)
 		{
 			parse(fp, map);
-			resetTileUseCount(map, tileUseCount);
+			resetTileUseCount(SpotContentTypes::Tile(), map, priv.tileUseCounts[mapInd]);
+			resetTileUseCount(SpotContentTypes::Sector(), map, priv.sectorUseCounts[mapInd]);
+			resetTileUseCount(SpotContentTypes::Zone(), map, priv.zoneUseCounts[mapInd]);
 			fclose(fp);
 		}
 	}
@@ -374,35 +393,41 @@ void UwmfTool::yankTile()
 	}
 }
 
-int &UwmfTool::tileUseCount(int tileind)
+namespace UwmfToolLib
 {
-	typedef std::vector<int> Counts;
-	Counts &v = priv.tileUseCounts[priv.mapIndex];
-	if ((unsigned)tileind >= v.size())
-		v.resize(tileind + 1);
-	return v[tileind];
-}
-
-void UwmfTool::addNewTile(UwmfDoc::Tile tile, int &tileind)
-{
-	Map &map = getMap(priv.mapIndex);
-
-	typedef std::vector<int> Counts;
-	const Counts &v = priv.tileUseCounts[priv.mapIndex];
-
-	Counts::const_iterator it = std::find(v.begin(), v.end(), 0);
-	if (it != v.end())
+	inline int &tileUseCount(int tileind, UseCountVec &v)
 	{
-		tileind = (int)it - v.begin();
-	}
-	else
-	{
-		map.tiles.push_back(UwmfDoc::Tile());
-		tileind = map.tiles.size() - 1;
+		if ((unsigned)tileind >= v.size())
+			v.resize(tileind + 1);
+		return v[tileind];
 	}
 
-	map.tiles[tileind] = tile;
-	tileUseCount(tileind)++;
+	template <typename SpotContentType>
+	void addNewTile(SpotContentType contentType, Map &map, UwmfContent tile,
+		int &tileind, UseCountVec &tileUseCounts)
+	{
+		UseCountVec &v = tileUseCounts;
+
+		UseCountVec::iterator it = std::find(v.begin(), v.end(), 0);
+		if (it != v.end())
+		{
+			tileind = (int)(it - v.begin());
+		}
+		else
+		{
+			auto var = MakeSpotContentVariant3(map.tiles, map.sectors, map.zones);
+			auto &tiles = var.resolve(contentType);
+			tiles.resize(tiles.size()+1);
+			tileind = tiles.size() - 1;
+		}
+
+		{
+			auto var = MakeSpotContentVariant3(map.tiles, map.sectors, map.zones);
+			auto &tiles = var.resolve(contentType);
+			tiles[tileind] = tile.resolve(contentType);
+		}
+		tileUseCount(tileind, v)++;
+	}
 }
 
 void UwmfTool::insertPicked()
@@ -425,20 +450,25 @@ void UwmfTool::insertPicked()
 		if ((unsigned)spot.tileind < map.tiles.size())
 		{
 			UwmfDoc::Tile tile = map.tiles[spot.tileind];
-			modifyTileTexture(tile, tileMode, name);
+			//modifyTileTexture(tile, tileMode, name);
 
 			typedef std::vector<UwmfDoc::Tile> TileVec;
 			TileVec::const_iterator it = std::find_if(map.tiles.begin(), map.tiles.end(), SameTileProperties(tile));
 			if (it != map.tiles.end())
 			{
 				spot.tileind = it - map.tiles.begin();
-				tileUseCount(spot.tileind)++;
+				tileUseCount(spot.tileind, priv.tileUseCounts[priv.mapIndex])++;
 			}
 			else
 			{
-				tileUseCount(spot.tileind)--;
+				tileUseCount(spot.tileind, priv.tileUseCounts[priv.mapIndex])--;
 				spot.tileind = -1;
-				addNewTile(tile, spot.tileind);
+
+				UwmfDoc::Sector sector;
+				UwmfDoc::Zone zone;
+				addNewTile(SpotContentTypes::Tile(), map,
+					UwmfContent(tile,sector,zone), spot.tileind,
+					priv.tileUseCounts[priv.mapIndex]);
 			}
 		}
 		else if ((unsigned)spot.sectorind < map.sectors.size())
@@ -811,7 +841,7 @@ UwmfToolData::UwmfToolData(
 	showGrid(false),
 	uwefDoc(uwefDoc_),
 	resourceMgr(resourceMgr_),
-	tileMode(TileMode::east),
+	tileMode(TileMode::east)
 {
 	lwlib_Zero(keys);
 }
@@ -1138,7 +1168,7 @@ void UwmfTool::startup()
 
 bool UwmfTool::requestsDefaultRun() const
 {
-	return uwefDoc && uwefDoc->numMaps > 0;
+	return priv.uwefDoc && priv.uwefDoc->numMaps > 0;
 }
 
 bool UwmfTool::pickerPending()

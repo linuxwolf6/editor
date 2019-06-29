@@ -40,6 +40,11 @@ namespace UwmfDoc
                 throw UndefinedValueException();
             return p.second;
         }
+
+        bool operator==(const OptionalProperty &x) const
+        {
+            return p == x.p;
+        }
     };
 
     class GlobalProperties

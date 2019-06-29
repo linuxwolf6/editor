@@ -163,6 +163,7 @@ CCFLAGS += -Wimplicit-int
 CCFLAGS += -Wsequence-point
 
 CXXFLAGS += $(CFLAGS)
+CXXFLAGS += -std=c++11
 
 LDFLAGS += $(LDFLAGS_SDL)
 
@@ -220,7 +221,6 @@ SRCS += lw_gl.cpp
 SRCS += lw_mouse.cpp
 SRCS += lw_picker.cpp
 SRCS += lw_command.cpp
-SRCS += lw_camera.cpp
 SRCS += lw_color.cpp
 SRCS += lw_uwmftool.cpp
 SRCS += lw_uwefpicker.cpp

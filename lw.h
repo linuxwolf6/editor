@@ -34,7 +34,6 @@
 #include "lw_mouse.h"
 #include "lw_timer.h"
 #include "lw_picker.h"
-#include "lw_camera.h"
 #include "lw_color.h"
 
 #endif
