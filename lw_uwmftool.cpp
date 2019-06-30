@@ -410,8 +410,6 @@ namespace UwmfToolLib
 	template <>
 	void addTileToEdit<UwmfDoc::Tile>(lwlib::Point2i &tilePos, UwmfDoc::Tile &tile, lwlib::Edit *edit)
 	{
-		edit->addItem_int("tilePos.x", &tilePos.v[0]);
-		edit->addItem_int("tilePos.y", &tilePos.v[1]);
 		edit->addItem_string("textureEast", &tile.textureEast);
 		edit->addItem_string("textureNorth", &tile.textureNorth);
 		edit->addItem_string("textureSouth", &tile.textureSouth);
@@ -425,8 +423,6 @@ namespace UwmfToolLib
 	template <>
 	void addTileToEdit<UwmfDoc::Sector>(lwlib::Point2i &tilePos, UwmfDoc::Sector &sector, lwlib::Edit *edit)
 	{
-		edit->addItem_int("tilePos.x", &tilePos.v[0]);
-		edit->addItem_int("tilePos.y", &tilePos.v[1]);
 		edit->addItem_string("textureCeiling", &sector.textureCeiling);
 		edit->addItem_string("textureFloor", &sector.textureFloor);
 	}
@@ -434,8 +430,6 @@ namespace UwmfToolLib
 	template <>
 	void addTileToEdit<UwmfDoc::Zone>(lwlib::Point2i &tilePos, UwmfDoc::Zone &zone, lwlib::Edit *edit)
 	{
-		edit->addItem_int("tilePos.x", &tilePos.v[0]);
-		edit->addItem_int("tilePos.y", &tilePos.v[1]);
 		edit->addItem_string("comment", &zone.comment);
 	}
 
