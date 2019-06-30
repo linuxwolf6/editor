@@ -2950,6 +2950,7 @@ false                            mouseEnabled
                          [commandSet]
 false                    showGrid
 0                        tileMode 0:east
+0                        yankMode 0:Tile
                      [uwmfTool]
                      [mapTool]
 0                        mapIndex

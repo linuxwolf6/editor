@@ -48,6 +48,18 @@ using namespace lwlib;
 
 namespace UwmfToolLib
 {
+	namespace YankMode
+	{
+		const char *strs[Max] =
+		{
+			"Tile",
+			"Sector",
+			"Zone",
+			"Picker",
+			"TileBox",
+		};
+	}
+
 	namespace TileMode
 	{
 		const char *strs[] =
@@ -652,21 +664,8 @@ void UwmfTool::yankTile()
 		copyPlanes(yank->map, 0, 0, map, lwlib_X(pos), 
 			lwlib_Y(pos), lwlib_X(span) + 1, lwlib_Y(span) + 1);
 	}
-	else if (curMapSpot(map).tileind != -1)
-	{
-		setYankMode(YankMode::Tile);
+	else
 		priv.yank.spot = curMapSpot(map);
-	}
-	else if (curMapSpot(map).sectorind != -1)
-	{
-		setYankMode(YankMode::Sector);
-		priv.yank.spot = curMapSpot(map);
-	}
-	else if (curMapSpot(map).zoneind != -1)
-	{
-		setYankMode(YankMode::Zone);
-		priv.yank.spot = curMapSpot(map);
-	}
 }
 
 namespace UwmfToolLib
@@ -1446,6 +1445,8 @@ void UwmfTool::addToEdit(Edit *edit)
 	edit->addItem_bool("showGrid", &priv.showGrid);
 	edit->addItem_enum("tileMode", (int *)&priv.tileMode,
 		TileMode::strs, NULL, TileMode::max);
+	edit->addItem_enum("yankMode", (int *)&priv.yank.mode,
+		YankMode::strs, NULL, YankMode::Max);
 }
 
 void UwmfTool::updateEdit(Edit *edit)

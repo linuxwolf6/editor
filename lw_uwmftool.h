@@ -42,6 +42,8 @@ namespace UwmfToolLib
 			TileBox,
 			Max,
 		};
+
+		extern const char *strs[Max];
 	}
 
 	class CommandSet
