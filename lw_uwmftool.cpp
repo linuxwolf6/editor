@@ -862,6 +862,28 @@ void UwmfTool::pasteTileBox()
 		0, 0, lwlib_X(span) + 1, lwlib_Y(span) + 1);
 }
 
+namespace UwmfToolLib
+{
+	template <typename SpotContentType>
+	void pasteTileInd(SpotContentType contentType, Map &map,
+		UwmfDoc::Planemap::Spot &spot, int tileind, UseCountVec &tileUseCounts)
+	{
+		auto content = MakeSpotContentVariant3(map.tiles, map.sectors, map.zones);
+		auto &tiles = content.resolve(contentType);
+
+		auto spotcontentind = MakeSpotContentVariant3(spot.tileind, spot.sectorind, spot.zoneind);
+		auto &spottileind = spotcontentind.resolve(contentType);
+
+		if ((unsigned)spottileind < tiles.size())
+		{
+			tileUseCount(spottileind, tileUseCounts)--;
+			spottileind = -1;
+		}
+		spottileind = tileind;
+		tileUseCount(tileind, tileUseCounts)++;
+	}
+}
+
 void UwmfTool::pasteTile()
 {
 	Map &map = getMap(priv.mapIndex);
@@ -869,13 +891,16 @@ void UwmfTool::pasteTile()
 	switch (priv.yank.mode)
 	{
 	case YankMode::Tile:
-		curMapSpot(map).tileind = priv.yank.spot.tileind;
+		pasteTileInd(SpotContentTypes::Tile(), map, curMapSpot(map),
+			priv.yank.spot.tileind, priv.tileUseCounts[priv.mapIndex]);
 		break;
 	case YankMode::Sector:
-		curMapSpot(map).sectorind = priv.yank.spot.sectorind;
+		pasteTileInd(SpotContentTypes::Sector(), map, curMapSpot(map),
+			priv.yank.spot.sectorind, priv.sectorUseCounts[priv.mapIndex]);
 		break;
 	case YankMode::Zone:
-		curMapSpot(map).zoneind = priv.yank.spot.zoneind;
+		pasteTileInd(SpotContentTypes::Zone(), map, curMapSpot(map),
+			priv.yank.spot.zoneind, priv.zoneUseCounts[priv.mapIndex]);
 		break;
 	case YankMode::Picker:
 		insertPicked();
