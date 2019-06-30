@@ -45,7 +45,7 @@ namespace lwlib
 
 		virtual void updateFrame() = 0;
 
-		virtual void startup() { mStarted = false; }
+		virtual void startup() { mStarted = true; }
 
 		virtual bool requestsDefaultRun() const { return false; }
 
