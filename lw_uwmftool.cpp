@@ -805,9 +805,6 @@ void UwmfTool::insertPicked()
 	UwefPickerLib::ObjType::e pickerObjType;
 
 	Map &map = getMap(priv.mapIndex);
-	if (!curTileInMap(map))
-		return;
-
 	MapSpot &spot = curMapSpot(map);
 
 	std::string name; // texture or actor name
@@ -888,6 +885,9 @@ void UwmfTool::pasteTile()
 {
 	Map &map = getMap(priv.mapIndex);
 
+	if (!curTileInMap(map))
+		return;
+
 	switch (priv.yank.mode)
 	{
 	case YankMode::Tile:
@@ -913,10 +913,42 @@ void UwmfTool::pasteTile()
 	}
 }
 
+namespace UwmfToolLib
+{
+	template <typename SpotContentType>
+	bool removeTileInd(SpotContentType contentType, Map &map,
+		UwmfDoc::Planemap::Spot &spot, UseCountVec &tileUseCounts)
+	{
+		auto content = MakeSpotContentVariant3(map.tiles, map.sectors, map.zones);
+		auto &tiles = content.resolve(contentType);
+
+		auto spotcontentind = MakeSpotContentVariant3(spot.tileind, spot.sectorind, spot.zoneind);
+		auto &spottileind = spotcontentind.resolve(contentType);
+
+		if ((unsigned)spottileind < tiles.size())
+		{
+			tileUseCount(spottileind, tileUseCounts)--;
+			spottileind = -1;
+			return true;
+		}
+
+		return false;
+	}
+}
+
 void UwmfTool::removeTile()
 {
 	Map &map = getMap(priv.mapIndex);
-	curMapSpot(map).tileind = -1;
+
+	if (!curTileInMap(map))
+		return;
+
+	removeTileInd(SpotContentTypes::Tile(), map, curMapSpot(map),
+		priv.tileUseCounts[priv.mapIndex]) ||
+	removeTileInd(SpotContentTypes::Sector(), map, curMapSpot(map),
+		priv.sectorUseCounts[priv.mapIndex]) ||
+	removeTileInd(SpotContentTypes::Zone(), map, curMapSpot(map),
+		priv.zoneUseCounts[priv.mapIndex]);
 }
 
 void UwmfTool::tileManip()
