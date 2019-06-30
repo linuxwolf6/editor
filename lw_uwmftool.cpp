@@ -306,20 +306,15 @@ void UwmfTool::map_UpdateEdit(lwlib::Edit *edit)
 	edit->addItem_int("width", &map.globProp.width);
 	edit->addItem_int("height", &map.globProp.height);
 	edit->addItem_string("name", &map.globProp.name);
-
-	static UwmfDoc::Tile readTile;
-	readTile = UwmfDoc::Tile();
-	if (curTileInMap(map))
-	{
-		MapSpot &spot = curMapSpot(map);
-		if ((unsigned)spot.tileind < map.tiles.size())
-			readTile = map.tiles[spot.tileind];
-	}
-
-	edit->addItem_string("textureEast", &readTile.textureEast);
-	edit->addItem_string("textureNorth", &readTile.textureNorth);
-	edit->addItem_string("textureSouth", &readTile.textureSouth);
-	edit->addItem_string("textureWest", &readTile.textureWest);
+	edit->addItem_string("tile.textureEast", &priv.tileEdit.uwmfTile.textureEast);
+	edit->addItem_string("tile.textureNorth", &priv.tileEdit.uwmfTile.textureNorth);
+	edit->addItem_string("tile.textureSouth", &priv.tileEdit.uwmfTile.textureSouth);
+	edit->addItem_string("tile.textureWest", &priv.tileEdit.uwmfTile.textureWest);
+	edit->addItem_bool("tile.blockingEast", &priv.tileEdit.uwmfTile.blockingEast);
+	edit->addItem_bool("tile.blockingNorth", &priv.tileEdit.uwmfTile.blockingNorth);
+	edit->addItem_bool("tile.blockingSouth", &priv.tileEdit.uwmfTile.blockingSouth);
+	edit->addItem_bool("tile.blockingWest", &priv.tileEdit.uwmfTile.blockingWest);
+	edit->addItem_bool("applyTileEdit", &priv.tileEdit.apply);
 }
 
 namespace UwmfToolLib
@@ -791,6 +786,18 @@ namespace UwmfToolLib
 			tileUseCount(tileind, v)++;
 		}
 	}
+
+	template <typename SpotContentType, typename UwmfTileType>
+	void addNewTile(SpotContentType contentType, Map &map, UwmfTileType uwmfTile, int &tileind, UseCountVec &tileUseCounts)
+	{
+		UwmfDoc::Tile tile;
+		UwmfDoc::Sector sector;
+		UwmfDoc::Zone zone;
+		auto var = MakeSpotContentVariant3(tile,sector,zone);
+		var.resolve(contentType) = uwmfTile;
+		addNewTile(contentType, map, UwmfContent(tile,sector,zone), tileind,
+			tileUseCounts);
+	}
 }
 
 void UwmfTool::insertPicked()
@@ -815,11 +822,8 @@ void UwmfTool::insertPicked()
 			auto side = getCurTileSideToDraw(map);
 			AccessTexture(tile, side) = name;
 
-			UwmfDoc::Sector sector;
-			UwmfDoc::Zone zone;
 			addNewTile(SpotContentTypes::Tile(), map,
-				UwmfContent(tile,sector,zone), spot.tileind,
-				priv.tileUseCounts[priv.mapIndex]);
+				tile, spot.tileind, priv.tileUseCounts[priv.mapIndex]);
 		}
 		else if ((unsigned)spot.sectorind < map.sectors.size())
 		{
@@ -827,11 +831,8 @@ void UwmfTool::insertPicked()
 			auto side = SectorSides::Resolver(priv.ceilingMode, !priv.ceilingMode);
 			AccessTexture(sector, side) = name;
 
-			UwmfDoc::Tile tile;
-			UwmfDoc::Zone zone;
 			addNewTile(SpotContentTypes::Sector(), map,
-				UwmfContent(tile,sector,zone), spot.sectorind,
-				priv.sectorUseCounts[priv.mapIndex]);
+				sector, spot.sectorind, priv.sectorUseCounts[priv.mapIndex]);
 		}
 		break;
 	case UwefPickerLib::ObjType::Actor:
@@ -1537,6 +1538,40 @@ void UwmfTool::startup()
 bool UwmfTool::requestsDefaultRun() const
 {
 	return priv.uwefDoc && priv.uwefDoc->numMaps > 0;
+}
+
+void UwmfTool::handleEditActivation(lwlib::Edit *edit)
+{
+	Map &map = getMap(priv.mapIndex);
+
+	auto &te = priv.tileEdit;
+
+	if (edit->isActive() && curTileInMap(map) &&
+		(unsigned)curMapSpot(map).tileind < map.tiles.size())
+	{
+		MapSpot &spot = curMapSpot(map);
+		te.uwmfTile = map.tiles[spot.tileind];
+		te.pos = priv.tilePos;
+		te.plane = priv.plane;
+		te.apply = false;
+	}
+	else if (!edit->isActive() && te.apply)
+	{
+		int x, y, plane;
+		x = te.pos.v[0];
+		y = te.pos.v[1];
+		plane = te.plane;
+
+		if (tileInMap(map, x, y, plane))
+		{
+			MapSpot &spot = getMapSpot(map, x, y, plane);
+			if ((unsigned)spot.tileind < map.tiles.size())
+			{
+				addNewTile(SpotContentTypes::Tile(), map,
+					te.uwmfTile, spot.tileind, priv.tileUseCounts[priv.mapIndex]);
+			}
+		}
+	}
 }
 
 bool UwmfTool::pickerPending()

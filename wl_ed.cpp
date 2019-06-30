@@ -228,6 +228,7 @@ typedef struct ED_Priv_s
 	UwefDoc::Document *uwefDoc;
 	ResourceLib::ResourceInfoMan *resourceInfoMan;
 	ResourceLib::ResourceMgr *resourceMgr;
+	bool lastEditActive;
 } ED_Priv_t;
 
 extern byte signon[];
@@ -536,6 +537,16 @@ static void ED_UpdateEdit(ED_t ed, lwlib::Edit *edit)
 	}
 
 	edit->updateFrame();
+
+	if (edit->isActive() != priv->lastEditActive)
+	{
+		for (i = 0; (size_t)i < vec_size(priv->toolPtrs); i++)
+		{
+			tool = vec_at(priv->toolPtrs, i);
+			tool->handleEditActivation(edit);
+		}
+	}
+	priv->lastEditActive = edit->isActive();
 
 	lwlib_Edit_CheckPersist(priv->persist, 
 		ED_AddToEdit(ed, fsEdit));

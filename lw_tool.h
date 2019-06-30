@@ -49,6 +49,8 @@ namespace lwlib
 
 		virtual bool requestsDefaultRun() const { return false; }
 
+		virtual void handleEditActivation(Edit *edit) { }
+
 		bool started() const
 		{
 			return mStarted;

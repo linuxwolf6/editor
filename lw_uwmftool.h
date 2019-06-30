@@ -139,6 +139,19 @@ namespace UwmfToolLib
 		};
 	}
 
+	class TileEdit
+	{
+	public:
+		UwmfDoc::Tile uwmfTile;
+		lwlib::Point2i pos;
+		int plane;
+		bool apply;
+
+		TileEdit() : pos(lwlib::vec2i_zero()), plane(0), apply(false)
+		{
+		}
+	};
+
 	class UwmfToolData
 	{
 	public:
@@ -171,6 +184,7 @@ namespace UwmfToolLib
 		std::map<int, UseCountVec> tileUseCounts;
 		std::map<int, UseCountVec> sectorUseCounts;
 		std::map<int, UseCountVec> zoneUseCounts;
+		TileEdit tileEdit;
 
 		explicit UwmfToolData(
 			UwefDoc::Document *uwefDoc,
@@ -269,6 +283,8 @@ namespace UwmfToolLib
 		virtual void startup();
 
 		virtual bool requestsDefaultRun() const;
+
+		virtual void handleEditActivation(lwlib::Edit *edit);
 
 		bool pickerPending();
 	};
