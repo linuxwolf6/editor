@@ -395,32 +395,38 @@ namespace UwmfToolLib
 	typedef SpotContentVariant3<UwmfDoc::Tile, UwmfDoc::Sector, UwmfDoc::Zone> UwmfContent;
 
 	template <typename UwmfContentType>
-	void addTileToEdit(UwmfContentType &tile, lwlib::Edit *edit);
+	void addTileToEdit(lwlib::Point2i &tilePos, UwmfContentType &tile, lwlib::Edit *edit);
 
 	template <>
-	void addTileToEdit<UwmfDoc::Tile>(UwmfDoc::Tile &tile, lwlib::Edit *edit)
+	void addTileToEdit<UwmfDoc::Tile>(lwlib::Point2i &tilePos, UwmfDoc::Tile &tile, lwlib::Edit *edit)
 	{
-		edit->addItem_string("tile.textureEast", &tile.textureEast);
-		edit->addItem_string("tile.textureNorth", &tile.textureNorth);
-		edit->addItem_string("tile.textureSouth", &tile.textureSouth);
-		edit->addItem_string("tile.textureWest", &tile.textureWest);
-		edit->addItem_bool("tile.blockingEast", &tile.blockingEast);
-		edit->addItem_bool("tile.blockingNorth", &tile.blockingNorth);
-		edit->addItem_bool("tile.blockingSouth", &tile.blockingSouth);
-		edit->addItem_bool("tile.blockingWest", &tile.blockingWest);
+		edit->addItem_int("tilePos.x", &tilePos.v[0]);
+		edit->addItem_int("tilePos.y", &tilePos.v[1]);
+		edit->addItem_string("textureEast", &tile.textureEast);
+		edit->addItem_string("textureNorth", &tile.textureNorth);
+		edit->addItem_string("textureSouth", &tile.textureSouth);
+		edit->addItem_string("textureWest", &tile.textureWest);
+		edit->addItem_bool("blockingEast", &tile.blockingEast);
+		edit->addItem_bool("blockingNorth", &tile.blockingNorth);
+		edit->addItem_bool("blockingSouth", &tile.blockingSouth);
+		edit->addItem_bool("blockingWest", &tile.blockingWest);
 	}
 
 	template <>
-	void addTileToEdit<UwmfDoc::Sector>(UwmfDoc::Sector &sector, lwlib::Edit *edit)
+	void addTileToEdit<UwmfDoc::Sector>(lwlib::Point2i &tilePos, UwmfDoc::Sector &sector, lwlib::Edit *edit)
 	{
-		edit->addItem_string("sector.textureCeiling", &sector.textureCeiling);
-		edit->addItem_string("sector.textureFloor", &sector.textureFloor);
+		edit->addItem_int("tilePos.x", &tilePos.v[0]);
+		edit->addItem_int("tilePos.y", &tilePos.v[1]);
+		edit->addItem_string("textureCeiling", &sector.textureCeiling);
+		edit->addItem_string("textureFloor", &sector.textureFloor);
 	}
 
 	template <>
-	void addTileToEdit<UwmfDoc::Zone>(UwmfDoc::Zone &zone, lwlib::Edit *edit)
+	void addTileToEdit<UwmfDoc::Zone>(lwlib::Point2i &tilePos, UwmfDoc::Zone &zone, lwlib::Edit *edit)
 	{
-		edit->addItem_string("zone.comment", &zone.comment);
+		edit->addItem_int("tilePos.x", &tilePos.v[0]);
+		edit->addItem_int("tilePos.y", &tilePos.v[1]);
+		edit->addItem_string("comment", &zone.comment);
 	}
 
 	template <typename SpotContentType, typename ContentEdit>
@@ -463,9 +469,22 @@ void UwmfTool::map_UpdateEdit(lwlib::Edit *edit)
 	edit->addItem_int("width", &map.globProp.width);
 	edit->addItem_int("height", &map.globProp.height);
 	edit->addItem_string("name", &map.globProp.name);
-	addTileToEdit(priv.tileEdit.tile, edit);
-	addTileToEdit(priv.sectorEdit.tile, edit);
-	addTileToEdit(priv.zoneEdit.tile, edit);
+	lwlib_Edit_AddGroup(edit, "tile",
+		addTileToEdit(priv.tilePos, priv.tileEdit.tile, edit));
+	lwlib_Edit_AddGroup(edit, "sector",
+		addTileToEdit(priv.tilePos, priv.sectorEdit.tile, edit));
+	lwlib_Edit_AddGroup(edit, "zone",
+		addTileToEdit(priv.tilePos, priv.zoneEdit.tile, edit));
+
+	{
+		int flg = edit->getItemFlags("tile");
+		lwlib_SetBitLValue(
+			flg, lwlib::Edit_ItemFlag::Disabled, 
+			!(curTileInMap(map) &&
+			(unsigned)curMapSpot(map).tileind < map.tiles.size())
+			);
+		edit->setItemFlags("tile", flg);
+	}
 
 	if (curTileInMap(map) && edit->isActive())
 	{
