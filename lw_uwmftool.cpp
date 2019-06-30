@@ -317,52 +317,6 @@ Img_t UwmfTool::getTileTexture(Map &map, int x, int y, int plane)
 
 namespace UwmfToolLib
 {
-	template <typename UwmfContentType>
-	void addTileToEdit(UwmfContentType &tile, lwlib::Edit *edit);
-
-	template <>
-	void addTileToEdit<UwmfDoc::Tile>(UwmfDoc::Tile &tile, lwlib::Edit *edit)
-	{
-		edit->addItem_string("tile.textureEast", &tile.textureEast);
-		edit->addItem_string("tile.textureNorth", &tile.textureNorth);
-		edit->addItem_string("tile.textureSouth", &tile.textureSouth);
-		edit->addItem_string("tile.textureWest", &tile.textureWest);
-		edit->addItem_bool("tile.blockingEast", &tile.blockingEast);
-		edit->addItem_bool("tile.blockingNorth", &tile.blockingNorth);
-		edit->addItem_bool("tile.blockingSouth", &tile.blockingSouth);
-		edit->addItem_bool("tile.blockingWest", &tile.blockingWest);
-	}
-
-	template <>
-	void addTileToEdit<UwmfDoc::Sector>(UwmfDoc::Sector &sector, lwlib::Edit *edit)
-	{
-		edit->addItem_string("sector.textureCeiling", &sector.textureCeiling);
-		edit->addItem_string("sector.textureFloor", &sector.textureFloor);
-	}
-
-	template <>
-	void addTileToEdit<UwmfDoc::Zone>(UwmfDoc::Zone &zone, lwlib::Edit *edit)
-	{
-		edit->addItem_string("zone.comment", &zone.comment);
-	}
-}
-
-void UwmfTool::map_UpdateEdit(lwlib::Edit *edit)
-{
-	Map &map = getMap(priv.mapIndex);
-
-	edit->addItem_int("tilePos.x", &lwlib_X(priv.tilePos));
-	edit->addItem_int("tilePos.y", &lwlib_Y(priv.tilePos));
-	edit->addItem_int("width", &map.globProp.width);
-	edit->addItem_int("height", &map.globProp.height);
-	edit->addItem_string("name", &map.globProp.name);
-	addTileToEdit(priv.tileEdit.tile, edit);
-	addTileToEdit(priv.sectorEdit.tile, edit);
-	addTileToEdit(priv.zoneEdit.tile, edit);
-}
-
-namespace UwmfToolLib
-{
 	namespace SpotContentTypes
 	{
 		class Tile { };
@@ -440,6 +394,93 @@ namespace UwmfToolLib
 
 	typedef SpotContentVariant3<UwmfDoc::Tile, UwmfDoc::Sector, UwmfDoc::Zone> UwmfContent;
 
+	template <typename UwmfContentType>
+	void addTileToEdit(UwmfContentType &tile, lwlib::Edit *edit);
+
+	template <>
+	void addTileToEdit<UwmfDoc::Tile>(UwmfDoc::Tile &tile, lwlib::Edit *edit)
+	{
+		edit->addItem_string("tile.textureEast", &tile.textureEast);
+		edit->addItem_string("tile.textureNorth", &tile.textureNorth);
+		edit->addItem_string("tile.textureSouth", &tile.textureSouth);
+		edit->addItem_string("tile.textureWest", &tile.textureWest);
+		edit->addItem_bool("tile.blockingEast", &tile.blockingEast);
+		edit->addItem_bool("tile.blockingNorth", &tile.blockingNorth);
+		edit->addItem_bool("tile.blockingSouth", &tile.blockingSouth);
+		edit->addItem_bool("tile.blockingWest", &tile.blockingWest);
+	}
+
+	template <>
+	void addTileToEdit<UwmfDoc::Sector>(UwmfDoc::Sector &sector, lwlib::Edit *edit)
+	{
+		edit->addItem_string("sector.textureCeiling", &sector.textureCeiling);
+		edit->addItem_string("sector.textureFloor", &sector.textureFloor);
+	}
+
+	template <>
+	void addTileToEdit<UwmfDoc::Zone>(UwmfDoc::Zone &zone, lwlib::Edit *edit)
+	{
+		edit->addItem_string("zone.comment", &zone.comment);
+	}
+
+	template <typename SpotContentType, typename ContentEdit>
+	void handleMoveInTileEdit(SpotContentType contentType,
+		ContentEdit &tileEdit, Map &map, UwmfDoc::Planemap::Spot &curSpot,
+		lwlib::Point2i curTilePos, int curPlane,
+		UseCountVec &tileUseCounts)
+	{
+		auto content = MakeSpotContentVariant3(map.tiles, map.sectors, map.zones);
+		auto &tiles = content.resolve(contentType);
+
+		auto &te = tileEdit;
+
+		if (curTilePos.v[0] != te.pos.v[0] || curTilePos.v[1] != te.pos.v[1])
+		{
+			te.starttile = te.tile = ContentEdit().tile;
+			te.pos = lwlib::vec2i_zero();
+			te.plane = 0;
+
+			auto &spot = curSpot;
+			auto spotcontentind = MakeSpotContentVariant3(spot.tileind, spot.sectorind, spot.zoneind);
+			auto &spottileind = spotcontentind.resolve(contentType);
+
+			if ((unsigned)spottileind < tiles.size())
+			{
+				te.starttile = te.tile = tiles[spottileind];
+				te.pos = curTilePos;
+				te.plane = curPlane;
+			}
+		}
+	}
+}
+
+void UwmfTool::map_UpdateEdit(lwlib::Edit *edit)
+{
+	Map &map = getMap(priv.mapIndex);
+
+	edit->addItem_int("tilePos.x", &lwlib_X(priv.tilePos));
+	edit->addItem_int("tilePos.y", &lwlib_Y(priv.tilePos));
+	edit->addItem_int("width", &map.globProp.width);
+	edit->addItem_int("height", &map.globProp.height);
+	edit->addItem_string("name", &map.globProp.name);
+	addTileToEdit(priv.tileEdit.tile, edit);
+	addTileToEdit(priv.sectorEdit.tile, edit);
+	addTileToEdit(priv.zoneEdit.tile, edit);
+
+	if (curTileInMap(map) && edit->isActive())
+	{
+		auto spot = curMapSpot(map);
+		handleMoveInTileEdit(SpotContentTypes::Tile(), priv.tileEdit, map, spot,
+			priv.tilePos, priv.plane, priv.tileUseCounts[priv.mapIndex]);
+		handleMoveInTileEdit(SpotContentTypes::Sector(), priv.sectorEdit, map, spot,
+			priv.tilePos, priv.plane, priv.sectorUseCounts[priv.mapIndex]);
+		handleMoveInTileEdit(SpotContentTypes::Zone(), priv.zoneEdit, map, spot,
+			priv.tilePos, priv.plane, priv.zoneUseCounts[priv.mapIndex]);
+	}
+}
+
+namespace UwmfToolLib
+{
 	template <typename SpotContentType>
 	void resetTileUseCount(SpotContentType contentType, const Map &map, UseCountVec &v)
 	{
