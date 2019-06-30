@@ -45,6 +45,11 @@ namespace UwmfDoc
         {
             return p == x.p;
         }
+
+        typename std::pair<bool, T> &aspair()
+        {
+            return p;
+        }
     };
 
     class GlobalProperties

@@ -357,6 +357,9 @@ namespace lwlib
 
 		void setItemEnabled(const char *itemName, bool enabled);
 	};
+
+	template <typename T>
+	void addItem_generic(const char *itemName, T *value, Edit *edit);
 }
 
 #endif

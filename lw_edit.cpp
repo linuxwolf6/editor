@@ -2164,3 +2164,25 @@ void Edit::setItemEnabled(const char *itemName, bool enabled)
 {
 	setItemFlag(itemName, Edit_ItemFlag::Disabled, !enabled);
 }
+
+
+namespace lwlib
+{
+	template <>
+	void addItem_generic<int>(const char *itemName, int *value, lwlib::Edit *edit)
+	{
+		edit->addItem_int(itemName, value);
+	}
+
+	template <>
+	void addItem_generic<bool>(const char *itemName, bool *value, lwlib::Edit *edit)
+	{
+		edit->addItem_bool(itemName, value);
+	}
+
+	template <>
+	void addItem_generic<std::string>(const char *itemName, std::string *value, lwlib::Edit *edit)
+	{
+		edit->addItem_string(itemName, value);
+	}
+}

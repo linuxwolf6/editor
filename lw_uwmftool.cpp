@@ -404,6 +404,19 @@ namespace UwmfToolLib
 
 	typedef SpotContentVariant3<UwmfDoc::Tile, UwmfDoc::Sector, UwmfDoc::Zone> UwmfContent;
 
+	template <typename T>
+	void addPropertyToEdit(const char *itemName, UwmfDoc::OptionalProperty<T> &prop, lwlib::Edit *edit)
+	{
+		edit->addItem_group(itemName);
+		edit->addItem_bool("defined", &prop.aspair().first);
+		addItem_generic("val", &prop.aspair().second, edit);
+		edit->navigateBack();
+
+		int flg = edit->getItemFlags(itemName);
+		lwlib_SetBitLValue(flg, Edit_ItemFlag::GroupExpand, prop.aspair().first);
+		edit->setItemFlags(itemName, flg);
+	}
+
 	template <typename UwmfContentType>
 	void addTileToEdit(UwmfContentType &tile, lwlib::Edit *edit);
 
@@ -418,6 +431,13 @@ namespace UwmfToolLib
 		edit->addItem_bool("blockingNorth", &tile.blockingNorth);
 		edit->addItem_bool("blockingSouth", &tile.blockingSouth);
 		edit->addItem_bool("blockingWest", &tile.blockingWest);
+		edit->addItem_bool("offsetVertical", &tile.offsetVertical);
+		edit->addItem_bool("offsetHorizontal", &tile.offsetHorizontal);
+		edit->addItem_bool("dontOverlay", &tile.dontOverlay);
+		addPropertyToEdit("mapped", tile.mapped, edit);
+		edit->addItem_string("comment", &tile.comment);
+		addPropertyToEdit("soundSequence", tile.soundSequence, edit);
+		addPropertyToEdit("textureOverhead", tile.textureOverhead, edit);
 	}
 
 	template <>
