@@ -139,15 +139,16 @@ namespace UwmfToolLib
 		};
 	}
 
+	template <typename T>
 	class TileEdit
 	{
 	public:
-		UwmfDoc::Tile uwmfTile;
+		T starttile;
+		T tile;
 		lwlib::Point2i pos;
 		int plane;
-		bool apply;
 
-		TileEdit() : pos(lwlib::vec2i_zero()), plane(0), apply(false)
+		TileEdit() : pos(lwlib::vec2i_zero()), plane(0)
 		{
 		}
 	};
@@ -184,7 +185,9 @@ namespace UwmfToolLib
 		std::map<int, UseCountVec> tileUseCounts;
 		std::map<int, UseCountVec> sectorUseCounts;
 		std::map<int, UseCountVec> zoneUseCounts;
-		TileEdit tileEdit;
+		TileEdit<UwmfDoc::Tile> tileEdit;
+		TileEdit<UwmfDoc::Sector> sectorEdit;
+		TileEdit<UwmfDoc::Zone> zoneEdit;
 
 		explicit UwmfToolData(
 			UwefDoc::Document *uwefDoc,
@@ -197,11 +200,7 @@ namespace UwmfToolLib
 		UwmfToolData priv;
 		MapToolDisp disp;
 
-		bool tileInMap(Map &map, int x, int y, int plane);
-
 		bool curTileInMap(Map &map);
-
-		MapSpot &getMapSpot(Map &map, int x, int y, int plane);
 
 		MapSpot &curMapSpot(Map &map);
 
