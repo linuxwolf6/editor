@@ -405,10 +405,10 @@ namespace UwmfToolLib
 	typedef SpotContentVariant3<UwmfDoc::Tile, UwmfDoc::Sector, UwmfDoc::Zone> UwmfContent;
 
 	template <typename UwmfContentType>
-	void addTileToEdit(lwlib::Point2i &tilePos, UwmfContentType &tile, lwlib::Edit *edit);
+	void addTileToEdit(UwmfContentType &tile, lwlib::Edit *edit);
 
 	template <>
-	void addTileToEdit<UwmfDoc::Tile>(lwlib::Point2i &tilePos, UwmfDoc::Tile &tile, lwlib::Edit *edit)
+	void addTileToEdit<UwmfDoc::Tile>(UwmfDoc::Tile &tile, lwlib::Edit *edit)
 	{
 		edit->addItem_string("textureEast", &tile.textureEast);
 		edit->addItem_string("textureNorth", &tile.textureNorth);
@@ -421,14 +421,14 @@ namespace UwmfToolLib
 	}
 
 	template <>
-	void addTileToEdit<UwmfDoc::Sector>(lwlib::Point2i &tilePos, UwmfDoc::Sector &sector, lwlib::Edit *edit)
+	void addTileToEdit<UwmfDoc::Sector>(UwmfDoc::Sector &sector, lwlib::Edit *edit)
 	{
 		edit->addItem_string("textureCeiling", &sector.textureCeiling);
 		edit->addItem_string("textureFloor", &sector.textureFloor);
 	}
 
 	template <>
-	void addTileToEdit<UwmfDoc::Zone>(lwlib::Point2i &tilePos, UwmfDoc::Zone &zone, lwlib::Edit *edit)
+	void addTileToEdit<UwmfDoc::Zone>(UwmfDoc::Zone &zone, lwlib::Edit *edit)
 	{
 		edit->addItem_string("comment", &zone.comment);
 	}
@@ -467,6 +467,41 @@ namespace UwmfToolLib
 			}
 		}
 	}
+
+	template <typename SpotContentType, typename ContentEdit>
+	void tileEdit_UpdateEdit(SpotContentType contentType,
+		ContentEdit &tileEdit, Map &map, lwlib::Point3i curTilePos,
+		UseCountVec &tileUseCounts, lwlib::Edit *edit, const char *itemName)
+	{
+		lwlib_Edit_AddGroup(edit, itemName,
+			addTileToEdit(tileEdit.tile, edit));
+
+		auto contentexists = [&]() -> bool
+		{
+			if (tileInMap(map, curTilePos))
+			{
+				auto content = MakeSpotContentVariant3(map.tiles, map.sectors, map.zones);
+				auto &tiles = content.resolve(contentType);
+
+				auto spot = getMapSpot(map, curTilePos);
+				auto spotcontentind = MakeSpotContentVariant3(spot.tileind, spot.sectorind, spot.zoneind);
+				auto &spottileind = spotcontentind.resolve(contentType);
+
+				return (unsigned)spottileind < tiles.size();
+			}
+			return false;
+		};
+
+		int flg = edit->getItemFlags(itemName);
+		lwlib_SetBitLValue(flg, Edit_ItemFlag::GroupExpand, contentexists());
+		edit->setItemFlags(itemName, flg);
+
+		if (edit->isActive())
+		{
+			handleMoveInTileEdit(contentType, tileEdit, map,
+				curTilePos, tileUseCounts);
+		}
+	}
 }
 
 void UwmfTool::map_UpdateEdit(lwlib::Edit *edit)
@@ -478,36 +513,14 @@ void UwmfTool::map_UpdateEdit(lwlib::Edit *edit)
 	edit->addItem_int("width", &map.globProp.width);
 	edit->addItem_int("height", &map.globProp.height);
 	edit->addItem_string("name", &map.globProp.name);
-	lwlib_Edit_AddGroup(edit, "tile",
-		addTileToEdit(priv.tilePos, priv.tileEdit.tile, edit));
-	lwlib_Edit_AddGroup(edit, "sector",
-		addTileToEdit(priv.tilePos, priv.sectorEdit.tile, edit));
-	lwlib_Edit_AddGroup(edit, "zone",
-		addTileToEdit(priv.tilePos, priv.zoneEdit.tile, edit));
 
-	{
-		int flg = edit->getItemFlags("tile");
-		lwlib_SetBitLValue(
-			flg, Edit_ItemFlag::GroupExpand, 
-				(
-					curTileInMap(map) &&
-					(unsigned)curMapSpot(map).tileind < map.tiles.size()
-				)
-			);
-		edit->setItemFlags("tile", flg);
-	}
-
-	if (edit->isActive())
-	{
-		const lwlib::Point3i curPos =
-			lwlib::vec3i(priv.tilePos.v[0], priv.tilePos.v[1], priv.plane);
-		handleMoveInTileEdit(SpotContentTypes::Tile(), priv.tileEdit, map,
-			curPos, priv.tileUseCounts[priv.mapIndex]);
-		handleMoveInTileEdit(SpotContentTypes::Sector(), priv.sectorEdit, map,
-			curPos, priv.sectorUseCounts[priv.mapIndex]);
-		handleMoveInTileEdit(SpotContentTypes::Zone(), priv.zoneEdit, map,
-			curPos, priv.zoneUseCounts[priv.mapIndex]);
-	}
+	const auto curTilePos = lwlib::vec3i(priv.tilePos.v[0], priv.tilePos.v[1], priv.plane);
+	tileEdit_UpdateEdit(SpotContentTypes::Tile(), priv.tileEdit, map, curTilePos,
+		priv.tileUseCounts[priv.mapIndex], edit, "item");
+	tileEdit_UpdateEdit(SpotContentTypes::Sector(), priv.sectorEdit, map, curTilePos,
+		priv.sectorUseCounts[priv.mapIndex], edit, "sector");
+	tileEdit_UpdateEdit(SpotContentTypes::Zone(), priv.zoneEdit, map, curTilePos,
+		priv.zoneUseCounts[priv.mapIndex], edit, "zone");
 }
 
 namespace UwmfToolLib
