@@ -516,7 +516,7 @@ void UwmfTool::map_UpdateEdit(lwlib::Edit *edit)
 
 	const auto curTilePos = lwlib::vec3i(priv.tilePos.v[0], priv.tilePos.v[1], priv.plane);
 	tileEdit_UpdateEdit(SpotContentTypes::Tile(), priv.tileEdit, map, curTilePos,
-		priv.tileUseCounts[priv.mapIndex], edit, "item");
+		priv.tileUseCounts[priv.mapIndex], edit, "tile");
 	tileEdit_UpdateEdit(SpotContentTypes::Sector(), priv.sectorEdit, map, curTilePos,
 		priv.sectorUseCounts[priv.mapIndex], edit, "sector");
 	tileEdit_UpdateEdit(SpotContentTypes::Zone(), priv.zoneEdit, map, curTilePos,
