@@ -494,9 +494,11 @@ void UwmfTool::map_UpdateEdit(lwlib::Edit *edit)
 	{
 		int flg = edit->getItemFlags("tile");
 		lwlib_SetBitLValue(
-			flg, lwlib::Edit_ItemFlag::Disabled, 
-			!(curTileInMap(map) &&
-			(unsigned)curMapSpot(map).tileind < map.tiles.size())
+			flg, Edit_ItemFlag::GroupExpand, 
+				(
+					curTileInMap(map) &&
+					(unsigned)curMapSpot(map).tileind < map.tiles.size()
+				)
 			);
 		edit->setItemFlags("tile", flg);
 	}
