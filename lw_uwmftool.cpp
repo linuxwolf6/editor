@@ -201,6 +201,11 @@ namespace UwmfToolLib
 			(unsigned)x < (unsigned)map.globProp.width &&
 			(unsigned)y < (unsigned)map.globProp.height;
 	}
+
+	bool tileInMap(Map &map, lwlib::Point3i tilePos)
+	{
+		return tileInMap(map, tilePos.v[0], tilePos.v[1], tilePos.v[2]);
+	}
 }
 
 bool UwmfTool::curTileInMap(Map &map)
@@ -219,6 +224,11 @@ namespace UwmfToolLib
 		}
 
 		return map.planemaps[plane].spots[y * map.globProp.width + x];
+	}
+
+	MapSpot &getMapSpot(Map &map, lwlib::Point3i tilePos)
+	{
+		return getMapSpot(map, tilePos.v[0], tilePos.v[1], tilePos.v[2]);
 	}
 }
 
@@ -431,30 +441,35 @@ namespace UwmfToolLib
 
 	template <typename SpotContentType, typename ContentEdit>
 	void handleMoveInTileEdit(SpotContentType contentType,
-		ContentEdit &tileEdit, Map &map, UwmfDoc::Planemap::Spot &curSpot,
-		lwlib::Point2i curTilePos, int curPlane,
+		ContentEdit &tileEdit, Map &map, lwlib::Point3i curTilePos,
 		UseCountVec &tileUseCounts)
 	{
-		auto content = MakeSpotContentVariant3(map.tiles, map.sectors, map.zones);
-		auto &tiles = content.resolve(contentType);
-
-		auto &te = tileEdit;
-
-		if (curTilePos.v[0] != te.pos.v[0] || curTilePos.v[1] != te.pos.v[1])
+		if (tileInMap(map, curTilePos))
 		{
-			te.starttile = te.tile = ContentEdit().tile;
-			te.pos = lwlib::vec2i_zero();
-			te.plane = 0;
+			auto curSpot = getMapSpot(map, curTilePos);
 
-			auto &spot = curSpot;
-			auto spotcontentind = MakeSpotContentVariant3(spot.tileind, spot.sectorind, spot.zoneind);
-			auto &spottileind = spotcontentind.resolve(contentType);
+			auto content = MakeSpotContentVariant3(map.tiles, map.sectors, map.zones);
+			auto &tiles = content.resolve(contentType);
 
-			if ((unsigned)spottileind < tiles.size())
+			auto &te = tileEdit;
+
+			if (curTilePos.v[0] != te.pos.v[0] || curTilePos.v[1] != te.pos.v[1] ||
+				curTilePos.v[2] != te.plane)
 			{
-				te.starttile = te.tile = tiles[spottileind];
-				te.pos = curTilePos;
-				te.plane = curPlane;
+				te.starttile = te.tile = ContentEdit().tile;
+				te.pos = lwlib::vec2i_zero();
+				te.plane = 0;
+
+				auto &spot = curSpot;
+				auto spotcontentind = MakeSpotContentVariant3(spot.tileind, spot.sectorind, spot.zoneind);
+				auto &spottileind = spotcontentind.resolve(contentType);
+
+				if ((unsigned)spottileind < tiles.size())
+				{
+					te.starttile = te.tile = tiles[spottileind];
+					te.pos = lwlib::vec2i(curTilePos.v[0], curTilePos.v[1]);
+					te.plane = curTilePos.v[2];
+				}
 			}
 		}
 	}
@@ -486,15 +501,16 @@ void UwmfTool::map_UpdateEdit(lwlib::Edit *edit)
 		edit->setItemFlags("tile", flg);
 	}
 
-	if (curTileInMap(map) && edit->isActive())
+	if (edit->isActive())
 	{
-		auto spot = curMapSpot(map);
-		handleMoveInTileEdit(SpotContentTypes::Tile(), priv.tileEdit, map, spot,
-			priv.tilePos, priv.plane, priv.tileUseCounts[priv.mapIndex]);
-		handleMoveInTileEdit(SpotContentTypes::Sector(), priv.sectorEdit, map, spot,
-			priv.tilePos, priv.plane, priv.sectorUseCounts[priv.mapIndex]);
-		handleMoveInTileEdit(SpotContentTypes::Zone(), priv.zoneEdit, map, spot,
-			priv.tilePos, priv.plane, priv.zoneUseCounts[priv.mapIndex]);
+		const lwlib::Point3i curPos =
+			lwlib::vec3i(priv.tilePos.v[0], priv.tilePos.v[1], priv.plane);
+		handleMoveInTileEdit(SpotContentTypes::Tile(), priv.tileEdit, map,
+			curPos, priv.tileUseCounts[priv.mapIndex]);
+		handleMoveInTileEdit(SpotContentTypes::Sector(), priv.sectorEdit, map,
+			curPos, priv.sectorUseCounts[priv.mapIndex]);
+		handleMoveInTileEdit(SpotContentTypes::Zone(), priv.zoneEdit, map,
+			curPos, priv.zoneUseCounts[priv.mapIndex]);
 	}
 }
 
