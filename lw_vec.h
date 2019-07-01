@@ -313,6 +313,32 @@ namespace lwlib
 			q[3] * v*(1-u);
 	}
 
+	template <typename T, typename R, int N, int M>
+	const Point<R, M> vec_convert(const Point<T, N> &a)
+	{
+		int i;
+		Point<R, M> b;
+
+		for (i = 0; i < (N < M ? N : M); i++)
+		{
+			b.v[i] = (R)a.v[i];
+		}
+
+		return b;
+	}
+
+	template <typename T, int N>
+	Point<T, N> vec_convert(const Point<T, N> &a)
+	{
+		return a;
+	}
+
+	template <typename T, typename R, int N, int M>
+	void vec_convert(const Point<T, N> &a, Point<R, M> &b)
+	{
+		b = vec_convert<T, R, N, M>(a);
+	}
+
 	template <typename T>
 	Point<T, 2> vec2(T x, T y)
 	{
@@ -320,6 +346,12 @@ namespace lwlib
 		a.v[0] = x;
 		a.v[1] = y;
 		return a;
+	}
+
+	template <typename T, int N>
+	const Point<T, 2> vec2(const Point<T, N> &a)
+	{
+		return vec2(a.v[0], a.v[1]);
 	}
 
 	template <typename T>
@@ -330,6 +362,12 @@ namespace lwlib
 		a.v[1] = y;
 		a.v[2] = z;
 		return a;
+	}
+
+	template <typename T, int N>
+	const Point<T, 3> vec3(const Point<T, N> &p)
+	{
+		return vec_convert<T, T, N, 3>(p);
 	}
 
 	template <typename T>
@@ -343,6 +381,30 @@ namespace lwlib
 		return a;
 	}
 
+	template <typename T, int N>
+	const Point<T, 4> vec4(const Point<T, N> &p)
+	{
+		return vec_convert<T, T, N, 4>(p);
+	}
+
+	template <typename T, int N>
+	const Point<int, N> vec_int(const Point<T, N> &a)
+	{
+		return vec_convert<T, int, N, N>(a);
+	}
+
+	template <typename T, int N>
+	const Point<double, N> vec_double(const Point<T, N> &a)
+	{
+		return vec_convert<T, double, N, N>(a);
+	}
+
+	template <typename R, typename T, int N>
+	const Point<R, N> vec_typeconv(const Point<T, N> &a)
+	{
+		return vec_convert<T, R, N, N>(a);
+	}
+
 	static inline Point2f vec2f(double x, double y)
 	{
 		return vec2(x, y);
@@ -351,6 +413,14 @@ namespace lwlib
 	static inline Point2i vec2i(int x, int y)
 	{
 		return vec2(x, y);
+	}
+
+	static inline Point2i vec2i(Point3f p)
+	{
+		Point<int, 2> a;
+		a.v[0] = (int)p.v[0];
+		a.v[1] = (int)p.v[1];
+		return a;
 	}
 
 	static inline Point3i vec3i(int x, int y, int z)
@@ -436,6 +506,19 @@ namespace lwlib
 	}
 
 	template <typename T, int N>
+	Point<T, N> operator+(const Point<T, N> &a, const Point<T, N> &b)
+	{
+		return vec_add(a, b);
+	}
+
+	template <typename T, int N>
+	Point<T, N> &operator+=(Point<T, N> &a, const Point<T, N> &b)
+	{
+		a = a + b;
+		return a;
+	}
+
+	template <typename T, int N>
 	Point<T, N> vec_sub(Point<T, N> a, Point<T, N> b)
 	{
 		int i;
@@ -448,6 +531,25 @@ namespace lwlib
 	}
 
 	template <typename T, int N>
+	Point<T, N> operator-(const Point<T, N> &a, const Point<T, N> &b)
+	{
+		return vec_sub(a, b);
+	}
+
+	template <typename T, int N>
+	Point<T, N> &operator-=(Point<T, N> &a, const Point<T, N> &b)
+	{
+		a = a - b;
+		return a;
+	}
+
+	template <typename T, int N>
+	Point<T, N> operator-(const Point<T, N> &a)
+	{
+		return vec_neg(a);
+	}
+
+	template <typename T, int N>
 	Point<T, N> vec_scale(Point<T, N> a, T s)
 	{
 		int i;
@@ -457,6 +559,38 @@ namespace lwlib
 			b.v[i] = a.v[i] * s;
 		}
 		return b;
+	}
+
+	template <typename T, int N>
+	Point<T, N> operator*(T s, const Point<T, N> &a)
+	{
+		return vec_scale(a, s);
+	}
+
+	template <typename T, int N>
+	Point<T, N> operator*(const Point<T, N> &a, T s)
+	{
+		return vec_scale(a, s);
+	}
+
+	template <typename T, int N>
+	Point<T, N> &operator*=(Point<T, N> &a, T s)
+	{
+		a = a * s;
+		return a;
+	}
+
+	template <typename T, int N>
+	Point<T, N> operator/(const Point<T, N> &a, T s)
+	{
+		return vec_divide(a, s);
+	}
+
+	template <typename T, int N>
+	Point<T, N> &operator/=(Point<T, N> &a, T s)
+	{
+		a = a / s;
+		return a;
 	}
 
 	template <typename T, int N>
@@ -613,6 +747,29 @@ namespace lwlib
 		}
 
 		return string;
+	}
+
+	template <typename T, int N>
+	Point<T, N> vec_sign(Point<T, N> a)
+	{
+		int i;
+		for (i = 0; i < N; i++)
+		{
+			a.v[i] = (a.v[i] > 0 ? 1 : (a.v[i] < 0 ? -1 : 0));
+		}
+		return a;
+	}
+
+	template <typename T, int N>
+	Point<int, N> vec_sign_int_nonzero(Point<T, N> a)
+	{
+		int i;
+		Point<int, N> b;
+		for (i = 0; i < N; i++)
+		{
+			b.v[i] = (a.v[i] > 0 ? 1 : -1);
+		}
+		return b;
 	}
 
 	template <typename T, typename R, int N>
