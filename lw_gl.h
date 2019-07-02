@@ -105,6 +105,10 @@ namespace lwlib
 		Point2i getDims();
 
 		void transferSurfPixels(SDL_Surface *surf, int x, int y);
+
+		void enableBlend();
+
+		void disableBlend();
 	};
 
 #ifndef LWLIB_GL_PTRTYPE

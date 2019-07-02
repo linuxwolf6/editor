@@ -417,6 +417,17 @@ void Gl::translateMatrix(double tx, double ty, double tz)
 	glTranslated(tx, ty, tz);
 }
 
+void Gl::enableBlend()
+{
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+}
+
+void Gl::disableBlend()
+{
+	glDisable(GL_BLEND);
+}
+
 void Gl::drawLine(int x1, int y1, int x2, int y2, 
 	Point4b colorRgba)
 {

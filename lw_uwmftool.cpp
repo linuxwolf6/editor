@@ -55,6 +55,7 @@ namespace UwmfToolLib
 			"Tile",
 			"Sector",
 			"Zone",
+			"Preview",
 			"Picker",
 			"TileBox",
 		};
@@ -1384,7 +1385,7 @@ namespace UwmfToolLib
 	}
 
 	template <typename TileSide>
-	void drawZoneBoundaryLine(TileSide tileSide, Map &map, lwlib::Point3i tilePos, lwlib::Gl *gl, const ZoneBoundaryPts &pts, int grid)
+	void drawZoneBoundaryLine(TileSide tileSide, Map &map, lwlib::Point3i tilePos, lwlib::Gl *gl, const ZoneBoundaryPts &pts, int grid, lwlib::Point4b color)
 	{
 		std::vector<lwlib::PointPair2i> lines;
 		getZoneBoundaryLines(tileSide, map, tilePos, lines, pts);
@@ -1394,8 +1395,7 @@ namespace UwmfToolLib
 			lwlib::Point2i p1, p2;
 			p1 = line.p[0] + vec2(tilePos) * grid;
 			p2 = line.p[1] + vec2(tilePos) * grid;
-			gl->drawLine(p1.v[0], p1.v[1], p2.v[0], p2.v[1], 
-				GAMEPAL_RGBA(LWLIB_MAPTOOL_WHITE, 0));
+			gl->drawLine(p1.v[0], p1.v[1], p2.v[0], p2.v[1], color);
 		}
 	}
 }
@@ -1450,6 +1450,10 @@ void UwmfTool::drawTiles()
 			vec2i(map.globProp.width, map.globProp.height));
 	}
 
+	//
+	// sectors
+	//
+
 	for (y = lwlib_Y(p1); y < lwlib_Y(p2); y++)
 	{
 		for (x = lwlib_X(p1); x < lwlib_X(p2); x++)
@@ -1459,18 +1463,7 @@ void UwmfTool::drawTiles()
 
 			MapSpot spot = getMapSpot(map, x, y, priv.plane);
 
-			//if (spot.tileind == -1 && (unsigned)spot.zoneind < map.zones.size())
-			//{
-			//	const int area = spot.zoneind;
-			//	const uint32_t col = area * 0x1000000 / map.zones.size();
-			//	
-			//	priv.gl->drawBox(x * grid, y * grid, grid, grid, 
-			//		vec4b(col & 0xff, (col & 0xff00) >> 8,
-			//			(col & 0xff0000) >> 16, 128),
-			//		BOX_USE_LINES);
-			//}
-
-			if (spot.tileind == -1 && (unsigned)spot.sectorind < map.sectors.size())
+			if ((unsigned)spot.sectorind < map.sectors.size())
 			{
 				lwlib_Zero(img);
 				UwmfDoc::Sector sector = map.sectors[spot.sectorind];
@@ -1481,22 +1474,27 @@ void UwmfTool::drawTiles()
 				if (!img)
 					img = getTexture("NOSECTOR");
 
-				gl->setCurColor(vec4b(128, 128, 128, 255));
-				img->drawScaled(gl, x * grid, y * grid, grid, 
-					grid, false);
-				gl->resetCurColor();
-			}
-
-			if ((unsigned)spot.tileind < map.tiles.size())
-			{
-				img = getTileTexture(map, x, y, priv.plane);
-				img->drawScaled(gl, x * grid, y * grid, grid, grid, false);
+				if (ShowWireframe(SpotContentTypes::Sector(), priv.yank.mode))
+				{
+					gl->drawBox(x * grid, y * grid, grid, grid, vec4b(128, 128, 128, 255));
+					gl->drawLine(x * grid, y * grid, (x+1) * grid, (y+1) * grid, vec4b(128, 128, 128, 255));
+					gl->drawLine((x+1) * grid, y * grid, x * grid, (y+1) * grid, vec4b(128, 128, 128, 255));
+				}
+				else if (ShowPreview(SpotContentTypes::Sector(), priv.yank.mode))
+				{
+					gl->setCurColor(vec4b(128, 128, 128, 255));
+					img->drawScaled(gl, x * grid, y * grid, grid, 
+						grid, false);
+					gl->resetCurColor();
+				}
 			}
 		}
 	}
 
-	// zone demarcations
-	const ZoneBoundaryPts zonepts = zoneBoundaryPts(grid, 3);
+	//
+	// tiles
+	//
+
 	for (y = lwlib_Y(p1); y < lwlib_Y(p2); y++)
 	{
 		for (x = lwlib_X(p1); x < lwlib_X(p2); x++)
@@ -1506,13 +1504,68 @@ void UwmfTool::drawTiles()
 
 			MapSpot spot = getMapSpot(map, x, y, priv.plane);
 
-			if ((unsigned)spot.zoneind < map.zones.size())
+			if ((unsigned)spot.tileind < map.tiles.size())
 			{
-				const auto tilePos = lwlib::vec3i(x, y, priv.plane);
-				drawZoneBoundaryLine(TileSides::East(), map, tilePos, gl, zonepts, grid);
-				drawZoneBoundaryLine(TileSides::North(), map, tilePos, gl, zonepts, grid);
-				drawZoneBoundaryLine(TileSides::South(), map, tilePos, gl, zonepts, grid);
-				drawZoneBoundaryLine(TileSides::West(), map, tilePos, gl, zonepts, grid);
+				if (ShowWireframe(SpotContentTypes::Tile(), priv.yank.mode))
+				{
+					gl->drawBox(x * grid, y * grid, grid, grid, vec4b(255, 255, 255, 255));
+				}
+				else if (ShowPreview(SpotContentTypes::Tile(), priv.yank.mode))
+				{
+					img = getTileTexture(map, x, y, priv.plane);
+					img->drawScaled(gl, x * grid, y * grid, grid, grid, false);
+				}
+			}
+		}
+	}
+
+	//
+	// zones
+	//
+
+	auto zoneLineColor = GAMEPAL_RGBA(LWLIB_MAPTOOL_WHITE, 0);
+	if (ShowWireframe(SpotContentTypes::Zone(), priv.yank.mode))
+	{
+		zoneLineColor.v[3] = 128;
+	}
+	else if (ShowPreview(SpotContentTypes::Zone(), priv.yank.mode))
+	{
+		zoneLineColor.v[3] = 255;
+	}
+	else
+		zoneLineColor.v[3] = 0;
+
+	if (zoneLineColor.v[3] != 0)
+	{
+		const ZoneBoundaryPts zonepts = zoneBoundaryPts(grid, 4);
+		for (y = lwlib_Y(p1); y < lwlib_Y(p2); y++)
+		{
+			for (x = lwlib_X(p1); x < lwlib_X(p2); x++)
+			{
+				if (!tileInMap(map, x, y, priv.plane))
+					continue;
+
+				//if (spot.tileind == -1 && (unsigned)spot.zoneind < map.zones.size())
+				//{
+				//	const int area = spot.zoneind;
+				//	const uint32_t col = area * 0x1000000 / map.zones.size();
+				//	
+				//	priv.gl->drawBox(x * grid, y * grid, grid, grid, 
+				//		vec4b(col & 0xff, (col & 0xff00) >> 8,
+				//			(col & 0xff0000) >> 16, 128),
+				//		BOX_USE_LINES);
+				//}
+
+				MapSpot spot = getMapSpot(map, x, y, priv.plane);
+
+				if ((unsigned)spot.zoneind < map.zones.size())
+				{
+					const auto tilePos = lwlib::vec3i(x, y, priv.plane);
+					drawZoneBoundaryLine(TileSides::East(), map, tilePos, gl, zonepts, grid, zoneLineColor);
+					drawZoneBoundaryLine(TileSides::North(), map, tilePos, gl, zonepts, grid, zoneLineColor);
+					drawZoneBoundaryLine(TileSides::South(), map, tilePos, gl, zonepts, grid, zoneLineColor);
+					drawZoneBoundaryLine(TileSides::West(), map, tilePos, gl, zonepts, grid, zoneLineColor);
+				}
 			}
 		}
 	}

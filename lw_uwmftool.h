@@ -38,6 +38,7 @@ namespace UwmfToolLib
 			Tile,
 			Sector,
 			Zone,
+			Preview,
 			Picker,
 			TileBox,
 			Max,
