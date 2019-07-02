@@ -161,7 +161,7 @@ namespace UwmfToolLib
 		template <>
 		lwlib::Point3i AdjacentPos<West>(West tileSide, lwlib::Point3i pos)
 		{
-			pos.v[1] -= 1;
+			pos.v[0] -= 1;
 			return pos;
 		}
 
@@ -1260,7 +1260,6 @@ namespace UwmfToolLib
 
 	ZoneBoundaryPts zoneBoundaryPts(int grid, int gap)
 	{
-		const int gap = 3;
 		std::vector<lwlib::Point2i> pts = {
 			// [0-3] corners with gap in x/y
 			lwlib::vec2i(gap, gap),
@@ -1289,16 +1288,16 @@ namespace UwmfToolLib
 	{
 		auto spot = getMapSpot(map, tilePos);
 
-		auto east = AdjacentPos(TileSides::East, tilePos);
-		auto northEast = AdjacentPos(TileSides::North, east);
-		auto southEast = AdjacentPos(TileSides::South, east);
-		auto north = AdjacentPos(TileSides::North, tilePos);
-		auto south = AdjacentPos(TileSides::South, tilePos);
+		auto east = AdjacentPos(TileSides::East(), tilePos);
+		auto northEast = AdjacentPos(TileSides::North(), east);
+		auto southEast = AdjacentPos(TileSides::South(), east);
+		auto north = AdjacentPos(TileSides::North(), tilePos);
+		auto south = AdjacentPos(TileSides::South(), tilePos);
 
 		auto isOut = [&](const lwlib::Point3i &targetPos) -> bool
 		{
 			const auto &targetSpot = tileInMap(map, targetPos) ? getMapSpot(map, targetPos) : spot;
-			return !(tileInMap(map, targetPos) || targetSpot.zoneind != spot.zoneind);
+			return !tileInMap(map, targetPos) || targetSpot.zoneind != spot.zoneind;
 		};
 
 		if (isOut(east))
@@ -1314,16 +1313,16 @@ namespace UwmfToolLib
 	{
 		auto spot = getMapSpot(map, tilePos);
 
-		auto north = AdjacentPos(TileSides::North, tilePos);
-		auto northEast = AdjacentPos(TileSides::East, north);
-		auto northWest = AdjacentPos(TileSides::West, north);
-		auto east = AdjacentPos(TileSides::East, tilePos);
-		auto west = AdjacentPos(TileSides::West, tilePos);
+		auto north = AdjacentPos(TileSides::North(), tilePos);
+		auto northEast = AdjacentPos(TileSides::East(), north);
+		auto northWest = AdjacentPos(TileSides::West(), north);
+		auto east = AdjacentPos(TileSides::East(), tilePos);
+		auto west = AdjacentPos(TileSides::West(), tilePos);
 
 		auto isOut = [&](const lwlib::Point3i &targetPos) -> bool
 		{
 			const auto &targetSpot = tileInMap(map, targetPos) ? getMapSpot(map, targetPos) : spot;
-			return !(tileInMap(map, targetPos) || targetSpot.zoneind != spot.zoneind);
+			return !tileInMap(map, targetPos) || targetSpot.zoneind != spot.zoneind;
 		};
 
 		if (isOut(north))
@@ -1339,16 +1338,16 @@ namespace UwmfToolLib
 	{
 		auto spot = getMapSpot(map, tilePos);
 
-		auto south = AdjacentPos(TileSides::South, tilePos);
-		auto southEast = AdjacentPos(TileSides::East, south);
-		auto southWest = AdjacentPos(TileSides::West, south);
-		auto east = AdjacentPos(TileSides::East, tilePos);
-		auto west = AdjacentPos(TileSides::West, tilePos);
+		auto south = AdjacentPos(TileSides::South(), tilePos);
+		auto southEast = AdjacentPos(TileSides::East(), south);
+		auto southWest = AdjacentPos(TileSides::West(), south);
+		auto east = AdjacentPos(TileSides::East(), tilePos);
+		auto west = AdjacentPos(TileSides::West(), tilePos);
 
 		auto isOut = [&](const lwlib::Point3i &targetPos) -> bool
 		{
 			const auto &targetSpot = tileInMap(map, targetPos) ? getMapSpot(map, targetPos) : spot;
-			return !(tileInMap(map, targetPos) || targetSpot.zoneind != spot.zoneind);
+			return !tileInMap(map, targetPos) || targetSpot.zoneind != spot.zoneind;
 		};
 
 		if (isOut(south))
@@ -1364,16 +1363,16 @@ namespace UwmfToolLib
 	{
 		auto spot = getMapSpot(map, tilePos);
 
-		auto west = AdjacentPos(TileSides::West, tilePos);
-		auto northWest = AdjacentPos(TileSides::North, west);
-		auto southWest = AdjacentPos(TileSides::South, west);
-		auto north = AdjacentPos(TileSides::North, tilePos);
-		auto south = AdjacentPos(TileSides::South, tilePos);
+		auto west = AdjacentPos(TileSides::West(), tilePos);
+		auto northWest = AdjacentPos(TileSides::North(), west);
+		auto southWest = AdjacentPos(TileSides::South(), west);
+		auto north = AdjacentPos(TileSides::North(), tilePos);
+		auto south = AdjacentPos(TileSides::South(), tilePos);
 
 		auto isOut = [&](const lwlib::Point3i &targetPos) -> bool
 		{
 			const auto &targetSpot = tileInMap(map, targetPos) ? getMapSpot(map, targetPos) : spot;
-			return !(tileInMap(map, targetPos) || targetSpot.zoneind != spot.zoneind);
+			return !tileInMap(map, targetPos) || targetSpot.zoneind != spot.zoneind;
 		};
 
 		if (isOut(west))
@@ -1385,9 +1384,9 @@ namespace UwmfToolLib
 	}
 
 	template <typename TileSide>
-	void drawZoneBoundaryLine(TileSide tileSide, Map &map, lwlib::Point3i tilePos, lwlib::Gl *gl, const ZoneBoundaryPts &pts)
+	void drawZoneBoundaryLine(TileSide tileSide, Map &map, lwlib::Point3i tilePos, lwlib::Gl *gl, const ZoneBoundaryPts &pts, int grid)
 	{
-		std::vector<std::PointPair2i> lines;
+		std::vector<lwlib::PointPair2i> lines;
 		getZoneBoundaryLines(tileSide, map, tilePos, lines, pts);
 
 		for (auto line : lines)
@@ -1396,7 +1395,7 @@ namespace UwmfToolLib
 			p1 = line.p[0] + vec2(tilePos) * grid;
 			p2 = line.p[1] + vec2(tilePos) * grid;
 			gl->drawLine(p1.v[0], p1.v[1], p2.v[0], p2.v[1], 
-				GAMEPAL_RGBA(LWLIB_MAPTOOL_WHITE, 128));
+				GAMEPAL_RGBA(LWLIB_MAPTOOL_WHITE, 0));
 		}
 	}
 }
@@ -1510,10 +1509,10 @@ void UwmfTool::drawTiles()
 			if ((unsigned)spot.zoneind < map.zones.size())
 			{
 				const auto tilePos = lwlib::vec3i(x, y, priv.plane);
-				drawZoneBoundaryLine(TileSides::East(), map, tilePos, gl, zonepts);
-				drawZoneBoundaryLine(TileSides::North(), map, tilePos, gl, zonepts);
-				drawZoneBoundaryLine(TileSides::South(), map, tilePos, gl, zonepts);
-				drawZoneBoundaryLine(TileSides::West(), map, tilePos, gl, zonepts);
+				drawZoneBoundaryLine(TileSides::East(), map, tilePos, gl, zonepts, grid);
+				drawZoneBoundaryLine(TileSides::North(), map, tilePos, gl, zonepts, grid);
+				drawZoneBoundaryLine(TileSides::South(), map, tilePos, gl, zonepts, grid);
+				drawZoneBoundaryLine(TileSides::West(), map, tilePos, gl, zonepts, grid);
 			}
 		}
 	}
