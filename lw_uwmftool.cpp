@@ -86,6 +86,9 @@ namespace UwmfToolLib
 		template <typename TileSide>
 		void PosOffset(TileSide tileSide, int &x, int &y);
 
+		template <typename TileSide>
+		lwlib::Point3i AdjacentPos(TileSide tileSide, lwlib::Point3i pos);
+
 		template <>
 		std::string &AccessTexture<East>(UwmfDoc::Tile &tile, East tileSide)
 		{
@@ -132,6 +135,34 @@ namespace UwmfToolLib
 		void PosOffset<West>(West tileSide, int &x, int &y)
 		{
 			x -= 1;
+		}
+
+		template <>
+		lwlib::Point3i AdjacentPos<East>(East tileSide, lwlib::Point3i pos)
+		{
+			pos.v[0] += 1;
+			return pos;
+		}
+
+		template <>
+		lwlib::Point3i AdjacentPos<North>(North tileSide, lwlib::Point3i pos)
+		{
+			pos.v[1] -= 1;
+			return pos;
+		}
+
+		template <>
+		lwlib::Point3i AdjacentPos<South>(South tileSide, lwlib::Point3i pos)
+		{
+			pos.v[1] += 1;
+			return pos;
+		}
+
+		template <>
+		lwlib::Point3i AdjacentPos<West>(West tileSide, lwlib::Point3i pos)
+		{
+			pos.v[1] -= 1;
+			return pos;
 		}
 
 		Resolver::Resolver(bool east_, bool north_, bool south_, bool west_) :
@@ -1225,7 +1256,9 @@ void UwmfTool::drawTileBox()
 
 namespace UwmfToolLib
 {
-	std::vector<lwlib::Point2i> zoneBoundaryPts(int grid)
+	typedef std::vector<lwlib::Point2i> ZoneBoundaryPts;
+
+	ZoneBoundaryPts zoneBoundaryPts(int grid, int gap)
 	{
 		const int gap = 3;
 		std::vector<lwlib::Point2i> pts = {
@@ -1249,125 +1282,113 @@ namespace UwmfToolLib
 	}
 
 	template <typename TileSide>
-	void getZoneBoundaryLines(TileSide tileSide, Map &map, lwlib::Point3i tilePos, std::vector<lwlib::PointPair2i> &lines, int grid);
+	void getZoneBoundaryLines(TileSide tileSide, Map &map, lwlib::Point3i tilePos, std::vector<lwlib::PointPair2i> &lines, const ZoneBoundaryPts &pts);
 
 	template <>
-	void getZoneBoundaryLines<TileSides::East>(TileSides::East tileSide, Map &map, lwlib::Point3i tilePos, std::vector<lwlib::PointPair2i> &lines, int grid)
+	void getZoneBoundaryLines<TileSides::East>(TileSides::East tileSide, Map &map, lwlib::Point3i tilePos, std::vector<lwlib::PointPair2i> &lines, const ZoneBoundaryPts &pts)
 	{
-		auto pts = zoneBoundaryPts(grid);
-
 		auto spot = getMapSpot(map, tilePos);
 
-		auto eastTilePos = AdjacentPos(TilesSides::East, tilePos);
-		auto eastSpot = tileInMap(map, eastTilePos) ? getMapSpot(map, eastTilePos) : spot;
+		auto east = AdjacentPos(TileSides::East, tilePos);
+		auto northEast = AdjacentPos(TileSides::North, east);
+		auto southEast = AdjacentPos(TileSides::South, east);
+		auto north = AdjacentPos(TileSides::North, tilePos);
+		auto south = AdjacentPos(TileSides::South, tilePos);
 
-		auto northEastTilePos = AdjacentPos(TilesSides::North, eastTilePos);
-		auto northEastSpot = tileInMap(map, northEastTilePos) ? getMapSpot(map, northEastTilePos) : spot;
+		auto isOut = [&](const lwlib::Point3i &targetPos) -> bool
+		{
+			const auto &targetSpot = tileInMap(map, targetPos) ? getMapSpot(map, targetPos) : spot;
+			return !(tileInMap(map, targetPos) || targetSpot.zoneind != spot.zoneind);
+		};
 
-		auto southEastTilePos = AdjacentPos(TilesSides::South, eastTilePos);
-		auto southEastSpot = tileInMap(map, southEastTilePos) ? getMapSpot(map, southEastTilePos) : spot;
-
-		const bool eastOut = (!tileInMap(map, eastTilePos) || eastSpot.zoneind != spot.zoneind);
-		const bool northEastOut = (!tileInMap(map, northEastTilePos) || northEastSpot.zoneind != spot.zoneind);
-		const bool southEastOut = (!tileInMap(map, southEastTilePos) || southEastSpot.zoneind != spot.zoneind);
-
-		if (eastOut)
+		if (isOut(east))
 			lines.push_back(vec_pair(pts[1], pts[3]));
-		if (northEastOut && !eastOut)
+		if ((isOut(northEast) || isOut(north)) && !isOut(east))
 			lines.push_back(vec_pair(pts[1], pts[5]));
-		if (southEastOut && !eastOut)
+		if ((isOut(southEast) || isOut(south)) && !isOut(east))
 			lines.push_back(vec_pair(pts[3], pts[7]));
 	}
 
 	template <>
-	void getZoneBoundaryLines<TileSides::North>(TileSides::North tileSide, Map &map, lwlib::Point3i tilePos, std::vector<lwlib::PointPair2i> &lines, int grid)
+	void getZoneBoundaryLines<TileSides::North>(TileSides::North tileSide, Map &map, lwlib::Point3i tilePos, std::vector<lwlib::PointPair2i> &lines, const ZoneBoundaryPts &pts)
 	{
-		auto pts = zoneBoundaryPts(grid);
-
 		auto spot = getMapSpot(map, tilePos);
 
-		auto northTilePos = AdjacentPos(TilesSides::North, tilePos);
-		auto northSpot = tileInMap(map, northTilePos) ? getMapSpot(map, northTilePos) : spot;
+		auto north = AdjacentPos(TileSides::North, tilePos);
+		auto northEast = AdjacentPos(TileSides::East, north);
+		auto northWest = AdjacentPos(TileSides::West, north);
+		auto east = AdjacentPos(TileSides::East, tilePos);
+		auto west = AdjacentPos(TileSides::West, tilePos);
 
-		auto northEastTilePos = AdjacentPos(TilesSides::East, northTilePos);
-		auto northEastSpot = tileInMap(map, northEastTilePos) ? getMapSpot(map, northEastTilePos) : spot;
+		auto isOut = [&](const lwlib::Point3i &targetPos) -> bool
+		{
+			const auto &targetSpot = tileInMap(map, targetPos) ? getMapSpot(map, targetPos) : spot;
+			return !(tileInMap(map, targetPos) || targetSpot.zoneind != spot.zoneind);
+		};
 
-		auto northWestTilePos = AdjacentPos(TilesSides::West, northTilePos);
-		auto northWestSpot = tileInMap(map, northWestTilePos) ? getMapSpot(map, northWestTilePos) : spot;
-
-		const bool northOut = (!tileInMap(map, northTilePos) || northSpot.zoneind != spot.zoneind);
-		const bool northEastOut = (!tileInMap(map, northEastTilePos) || northEastSpot.zoneind != spot.zoneind);
-		const bool northWestOut = (!tileInMap(map, northWestTilePos) || northWestSpot.zoneind != spot.zoneind);
-
-		if (northOut)
+		if (isOut(north))
 			lines.push_back(vec_pair(pts[0], pts[1]));
-		if (northWestOut && !northOut)
+		if ((isOut(northWest) || isOut(west)) && !isOut(north))
 			lines.push_back(vec_pair(pts[0], pts[8]));
-		if (northEastOut && !northOut)
+		if ((isOut(northEast) || isOut(east)) && !isOut(north))
 			lines.push_back(vec_pair(pts[1], pts[9]));
 	}
 
 	template <>
-	void getZoneBoundaryLines<TileSides::South>(TileSides::South tileSide, Map &map, lwlib::Point3i tilePos, std::vector<lwlib::PointPair2i> &lines, int grid)
+	void getZoneBoundaryLines<TileSides::South>(TileSides::South tileSide, Map &map, lwlib::Point3i tilePos, std::vector<lwlib::PointPair2i> &lines, const ZoneBoundaryPts &pts)
 	{
-		auto pts = zoneBoundaryPts(grid);
-
 		auto spot = getMapSpot(map, tilePos);
 
-		auto southTilePos = AdjacentPos(TilesSides::South, tilePos);
-		auto southSpot = tileInMap(map, southTilePos) ? getMapSpot(map, southTilePos) : spot;
+		auto south = AdjacentPos(TileSides::South, tilePos);
+		auto southEast = AdjacentPos(TileSides::East, south);
+		auto southWest = AdjacentPos(TileSides::West, south);
+		auto east = AdjacentPos(TileSides::East, tilePos);
+		auto west = AdjacentPos(TileSides::West, tilePos);
 
-		auto southEastTilePos = AdjacentPos(TilesSides::East, southTilePos);
-		auto southEastSpot = tileInMap(map, southEastTilePos) ? getMapSpot(map, southEastTilePos) : spot;
+		auto isOut = [&](const lwlib::Point3i &targetPos) -> bool
+		{
+			const auto &targetSpot = tileInMap(map, targetPos) ? getMapSpot(map, targetPos) : spot;
+			return !(tileInMap(map, targetPos) || targetSpot.zoneind != spot.zoneind);
+		};
 
-		auto southWestTilePos = AdjacentPos(TilesSides::West, southTilePos);
-		auto southWestSpot = tileInMap(map, southWestTilePos) ? getMapSpot(map, southWestTilePos) : spot;
-
-		const bool southOut = (!tileInMap(map, southTilePos) || southSpot.zoneind != spot.zoneind);
-		const bool southEastOut = (!tileInMap(map, southEastTilePos) || southEastSpot.zoneind != spot.zoneind);
-		const bool southWestOut = (!tileInMap(map, southWestTilePos) || southWestSpot.zoneind != spot.zoneind);
-
-		if (southOut)
+		if (isOut(south))
 			lines.push_back(vec_pair(pts[2], pts[3]));
-		if (southWestOut && !southOut)
+		if ((isOut(southWest) || isOut(west)) && !isOut(south))
 			lines.push_back(vec_pair(pts[2], pts[10]));
-		if (southEastOut && !southOut)
+		if ((isOut(southEast) || isOut(east)) && !isOut(south))
 			lines.push_back(vec_pair(pts[3], pts[11]));
 	}
 
 	template <>
-	void getZoneBoundaryLines<TileSides::West>(TileSides::West tileSide, Map &map, lwlib::Point3i tilePos, std::vector<lwlib::PointPair2i> &lines, int grid)
+	void getZoneBoundaryLines<TileSides::West>(TileSides::West tileSide, Map &map, lwlib::Point3i tilePos, std::vector<lwlib::PointPair2i> &lines, const ZoneBoundaryPts &pts)
 	{
-		auto pts = zoneBoundaryPts(grid);
-
 		auto spot = getMapSpot(map, tilePos);
 
-		auto westTilePos = AdjacentPos(TilesSides::West, tilePos);
-		auto westSpot = tileInMap(map, westTilePos) ? getMapSpot(map, westTilePos) : spot;
+		auto west = AdjacentPos(TileSides::West, tilePos);
+		auto northWest = AdjacentPos(TileSides::North, west);
+		auto southWest = AdjacentPos(TileSides::South, west);
+		auto north = AdjacentPos(TileSides::North, tilePos);
+		auto south = AdjacentPos(TileSides::South, tilePos);
 
-		auto northWestTilePos = AdjacentPos(TilesSides::North, westTilePos);
-		auto northWestSpot = tileInMap(map, northWestTilePos) ? getMapSpot(map, northWestTilePos) : spot;
+		auto isOut = [&](const lwlib::Point3i &targetPos) -> bool
+		{
+			const auto &targetSpot = tileInMap(map, targetPos) ? getMapSpot(map, targetPos) : spot;
+			return !(tileInMap(map, targetPos) || targetSpot.zoneind != spot.zoneind);
+		};
 
-		auto southWestTilePos = AdjacentPos(TilesSides::South, westTilePos);
-		auto southWestSpot = tileInMap(map, southWestTilePos) ? getMapSpot(map, southWestTilePos) : spot;
-
-		const bool westOut = (!tileInMap(map, westTilePos) || westSpot.zoneind != spot.zoneind);
-		const bool northWestOut = (!tileInMap(map, northWestTilePos) || northWestSpot.zoneind != spot.zoneind);
-		const bool southWestOut = (!tileInMap(map, southWestTilePos) || southWestSpot.zoneind != spot.zoneind);
-
-		if (westOut)
+		if (isOut(west))
 			lines.push_back(vec_pair(pts[0], pts[2]));
-		if (northWestOut && !westOut)
+		if ((isOut(northWest) || isOut(north)) && !isOut(west))
 			lines.push_back(vec_pair(pts[0], pts[4]));
-		if (southWestOut && !westOut)
+		if ((isOut(southWest) || isOut(south)) && !isOut(west))
 			lines.push_back(vec_pair(pts[2], pts[10]));
 	}
 
 	template <typename TileSide>
-	void drawZoneBoundaryLine(TileSide tileSide, Map &map, lwlib::Point3i tilePos, lwlib::Gl *gl, int grid)
+	void drawZoneBoundaryLine(TileSide tileSide, Map &map, lwlib::Point3i tilePos, lwlib::Gl *gl, const ZoneBoundaryPts &pts)
 	{
 		std::vector<std::PointPair2i> lines;
-		getZoneBoundaryLines(tileSide, map, tilePos, lines, grid);
+		getZoneBoundaryLines(tileSide, map, tilePos, lines, pts);
 
 		for (auto line : lines)
 		{
@@ -1439,16 +1460,16 @@ void UwmfTool::drawTiles()
 
 			MapSpot spot = getMapSpot(map, x, y, priv.plane);
 
-			if (spot.tileind == -1 && (unsigned)spot.zoneind < map.zones.size())
-			{
-				const int area = spot.zoneind;
-				const uint32_t col = area * 0x1000000 / map.zones.size();
-				
-				priv.gl->drawBox(x * grid, y * grid, grid, grid, 
-					vec4b(col & 0xff, (col & 0xff00) >> 8,
-						(col & 0xff0000) >> 16, 128),
-					BOX_USE_LINES);
-			}
+			//if (spot.tileind == -1 && (unsigned)spot.zoneind < map.zones.size())
+			//{
+			//	const int area = spot.zoneind;
+			//	const uint32_t col = area * 0x1000000 / map.zones.size();
+			//	
+			//	priv.gl->drawBox(x * grid, y * grid, grid, grid, 
+			//		vec4b(col & 0xff, (col & 0xff00) >> 8,
+			//			(col & 0xff0000) >> 16, 128),
+			//		BOX_USE_LINES);
+			//}
 
 			if (spot.tileind == -1 && (unsigned)spot.sectorind < map.sectors.size())
 			{
@@ -1472,14 +1493,27 @@ void UwmfTool::drawTiles()
 				img = getTileTexture(map, x, y, priv.plane);
 				img->drawScaled(gl, x * grid, y * grid, grid, grid, false);
 			}
+		}
+	}
+
+	// zone demarcations
+	const ZoneBoundaryPts zonepts = zoneBoundaryPts(grid, 3);
+	for (y = lwlib_Y(p1); y < lwlib_Y(p2); y++)
+	{
+		for (x = lwlib_X(p1); x < lwlib_X(p2); x++)
+		{
+			if (!tileInMap(map, x, y, priv.plane))
+				continue;
+
+			MapSpot spot = getMapSpot(map, x, y, priv.plane);
 
 			if ((unsigned)spot.zoneind < map.zones.size())
 			{
 				const auto tilePos = lwlib::vec3i(x, y, priv.plane);
-				drawZoneBoundaryLine(TileSides::East(), map, tilePos, gl, grid);
-				drawZoneBoundaryLine(TileSides::North(), map, tilePos, gl, grid);
-				drawZoneBoundaryLine(TileSides::South(), map, tilePos, gl, grid);
-				drawZoneBoundaryLine(TileSides::West(), map, tilePos, gl, grid);
+				drawZoneBoundaryLine(TileSides::East(), map, tilePos, gl, zonepts);
+				drawZoneBoundaryLine(TileSides::North(), map, tilePos, gl, zonepts);
+				drawZoneBoundaryLine(TileSides::South(), map, tilePos, gl, zonepts);
+				drawZoneBoundaryLine(TileSides::West(), map, tilePos, gl, zonepts);
 			}
 		}
 	}
