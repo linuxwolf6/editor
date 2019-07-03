@@ -78,6 +78,10 @@ namespace UwmfToolLib
 		lwlib::Command *moveViewUp;
 		lwlib::Command *moveViewDown;
 		lwlib::Command *panView;
+		lwlib::Command *yankModeTile;
+		lwlib::Command *yankModeSector;
+		lwlib::Command *yankModeZone;
+		lwlib::Command *yankModePreview;
 		lwlib::CommandPtrVec_t all;
 	};
 

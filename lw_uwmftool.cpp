@@ -1398,6 +1398,45 @@ namespace UwmfToolLib
 			gl->drawLine(p1.v[0], p1.v[1], p2.v[0], p2.v[1], color);
 		}
 	}
+
+	template <typename SpotContentType>
+	YankMode::e YankModeFor(SpotContentType contentType);
+
+	template <>
+	YankMode::e YankModeFor<SpotContentTypes::Tile>(SpotContentTypes::Tile contentType)
+	{
+		return YankMode::Tile;
+	}
+
+	template <>
+	YankMode::e YankModeFor<SpotContentTypes::Sector>(SpotContentTypes::Sector contentType)
+	{
+		return YankMode::Sector;
+	}
+
+	template <>
+	YankMode::e YankModeFor<SpotContentTypes::Zone>(SpotContentTypes::Zone contentType)
+	{
+		return YankMode::Zone;
+	}
+
+	template <typename SpotContentType>
+	bool ShowWireframe(SpotContentType contentType, YankMode::e yankMode)
+	{
+		return yankMode != YankMode::Preview && yankMode != YankModeFor(contentType);
+	}
+
+	template <typename SpotContentType>
+	bool ShowPreview(SpotContentType contentType, YankMode::e yankMode)
+	{
+		return yankMode == YankMode::Preview || yankMode == YankModeFor(contentType);
+	}
+
+	template <>
+	bool ShowPreview<SpotContentTypes::Zone>(SpotContentTypes::Zone contentType, YankMode::e yankMode)
+	{
+		return yankMode != YankMode::Preview && yankMode == YankModeFor(contentType);
+	}
 }
 
 void UwmfTool::drawTiles()
@@ -1645,6 +1684,14 @@ void UwmfTool::commandSet_AddToEdit(Edit *edit)
 		priv.commandSet.moveViewDown->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "panView",
 		priv.commandSet.panView->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "yankModeTile",
+		priv.commandSet.yankModeTile->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "yankModeSector",
+		priv.commandSet.yankModeSector->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "yankModeZone",
+		priv.commandSet.yankModeZone->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "yankModePreview",
+		priv.commandSet.yankModePreview->addToEdit(edit));
 }
 
 UwmfToolData::UwmfToolData(
@@ -1779,6 +1826,18 @@ UwmfTool::UwmfTool(
 	priv.commandSet.panView = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.panView);
+	priv.commandSet.yankModeTile = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.yankModeTile);
+	priv.commandSet.yankModeSector = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.yankModeSector);
+	priv.commandSet.yankModeZone = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.yankModeZone);
+	priv.commandSet.yankModePreview = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.yankModePreview);
 }
 
 UwmfTool::~UwmfTool()
@@ -1963,6 +2022,23 @@ void UwmfTool::updateFrame()
 	if (priv.commandSet.toggleGrid->pending())
 	{
 		priv.showGrid = !priv.showGrid;
+	}
+
+	if (priv.commandSet.yankModeTile->pending())
+	{
+		priv.yank.mode = YankMode::Tile;
+	}
+	if (priv.commandSet.yankModeSector->pending())
+	{
+		priv.yank.mode = YankMode::Sector;
+	}
+	if (priv.commandSet.yankModeZone->pending())
+	{
+		priv.yank.mode = YankMode::Zone;
+	}
+	if (priv.commandSet.yankModePreview->pending())
+	{
+		priv.yank.mode = YankMode::Preview;
 	}
 }
 
