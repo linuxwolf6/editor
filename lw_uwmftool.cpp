@@ -1086,6 +1086,14 @@ void UwmfTool::pasteTile()
 		pasteTileInd(SpotContentTypes::Zone(), map, curMapSpot(map),
 			priv.yank.spot.zoneind, priv.zoneUseCounts[priv.mapIndex]);
 		break;
+	case YankMode::Preview:
+		pasteTileInd(SpotContentTypes::Tile(), map, curMapSpot(map),
+			priv.yank.spot.tileind, priv.tileUseCounts[priv.mapIndex]);
+		pasteTileInd(SpotContentTypes::Sector(), map, curMapSpot(map),
+			priv.yank.spot.sectorind, priv.sectorUseCounts[priv.mapIndex]);
+		pasteTileInd(SpotContentTypes::Zone(), map, curMapSpot(map),
+			priv.yank.spot.zoneind, priv.zoneUseCounts[priv.mapIndex]);
+		break;
 	case YankMode::Picker:
 		insertPicked();
 		break;
@@ -1421,15 +1429,16 @@ namespace UwmfToolLib
 	}
 
 	template <typename SpotContentType>
-	bool ShowWireframe(SpotContentType contentType, YankMode::e yankMode)
+	bool ShowPreview(SpotContentType contentType, YankMode::e yankMode)
 	{
-		return yankMode != YankMode::Preview && yankMode != YankModeFor(contentType);
+		return (yankMode == YankMode::Preview || yankMode == YankMode::TileBox ||
+			yankMode == YankMode::Picker) || yankMode == YankModeFor(contentType);
 	}
 
 	template <typename SpotContentType>
-	bool ShowPreview(SpotContentType contentType, YankMode::e yankMode)
+	bool ShowWireframe(SpotContentType contentType, YankMode::e yankMode)
 	{
-		return yankMode == YankMode::Preview || yankMode == YankModeFor(contentType);
+		return !ShowPreview(contentType, yankMode);
 	}
 }
 
@@ -2051,12 +2060,17 @@ void UwmfTool::draw(Gl *gl)
 
 	drawTiles();
 
+	// map boundary
 	priv.gl->drawBox(0, 0, map.globProp.width * grid, map.globProp.height * grid, 
 		GAMEPAL_RGBA(LWLIB_MAPTOOL_WHITE, 0), true);
 
+	// highlight tile under cursor
 	priv.gl->drawBox(lwlib_X(priv.tilePos) * grid, 
 		lwlib_Y(priv.tilePos) * grid, grid, grid, GAMEPAL_RGBA(
 		LWLIB_MAPTOOL_RED, 192), BOX_USE_LINES);
+	priv.gl->drawBox(lwlib_X(priv.tilePos) * grid, 
+		lwlib_Y(priv.tilePos) * grid, grid, grid, GAMEPAL_RGBA(
+		LWLIB_MAPTOOL_RED, 64), true);
 
 	drawTileCursor();
 	drawTileBox();
