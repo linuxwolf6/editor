@@ -1625,16 +1625,24 @@ void UwmfTool::drawTiles()
 		const int x = (int)((thing.x * grid - (grid/2))+0.5);
 		const int y = (int)((thing.y * grid - (grid/2))+0.5);
 		if (x + grid >= lwlib_X(p1) * grid && x < (lwlib_X(p2) + 1) * grid &&
-			y + grid >= lwlib_Y(p1) * grid && y < (lwlib_Y(p2) + 1) * grid &&
-			priv.uwefActorMap.find(thing.type) != priv.uwefActorMap.end())
+			y + grid >= lwlib_Y(p1) * grid && y < (lwlib_Y(p2) + 1) * grid)
 		{
-			const auto &actor = priv.uwefActorMap[thing.type];
-			const std::string texname = (thing.patrol ?
-				actor.standSprite : actor.patrolSprite);
+			if (priv.uwefActorMap.find(thing.type) != priv.uwefActorMap.end())
+			{
+				const auto &actor = priv.uwefActorMap[thing.type];
+				const std::string texname = (thing.patrol ?
+					actor.standSprite : actor.patrolSprite);
 
-			img = getTexture(texname);
-			if (!img)
-				img = getTexture("NOACT");
+				img = getTexture(texname);
+				if (!img)
+					img = getTexture("NOACT");
+			}
+			else
+			{
+				img = getTexture(thing.type);
+				if (!img)
+					img = getTexture("NOTHING");
+			}
 
 			img->drawScaled(gl, x, y, grid, grid, true);
 		}
