@@ -199,6 +199,7 @@ namespace UwmfToolLib
 		TileEdit<UwmfDoc::Tile> tileEdit;
 		TileEdit<UwmfDoc::Sector> sectorEdit;
 		TileEdit<UwmfDoc::Zone> zoneEdit;
+		std::map<std::string, UwefDoc::Actor> uwefActorMap;
 
 		explicit UwmfToolData(
 			UwefDoc::Document *uwefDoc,
