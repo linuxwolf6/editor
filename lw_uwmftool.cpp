@@ -1017,7 +1017,24 @@ void UwmfTool::insertPicked()
 		}
 		break;
 	case UwefPickerLib::ObjType::Actor:
-		// TODO: insert actor as a new thing
+		auto it = uwefActorMap.find(name);
+		if (it != uwefActorMap.end())
+		{
+			const UwefDoc::Actor &actor = *it;
+
+			const auto pos = vec_double(priv.tilePos) + priv.tileMove;
+
+			UwmfDoc::Thing thing;
+			thing.type = name;
+			vec2_get(pos, thing.x, thing.y);
+			thing.z = (double)priv.plane + 0.5;
+			thing.angle = 0;
+			thing.skill1 = true;
+			thing.skill2 = true;
+			thing.skill3 = true;
+			thing.skill4 = true;
+			map.things.push_back(thing);
+		}
 		break;
 	}
 }
