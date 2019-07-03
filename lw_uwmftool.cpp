@@ -1017,24 +1017,18 @@ void UwmfTool::insertPicked()
 		}
 		break;
 	case UwefPickerLib::ObjType::Actor:
-		auto it = uwefActorMap.find(name);
-		if (it != uwefActorMap.end())
-		{
-			const UwefDoc::Actor &actor = *it;
+		const auto pos = vec_double(priv.tilePos) + priv.tileMove;
 
-			const auto pos = vec_double(priv.tilePos) + priv.tileMove;
-
-			UwmfDoc::Thing thing;
-			thing.type = name;
-			vec2_get(pos, thing.x, thing.y);
-			thing.z = (double)priv.plane + 0.5;
-			thing.angle = 0;
-			thing.skill1 = true;
-			thing.skill2 = true;
-			thing.skill3 = true;
-			thing.skill4 = true;
-			map.things.push_back(thing);
-		}
+		UwmfDoc::Thing thing;
+		thing.type = name;
+		vec2_get(pos, thing.x, thing.y);
+		thing.z = (double)priv.plane + 0.5;
+		thing.angle = 0;
+		thing.skill1 = true;
+		thing.skill2 = true;
+		thing.skill3 = true;
+		thing.skill4 = true;
+		map.things.push_back(thing);
 		break;
 	}
 }
@@ -1535,7 +1529,7 @@ void UwmfTool::drawTiles()
 
 				if (ShowWireframe(SpotContentTypes::Sector(), priv.yank.mode))
 				{
-					gl->drawBox(x * grid, y * grid, grid, grid, vec4b(128, 128, 128, 255));
+					gl->drawBox(x * grid, y * grid, grid, grid, vec4b(128, 128, 128, 255), true);
 					gl->drawLine(x * grid, y * grid, (x+1) * grid, (y+1) * grid, vec4b(128, 128, 128, 255));
 					gl->drawLine((x+1) * grid, y * grid, x * grid, (y+1) * grid, vec4b(128, 128, 128, 255));
 				}
@@ -1570,7 +1564,7 @@ void UwmfTool::drawTiles()
 			{
 				if (ShowWireframe(SpotContentTypes::Tile(), priv.yank.mode))
 				{
-					gl->drawBox(x * grid, y * grid, grid, grid, vec4b(255, 255, 255, 255));
+					gl->drawBox(x * grid, y * grid, grid, grid, vec4b(255, 255, 255, 255), true);
 				}
 				else if (ShowPreview(SpotContentTypes::Tile(), priv.yank.mode))
 				{
@@ -1637,7 +1631,7 @@ void UwmfTool::drawTiles()
 	// things
 	//
 
-	for (const auto &thing : uwefDoc->things)
+	for (const auto &thing : map.things)
 	{
 		const int x = (int)((thing.x * grid - (grid/2))+0.5);
 		const int y = (int)((thing.y * grid - (grid/2))+0.5);
