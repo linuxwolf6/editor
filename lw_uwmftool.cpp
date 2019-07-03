@@ -1699,6 +1699,14 @@ void UwmfTool::commandSet_AddToEdit(Edit *edit)
 		priv.commandSet.yankModeZone->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "yankModePreview",
 		priv.commandSet.yankModePreview->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "tileModeEast",
+		priv.commandSet.tileModeEast->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "tileModeNorth",
+		priv.commandSet.tileModeNorth->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "tileModeSouth",
+		priv.commandSet.tileModeSouth->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "tileModeWest",
+		priv.commandSet.tileModeWest->addToEdit(edit));
 }
 
 UwmfToolData::UwmfToolData(
@@ -1845,6 +1853,18 @@ UwmfTool::UwmfTool(
 	priv.commandSet.yankModePreview = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.yankModePreview);
+	priv.commandSet.tileModeEast = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.tileModeEast);
+	priv.commandSet.tileModeNorth = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.tileModeNorth);
+	priv.commandSet.tileModeSouth = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.tileModeSouth);
+	priv.commandSet.tileModeWest = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.tileModeWest);
 }
 
 UwmfTool::~UwmfTool()
@@ -2046,6 +2066,23 @@ void UwmfTool::updateFrame()
 	if (priv.commandSet.yankModePreview->pending())
 	{
 		priv.yank.mode = YankMode::Preview;
+	}
+
+	if (priv.commandSet.tileModeEast->pending())
+	{
+		priv.tileMode = TileMode::east;
+	}
+	if (priv.commandSet.tileModeNorth->pending())
+	{
+		priv.tileMode = TileMode::north;
+	}
+	if (priv.commandSet.tileModeSouth->pending())
+	{
+		priv.tileMode = TileMode::south;
+	}
+	if (priv.commandSet.tileModeWest->pending())
+	{
+		priv.tileMode = TileMode::west;
 	}
 }
 

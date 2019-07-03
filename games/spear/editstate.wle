@@ -2979,6 +2979,38 @@ false                            mouseEnabled
 0                                mouseButton 0:Left
 0                                mouseEvent 0:Down
                              [yankModePreview]
+                             [tileModeEast]
+"1"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [tileModeEast]
+                             [tileModeNorth]
+"2"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [tileModeNorth]
+                             [tileModeSouth]
+"3"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [tileModeSouth]
+                             [tileModeWest]
+"4"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [tileModeWest]
                          [commandSet]
 false                    showGrid
 0                        tileMode 0:east

@@ -82,6 +82,10 @@ namespace UwmfToolLib
 		lwlib::Command *yankModeSector;
 		lwlib::Command *yankModeZone;
 		lwlib::Command *yankModePreview;
+		lwlib::Command *tileModeEast;
+		lwlib::Command *tileModeNorth;
+		lwlib::Command *tileModeSouth;
+		lwlib::Command *tileModeWest;
 		lwlib::CommandPtrVec_t all;
 	};
 
