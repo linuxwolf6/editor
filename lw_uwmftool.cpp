@@ -1431,12 +1431,6 @@ namespace UwmfToolLib
 	{
 		return yankMode == YankMode::Preview || yankMode == YankModeFor(contentType);
 	}
-
-	template <>
-	bool ShowPreview<SpotContentTypes::Zone>(SpotContentTypes::Zone contentType, YankMode::e yankMode)
-	{
-		return yankMode != YankMode::Preview && yankMode == YankModeFor(contentType);
-	}
 }
 
 void UwmfTool::drawTiles()
@@ -1521,7 +1515,10 @@ void UwmfTool::drawTiles()
 				}
 				else if (ShowPreview(SpotContentTypes::Sector(), priv.yank.mode))
 				{
-					gl->setCurColor(vec4b(128, 128, 128, 255));
+					if (priv.yank.mode == YankMode::Sector)
+						gl->setCurColor(vec4b(255, 255, 255, 255));
+					else // Preview mode
+						gl->setCurColor(vec4b(128, 128, 128, 255));
 					img->drawScaled(gl, x * grid, y * grid, grid, 
 						grid, false);
 					gl->resetCurColor();
@@ -1576,7 +1573,8 @@ void UwmfTool::drawTiles()
 
 	if (zoneLineColor.v[3] != 0)
 	{
-		const ZoneBoundaryPts zonepts = zoneBoundaryPts(grid, 4);
+		const int gap = (priv.yank.mode == YankMode::Preview ? 0 : 4);
+		const ZoneBoundaryPts zonepts = zoneBoundaryPts(grid, gap);
 		for (y = lwlib_Y(p1); y < lwlib_Y(p2); y++)
 		{
 			for (x = lwlib_X(p1); x < lwlib_X(p2); x++)
