@@ -1616,6 +1616,26 @@ void UwmfTool::drawTiles()
 		}
 	}
 
+	//
+	// things
+	//
+
+	for (const auto &thing : uwefDoc->things)
+	{
+		const int x = (int)(thing.x * grid - (grid/2));
+		if (x + grid < lwlib_X(p1) * grid || x >= (lwlib_X(p2) + 1) * grid)
+			continue;
+		const int y = (int)(thing.y * grid - (grid/2));
+		if (y + grid < lwlib_Y(p1) * grid || y >= (lwlib_Y(p2) + 1) * grid)
+			continue;
+
+		lwlib_Zero(img);
+		if (img)
+		{
+			img->drawScaled(gl, x, y, grid, grid, true);
+		}
+	}
+
 	if (priv.showGrid)
 	{
 		for (x = lwlib_X(p1); x < lwlib_X(p2) + 1; x++)
