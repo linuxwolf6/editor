@@ -83,13 +83,15 @@ Img_t ResourceMgr::getTexture(const std::string &name)
 				SDL_Surface *surf = SDL_LoadBMP(resourceInfo.path.c_str());
 				if (surf != NULL)
 				{
-					byte *source = lwlib_CallocMany(byte,
-						TEXTURESIZE * TEXTURESIZE);
-					memcpy(source, surf->pixels, TEXTURESIZE * TEXTURESIZE);
-					img = new lwlib::Img();
-					img->fromSource(source, TEXTURESIZE, TEXTURESIZE, 1,
-						TEXTURESIZE, true, gamepal);
-					img->expandPalette(true);
+					if (surf->format && surf->format->BitsPerPixel == 8 &&
+						surf->format->palette)
+					{
+						img = new lwlib::Img();
+						img->fromSource((lwlib_Byte_t *)surf->pixels, surf->w, surf->h, 1,
+							surf->pitch, false, surf->format->palette);
+						img->expandPalette(true);
+					}
+					SDL_FreeSurface(surf);
 				}
 			}
 			else if (resourceInfo.nativeInd != -1 && resourceInfo.path.empty())
