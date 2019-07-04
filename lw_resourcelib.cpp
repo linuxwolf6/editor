@@ -84,11 +84,13 @@ Img_t ResourceMgr::getTexture(const std::string &name)
 				if (surf != NULL)
 				{
 					if (surf->format && surf->format->BitsPerPixel == 8 &&
-						surf->format->palette)
+						surf->format->palette &&
+						surf->format->palette->ncolors == 256 &&
+						surf->format->palette->colors)
 					{
 						img = new lwlib::Img();
 						img->fromSource((lwlib_Byte_t *)surf->pixels, surf->w, surf->h, 1,
-							surf->pitch, false, surf->format->palette);
+							surf->pitch, false, surf->format->palette->colors);
 						img->expandPalette(true);
 					}
 					SDL_FreeSurface(surf);

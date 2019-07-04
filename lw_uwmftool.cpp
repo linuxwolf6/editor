@@ -1076,6 +1076,26 @@ namespace UwmfToolLib
 		if ((unsigned)tileind < tiles.size())
 			tileUseCount(tileind, tileUseCounts)++;
 	}
+
+	template <typename SpotContentType>
+	bool removeTileInd(SpotContentType contentType, Map &map,
+		UwmfDoc::Planemap::Spot &spot, UseCountVec &tileUseCounts)
+	{
+		auto content = MakeSpotContentVariant3(map.tiles, map.sectors, map.zones);
+		auto &tiles = content.resolve(contentType);
+
+		auto spotcontentind = MakeSpotContentVariant3(spot.tileind, spot.sectorind, spot.zoneind);
+		auto &spottileind = spotcontentind.resolve(contentType);
+
+		if ((unsigned)spottileind < tiles.size())
+		{
+			tileUseCount(spottileind, tileUseCounts)--;
+			spottileind = -1;
+			return true;
+		}
+
+		return false;
+	}
 }
 
 void UwmfTool::pasteTile()
@@ -1128,29 +1148,6 @@ void UwmfTool::pasteTile()
 		break;
 	default:
 		break;
-	}
-}
-
-namespace UwmfToolLib
-{
-	template <typename SpotContentType>
-	bool removeTileInd(SpotContentType contentType, Map &map,
-		UwmfDoc::Planemap::Spot &spot, UseCountVec &tileUseCounts)
-	{
-		auto content = MakeSpotContentVariant3(map.tiles, map.sectors, map.zones);
-		auto &tiles = content.resolve(contentType);
-
-		auto spotcontentind = MakeSpotContentVariant3(spot.tileind, spot.sectorind, spot.zoneind);
-		auto &spottileind = spotcontentind.resolve(contentType);
-
-		if ((unsigned)spottileind < tiles.size())
-		{
-			tileUseCount(spottileind, tileUseCounts)--;
-			spottileind = -1;
-			return true;
-		}
-
-		return false;
 	}
 }
 
@@ -1357,7 +1354,7 @@ namespace UwmfToolLib
 			origin + lwlib::vec2i(0, grid),
 			origin + lwlib::vec2i(grid, grid),
 		};
-		const std::vector<ZoneBoundaryRects> rects = {
+		const ZoneBoundaryRects rects = {
 			vec_pair(pts[12], pts[0]),
 			vec_pair(pts[8], pts[1]),
 			vec_pair(pts[9], pts[5]),
@@ -1565,11 +1562,11 @@ void UwmfTool::drawTiles()
 			vec2i(map.globProp.width, map.globProp.height));
 	}
 
-	auto drawSaturate = [=]() {
-		auto white = GAMEPAL_RGBA(LWLIB_MAPTOOL_WHITE, 0) / 2;
+	auto drawSaturate = [&]() {
+		auto white = GAMEPAL_RGBA(LWLIB_MAPTOOL_WHITE, 0) / (unsigned char)2;
 		white.v[3] = 255; // no transparency blending (using saturate)
 		gl->enableSaturate();
-		gl->drawBox(gl, x * grid, y * grid, grid, grid, white, false);
+		gl->drawBox(x * grid, y * grid, grid, grid, white, false);
 		gl->disableSaturate();
 	};
 
@@ -1688,13 +1685,13 @@ void UwmfTool::drawTiles()
 				{
 					const auto tilePos = lwlib::vec3i(x, y, priv.plane);
 					const int gap = (grid / 4);
-					const ZoneBoundaryRects rects = zoneBoundaryRects(tilePos, grid, gap);
+					const ZoneBoundaryRects rects = zoneBoundaryRects(vec2(tilePos), grid, gap);
 
 					const unsigned area = spot.zoneind;
 					const uint32_t col = (map.zones.size() - area) * 0x1000000 / map.zones.size();
 					const auto areacol = lwlib::vec4b(col & 0xff, (col & 0xff00) >> 8, (col & 0xff0000) >> 16, 255);
 
-					const auto zoneLineColor = vec_uc((vec_int(areacol) * zoneShade) / 255);
+					const auto zoneLineColor = vec_uc((vec_int(areacol) * vec_int(zoneShade)) / 255);
 					
 					drawZoneBoundaryLines(TileSides::East(), map, tilePos, gl, rects, zoneLineColor);
 					drawZoneBoundaryLines(TileSides::North(), map, tilePos, gl, rects, zoneLineColor);
@@ -1835,9 +1832,9 @@ lwlib::Point2i UwmfTool::mainWindowDims(void)
 	Point2i glDims;
 
 	glDims = priv.gl->getDims();
-	if (sidePane.active)
+	if (priv.sidePane.active)
 	{
-		const int perc = lwlib::clip(sidePane.percentWidth, 10, 50);
+		const int perc = lwlib::clip(priv.sidePane.percentWidth, 10, 50);
 		glDims.v[0] -= (glDims.v[0] * perc) / 100;
 	}
 
@@ -2028,7 +2025,7 @@ void UwmfTool::addToEdit(Edit *edit)
 		TileMode::strs, NULL, TileMode::max);
 	edit->addItem_enum("yankMode", (int *)&priv.yank.mode,
 		YankMode::strs, NULL, YankMode::Max);
-	lwlib_Edit_AddGroup(edit, "sidePane", sidePane.addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "sidePane", priv.sidePane.addToEdit(edit));
 }
 
 void UwmfTool::updateEdit(Edit *edit)

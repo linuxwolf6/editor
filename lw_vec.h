@@ -437,7 +437,7 @@ namespace lwlib
 	}
 
 	template <typename T, int N>
-	const Point<unsinged char, N> vec_uc(const Point<T, N> &a)
+	const Point<unsigned char, N> vec_uc(const Point<T, N> &a)
 	{
 		return vec_convert<T, unsigned char, N, N>(a);
 	}
@@ -614,6 +614,12 @@ namespace lwlib
 	Point<T, N> operator*(const Point<T, N> &a, T s)
 	{
 		return vec_scale(a, s);
+	}
+
+	template <typename T, int N>
+	Point<T, N> operator*(const Point<T, N> &a, const Point<T, N> &b)
+	{
+		return vec_mult(a, b);
 	}
 
 	template <typename T, int N>
