@@ -86,6 +86,16 @@ namespace lwlib
 		void drawBox(int x, int y, int w, int h, Point4b colorRgba, 
 			bool lines);
 
+		static inline void drawBox(Point2i p1, Point2i p2, Point4b colorRgba, bool lines)
+		{
+			drawBox(p1.v[0], p1.v[1], p2.v[0]-p1.v[0], p2.v[1]-p1.v[1], colorRgba, lines);
+		}
+
+		static inline void drawBox(PointPair2i rect, Point4b colorRgba, bool lines)
+		{
+			return drawBox(rect.p[0], rect.p[1], colorRgba, lines);
+		}
+
 		void drawBoxArrow(int x, int y, int w, int h, int r, 
 			Point4b colorRgba, double dir);
 
@@ -97,6 +107,8 @@ namespace lwlib
 
 		void drawLine(int x1, int y1, int x2, int y2,
 			Point4b colorRgba);
+
+		void drawLine(Point2i p1, Point2i p2, Point4b colorRgba);
 
 		int getWidth();
 

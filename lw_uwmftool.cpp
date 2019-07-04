@@ -1276,35 +1276,68 @@ void UwmfTool::drawTileBox()
 
 namespace UwmfToolLib
 {
-	typedef std::vector<lwlib::Point2i> ZoneBoundaryPts;
+	typedef std::vector<lwlib::PointPair2i> ZoneBoundaryRects;
 
-	ZoneBoundaryPts zoneBoundaryPts(int grid, int gap)
+	/*
+		Zone boundary point numbering
+
+		   12#---#8-------9#---#13
+		     | 0 |    1    | 2 |
+		    4#---#0-------1#---#5
+		     |   |         |   |
+		     |   |         |   |
+		     | 3 |    4    | 5 |
+		     |   |         |   |
+		     |   |         |   |
+		    6#---#2-------3#---#7
+		     | 6 |    7    | 8 |
+		   14#---#10-----11#---#15
+
+	*/
+	ZoneBoundaryRects zoneBoundaryRects(lwlib::Point2i tilePos, int grid, int gap)
 	{
-		std::vector<lwlib::Point2i> pts = {
+		const auto origin = tilePos * grid;
+		const std::vector<lwlib::Point2i> pts = {
 			// [0-3] corners with gap in x/y
-			lwlib::vec2i(gap, gap),
-			lwlib::vec2i(grid - gap, gap),
-			lwlib::vec2i(gap, grid - gap),
-			lwlib::vec2i(grid - gap, grid - gap),
+			origin + lwlib::vec2i(gap, gap),
+			origin + lwlib::vec2i(grid - gap, gap),
+			origin + lwlib::vec2i(gap, grid - gap),
+			origin + lwlib::vec2i(grid - gap, grid - gap),
 			// [4-7] corners with gap in y only
-			lwlib::vec2i(0, gap),
-			lwlib::vec2i(grid, gap),
-			lwlib::vec2i(0, grid - gap),
-			lwlib::vec2i(grid, grid - gap),
+			origin + lwlib::vec2i(0, gap),
+			origin + lwlib::vec2i(grid, gap),
+			origin + lwlib::vec2i(0, grid - gap),
+			origin + lwlib::vec2i(grid, grid - gap),
 			// [8-11] corners with gap in x only
-			lwlib::vec2i(gap, 0),
-			lwlib::vec2i(grid - gap, 0),
-			lwlib::vec2i(gap, grid),
-			lwlib::vec2i(grid - gap, grid),
+			origin + lwlib::vec2i(gap, 0),
+			origin + lwlib::vec2i(grid - gap, 0),
+			origin + lwlib::vec2i(gap, grid),
+			origin + lwlib::vec2i(grid - gap, grid),
+			// [12-15] corners with no gap
+			origin + lwlib::vec2i(0, 0),
+			origin + lwlib::vec2i(grid, 0),
+			origin + lwlib::vec2i(0, grid),
+			origin + lwlib::vec2i(grid, grid),
 		};
-		return pts;
+		const std::vector<ZoneBoundaryRects> rects = {
+			vec_pair(pts[12], pts[0]),
+			vec_pair(pts[8], pts[1]),
+			vec_pair(pts[9], pts[5]),
+			vec_pair(pts[4], pts[2]),
+			vec_pair(pts[0], pts[3]),
+			vec_pair(pts[1], pts[7]),
+			vec_pair(pts[6], pts[10]),
+			vec_pair(pts[2], pts[11]),
+			vec_pair(pts[3], pts[15]),
+		};
+		return rects;
 	}
 
 	template <typename TileSide>
-	void getZoneBoundaryLines(TileSide tileSide, Map &map, lwlib::Point3i tilePos, std::vector<lwlib::PointPair2i> &lines, const ZoneBoundaryPts &pts);
+	void drawZoneBoundaryLines(TileSide tileSide, Map &map, lwlib::Point3i tilePos, lwlib::Gl *gl, const ZoneBoundaryRects &rects, lwlib::Point4b color);
 
 	template <>
-	void getZoneBoundaryLines<TileSides::East>(TileSides::East tileSide, Map &map, lwlib::Point3i tilePos, std::vector<lwlib::PointPair2i> &lines, const ZoneBoundaryPts &pts)
+	void drawZoneBoundaryLines<TileSides::East>(TileSides::East tileSide, Map &map, lwlib::Point3i tilePos, lwlib::Gl *gl, const ZoneBoundaryRects &rects, lwlib::Point4b color)
 	{
 		auto spot = getMapSpot(map, tilePos);
 
@@ -1321,15 +1354,15 @@ namespace UwmfToolLib
 		};
 
 		if (isOut(east))
-			lines.push_back(vec_pair(pts[1], pts[3]));
+			gl->drawBox(rects[5], color, false);
 		if ((isOut(northEast) || isOut(north)) && !isOut(east))
-			lines.push_back(vec_pair(pts[1], pts[5]));
+			gl->drawBox(rects[2], color, false);
 		if ((isOut(southEast) || isOut(south)) && !isOut(east))
-			lines.push_back(vec_pair(pts[3], pts[7]));
+			gl->drawBox(rects[8], color, false);
 	}
 
 	template <>
-	void getZoneBoundaryLines<TileSides::North>(TileSides::North tileSide, Map &map, lwlib::Point3i tilePos, std::vector<lwlib::PointPair2i> &lines, const ZoneBoundaryPts &pts)
+	void drawZoneBoundaryLines<TileSides::North>(TileSides::North tileSide, Map &map, lwlib::Point3i tilePos, lwlib::Gl *gl, const ZoneBoundaryRects &rects, lwlib::Point4b color)
 	{
 		auto spot = getMapSpot(map, tilePos);
 
@@ -1346,15 +1379,15 @@ namespace UwmfToolLib
 		};
 
 		if (isOut(north))
-			lines.push_back(vec_pair(pts[0], pts[1]));
+			gl->drawBox(rects[1], color, false);
 		if ((isOut(northWest) || isOut(west)) && !isOut(north))
-			lines.push_back(vec_pair(pts[0], pts[8]));
+			gl->drawBox(rects[0], color, false);
 		if ((isOut(northEast) || isOut(east)) && !isOut(north))
-			lines.push_back(vec_pair(pts[1], pts[9]));
+			gl->drawBox(rects[2], color, false);
 	}
 
 	template <>
-	void getZoneBoundaryLines<TileSides::South>(TileSides::South tileSide, Map &map, lwlib::Point3i tilePos, std::vector<lwlib::PointPair2i> &lines, const ZoneBoundaryPts &pts)
+	void drawZoneBoundaryLines<TileSides::South>(TileSides::South tileSide, Map &map, lwlib::Point3i tilePos, lwlib::Gl *gl, const ZoneBoundaryRects &rects, lwlib::Point4b color)
 	{
 		auto spot = getMapSpot(map, tilePos);
 
@@ -1371,15 +1404,15 @@ namespace UwmfToolLib
 		};
 
 		if (isOut(south))
-			lines.push_back(vec_pair(pts[2], pts[3]));
+			gl->drawBox(rects[7], color, false);
 		if ((isOut(southWest) || isOut(west)) && !isOut(south))
-			lines.push_back(vec_pair(pts[2], pts[10]));
+			gl->drawBox(rects[6], color, false);
 		if ((isOut(southEast) || isOut(east)) && !isOut(south))
-			lines.push_back(vec_pair(pts[3], pts[11]));
+			gl->drawBox(rects[8], color, false);
 	}
 
 	template <>
-	void getZoneBoundaryLines<TileSides::West>(TileSides::West tileSide, Map &map, lwlib::Point3i tilePos, std::vector<lwlib::PointPair2i> &lines, const ZoneBoundaryPts &pts)
+	void drawZoneBoundaryLines<TileSides::West>(TileSides::West tileSide, Map &map, lwlib::Point3i tilePos, lwlib::Gl *gl, const ZoneBoundaryRects &rects, lwlib::Point4b color)
 	{
 		auto spot = getMapSpot(map, tilePos);
 
@@ -1396,26 +1429,11 @@ namespace UwmfToolLib
 		};
 
 		if (isOut(west))
-			lines.push_back(vec_pair(pts[0], pts[2]));
+			gl->drawBox(rects[3], color, false);
 		if ((isOut(northWest) || isOut(north)) && !isOut(west))
-			lines.push_back(vec_pair(pts[0], pts[4]));
+			gl->drawBox(rects[0], color, false);
 		if ((isOut(southWest) || isOut(south)) && !isOut(west))
-			lines.push_back(vec_pair(pts[2], pts[10]));
-	}
-
-	template <typename TileSide>
-	void drawZoneBoundaryLine(TileSide tileSide, Map &map, lwlib::Point3i tilePos, lwlib::Gl *gl, const ZoneBoundaryPts &pts, int grid, lwlib::Point4b color)
-	{
-		std::vector<lwlib::PointPair2i> lines;
-		getZoneBoundaryLines(tileSide, map, tilePos, lines, pts);
-
-		for (auto line : lines)
-		{
-			lwlib::Point2i p1, p2;
-			p1 = line.p[0] + vec2(tilePos) * grid;
-			p2 = line.p[1] + vec2(tilePos) * grid;
-			gl->drawLine(p1.v[0], p1.v[1], p2.v[0], p2.v[1], color);
-		}
+			gl->drawBox(rects[6], color, false);
 	}
 
 	template <typename SpotContentType>
@@ -1450,6 +1468,12 @@ namespace UwmfToolLib
 	bool ShowWireframe(SpotContentType contentType, YankMode::e yankMode)
 	{
 		return !ShowPreview(contentType, yankMode);
+	}
+
+	template <typename SpotContentType>
+	bool ShowHighlighted(SpotContentType contentType, YankMode::e yankMode)
+	{
+		return yankMode == YankModeFor(contentType);
 	}
 }
 
@@ -1529,19 +1553,21 @@ void UwmfTool::drawTiles()
 
 				if (ShowWireframe(SpotContentTypes::Sector(), priv.yank.mode))
 				{
-					gl->drawBox(x * grid, y * grid, grid, grid, vec4b(128, 128, 128, 255), true);
-					gl->drawLine(x * grid, y * grid, (x+1) * grid, (y+1) * grid, vec4b(128, 128, 128, 255));
-					gl->drawLine((x+1) * grid, y * grid, x * grid, (y+1) * grid, vec4b(128, 128, 128, 255));
+					gl->setCurColor(vec4b(128, 128, 128, 128));
+					img->drawScaled(gl, x * grid, y * grid, grid, 
+						grid, true);
+					gl->resetCurColor();
 				}
 				else if (ShowPreview(SpotContentTypes::Sector(), priv.yank.mode))
 				{
-					if (priv.yank.mode == YankMode::Sector)
-						gl->setCurColor(vec4b(255, 255, 255, 255));
-					else // Preview mode
-						gl->setCurColor(vec4b(128, 128, 128, 255));
 					img->drawScaled(gl, x * grid, y * grid, grid, 
 						grid, false);
-					gl->resetCurColor();
+				}
+				else if (ShowHighlighted(SpotContentTypes::Sector(), priv.yank.mode))
+				{
+					img->drawScaled(gl, x * grid, y * grid, grid, 
+						grid, false);
+					// TODO: add halo
 				}
 			}
 		}
@@ -1564,12 +1590,20 @@ void UwmfTool::drawTiles()
 			{
 				if (ShowWireframe(SpotContentTypes::Tile(), priv.yank.mode))
 				{
-					gl->drawBox(x * grid, y * grid, grid, grid, vec4b(255, 255, 255, 255), true);
+					gl->setCurColor(vec4b(128, 128, 128, 128));
+					img->drawScaled(gl, x * grid, y * grid, grid, grid, true);
+					gl->resetCurColor();
 				}
 				else if (ShowPreview(SpotContentTypes::Tile(), priv.yank.mode))
 				{
 					img = getTileTexture(map, x, y, priv.plane);
 					img->drawScaled(gl, x * grid, y * grid, grid, grid, false);
+				}
+				else if (ShowHighlighted(SpotContentTypes::Tile(), priv.yank.mode))
+				{
+					img = getTileTexture(map, x, y, priv.plane);
+					img->drawScaled(gl, x * grid, y * grid, grid, grid, false);
+					// TODO: add halo
 				}
 			}
 		}
@@ -1579,22 +1613,22 @@ void UwmfTool::drawTiles()
 	// zones
 	//
 
-	auto zoneLineColor = GAMEPAL_RGBA(LWLIB_MAPTOOL_WHITE, 0);
+	auto zoneShade = GAMEPAL_RGBA(LWLIB_MAPTOOL_WHITE, 0);
 	if (ShowWireframe(SpotContentTypes::Zone(), priv.yank.mode))
 	{
-		zoneLineColor.v[3] = 128;
+		zoneShade = vec_uc(vec_int(zoneShade) / 2);
 	}
 	else if (ShowPreview(SpotContentTypes::Zone(), priv.yank.mode))
 	{
-		zoneLineColor.v[3] = 255;
+	}
+	else if (ShowHighlighted(SpotContentTypes::Zone(), priv.yank.mode))
+	{
 	}
 	else
-		zoneLineColor.v[3] = 0;
+		zoneShade = vec4b(0,0,0,0);
 
-	if (zoneLineColor.v[3] != 0)
+	if (zoneShade.v[3] != 0)
 	{
-		const int gap = (priv.yank.mode == YankMode::Preview ? 0 : 4);
-		const ZoneBoundaryPts zonepts = zoneBoundaryPts(grid, gap);
 		for (y = lwlib_Y(p1); y < lwlib_Y(p2); y++)
 		{
 			for (x = lwlib_X(p1); x < lwlib_X(p2); x++)
@@ -1602,26 +1636,24 @@ void UwmfTool::drawTiles()
 				if (!tileInMap(map, x, y, priv.plane))
 					continue;
 
-				//if (spot.tileind == -1 && (unsigned)spot.zoneind < map.zones.size())
-				//{
-				//	const int area = spot.zoneind;
-				//	const uint32_t col = area * 0x1000000 / map.zones.size();
-				//	
-				//	priv.gl->drawBox(x * grid, y * grid, grid, grid, 
-				//		vec4b(col & 0xff, (col & 0xff00) >> 8,
-				//			(col & 0xff0000) >> 16, 128),
-				//		BOX_USE_LINES);
-				//}
-
 				MapSpot spot = getMapSpot(map, x, y, priv.plane);
 
 				if ((unsigned)spot.zoneind < map.zones.size())
 				{
 					const auto tilePos = lwlib::vec3i(x, y, priv.plane);
-					drawZoneBoundaryLine(TileSides::East(), map, tilePos, gl, zonepts, grid, zoneLineColor);
-					drawZoneBoundaryLine(TileSides::North(), map, tilePos, gl, zonepts, grid, zoneLineColor);
-					drawZoneBoundaryLine(TileSides::South(), map, tilePos, gl, zonepts, grid, zoneLineColor);
-					drawZoneBoundaryLine(TileSides::West(), map, tilePos, gl, zonepts, grid, zoneLineColor);
+					const int gap = (grid / 4);
+					const ZoneBoundaryRects rects = zoneBoundaryRects(tilePos, grid, gap);
+
+					const unsigned area = spot.zoneind;
+					const uint32_t col = (map.zones.size() - area) * 0x1000000 / map.zones.size();
+					const auto areacol = lwlib::vec4b(col & 0xff, (col & 0xff00) >> 8, (col & 0xff0000) >> 16, 255);
+
+					const auto zoneLineColor = vec_uc((vec_int(areacol) * zoneShade) / 255);
+					
+					drawZoneBoundaryLines(TileSides::East(), map, tilePos, gl, rects, zoneLineColor);
+					drawZoneBoundaryLines(TileSides::North(), map, tilePos, gl, rects, zoneLineColor);
+					drawZoneBoundaryLines(TileSides::South(), map, tilePos, gl, rects, zoneLineColor);
+					drawZoneBoundaryLines(TileSides::West(), map, tilePos, gl, rects, zoneLineColor);
 				}
 			}
 		}

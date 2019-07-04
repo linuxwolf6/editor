@@ -399,6 +399,12 @@ namespace lwlib
 		return vec_convert<T, double, N, N>(a);
 	}
 
+	template <typename T, int N>
+	const Point<unsinged char, N> vec_uc(const Point<T, N> &a)
+	{
+		return vec_convert<T, unsigned char, N, N>(a);
+	}
+
 	template <typename R, typename T, int N>
 	const Point<R, N> vec_typeconv(const Point<T, N> &a)
 	{

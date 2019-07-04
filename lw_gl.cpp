@@ -454,6 +454,11 @@ void Gl::drawLine(int x1, int y1, int x2, int y2,
 	}
 }
 
+void Gl::drawLine(Point2i p1, Point2i p2, Point4b colorRgba)
+{
+	drawLine(p1.v[0], p1.v[1], p2.v[0], p2.v[1], colorRgba);
+}
+
 int Gl::getWidth()
 {
 	return priv.screenWidth;
