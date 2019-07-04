@@ -1527,6 +1527,14 @@ void UwmfTool::drawTiles()
 			vec2i(map.globProp.width, map.globProp.height));
 	}
 
+	auto drawSaturate = [=]() {
+		auto white = GAMEPAL_RGBA(LWLIB_MAPTOOL_WHITE, 0) / 2;
+		white.v[3] = 255; // no transparency blending (using saturate)
+		gl->enableSaturate();
+		gl->drawBox(gl, x * grid, y * grid, grid, grid, white, false);
+		gl->disableSaturate();
+	};
+
 	//
 	// sectors
 	//
@@ -1567,7 +1575,7 @@ void UwmfTool::drawTiles()
 				{
 					img->drawScaled(gl, x * grid, y * grid, grid, 
 						grid, false);
-					// TODO: add halo
+					drawSaturate();
 				}
 			}
 		}
@@ -1603,7 +1611,7 @@ void UwmfTool::drawTiles()
 				{
 					img = getTileTexture(map, x, y, priv.plane);
 					img->drawScaled(gl, x * grid, y * grid, grid, grid, false);
-					// TODO: add halo
+					drawSaturate();
 				}
 			}
 		}

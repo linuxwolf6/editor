@@ -121,6 +121,10 @@ namespace lwlib
 		void enableBlend();
 
 		void disableBlend();
+
+		void enableSaturate();
+
+		void disableSaturate();
 	};
 
 #ifndef LWLIB_GL_PTRTYPE

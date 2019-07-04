@@ -428,6 +428,17 @@ void Gl::disableBlend()
 	glDisable(GL_BLEND);
 }
 
+void Gl::enableSaturate()
+{
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_ONE, GL_ONE);
+}
+
+void Gl::disableSaturate()
+{
+	glDisable(GL_BLEND);
+}
+
 void Gl::drawLine(int x1, int y1, int x2, int y2, 
 	Point4b colorRgba)
 {
