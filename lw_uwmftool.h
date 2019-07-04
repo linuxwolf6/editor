@@ -216,7 +216,7 @@ namespace UwmfToolLib
 
 		MapSpot &curMapSpot(Map &map);
 
-		bool curMapSpotIsSolid(Map &map);
+		bool mapSpotIsSolid(Map &map, const UwmfDoc::Planemap::Spot &spot);
 
 		Map &getMap(int mapIndex);
 

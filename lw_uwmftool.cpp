@@ -269,9 +269,10 @@ MapSpot &UwmfTool::curMapSpot(Map &map)
 	return getMapSpot(map, priv.tilePos.v[0], priv.tilePos.v[1], priv.plane);
 }
 
-bool UwmfTool::curMapSpotIsSolid(Map &map)
+bool UwmfTool::mapSpotIsSolid(Map &map, const UwmfDoc::Planemap::Spot &spot)
 {
-	return curMapSpot(map).tileind != -1;
+	// TODO: consider door tiles?
+	return (unsigned)spot.tileind < map.tiles.size();
 }
 
 Map &UwmfTool::getMap(int mapIndex)
@@ -1072,7 +1073,8 @@ namespace UwmfToolLib
 			spottileind = -1;
 		}
 		spottileind = tileind;
-		tileUseCount(tileind, tileUseCounts)++;
+		if ((unsigned)tileind < tiles.size())
+			tileUseCount(tileind, tileUseCounts)++;
 	}
 }
 
@@ -1082,27 +1084,40 @@ void UwmfTool::pasteTile()
 
 	if (!curTileInMap(map))
 		return;
+	auto &spot = curMapSpot(map);
 
 	switch (priv.yank.mode)
 	{
 	case YankMode::Tile:
-		pasteTileInd(SpotContentTypes::Tile(), map, curMapSpot(map),
+		pasteTileInd(SpotContentTypes::Tile(), map, spot,
 			priv.yank.spot.tileind, priv.tileUseCounts[priv.mapIndex]);
+
+		if (mapSpotIsSolid(map, spot))
+		{
+			removeTileInd(SpotContentTypes::Zone(), map, spot,
+				priv.zoneUseCounts[priv.mapIndex]);
+		}
 		break;
 	case YankMode::Sector:
-		pasteTileInd(SpotContentTypes::Sector(), map, curMapSpot(map),
+		pasteTileInd(SpotContentTypes::Sector(), map, spot,
 			priv.yank.spot.sectorind, priv.sectorUseCounts[priv.mapIndex]);
 		break;
 	case YankMode::Zone:
-		pasteTileInd(SpotContentTypes::Zone(), map, curMapSpot(map),
+		pasteTileInd(SpotContentTypes::Zone(), map, spot,
 			priv.yank.spot.zoneind, priv.zoneUseCounts[priv.mapIndex]);
+
+		if ((unsigned)spot.zoneind < map.tiles.size() && mapSpotIsSolid(map, spot))
+		{
+			removeTileInd(SpotContentTypes::Tile(), map, spot,
+				priv.tileUseCounts[priv.mapIndex]);
+		}
 		break;
 	case YankMode::Preview:
-		pasteTileInd(SpotContentTypes::Tile(), map, curMapSpot(map),
+		pasteTileInd(SpotContentTypes::Tile(), map, spot,
 			priv.yank.spot.tileind, priv.tileUseCounts[priv.mapIndex]);
-		pasteTileInd(SpotContentTypes::Sector(), map, curMapSpot(map),
+		pasteTileInd(SpotContentTypes::Sector(), map, spot,
 			priv.yank.spot.sectorind, priv.sectorUseCounts[priv.mapIndex]);
-		pasteTileInd(SpotContentTypes::Zone(), map, curMapSpot(map),
+		pasteTileInd(SpotContentTypes::Zone(), map, spot,
 			priv.yank.spot.zoneind, priv.zoneUseCounts[priv.mapIndex]);
 		break;
 	case YankMode::Picker:
@@ -1145,13 +1160,36 @@ void UwmfTool::removeTile()
 
 	if (!curTileInMap(map))
 		return;
+	auto &spot = curMapSpot(map);
 
-	removeTileInd(SpotContentTypes::Tile(), map, curMapSpot(map),
-		priv.tileUseCounts[priv.mapIndex]) ||
-	removeTileInd(SpotContentTypes::Sector(), map, curMapSpot(map),
-		priv.sectorUseCounts[priv.mapIndex]) ||
-	removeTileInd(SpotContentTypes::Zone(), map, curMapSpot(map),
-		priv.zoneUseCounts[priv.mapIndex]);
+	switch (priv.yank.mode)
+	{
+	case YankMode::Tile:
+		removeTileInd(SpotContentTypes::Tile(), map, spot,
+			priv.tileUseCounts[priv.mapIndex]);
+		break;
+	case YankMode::Sector:
+		removeTileInd(SpotContentTypes::Sector(), map, spot,
+			priv.sectorUseCounts[priv.mapIndex]);
+		break;
+	case YankMode::Zone:
+		removeTileInd(SpotContentTypes::Zone(), map, spot,
+			priv.zoneUseCounts[priv.mapIndex]);
+		break;
+	case YankMode::Preview:
+	case YankMode::Picker:
+		removeTileInd(SpotContentTypes::Tile(), map, spot,
+			priv.tileUseCounts[priv.mapIndex]) ||
+		removeTileInd(SpotContentTypes::Sector(), map, spot,
+			priv.sectorUseCounts[priv.mapIndex]) ||
+		removeTileInd(SpotContentTypes::Zone(), map, spot,
+			priv.zoneUseCounts[priv.mapIndex]);
+		break;
+	case YankMode::TileBox:
+		break;
+	default:
+		break;
+	}
 }
 
 void UwmfTool::tileManip()
