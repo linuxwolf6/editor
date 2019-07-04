@@ -609,6 +609,124 @@ namespace UwmfToolLib
 	}
 }
 
+namespace UwmfToolLib
+{
+	std::string MapFilePath(std::string dirPath, int mapind)
+	{
+		std::stringstream ss;
+		ss << dirPath << "map" << std::hex << std::setw(2) << std::setfill('0') << (mapind + 1) << ".uwmf";
+		return ss.str();
+	}
+
+	namespace EmitToPlainText
+	{
+		class Quoted
+		{
+		public:
+			std::string content;
+
+			explicit Quoted(std::string content_) : content(content_)
+			{
+			}
+		};
+
+		class Boolean
+		{
+		public:
+			bool content;
+
+			explicit Boolean(bool content_) : content(content_)
+			{
+			}
+		};
+
+		template <typename T>
+		class Property
+		{
+		public:
+			std::string name;
+			T v;
+			bool hasDefault;
+			T noemit;
+
+			Property(std::string name_, T v_) : name(name_), v(v_), hasDefault(false)
+			{
+			}
+
+			Property(std::string name_, T v_, T noemit_) : name(name_), v(v_), hasDefault(true), noemit(noemit_)
+			{
+			}
+		};
+
+		std::ostream &operator<<(std::ostream &os, const Quoted &quoted)
+		{
+			os << '"' << quoted.content << '"';
+			return os;
+		}
+
+		std::ostream &operator<<(std::ostream &os, const Boolean &boolean)
+		{
+			os << (boolean.content ? "true" : "false");
+			return os;
+		}
+
+		template <typename T>
+		std::ostream &operator<<(std::ostream &os, const Property<T> &property)
+		{
+			if (!(property.hasDefault && property.noemit == property.v))
+				os << "    " << property.name << " = " << property.v << ';' << std::endl;
+			return os;
+		}
+
+		std::ostream &operator<<(std::ostream &os, const Property<std::string> &property)
+		{
+			if (!(property.hasDefault && property.noemit == property.v))
+				os << "    " << property.name << " = " << Quoted(property.v) << ';' << std::endl;
+			return os;
+		}
+
+		std::ostream &operator<<(std::ostream &os, const Property<bool> &property)
+		{
+			if (!(property.hasDefault && property.noemit == property.v))
+				os << "    " << property.name << " = " << Boolean(property.v) << ';' << std::endl;
+			return os;
+		}
+
+		template <typename T>
+		std::ostream &operator<<(std::ostream &os, const Property<UwmfDoc::OptionalProperty<T> > &property)
+		{
+			if (!(property.hasDefault && property.noemit == property.v))
+				os << Property(property.name, property.v.val());
+			return os;
+		}
+
+		void EmitMapToFile(const Map &map, std::ostream &os)
+		{
+			const UwmfDoc::Tile dftTile;
+			auto emitTile = [&](const UwmfDoc::Tile &tile) {
+				os << '{' << std::endl;
+				os << Property("textureEast", tile.textureEast);
+				os << Property("textureNorth", tile.textureNorth);
+				os << Property("textureSouth", tile.textureSouth);
+				os << Property("textureWest", tile.textureWest);
+				os << Property("blockingEast", tile.blockingEast, dftTile.blockingEast);
+				os << Property("blockingNorth", tile.blockingNorth, dftTile.blockingNorth);
+				os << Property("blockingSouth", tile.blockingSouth, dftTile.blockingSouth);
+				os << Property("blockingWest", tile.blockingWest, dftTile.blockingWest);
+				os << Property("offsetVertical", tile.offsetVertical, dftTile.offsetVertical);
+				os << Property("offsetHorizontal", tile.offsetHorizontal, dftTile.offsetHorizontal);
+				os << Property("dontOverlay", tile.dontOverlay, dftTile.dontOverlay);
+				os << Property("mapped", tile.mapped, dftTile.mapped);
+				os << Property("comment", tile.comment, dftTile.comment);
+				os << Property("soundSequence", tile.soundSequence, dftTile.soundSequence);
+				os << Property("textureOverhead", tile.textureOverhead, dftTile.textureOverhead);
+				os << '}' << std::endl;
+			};
+			std::for_each(map.tiles.begin(), map.tiles.end(), emitTile);
+		}
+	}
+}
+
 void UwmfTool::loadMaps()
 {
 	typedef std::vector<Map> MapVec;
@@ -629,9 +747,7 @@ void UwmfTool::loadMaps()
 		priv.sectorUseCounts[mapInd].clear();
 		priv.zoneUseCounts[mapInd].clear();
 
-		std::stringstream ss;
-		ss << priv.uwefDoc->mapPath << "map" << std::hex << std::setw(2) << std::setfill('0') << (it - priv.maps.begin()) + 1 << ".uwmf";
-		const std::string path = ss.str();
+		const std::string path = MapFilePath(priv.uwefDoc->mapPath, it - priv.maps.begin());
 
 		FILE *fp = fopen(path.c_str(), "r");
 		if (fp != NULL)
@@ -647,6 +763,23 @@ void UwmfTool::loadMaps()
 
 void UwmfTool::saveMaps()
 {
+	typedef std::vector<Map> MapVec;
+
+	for (MapVec::const_iterator it = priv.maps.begin(); it != priv.maps.end(); ++it)
+	{
+		const Map &map = *it;
+
+		unsigned int mapInd = it - priv.maps.begin();
+
+		const std::string path = MapFilePath(priv.uwefDoc->mapPath, it - priv.maps.begin());
+
+		FILE *fp = fopen(path.c_str(), "w");
+		if (fp != NULL)
+		{
+			EmitMapToFile(map, fp);
+			fclose(fp);
+		}
+	}
 }
 
 void UwmfTool::tilePosMotion()
