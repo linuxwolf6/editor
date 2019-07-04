@@ -1378,9 +1378,7 @@ namespace UwmfToolLib
 
 		auto east = AdjacentPos(TileSides::East(), tilePos);
 		auto northEast = AdjacentPos(TileSides::North(), east);
-		auto southEast = AdjacentPos(TileSides::South(), east);
 		auto north = AdjacentPos(TileSides::North(), tilePos);
-		auto south = AdjacentPos(TileSides::South(), tilePos);
 
 		auto isOut = [&](const lwlib::Point3i &targetPos) -> bool
 		{
@@ -1390,10 +1388,8 @@ namespace UwmfToolLib
 
 		if (isOut(east))
 			gl->drawBox(rects[5], color, false);
-		if ((isOut(northEast) || isOut(north)) && !isOut(east))
+		if (isOut(northEast) || isOut(north) || isOut(east))
 			gl->drawBox(rects[2], color, false);
-		if ((isOut(southEast) || isOut(south)) && !isOut(east))
-			gl->drawBox(rects[8], color, false);
 	}
 
 	template <>
@@ -1402,9 +1398,7 @@ namespace UwmfToolLib
 		auto spot = getMapSpot(map, tilePos);
 
 		auto north = AdjacentPos(TileSides::North(), tilePos);
-		auto northEast = AdjacentPos(TileSides::East(), north);
 		auto northWest = AdjacentPos(TileSides::West(), north);
-		auto east = AdjacentPos(TileSides::East(), tilePos);
 		auto west = AdjacentPos(TileSides::West(), tilePos);
 
 		auto isOut = [&](const lwlib::Point3i &targetPos) -> bool
@@ -1415,10 +1409,8 @@ namespace UwmfToolLib
 
 		if (isOut(north))
 			gl->drawBox(rects[1], color, false);
-		if ((isOut(northWest) || isOut(west)) && !isOut(north))
+		if (isOut(northWest) || isOut(west) || isOut(north))
 			gl->drawBox(rects[0], color, false);
-		if ((isOut(northEast) || isOut(east)) && !isOut(north))
-			gl->drawBox(rects[2], color, false);
 	}
 
 	template <>
@@ -1428,9 +1420,7 @@ namespace UwmfToolLib
 
 		auto south = AdjacentPos(TileSides::South(), tilePos);
 		auto southEast = AdjacentPos(TileSides::East(), south);
-		auto southWest = AdjacentPos(TileSides::West(), south);
 		auto east = AdjacentPos(TileSides::East(), tilePos);
-		auto west = AdjacentPos(TileSides::West(), tilePos);
 
 		auto isOut = [&](const lwlib::Point3i &targetPos) -> bool
 		{
@@ -1440,9 +1430,7 @@ namespace UwmfToolLib
 
 		if (isOut(south))
 			gl->drawBox(rects[7], color, false);
-		if ((isOut(southWest) || isOut(west)) && !isOut(south))
-			gl->drawBox(rects[6], color, false);
-		if ((isOut(southEast) || isOut(east)) && !isOut(south))
+		if (isOut(southEast) || isOut(east) || isOut(south))
 			gl->drawBox(rects[8], color, false);
 	}
 
@@ -1452,9 +1440,7 @@ namespace UwmfToolLib
 		auto spot = getMapSpot(map, tilePos);
 
 		auto west = AdjacentPos(TileSides::West(), tilePos);
-		auto northWest = AdjacentPos(TileSides::North(), west);
 		auto southWest = AdjacentPos(TileSides::South(), west);
-		auto north = AdjacentPos(TileSides::North(), tilePos);
 		auto south = AdjacentPos(TileSides::South(), tilePos);
 
 		auto isOut = [&](const lwlib::Point3i &targetPos) -> bool
@@ -1465,9 +1451,7 @@ namespace UwmfToolLib
 
 		if (isOut(west))
 			gl->drawBox(rects[3], color, false);
-		if ((isOut(northWest) || isOut(north)) && !isOut(west))
-			gl->drawBox(rects[0], color, false);
-		if ((isOut(southWest) || isOut(south)) && !isOut(west))
+		if (isOut(southWest) || isOut(south) || isOut(west))
 			gl->drawBox(rects[6], color, false);
 	}
 
@@ -1605,12 +1589,8 @@ void UwmfTool::drawTiles()
 				{
 					img->drawScaled(gl, x * grid, y * grid, grid, 
 						grid, false);
-				}
-				else if (ShowHighlighted(SpotContentTypes::Sector(), priv.yank.mode))
-				{
-					img->drawScaled(gl, x * grid, y * grid, grid, 
-						grid, false);
-					drawSaturate();
+					if (ShowHighlighted(SpotContentTypes::Sector(), priv.yank.mode))
+						drawSaturate();
 				}
 			}
 		}
@@ -1641,12 +1621,8 @@ void UwmfTool::drawTiles()
 				{
 					img = getTileTexture(map, x, y, priv.plane);
 					img->drawScaled(gl, x * grid, y * grid, grid, grid, false);
-				}
-				else if (ShowHighlighted(SpotContentTypes::Tile(), priv.yank.mode))
-				{
-					img = getTileTexture(map, x, y, priv.plane);
-					img->drawScaled(gl, x * grid, y * grid, grid, grid, false);
-					drawSaturate();
+					if (ShowHighlighted(SpotContentTypes::Tile(), priv.yank.mode))
+						drawSaturate();
 				}
 			}
 		}
@@ -1659,13 +1635,13 @@ void UwmfTool::drawTiles()
 	auto zoneShade = GAMEPAL_RGBA(LWLIB_MAPTOOL_WHITE, 0);
 	if (ShowWireframe(SpotContentTypes::Zone(), priv.yank.mode))
 	{
-		zoneShade = vec_uc(vec_int(zoneShade) / 2);
+		//zoneShade = zoneShade / (unsigned char)2;
+		zoneShade.v[3] /= 2;
 	}
 	else if (ShowPreview(SpotContentTypes::Zone(), priv.yank.mode))
 	{
-	}
-	else if (ShowHighlighted(SpotContentTypes::Zone(), priv.yank.mode))
-	{
+		zoneShade.v[3] = zoneShade.v[3] * 3 / 4;
+		//if (ShowHighlighted(SpotContentTypes::Zone(), priv.yank.mode))
 	}
 	else
 		zoneShade = vec4b(0,0,0,0);
@@ -1688,7 +1664,7 @@ void UwmfTool::drawTiles()
 					const ZoneBoundaryRects rects = zoneBoundaryRects(vec2(tilePos), grid, gap);
 
 					const unsigned area = spot.zoneind;
-					const uint32_t col = (map.zones.size() - area) * 0x1000000 / map.zones.size();
+					const uint32_t col = (map.zones.size() - area) * 0xFFFFFF / map.zones.size();
 					const auto areacol = lwlib::vec4b(col & 0xff, (col & 0xff00) >> 8, (col & 0xff0000) >> 16, 255);
 
 					const auto zoneLineColor = vec_uc((vec_int(areacol) * vec_int(zoneShade)) / 255);
