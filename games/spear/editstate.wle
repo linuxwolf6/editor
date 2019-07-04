@@ -3015,6 +3015,10 @@ false                            mouseEnabled
 false                    showGrid
 0                        tileMode 0:east
 0                        yankMode 0:Tile
+                         [sidePane]
+false                        active
+20                           percentWidth
+                         [sidePane]
                      [uwmfTool]
                      [mapTool]
 0                        mapIndex

@@ -700,7 +700,7 @@ void UwmfTool::panMotion()
 	int i;
 	Point2i glDims;
 
-	glDims = priv.gl->getDims();
+	glDims = mainWindowDims();
 
 	for (i = 0; i < 2; i++)
 	{
@@ -1553,7 +1553,7 @@ void UwmfTool::drawTiles()
 		pan = vec_divide(pan, grid);
 		pan = vec_neg(pan);
 
-		glDims = priv.gl->getDims();
+		glDims = mainWindowDims();
 
 		p1 = pan;
 		p2 = vec_add(p1, vec_divide(glDims, grid));
@@ -1830,6 +1830,20 @@ void UwmfTool::commandSet_AddToEdit(Edit *edit)
 		priv.commandSet.tileModeWest->addToEdit(edit));
 }
 
+lwlib::Point2i UwmfTool::mainWindowDims(void)
+{
+	Point2i glDims;
+
+	glDims = priv.gl->getDims();
+	if (sidePane.active)
+	{
+		const int perc = lwlib::clip(sidePane.percentWidth, 10, 50);
+		glDims.v[0] -= (glDims.v[0] * perc) / 100;
+	}
+
+	return glDims;
+}
+
 UwmfToolData::UwmfToolData(
 	UwefDoc::Document *uwefDoc_,
 	ResourceLib::ResourceMgr *resourceMgr_
@@ -2014,6 +2028,7 @@ void UwmfTool::addToEdit(Edit *edit)
 		TileMode::strs, NULL, TileMode::max);
 	edit->addItem_enum("yankMode", (int *)&priv.yank.mode,
 		YankMode::strs, NULL, YankMode::Max);
+	lwlib_Edit_AddGroup(edit, "sidePane", sidePane.addToEdit(edit));
 }
 
 void UwmfTool::updateEdit(Edit *edit)

@@ -302,6 +302,43 @@ namespace lwlib
 		double radius;
 	};
 
+	template <typename T>
+	T clip(const T& n, const T& lower, const T& upper)
+	{
+		return std::max(lower, std::min(n, upper));
+	}
+
+	template <typename T>
+	T clipl(T& n, const T& lower, const T& upper)
+	{
+		n = clip(n, lower, upper);
+		return n;
+	}
+
+	template <typename T>
+	T clip(const T& n, const Point<T, 2> &range)
+	{
+		return clip(n, range.v[0], range.v[1]);
+	}
+
+	template <typename T>
+	bool inrange(const T& n, const T& lower, const T& upper)
+	{
+		return clip(n, lower, upper) == n;
+	}
+
+	template <typename T>
+	bool indelta(const T& n, const T& delta)
+	{
+		return inrange(n, -delta, delta);
+	}
+
+	template <typename T>
+	bool inrange(const T& n, const Point<T, 2> &range)
+	{
+		return inrange(n, range.v[0], range.v[1]);
+	}
+
 	static inline double lerp(double a, double b, double t)
 	{
 		return a * (1 - t) + b * t;

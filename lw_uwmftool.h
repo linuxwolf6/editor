@@ -164,6 +164,23 @@ namespace UwmfToolLib
 		}
 	};
 
+	class SidePane
+	{
+	public:
+		bool active;
+		int percentWidth;
+
+		SidePane() : active(false), percentWidth(20)
+		{
+		}
+
+		void addToEdit(lwlib::Edit *edit)
+		{
+			addItem_generic("active", &active, edit);
+			addItem_generic("percentWidth", &percentWidth, edit);
+		}
+	};
+
 	class UwmfToolData
 	{
 	public:
@@ -200,6 +217,7 @@ namespace UwmfToolLib
 		TileEdit<UwmfDoc::Sector> sectorEdit;
 		TileEdit<UwmfDoc::Zone> zoneEdit;
 		std::map<std::string, UwefDoc::Actor> uwefActorMap;
+		SidePane sidePane;
 
 		explicit UwmfToolData(
 			UwefDoc::Document *uwefDoc,
@@ -268,6 +286,8 @@ namespace UwmfToolLib
 		void drawTiles();
 
 		void commandSet_AddToEdit(lwlib::Edit *edit);
+
+		lwlib::Point2i mainWindowDims();
 
 	public:
 		UwmfTool(
