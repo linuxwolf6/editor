@@ -94,7 +94,15 @@ Img_t ResourceMgr::getTexture(const std::string &name)
 		if (m.find(name) == m.end())
 		{
 			const auto col = toCol(name);
-			std::cerr << std::get<0>(col) << std::endl;
+
+			unsigned char *buf = (unsigned char *)lwlib_Calloc(3);
+			buf[0] = std::get<0>(col);
+			buf[1] = std::get<1>(col);
+			buf[2] = std::get<2>(col); 
+			img = new lwlib::Img();
+			img->fromSource(buf, 1, 1, 3, 3, true, NULL);
+
+			m[name] = img;
 		}
 		else
 		{
