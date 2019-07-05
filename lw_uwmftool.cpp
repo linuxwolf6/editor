@@ -703,7 +703,19 @@ namespace UwmfToolLib
 		void EmitMapToFile(const Map &map, std::ostream &os)
 		{
 			const UwmfDoc::Tile dftTile;
+			const UwmfDoc::Sector dftSector;
+			const UwmfDoc::Zone dftZone;
+			const UwmfDoc::Plane dftPlane;
+
+			os << Property("namespace", map.globProp.ns);
+			os << Property("name", map.globProp.name);
+			os << Property("tileSize", map.globProp.tileSize);
+			os << Property("width", map.globProp.width);
+			os << Property("height", map.globProp.height);
+			os << std::endl;
+
 			auto emitTile = [&](const UwmfDoc::Tile &tile) {
+				os << "tile" << std::endl;
 				os << '{' << std::endl;
 				os << Property("textureEast", tile.textureEast);
 				os << Property("textureNorth", tile.textureNorth);
@@ -723,6 +735,43 @@ namespace UwmfToolLib
 				os << '}' << std::endl;
 			};
 			std::for_each(map.tiles.begin(), map.tiles.end(), emitTile);
+			os << std::endl;
+
+			auto emitSector = [&](const UwmfDoc::Sector &sector) {
+				os << "sector" << std::endl;
+				os << '{' << std::endl;
+				os << Property("textureCeiling", sector.textureCeiling);
+				os << Property("textureFloor", sector.textureFloor);
+				os << Property("comment", sector.comment, dftSector.comment);
+				os << '}' << std::endl;
+			};
+			std::for_each(map.sectors.begin(), map.sectors.end(), emitSector);
+			os << std::endl;
+
+			auto emitZone = [&](const UwmfDoc::Zone &zone) {
+				os << "zone" << std::endl;
+				os << '{' << std::endl;
+				os << Property("comment", zone.comment, dftZone.comment);
+				os << '}' << std::endl;
+			};
+			std::for_each(map.zones.begin(), map.zones.end(), emitZone);
+			os << std::endl;
+
+			auto emitPlane = [&](const UwmfDoc::Plane &plane) {
+				os << "plane" << std::endl;
+				os << '{' << std::endl;
+				os << Property("depth", plane.depth);
+				os << Property("comment", plane.comment, dftPlane.comment);
+				os << '}' << std::endl;
+			};
+			std::for_each(map.planes.begin(), map.planes.end(), emitPlane);
+			os << std::endl;
+
+			std::for_each(map.planemaps.begin(), map.planemaps.end(), emitPlanemap);
+			os << std::endl;
+			std::for_each(map.things.begin(), map.things.end(), emitThing);
+			os << std::endl;
+			std::for_each(map.triggers.begin(), map.triggers.end(), emitTrigger);
 		}
 	}
 }
