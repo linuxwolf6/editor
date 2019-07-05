@@ -122,6 +122,7 @@ namespace UwmfDoc
             int tileind;
             int sectorind;
             int zoneind;
+            // TODO: support tags
 
             Spot();
 

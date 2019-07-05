@@ -20,6 +20,7 @@
 #include <sstream>
 #include <iomanip>
 #include <iostream>
+#include <fstream>
 #include <sys/types.h>
 #if defined _WIN32
 	#include <io.h>
@@ -609,6 +610,244 @@ namespace UwmfToolLib
 	}
 }
 
+namespace UwmfToolLib
+{
+	std::string MapFilePath(std::string dirPath, int mapind)
+	{
+		std::stringstream ss;
+		ss << dirPath << "map" << std::hex << std::setw(2) << std::setfill('0') << (mapind + 1) << ".uwmf";
+		return ss.str();
+	}
+
+	namespace EmitToPlainText
+	{
+		class Quoted
+		{
+		public:
+			std::string content;
+
+			explicit Quoted(std::string content_) : content(content_)
+			{
+			}
+		};
+
+		class Boolean
+		{
+		public:
+			bool content;
+
+			explicit Boolean(bool content_) : content(content_)
+			{
+			}
+		};
+
+		template <typename T>
+		class Property
+		{
+		public:
+			std::string name;
+			T v;
+			bool hasDefault;
+			T noemit;
+
+			Property(std::string name_, T v_) : name(name_), v(v_), hasDefault(false)
+			{
+			}
+
+			Property(std::string name_, T v_, T noemit_) : name(name_), v(v_), hasDefault(true), noemit(noemit_)
+			{
+			}
+		};
+
+		template <typename T>
+		const Property<T> MakeProperty(std::string name, const T &v)
+		{
+			return Property<T>(name, v);
+		}
+
+		template <typename T>
+		const Property<T> MakeProperty(std::string name, const T &v, const T &noemit)
+		{
+			return Property<T>(name, v, noemit);
+		}
+
+		std::ostream &operator<<(std::ostream &os, const Quoted &quoted)
+		{
+			os << '"' << quoted.content << '"';
+			return os;
+		}
+
+		std::ostream &operator<<(std::ostream &os, const Boolean &boolean)
+		{
+			os << (boolean.content ? "true" : "false");
+			return os;
+		}
+
+		template <typename T>
+		std::ostream &operator<<(std::ostream &os, const Property<T> &property)
+		{
+			if (!(property.hasDefault && property.noemit == property.v))
+				os << "    " << property.name << " = " << property.v << ';' << std::endl;
+			return os;
+		}
+
+		std::ostream &operator<<(std::ostream &os, const Property<std::string> &property)
+		{
+			if (!(property.hasDefault && property.noemit == property.v))
+				os << "    " << property.name << " = " << Quoted(property.v) << ';' << std::endl;
+			return os;
+		}
+
+		std::ostream &operator<<(std::ostream &os, const Property<bool> &property)
+		{
+			if (!(property.hasDefault && property.noemit == property.v))
+				os << "    " << property.name << " = " << Boolean(property.v) << ';' << std::endl;
+			return os;
+		}
+
+		template <typename T>
+		std::ostream &operator<<(std::ostream &os, const Property<UwmfDoc::OptionalProperty<T> > &property)
+		{
+			if (!(property.hasDefault && property.noemit == property.v))
+				os << Property<T>(property.name, property.v.val());
+			return os;
+		}
+
+		void Emit(const Map &map, std::ostream &os)
+		{
+			const UwmfDoc::Tile dftTile;
+			const UwmfDoc::Sector dftSector;
+			const UwmfDoc::Zone dftZone;
+			const UwmfDoc::Plane dftPlane;
+			const UwmfDoc::Thing dftThing;
+			const UwmfDoc::Trigger dftTrigger;
+
+			os << MakeProperty("namespace", map.globProp.ns);
+			os << MakeProperty("name", map.globProp.name);
+			os << MakeProperty("tileSize", map.globProp.tileSize);
+			os << MakeProperty("width", map.globProp.width);
+			os << MakeProperty("height", map.globProp.height);
+			os << std::endl;
+
+			auto emitTile = [&](const UwmfDoc::Tile &tile) {
+				os << "tile" << std::endl;
+				os << '{' << std::endl;
+				os << MakeProperty("textureEast", tile.textureEast);
+				os << MakeProperty("textureNorth", tile.textureNorth);
+				os << MakeProperty("textureSouth", tile.textureSouth);
+				os << MakeProperty("textureWest", tile.textureWest);
+				os << MakeProperty("blockingEast", tile.blockingEast, dftTile.blockingEast);
+				os << MakeProperty("blockingNorth", tile.blockingNorth, dftTile.blockingNorth);
+				os << MakeProperty("blockingSouth", tile.blockingSouth, dftTile.blockingSouth);
+				os << MakeProperty("blockingWest", tile.blockingWest, dftTile.blockingWest);
+				os << MakeProperty("offsetVertical", tile.offsetVertical, dftTile.offsetVertical);
+				os << MakeProperty("offsetHorizontal", tile.offsetHorizontal, dftTile.offsetHorizontal);
+				os << MakeProperty("dontOverlay", tile.dontOverlay, dftTile.dontOverlay);
+				os << MakeProperty("mapped", tile.mapped, dftTile.mapped);
+				os << MakeProperty("comment", tile.comment, dftTile.comment);
+				os << MakeProperty("soundSequence", tile.soundSequence, dftTile.soundSequence);
+				os << MakeProperty("textureOverhead", tile.textureOverhead, dftTile.textureOverhead);
+				os << '}' << std::endl;
+			};
+			std::for_each(map.tiles.begin(), map.tiles.end(), emitTile);
+			os << std::endl;
+
+			auto emitSector = [&](const UwmfDoc::Sector &sector) {
+				os << "sector" << std::endl;
+				os << '{' << std::endl;
+				os << MakeProperty("textureCeiling", sector.textureCeiling);
+				os << MakeProperty("textureFloor", sector.textureFloor);
+				os << MakeProperty("comment", sector.comment, dftSector.comment);
+				os << '}' << std::endl;
+			};
+			std::for_each(map.sectors.begin(), map.sectors.end(), emitSector);
+			os << std::endl;
+
+			auto emitZone = [&](const UwmfDoc::Zone &zone) {
+				os << "zone" << std::endl;
+				os << '{' << std::endl;
+				os << MakeProperty("comment", zone.comment, dftZone.comment);
+				os << '}' << std::endl;
+			};
+			std::for_each(map.zones.begin(), map.zones.end(), emitZone);
+			os << std::endl;
+
+			auto emitPlane = [&](const UwmfDoc::Plane &plane) {
+				os << "plane" << std::endl;
+				os << '{' << std::endl;
+				os << MakeProperty("depth", plane.depth);
+				os << MakeProperty("comment", plane.comment, dftPlane.comment);
+				os << '}' << std::endl;
+			};
+			std::for_each(map.planes.begin(), map.planes.end(), emitPlane);
+			os << std::endl;
+
+			auto emitPlanemap = [&](const UwmfDoc::Planemap &planemap) {
+				unsigned nspots = 0;
+				auto emitSpot = [&](const UwmfDoc::Planemap::Spot &spot) {
+					os << "    " << '{' << spot.tileind << ',' << spot.sectorind << ',' << spot.zoneind << '}';
+					nspots++;
+					if (nspots != planemap.spots.size())
+						os << ',';
+					os << std::endl;
+				};
+				os << "planeMap" << std::endl;
+				os << '{' << std::endl;
+				std::for_each(planemap.spots.begin(), planemap.spots.end(), emitSpot);
+				os << '}' << std::endl;
+			};
+			std::for_each(map.planemaps.begin(), map.planemaps.end(), emitPlanemap);
+			os << std::endl;
+
+			auto emitThing = [&](const UwmfDoc::Thing &thing) {
+				os << "thing" << std::endl;
+				os << '{' << std::endl;
+				os << MakeProperty("type", thing.type);
+				os << MakeProperty("x", thing.x);
+				os << MakeProperty("y", thing.y);
+				os << MakeProperty("z", thing.z);
+				os << MakeProperty("angle", thing.angle, dftThing.angle);
+				os << MakeProperty("ambush", thing.ambush, dftThing.ambush);
+				os << MakeProperty("patrol", thing.patrol, dftThing.patrol);
+				os << MakeProperty("skill1", thing.skill1, dftThing.skill1);
+				os << MakeProperty("skill2", thing.skill2, dftThing.skill2);
+				os << MakeProperty("skill3", thing.skill3, dftThing.skill3);
+				os << MakeProperty("skill4", thing.skill4, dftThing.skill4);
+				os << MakeProperty("comment", thing.comment, dftThing.comment);
+				os << '}' << std::endl;
+			};
+			std::for_each(map.things.begin(), map.things.end(), emitThing);
+			os << std::endl;
+
+			auto emitTrigger = [&](const UwmfDoc::Trigger &trigger) {
+				os << "trigger" << std::endl;
+				os << '{' << std::endl;
+				os << MakeProperty("x", trigger.x);
+				os << MakeProperty("y", trigger.y);
+				os << MakeProperty("z", trigger.z);
+				os << MakeProperty("action", trigger.action);
+				os << MakeProperty("arg0", trigger.arg0, dftTrigger.arg0);
+				os << MakeProperty("arg1", trigger.arg1, dftTrigger.arg1);
+				os << MakeProperty("arg2", trigger.arg2, dftTrigger.arg2);
+				os << MakeProperty("arg3", trigger.arg3, dftTrigger.arg3);
+				os << MakeProperty("arg4", trigger.arg4, dftTrigger.arg4);
+				os << MakeProperty("activateEast", trigger.activateEast, dftTrigger.activateEast);
+				os << MakeProperty("activateNorth", trigger.activateNorth, dftTrigger.activateNorth);
+				os << MakeProperty("activateSouth", trigger.activateSouth, dftTrigger.activateSouth);
+				os << MakeProperty("activateWest", trigger.activateWest, dftTrigger.activateWest);
+				os << MakeProperty("playerCross", trigger.playerCross, dftTrigger.playerCross);
+				os << MakeProperty("playerUse", trigger.playerUse, dftTrigger.playerUse);
+				os << MakeProperty("monsterUse", trigger.monsterUse, dftTrigger.monsterUse);
+				os << MakeProperty("repeatable", trigger.repeatable, dftTrigger.repeatable);
+				os << MakeProperty("secret", trigger.secret, dftTrigger.secret);
+				os << MakeProperty("comment", trigger.comment, dftTrigger.comment);
+				os << '}' << std::endl;
+			};
+			std::for_each(map.triggers.begin(), map.triggers.end(), emitTrigger);
+		}
+	}
+}
+
 void UwmfTool::loadMaps()
 {
 	typedef std::vector<Map> MapVec;
@@ -629,9 +868,7 @@ void UwmfTool::loadMaps()
 		priv.sectorUseCounts[mapInd].clear();
 		priv.zoneUseCounts[mapInd].clear();
 
-		std::stringstream ss;
-		ss << priv.uwefDoc->mapPath << "map" << std::hex << std::setw(2) << std::setfill('0') << (it - priv.maps.begin()) + 1 << ".uwmf";
-		const std::string path = ss.str();
+		const std::string path = MapFilePath(priv.uwefDoc->mapPath, it - priv.maps.begin());
 
 		FILE *fp = fopen(path.c_str(), "r");
 		if (fp != NULL)
@@ -647,6 +884,22 @@ void UwmfTool::loadMaps()
 
 void UwmfTool::saveMaps()
 {
+	typedef std::vector<Map> MapVec;
+
+	for (MapVec::const_iterator it = priv.maps.begin(); it != priv.maps.end(); ++it)
+	{
+		const Map &map = *it;
+
+		const std::string path = MapFilePath(priv.uwefDoc->mapPath, it - priv.maps.begin());
+
+		std::fstream fs;
+		fs.open(path, std::ios::out | std::ios::trunc);
+		if (fs)
+		{
+			EmitToPlainText::Emit(map, fs);
+			fs.close();
+		}
+	}
 }
 
 void UwmfTool::tilePosMotion()
