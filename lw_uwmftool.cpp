@@ -20,6 +20,7 @@
 #include <sstream>
 #include <iomanip>
 #include <iostream>
+#include <fstream>
 #include <sys/types.h>
 #if defined _WIN32
 	#include <io.h>
@@ -700,7 +701,7 @@ namespace UwmfToolLib
 			return os;
 		}
 
-		void EmitMapToFile(const Map &map, std::ostream &os)
+		void Emit(const Map &map, std::ostream &os)
 		{
 			const UwmfDoc::Tile dftTile;
 			const UwmfDoc::Sector dftSector;
@@ -881,11 +882,12 @@ void UwmfTool::saveMaps()
 
 		const std::string path = MapFilePath(priv.uwefDoc->mapPath, it - priv.maps.begin());
 
-		FILE *fp = fopen(path.c_str(), "w");
-		if (fp != NULL)
+		std::fstream fs;
+		fs.open(path, ios::out | ios::app | ios::trunc);
+		if (fs)
 		{
-			EmitMapToFile(map, fp);
-			fclose(fp);
+			EmitToPlainText::Emit(map, fs);
+			fs.close();
 		}
 	}
 }
