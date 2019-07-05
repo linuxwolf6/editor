@@ -706,6 +706,8 @@ namespace UwmfToolLib
 			const UwmfDoc::Sector dftSector;
 			const UwmfDoc::Zone dftZone;
 			const UwmfDoc::Plane dftPlane;
+			const UwmfDoc::Thing dftThing;
+			const UwmfDoc::Trigger dftTrigger;
 
 			os << Property("namespace", map.globProp.ns);
 			os << Property("name", map.globProp.name);
@@ -767,10 +769,67 @@ namespace UwmfToolLib
 			std::for_each(map.planes.begin(), map.planes.end(), emitPlane);
 			os << std::endl;
 
+			auto emitPlanemap = [&](const UwmfDoc::Planemap &planemap) {
+				unsigned nspots = 0;
+				auto emitSpot = [&](const UwmfDoc::Planemap::Spot &spot) {
+					os << "    " << '{' << spot.tileind << ',' << spot.sectorind << ',' << spot.zoneind << '}';
+					nspots++;
+					if (nspots != planemap.spots.size())
+						os << ',';
+					os << std::endl;
+				};
+				os << "planeMap" << std::endl;
+				os << '{' << std::endl;
+				std::for_each(planemap.spots.begin(), planemap.spots.end(), emitSpot);
+				os << '}' << std::endl;
+			};
 			std::for_each(map.planemaps.begin(), map.planemaps.end(), emitPlanemap);
 			os << std::endl;
+
+			auto emitThing = [&](const UwmfDoc::Thing &thing) {
+				os << "thing" << std::endl;
+				os << '{' << std::endl;
+				os << Property("type", thing.type);
+				os << Property("x", thing.x);
+				os << Property("y", thing.y);
+				os << Property("z", thing.z);
+				os << Property("angle", thing.angle, dftThing.angle);
+				os << Property("ambush", thing.ambush, dftThing.ambush);
+				os << Property("patrol", thing.patrol, dftThing.patrol);
+				os << Property("skill1", thing.skill1, dftThing.skill1);
+				os << Property("skill2", thing.skill2, dftThing.skill2);
+				os << Property("skill3", thing.skill3, dftThing.skill3);
+				os << Property("skill4", thing.skill4, dftThing.skill4);
+				os << Property("comment", thing.comment, dftThing.comment);
+				os << '}' << std::endl;
+			};
 			std::for_each(map.things.begin(), map.things.end(), emitThing);
 			os << std::endl;
+
+			auto emitTrigger = [&](const UwmfDoc::Trigger &trigger) {
+				os << "trigger" << std::endl;
+				os << '{' << std::endl;
+				os << Property("x", trigger.x);
+				os << Property("y", trigger.y);
+				os << Property("z", trigger.z);
+				os << Property("action", trigger.action);
+				os << Property("arg0", trigger.arg0, dftTrigger.arg0);
+				os << Property("arg1", trigger.arg1, dftTrigger.arg1);
+				os << Property("arg2", trigger.arg2, dftTrigger.arg2);
+				os << Property("arg3", trigger.arg3, dftTrigger.arg3);
+				os << Property("arg4", trigger.arg4, dftTrigger.arg4);
+				os << Property("activateEast", trigger.activateEast, dftTrigger.activateEast);
+				os << Property("activateNorth", trigger.activateNorth, dftTrigger.activateNorth);
+				os << Property("activateSouth", trigger.activateSouth, dftTrigger.activateSouth);
+				os << Property("activateWest", trigger.activateWest, dftTrigger.activateWest);
+				os << Property("playerCross", trigger.playerCross, dftTrigger.playerCross);
+				os << Property("playerUse", trigger.playerUse, dftTrigger.playerUse);
+				os << Property("monsterUse", trigger.monsterUse, dftTrigger.monsterUse);
+				os << Property("repeatable", trigger.repeatable, dftTrigger.repeatable);
+				os << Property("secret", trigger.secret, dftTrigger.secret);
+				os << Property("comment", trigger.comment, dftTrigger.comment);
+				os << '}' << std::endl;
+			};
 			std::for_each(map.triggers.begin(), map.triggers.end(), emitTrigger);
 		}
 	}
