@@ -41,6 +41,7 @@ namespace UwmfToolLib
 			Preview,
 			Picker,
 			TileBox,
+			Thing,
 			Max,
 		};
 
@@ -82,6 +83,7 @@ namespace UwmfToolLib
 		lwlib::Command *yankModeSector;
 		lwlib::Command *yankModeZone;
 		lwlib::Command *yankModePreview;
+		lwlib::Command *yankModeThing;
 		lwlib::Command *tileModeEast;
 		lwlib::Command *tileModeNorth;
 		lwlib::Command *tileModeSouth;

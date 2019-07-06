@@ -64,6 +64,7 @@ namespace UwmfToolLib
 			"Preview",
 			"Picker",
 			"TileBox",
+			"Thing",
 		};
 	}
 
@@ -1060,6 +1061,10 @@ void UwmfTool::yankTile()
 		copyPlanes(yank->map, 0, 0, map, lwlib_X(pos), 
 			lwlib_Y(pos), lwlib_X(span) + 1, lwlib_Y(span) + 1);
 	}
+	else if (yank->mode == YankMode::Thing)
+	{
+		// TODO: thing
+	}
 	else
 		priv.yank.spot = curMapSpot(map);
 }
@@ -1438,6 +1443,9 @@ void UwmfTool::pasteTile()
 	case YankMode::TileBox:
 		pasteTileBox();
 		break;
+	case YankMode::Thing:
+		// TODO: thing
+		break;
 	default:
 		break;
 	}
@@ -1475,6 +1483,9 @@ void UwmfTool::removeTile()
 			priv.zoneUseCounts[priv.mapIndex]);
 		break;
 	case YankMode::TileBox:
+		break;
+	case YankMode::Thing:
+		// TODO: thing
 		break;
 	default:
 		break;
@@ -1772,7 +1783,8 @@ namespace UwmfToolLib
 	bool ShowPreview(SpotContentType contentType, YankMode::e yankMode)
 	{
 		return (yankMode == YankMode::Preview || yankMode == YankMode::TileBox ||
-			yankMode == YankMode::Picker) || yankMode == YankModeFor(contentType);
+			yankMode == YankMode::Picker || yankMode == YankMode::Thing) ||
+			yankMode == YankModeFor(contentType);
 	}
 
 	template <typename SpotContentType>
@@ -2103,6 +2115,8 @@ void UwmfTool::commandSet_AddToEdit(Edit *edit)
 		priv.commandSet.yankModeZone->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "yankModePreview",
 		priv.commandSet.yankModePreview->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "yankModeThing",
+		priv.commandSet.yankModeThing->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "tileModeEast",
 		priv.commandSet.tileModeEast->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "tileModeNorth",
@@ -2275,6 +2289,9 @@ UwmfTool::UwmfTool(
 	priv.commandSet.yankModePreview = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.yankModePreview);
+	priv.commandSet.yankModeThing = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.yankModeThing);
 	priv.commandSet.tileModeEast = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.tileModeEast);
@@ -2491,6 +2508,10 @@ void UwmfTool::updateFrame()
 	{
 		priv.yank.mode = YankMode::Preview;
 	}
+	if (priv.commandSet.yankModeThing->pending())
+	{
+		priv.yank.mode = YankMode::Thing;
+	}
 
 	if (priv.commandSet.tileModeEast->pending())
 	{
@@ -2525,8 +2546,10 @@ void UwmfTool::draw(Gl *gl)
 	priv.gl->drawBox(0, 0, map.globProp.width * grid, map.globProp.height * grid, 
 		setBlend(colWhite / (unsigned char)2, 128), true);
 
-	auto insertActorMode = [&]() -> bool
+	auto insertThingMode = [&]() -> bool
 	{
+		if (priv.yank.mode == YankMode::Thing)
+			return true;
 		if (priv.yank.mode == YankMode::Picker)
 		{
 			std::string name;
@@ -2538,7 +2561,7 @@ void UwmfTool::draw(Gl *gl)
 	};
 
 	// highlight tile under cursor
-	if (insertActorMode())
+	if (insertThingMode())
 	{
 		const double actorgridtiles = (double)priv.actorGridTiles;
 		const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
