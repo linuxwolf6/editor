@@ -1308,6 +1308,7 @@ void UwmfTool::insertPicked()
 				sector, spot.sectorind, priv.sectorUseCounts[priv.mapIndex]);
 		}
 		break;
+	// this case will not happen!
 	case UwefPickerLib::ObjType::Actor:
 		const double gridsz = (double)priv.actorGridTiles;
 		const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * gridsz)) + 0.5) / gridsz);
