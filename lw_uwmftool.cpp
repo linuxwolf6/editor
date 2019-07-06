@@ -1258,11 +1258,12 @@ namespace UwmfToolLib
 
 		bool operator()(const UwmfDoc::Thing &t) const
 		{
+			const double eps = 0.01;
 			return
 				thing.type == t.type &&
-				thing.x == t.x &&
-				thing.y == t.y &&
-				thing.z == t.z &&
+				fabs(thing.x - t.x) < eps &&
+				fabs(thing.y - t.y) < eps &&
+				fabs(thing.z - t.z) < eps &&
 				thing.angle == t.angle &&
 				thing.ambush == t.ambush &&
 				thing.patrol == t.patrol &&
@@ -1444,7 +1445,21 @@ void UwmfTool::pasteTile()
 		pasteTileBox();
 		break;
 	case YankMode::Thing:
-		// TODO: thing
+		{
+			const double gridsz = (double)priv.actorGridTiles;
+			const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * gridsz)) + 0.5) / gridsz);
+			const auto pos = vec_double(priv.tilePos) + tileMoveAdj;
+
+			auto thing = priv.yank.thing;
+			vec2_get(pos, thing.x, thing.y);
+			thing.z = (double)priv.plane + 0.5;
+
+			auto it = std::find_if(map.things.begin(), map.things.end(), SameThingProperties(thing));
+			if (it == map.things.end())
+			{
+				map.things.push_back(thing);
+			}
+		}
 		break;
 	default:
 		break;
@@ -1485,7 +1500,20 @@ void UwmfTool::removeTile()
 	case YankMode::TileBox:
 		break;
 	case YankMode::Thing:
-		// TODO: thing
+		{
+			const double actorgridtiles = (double)priv.actorGridTiles;
+			const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
+			const auto pos = (vec_double(priv.tilePos) + tileMoveAdj) - ((1.0 / actorgridtiles) * 0.5);
+			const auto box = vec_pair(pos, pos + (1.0 / actorgridtiles));
+
+			std::vector<UwmfDoc::Thing> thingsLeft;
+			std::copy_if(map.things.begin(), map.things.end(),
+				std::back_inserter(thingsLeft),
+				[&](const UwmfDoc::Thing &t) -> bool {
+					return !box_test(box, lwlib::vec2f(t.x, t.y));
+				});
+			map.things = thingsLeft;
+		}
 		break;
 	default:
 		break;
@@ -2749,6 +2777,22 @@ void UwmfTool::handleEditActivation(lwlib::Edit *edit)
 				priv.zoneUseCounts[priv.mapIndex]);
 
 			ResizeMap(map, width, height);
+		}
+	}
+}
+
+void UwmfTool::entered()
+{
+	if (priv.yank.mode == YankMode::Picker)
+	{
+		std::string name;
+		auto pickerObjType = priv.picker->getObjType(name);
+		if (isActor(pickerObjType))
+		{
+			setYankMode(YankMode::Thing);
+			auto &t = priv.yank.thing;
+			t = UwmfDoc::Thing();
+			t.type = name;
 		}
 	}
 }

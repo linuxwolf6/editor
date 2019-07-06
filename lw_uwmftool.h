@@ -102,6 +102,7 @@ namespace UwmfToolLib
 		bool tileBoxForming;
 		lwlib::Box2i tileBox;
 		Map map;
+		UwmfDoc::Thing thing;
 
 		Yank() :
 			mode(YankMode::Tile),
@@ -320,6 +321,8 @@ namespace UwmfToolLib
 		virtual bool requestsDefaultRun() const;
 
 		virtual void handleEditActivation(lwlib::Edit *edit);
+
+		virtual void entered();
 
 		bool pickerPending();
 	};

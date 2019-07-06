@@ -51,6 +51,10 @@ namespace lwlib
 
 		virtual void handleEditActivation(Edit *edit) { }
 
+		virtual void entered() { }
+
+		virtual void exited() { }
+
 		bool started() const
 		{
 			return mStarted;

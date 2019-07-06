@@ -192,6 +192,7 @@ typedef struct ED_Priv_s
 	lwlib::Picker *picker;
 	lwlib::ToolPtrSeq_t toolPtrs;
 	ED_ToolId_t activeTool;
+	ED_ToolId_t lastActiveTool;
 	ED_StateHandler_t *stateHandlers;
 	int numStateHandlers;
 	lwlib_StrMap_t stateHandlerMap;
@@ -555,7 +556,7 @@ static void ED_UpdateEdit(ED_t ed, lwlib::Edit *edit)
 static void ED_UpdateFrame(ED_t ed)
 {
 	int i;
-	lwlib::Tool *tool;
+	lwlib::Tool *tool, *lastTool;
 	lwlib_GetPrivAssert(ED_Priv_t, ed);
 
 	ED_UpdateEdit(ed, priv->edit);
@@ -565,8 +566,26 @@ static void ED_UpdateFrame(ED_t ed)
 		tool = vec_at(priv->toolPtrs, i);
 		if (priv->activeTool == i)
 		{
+			lastTool = vec_at(priv->toolPtrs, priv->lastActiveTool);
 			if (!tool->started())
+			{
+				if (priv->activeTool != priv->lastActiveTool)
+				{
+					assert(lastTool->started());
+					lastTool->exited();
+				}
 				tool->startup();
+				tool->entered();
+			}
+			else
+			{
+				if (priv->activeTool != priv->lastActiveTool)
+				{
+					lastTool->exited();
+					tool->entered();
+				}
+			}
+			priv->lastActiveTool = priv->activeTool;
 			tool->updateFrame();
 			break;
 		}
