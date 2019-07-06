@@ -1804,15 +1804,19 @@ void UwmfTool::drawTiles()
 			vec2i(map.globProp.width, map.globProp.height));
 	}
 
+	auto drawHlBox = [&]() {
+		auto boxwhite = setBlend(colWhite, 64);
+		gl->drawBox(x * grid, y * grid, grid, grid, boxwhite, true);
+	};
+
 	auto drawSaturate = [&]() {
-		auto white = setBlend(colWhite, 0) / (unsigned char)4;
+		auto white = setBlend(colWhite, 0) / (unsigned char)5;
 		white.v[3] = 255; // no transparency blending (using saturate)
 		gl->enableSaturate();
 		gl->drawBox(x * grid, y * grid, grid, grid, white, false);
 		gl->disableSaturate();
 
-		auto boxwhite = setBlend(colWhite, 64);
-		gl->drawBox(x * grid, y * grid, grid, grid, boxwhite, true);
+		drawHlBox();
 	};
 
 	//
@@ -1839,7 +1843,8 @@ void UwmfTool::drawTiles()
 				if (!img)
 					img = getTexture("NOSECTOR");
 
-				if (ShowWireframe(SpotContentTypes::Sector(), priv.yank.mode))
+				if (ShowWireframe(SpotContentTypes::Sector(), priv.yank.mode) &&
+					!ShowHighlighted(SpotContentTypes::Zone(), priv.yank.mode))
 				{
 					//gl->setCurColor(vec4b(128, 128, 128, 128));
 					img->drawScaled(gl, x * grid, y * grid, grid, 
@@ -1851,39 +1856,7 @@ void UwmfTool::drawTiles()
 					img->drawScaled(gl, x * grid, y * grid, grid, 
 						grid, false);
 					if (ShowHighlighted(SpotContentTypes::Sector(), priv.yank.mode))
-						drawSaturate();
-				}
-			}
-		}
-	}
-
-	//
-	// tiles
-	//
-
-	for (y = lwlib_Y(p1); y < lwlib_Y(p2); y++)
-	{
-		for (x = lwlib_X(p1); x < lwlib_X(p2); x++)
-		{
-			if (!tileInMap(map, x, y, priv.plane))
-				continue;
-
-			MapSpot spot = getMapSpot(map, x, y, priv.plane);
-
-			if ((unsigned)spot.tileind < map.tiles.size())
-			{
-				if (ShowWireframe(SpotContentTypes::Tile(), priv.yank.mode))
-				{
-					gl->setCurColor(vec4b(128, 128, 128, 128));
-					img->drawScaled(gl, x * grid, y * grid, grid, grid, true);
-					gl->resetCurColor();
-				}
-				else if (ShowPreview(SpotContentTypes::Tile(), priv.yank.mode))
-				{
-					img = getTileTexture(map, x, y, priv.plane);
-					img->drawScaled(gl, x * grid, y * grid, grid, grid, false);
-					if (ShowHighlighted(SpotContentTypes::Tile(), priv.yank.mode))
-						drawSaturate();
+						drawHlBox();
 				}
 			}
 		}
@@ -1903,8 +1876,9 @@ void UwmfTool::drawTiles()
 	else if (ShowPreview(SpotContentTypes::Zone(), priv.yank.mode))
 	{
 		//zoneShade.v[3] = zoneShade.v[3] * 3 / 4;
-		//if (ShowHighlighted(SpotContentTypes::Zone(), priv.yank.mode))
 		zoneShade = vec4b(0,0,0,0);
+		if (ShowHighlighted(SpotContentTypes::Zone(), priv.yank.mode))
+			zoneShade = colWhite;
 	}
 	else
 		zoneShade = vec4b(0,0,0,0);
@@ -1936,6 +1910,45 @@ void UwmfTool::drawTiles()
 					drawZoneBoundaryLines(TileSides::North(), map, tilePos, gl, rects, zoneLineColor);
 					drawZoneBoundaryLines(TileSides::South(), map, tilePos, gl, rects, zoneLineColor);
 					drawZoneBoundaryLines(TileSides::West(), map, tilePos, gl, rects, zoneLineColor);
+
+					if (ShowHighlighted(SpotContentTypes::Zone(), priv.yank.mode))
+						drawHlBox();
+				}
+			}
+		}
+	}
+
+	//
+	// tiles
+	//
+
+	for (y = lwlib_Y(p1); y < lwlib_Y(p2); y++)
+	{
+		for (x = lwlib_X(p1); x < lwlib_X(p2); x++)
+		{
+			if (!tileInMap(map, x, y, priv.plane))
+				continue;
+
+			MapSpot spot = getMapSpot(map, x, y, priv.plane);
+
+			if ((unsigned)spot.tileind < map.tiles.size())
+			{
+				if (ShowWireframe(SpotContentTypes::Tile(), priv.yank.mode) &&
+					!ShowHighlighted(SpotContentTypes::Sector(), priv.yank.mode))
+				{
+					auto blendCol = vec_uc(vec_int(colWhite) * 5 / 8);
+					blendCol.v[3] = 128;
+					gl->setCurColor(blendCol);
+					img = getTileTexture(map, x, y, priv.plane);
+					img->drawScaled(gl, x * grid, y * grid, grid, grid, true);
+					gl->resetCurColor();
+				}
+				else if (ShowPreview(SpotContentTypes::Tile(), priv.yank.mode))
+				{
+					img = getTileTexture(map, x, y, priv.plane);
+					img->drawScaled(gl, x * grid, y * grid, grid, grid, false);
+					if (ShowHighlighted(SpotContentTypes::Tile(), priv.yank.mode))
+						drawSaturate();
 				}
 			}
 		}
@@ -2474,7 +2487,7 @@ void UwmfTool::draw(Gl *gl)
 
 	// map boundary
 	priv.gl->drawBox(0, 0, map.globProp.width * grid, map.globProp.height * grid, 
-		setBlend(colWhite, 0), true);
+		setBlend(colWhite / (unsigned char)2, 128), true);
 
 	// highlight tile under cursor
 	priv.gl->drawBox(lwlib_X(priv.tilePos) * grid, 
