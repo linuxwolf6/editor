@@ -216,6 +216,7 @@ namespace UwmfToolLib
 		TileEdit<UwmfDoc::Tile> tileEdit;
 		TileEdit<UwmfDoc::Sector> sectorEdit;
 		TileEdit<UwmfDoc::Zone> zoneEdit;
+		UwmfDoc::GlobalProperties globPropEdit;
 		std::map<std::string, UwefDoc::Actor> uwefActorMap;
 		SidePane sidePane;
 

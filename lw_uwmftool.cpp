@@ -569,9 +569,9 @@ void UwmfTool::map_UpdateEdit(lwlib::Edit *edit)
 
 	edit->addItem_int("tilePos.x", &lwlib_X(priv.tilePos));
 	edit->addItem_int("tilePos.y", &lwlib_Y(priv.tilePos));
-	edit->addItem_int("width", &map.globProp.width);
-	edit->addItem_int("height", &map.globProp.height);
-	edit->addItem_string("name", &map.globProp.name);
+	edit->addItem_int("width", &priv.globPropEdit.width);
+	edit->addItem_int("height", &priv.globPropEdit.height);
+	edit->addItem_string("name", &priv.globPropEdit.name);
 
 	const auto curTilePos = lwlib::vec3i(priv.tilePos.v[0], priv.tilePos.v[1], priv.plane);
 	tileEdit_UpdateEdit(SpotContentTypes::Tile(), priv.tileEdit, map, curTilePos,
@@ -2569,11 +2569,61 @@ namespace UwmfToolLib
 			}
 		}
 	}
+
+	template <typename SpotContentType>
+	void RemoveTileOutOfBounds(SpotContentType contentType, Map &map, int width,
+		int height, UseCountVec &tileUseCounts)
+	{
+		for (auto &planemap : map.planemaps)
+		{
+			for (auto it = planemap.spots.begin(); it != planemap.spots.end(); ++it)
+			{
+				const unsigned ind = it - planemap.spots.begin();
+				const unsigned y = ind / map.globProp.width;
+				const unsigned x = ind - y * map.globProp.width;
+
+				if (x >= (unsigned)width || y >= (unsigned)height)
+				{
+					auto &spot = *it;
+					removeTileInd(contentType, map, spot, tileUseCounts);
+				}
+			}
+		}
+	}
+
+	void ResizeMap(Map &map, int width, int height)
+	{
+		Map newMap = map;
+		newMap.globProp.width = width;
+		newMap.globProp.height = height;
+
+		for (auto it = map.planemaps.begin(); it != map.planemaps.end(); ++it)
+		{
+			const auto &planemap = *it;
+			auto &newPlanemap = *(newMap.planemaps.begin() +
+				(it - map.planemaps.begin()));
+
+			newPlanemap.spots.resize(width * height);
+			for (auto it = planemap.spots.begin(); it != planemap.spots.end(); ++it)
+			{
+				const unsigned ind = it - planemap.spots.begin();
+				const unsigned y = ind / map.globProp.width;
+				const unsigned x = ind - y * map.globProp.width;
+
+				if (x < (unsigned)width && y < (unsigned)height)
+					newPlanemap.spots[y * width + x] = *it;
+			}
+		}
+
+		map = newMap;
+	}
 }
 
 void UwmfTool::handleEditActivation(lwlib::Edit *edit)
 {
 	Map &map = getMap(priv.mapIndex);
+
+	// spot content editing
 
 	if (curTileInMap(map))
 	{
@@ -2587,6 +2637,30 @@ void UwmfTool::handleEditActivation(lwlib::Edit *edit)
 		handleTileEdit(SpotContentTypes::Zone(), priv.zoneEdit, map, spot,
 			priv.tilePos, priv.plane,
 			priv.zoneUseCounts[priv.mapIndex], edit->isActive());
+	}
+
+	// map resize
+
+	if (edit->isActive())
+	{
+		priv.globPropEdit = map.globProp;
+	}
+	else
+	{
+		if (map.globProp.width != priv.globPropEdit.width ||
+			map.globProp.height != priv.globPropEdit.height)
+		{
+			const int width = lwlib::clip(priv.globPropEdit.width, 4, 256);
+			const int height = lwlib::clip(priv.globPropEdit.height, 4, 256);
+			RemoveTileOutOfBounds(SpotContentTypes::Tile(), map, width, height, 
+				priv.tileUseCounts[priv.mapIndex]);
+			RemoveTileOutOfBounds(SpotContentTypes::Sector(), map, width, height, 
+				priv.sectorUseCounts[priv.mapIndex]);
+			RemoveTileOutOfBounds(SpotContentTypes::Zone(), map, width, height, 
+				priv.zoneUseCounts[priv.mapIndex]);
+
+			ResizeMap(map, width, height);
+		}
 	}
 }
 
