@@ -2603,6 +2603,7 @@ namespace UwmfToolLib
 			auto &newPlanemap = *(newMap.planemaps.begin() +
 				(it - map.planemaps.begin()));
 
+			newPlanemap.spots.clear();
 			newPlanemap.spots.resize(width * height);
 			for (auto it = planemap.spots.begin(); it != planemap.spots.end(); ++it)
 			{
