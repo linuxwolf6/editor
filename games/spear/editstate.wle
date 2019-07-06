@@ -3572,7 +3572,7 @@ true                     showTileNames
 0                        objType 0:Texture
                          [commandSet]
                              [texture]
-"w"                              key
+"t"                              key
 false                            go
 1                                event 1:Pressed
 false                            mouseEnabled
@@ -3580,7 +3580,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [texture]
                              [actor]
-"t"                              key
+"a"                              key
 false                            go
 1                                event 1:Pressed
 false                            mouseEnabled

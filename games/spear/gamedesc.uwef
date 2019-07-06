@@ -362,12 +362,6 @@ actor
 
 actor
 {
-	name = "Sink";
-	standSprite = "SINKA0";
-}
-
-actor
-{
 	name = "BrownPlant";
 	standSprite = "BPNTA0";
 }

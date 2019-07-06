@@ -2597,6 +2597,23 @@ void UwmfTool::draw(Gl *gl)
 		const auto pos = (vec_double(priv.tilePos) + tileMoveAdj) - ((1.0 / actorgridtiles) * 0.5);
 		const int actorgrid = grid / priv.actorGridTiles; 
 
+		int i;
+		for (i = 0; i < priv.actorGridTiles; i++)
+		{
+			{
+				auto pos = vec_double(priv.tilePos);
+				pos.v[0] += (i * (1.0 / actorgridtiles));
+				priv.gl->drawBox(pos.v[0] * grid, pos.v[1] * grid, 
+					actorgrid, grid, setBlend(colWhite, 128), true);
+			}
+			{
+				auto pos = vec_double(priv.tilePos);
+				pos.v[1] += (i * (1.0 / actorgridtiles));
+				priv.gl->drawBox(pos.v[0] * grid, pos.v[1] * grid, 
+					grid, actorgrid, setBlend(colWhite, 128), true);
+			}
+		}
+
 		priv.gl->drawBox(lwlib_X(pos) * grid, 
 			lwlib_Y(pos) * grid, actorgrid, actorgrid, setBlend(
 			colRed, 192), BOX_USE_LINES);
