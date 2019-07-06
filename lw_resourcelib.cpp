@@ -15,6 +15,9 @@
 ** LinuxWolf Library for Wolf3D Legacy
 *************************************************************************/
 
+#include <iostream>
+#include <sstream>
+#include <tuple>
 #include "lw_resourcelib.h"
 #include "uwefdoc.h"
 #include "wl_def.h"
@@ -72,9 +75,41 @@ ResourceMgr::ResourceMgr(ResourceInfoMan *infoman_) : infoman(infoman_)
 Img_t ResourceMgr::getTexture(const std::string &name)
 {
 	lwlib::Img_t img = NULL;
-
 	ResourceInfoMan::Record resourceInfo;
-	if (infoman->get(name, resourceInfo))
+
+	typedef std::tuple<unsigned char, unsigned char, unsigned char> ColorTriple;
+	auto toCol = [=](const std::string &name) -> ColorTriple {
+		auto getCpt = [&](int ind) -> unsigned char
+		{
+			int cpt = 0;
+			std::stringstream ss(name.substr(1 + (ind * 2), 2));
+			ss >> std::hex >> cpt;
+			return (unsigned char)lwlib::clip(cpt, 0, 255);
+		};
+		return std::make_tuple(getCpt(0), getCpt(1), getCpt(2));
+	};
+
+	if (name.length() > 0 && name[0] == '#')
+	{
+		if (m.find(name) == m.end())
+		{
+			const auto col = toCol(name);
+
+			unsigned char *buf = (unsigned char *)lwlib_Calloc(3);
+			buf[0] = std::get<0>(col);
+			buf[1] = std::get<1>(col);
+			buf[2] = std::get<2>(col); 
+			img = new lwlib::Img();
+			img->fromSource(buf, 1, 1, 3, 3, true, NULL);
+
+			m[name] = img;
+		}
+		else
+		{
+			img = m[name];
+		}
+	}
+	else if (infoman->get(name, resourceInfo))
 	{
 		if (m.find(name) == m.end())
 		{
