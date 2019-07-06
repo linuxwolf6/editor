@@ -200,6 +200,7 @@ namespace UwmfToolLib
 		lwlib::Font *font;
 		UwefPickerLib::Picker *picker;
 		int grid;
+		int actorGridTiles;
 		Yank yank;
 		double tileCursorSize;
 		bool ceilingMode;

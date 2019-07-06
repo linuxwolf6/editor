@@ -1276,7 +1276,9 @@ void UwmfTool::insertPicked()
 		}
 		break;
 	case UwefPickerLib::ObjType::Actor:
-		const auto pos = vec_double(priv.tilePos) + priv.tileMove;
+		const double gridsz = (double)priv.actorGridTiles;
+		const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * gridsz)) + 0.5) / gridsz);
+		const auto pos = vec_double(priv.tilePos) + tileMoveAdj;
 
 		UwmfDoc::Thing thing;
 		thing.type = name;
@@ -2111,6 +2113,7 @@ UwmfToolData::UwmfToolData(
 	font(NULL),
 	picker(NULL),
 	grid(0),
+	actorGridTiles(1),
 	tileCursorSize(0.0),
 	ceilingMode(false),
 	pickerPending(false),
@@ -2268,6 +2271,7 @@ void UwmfTool::addToEdit(Edit *edit)
 	edit->addItem_double("tileMoveSensitivity",
 		&priv.tileMoveSensitivity);
 	edit->addItem_int("grid", &priv.grid);
+	edit->addItem_int("actorGridTiles", &priv.actorGridTiles);
 	edit->addItem_double("tileCursorSize", &priv.tileCursorSize);
 	edit->addItem_bool("ceilingMode", &priv.ceilingMode);
 	lwlib_Edit_AddGroup(edit, "commandSet",
@@ -2489,13 +2493,42 @@ void UwmfTool::draw(Gl *gl)
 	priv.gl->drawBox(0, 0, map.globProp.width * grid, map.globProp.height * grid, 
 		setBlend(colWhite / (unsigned char)2, 128), true);
 
+	auto insertActorMode = [&]() -> bool
+	{
+		if (priv.yank.mode == YankMode::Picker)
+		{
+			std::string name;
+			auto pickerObjType = priv.picker->getObjType(name);
+			if (isActor(pickerObjType))
+				return true;
+		}
+		return false;
+	};
+
 	// highlight tile under cursor
-	priv.gl->drawBox(lwlib_X(priv.tilePos) * grid, 
-		lwlib_Y(priv.tilePos) * grid, grid, grid, setBlend(
-		colRed, 192), BOX_USE_LINES);
-	priv.gl->drawBox(lwlib_X(priv.tilePos) * grid, 
-		lwlib_Y(priv.tilePos) * grid, grid, grid, setBlend(
-		colRed, 64), true);
+	if (insertActorMode())
+	{
+		const double actorgridtiles = (double)priv.actorGridTiles;
+		const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
+		const auto pos = (vec_double(priv.tilePos) + tileMoveAdj) - ((1.0 / actorgridtiles) * 0.5);
+		const int actorgrid = grid / priv.actorGridTiles; 
+
+		priv.gl->drawBox(lwlib_X(pos) * grid, 
+			lwlib_Y(pos) * grid, actorgrid, actorgrid, setBlend(
+			colRed, 192), BOX_USE_LINES);
+		priv.gl->drawBox(lwlib_X(pos) * grid, 
+			lwlib_Y(pos) * grid, actorgrid, actorgrid, setBlend(
+			colRed, 64), true);
+	}
+	else
+	{
+		priv.gl->drawBox(lwlib_X(priv.tilePos) * grid, 
+			lwlib_Y(priv.tilePos) * grid, grid, grid, setBlend(
+			colRed, 192), BOX_USE_LINES);
+		priv.gl->drawBox(lwlib_X(priv.tilePos) * grid, 
+			lwlib_Y(priv.tilePos) * grid, grid, grid, setBlend(
+			colRed, 64), true);
+	}
 
 	drawTileCursor();
 	drawTileBox();

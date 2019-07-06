@@ -562,6 +562,12 @@ namespace lwlib
 	}
 
 	template <typename T, int N>
+	Point<T, N> operator+(const Point<T, N> &a, T s)
+	{
+		return a + vec_same<T, N>(s);
+	}
+
+	template <typename T, int N>
 	Point<T, N> vec_sub(Point<T, N> a, Point<T, N> b)
 	{
 		int i;
@@ -584,6 +590,12 @@ namespace lwlib
 	{
 		a = a - b;
 		return a;
+	}
+
+	template <typename T, int N>
+	Point<T, N> operator-(const Point<T, N> &a, T s)
+	{
+		return a - vec_same<T, N>(s);
 	}
 
 	template <typename T, int N>

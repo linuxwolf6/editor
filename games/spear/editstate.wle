@@ -2720,6 +2720,7 @@ true                         patrol
 0                        tilePos.y
 0.020000                 tileMoveSensitivity
 32                       grid
+1                        actorGridTiles
 0.200000                 tileCursorSize
 false                    ceilingMode
                          [commandSet]
