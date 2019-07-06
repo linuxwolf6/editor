@@ -143,10 +143,10 @@ Img_t ResourceMgr::getTexture(const std::string &name)
 						TEXTURESIZE, false, gamepal);
 				}
 				else if (resourceInfo.type == ResourceInfoMan::Record::sprite &&
-					(tile = resourceInfo.nativeInd) < PMSoundStart)
+					(tile = resourceInfo.nativeInd) < (PMSoundStart - PMSpriteStart))
 				{
 					byte *source = lwlib_CallocMany(byte, TEXTURESIZE * TEXTURESIZE);
-					PM_ShapeToImage(tile - PMSpriteStart, source, 0xff);
+					PM_ShapeToImage(tile, source, 0xff);
 					img = new Img();
 					img->fromSource(source, TEXTURESIZE, TEXTURESIZE, 1, 
 						TEXTURESIZE, true, gamepal);
@@ -171,6 +171,11 @@ Img_t ResourceMgr::getTexture(const std::string &name)
 		img = captionImg(name);
 	
 	return img;
+}
+
+Img_t ResourceMgr::getCaption(const std::string &text)
+{
+	return captionImg(text);
 }
 
 Img_t ResourceMgr::captionImg(const std::string &str)

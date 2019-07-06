@@ -3559,6 +3559,7 @@ false                            mouseEnabled
 0                        tileSelector
 4                        tilesAcross
 3                        tilesDown
+true                     showTileNames
 0                        objType 0:Texture
                          [commandSet]
                              [texture]
@@ -3633,6 +3634,14 @@ false                            mouseEnabled
 0                                mouseButton 0:Left
 0                                mouseEvent 0:Down
                              [moveUp]
+                             [toggleTileNames]
+"n"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [toggleTileNames]
                          [commandSet]
                      [uwefPicker]
                      [inject]

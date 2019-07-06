@@ -52,6 +52,7 @@ namespace UwefPickerLib
 		lwlib::Command *moveRight;
 		lwlib::Command *moveDown;
 		lwlib::Command *moveUp;
+		lwlib::Command *toggleTileNames;
 		lwlib::CommandPtrVec_t all;
 	};
 
@@ -66,6 +67,7 @@ namespace UwefPickerLib
 		int tileSelector;
 		int tilesAcross;
 		int tilesDown;
+		bool showTileNames;
 		ObjType::e objType;
 		ObjType::e curObjType;
 		lwlib::Point2i tilePos;
@@ -87,6 +89,8 @@ namespace UwefPickerLib
 		lwlib::Img_t captionImg(const std::string &str);
 
 		std::string texNameForTile(int tile);
+
+		std::string nameForTile(int tile);
 
 		lwlib::Img_t getTileImg(int tile);
 

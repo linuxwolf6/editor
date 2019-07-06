@@ -60,6 +60,8 @@ namespace ResourceLib
 		explicit ResourceMgr(ResourceInfoMan *infoman);
 
 		lwlib::Img_t getTexture(const std::string &name);
+
+		lwlib::Img_t getCaption(const std::string &text);
 	};
 }
 
