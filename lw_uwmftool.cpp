@@ -1241,6 +1241,33 @@ namespace UwmfToolLib
 		addNewTile(contentType, map, UwmfContent(tile,sector,zone), tileind,
 			tileUseCounts);
 	}
+
+	class SameThingProperties
+	{
+		UwmfDoc::Thing thing;
+
+	public:
+		explicit SameThingProperties(UwmfDoc::Thing thing_) : thing(thing_)
+		{
+		}
+
+		bool operator()(const UwmfDoc::Thing &t) const
+		{
+			return
+				thing.type == t.type &&
+				thing.x == t.x &&
+				thing.y == t.y &&
+				thing.z == t.z &&
+				thing.angle == t.angle &&
+				thing.ambush == t.ambush &&
+				thing.patrol == t.patrol &&
+				thing.skill1 == t.skill1 &&
+				thing.skill2 == t.skill2 &&
+				thing.skill3 == t.skill3 &&
+				thing.skill4 == t.skill4 &&
+				thing.comment == t.comment;
+		}
+	};
 }
 
 void UwmfTool::insertPicked()
@@ -1289,7 +1316,12 @@ void UwmfTool::insertPicked()
 		thing.skill2 = true;
 		thing.skill3 = true;
 		thing.skill4 = true;
-		map.things.push_back(thing);
+
+		auto it = std::find_if(map.things.begin(), map.things.end(), SameThingProperties(thing));
+		if (it == map.things.end())
+		{
+			map.things.push_back(thing);
+		}
 		break;
 	}
 }
