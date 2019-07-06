@@ -302,22 +302,6 @@ extTextures
 
 actor
 {
-	name = "Guard";
-	rotations = 8;
-	standSprite = "GARDA1";
-	patrolSprite = "GARDB1";
-}
-
-actor
-{
-	name = "WolfensteinSS";
-	rotations = 8;
-	standSprite = "SSWVW1";
-	patrolSprite = "SSWVA1";
-}
-
-actor
-{
 	name = "Puddle";
 	standSprite = "WATRA0";
 }
@@ -408,12 +392,6 @@ actor
 
 actor
 {
-	name = "KitchenStuff";
-	standSprite = "POT1A0";
-}
-
-actor
-{
 	name = "SuitOfArmor";
 	standSprite = "ARMRA0";
 }
@@ -446,12 +424,6 @@ actor
 {
 	name = "SilverKey";
 	standSprite = "SKEYA0";
-}
-
-actor
-{
-	name = "BunkBed";
-	standSprite = "BUNKA0";
 }
 
 actor
@@ -558,12 +530,6 @@ actor
 
 actor
 {
-	name = "CallApogee";
-	standSprite = "AARDA0";
-}
-
-actor
-{
 	name = "Bones2";
 	standSprite = "BON2A0";
 }
@@ -578,24 +544,6 @@ actor
 {
 	name = "Bones4";
 	standSprite = "BON4A0";
-}
-
-actor
-{
-	name = "Pots";
-	standSprite = "POT2A0";
-}
-
-actor
-{
-	name = "Stove";
-	standSprite = "STOVA0";
-}
-
-actor
-{
-	name = "Spears";
-	standSprite = "RACKA0";
 }
 
 actor
@@ -752,4 +700,10 @@ actor
 {
 	name = "ClipBox";
 	standSprite = "AMMOA0";
+}
+
+actor
+{
+	name = "BJPlayer";
+	standSprite = "PISGA0";
 }

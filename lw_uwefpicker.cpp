@@ -64,6 +64,24 @@ std::string Picker::texNameForTile(int tile)
 	return texname;
 }
 
+std::string Picker::nameForTile(int tile)
+{
+	std::string name;
+	switch (priv.curObjType)
+	{
+	case ObjType::Texture:
+		name = texNameForTile(tile);
+		break;
+	case ObjType::Actor:
+		if ((unsigned)tile < priv.uwefDoc->actors.size())
+		{
+			name = priv.uwefDoc->actors[tile].name;
+		}
+		break;
+	}
+	return name;
+}
+
 Img_t Picker::getTileImg(int tile)
 {
 	Img_t img;
@@ -95,6 +113,17 @@ void Picker::drawTile(int tile, int cx, int cy, int sw, int sh)
 	{
 		img->drawScaled(gl, cx, cy, sw, sh, false);
 	}
+
+	if (priv.showTileNames)
+	{
+		auto name = nameForTile(tile);
+		if (!name.empty())
+		{
+			img = priv.resourceMgr->getCaption(name);
+			if (img)
+				img->drawScaled(gl, cx, cy, sw, sh, true);
+		}
+	}
 }
 
 void Picker::drawTileInfo()
@@ -114,10 +143,10 @@ void Picker::drawTileInfo()
 	switch (priv.curObjType)
 	{
 	case ObjType::Texture:
-		lwlib_Snprintf(infoStr, "texture: %d", tile);
+		lwlib_Snprintf(infoStr, "texture: %s", nameForTile(tile).c_str());
 		break;
 	case ObjType::Actor:
-		lwlib_Snprintf(infoStr, "actor: %d", tile);
+		lwlib_Snprintf(infoStr, "actor: %s", nameForTile(tile).c_str());
 		break;
 	}
 
@@ -135,6 +164,7 @@ PickerData::PickerData() :
 	tileSelector(0),
 	tilesAcross(0),
 	tilesDown(0),
+	showTileNames(true),
 	objType(ObjType::Texture),
 	curObjType(ObjType::Texture),
 	tilePos(lwlib::vec2i_zero()),
@@ -196,6 +226,9 @@ Picker::Picker(
 	priv.commandSet.moveUp = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.moveUp);
+	priv.commandSet.toggleTileNames = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.toggleTileNames);
 	priv.uwefDoc = uwefDoc;
 	priv.resourceMgr = resourceMgr;
 }
@@ -212,6 +245,7 @@ void Picker::addToEdit(Edit *edit)
 	edit->addItem_int("tileSelector", &priv.tileSelector);
 	edit->addItem_int("tilesAcross", &priv.tilesAcross);
 	edit->addItem_int("tilesDown", &priv.tilesDown);
+	edit->addItem_bool("showTileNames", &priv.showTileNames);
 	edit->addItem_enum("objType", (int *)&priv.objType, ObjType_Str, NULL, ObjType_StrCount);
 	edit->addItem_group("commandSet");
 	lwlib_Edit_AddGroup(edit, "texture",
@@ -232,6 +266,8 @@ void Picker::addToEdit(Edit *edit)
 		priv.commandSet.moveDown->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "moveUp",
 		priv.commandSet.moveUp->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "toggleTileNames",
+		priv.commandSet.toggleTileNames->addToEdit(edit));
 	edit->navigateBack();
 }
 
@@ -401,6 +437,12 @@ void Picker::updateFrame()
 	{
 		priv.tileSelector = tileSelector;
 	}
+
+	if (priv.commandSet.toggleTileNames->pending())
+	{
+		priv.showTileNames = !priv.showTileNames;
+	}
+
 }
 
 void Picker::draw(Gl *gl)
