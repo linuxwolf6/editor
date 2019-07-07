@@ -41,6 +41,7 @@ namespace UwmfToolLib
 			Preview,
 			Picker,
 			TileBox,
+			Thing,
 			Max,
 		};
 
@@ -82,10 +83,13 @@ namespace UwmfToolLib
 		lwlib::Command *yankModeSector;
 		lwlib::Command *yankModeZone;
 		lwlib::Command *yankModePreview;
+		lwlib::Command *yankModeThing;
 		lwlib::Command *tileModeEast;
 		lwlib::Command *tileModeNorth;
 		lwlib::Command *tileModeSouth;
 		lwlib::Command *tileModeWest;
+		lwlib::Command *actorGridZoomIn;
+		lwlib::Command *actorGridZoomOut;
 		lwlib::CommandPtrVec_t all;
 	};
 
@@ -100,6 +104,7 @@ namespace UwmfToolLib
 		bool tileBoxForming;
 		lwlib::Box2i tileBox;
 		Map map;
+		UwmfDoc::Thing thing;
 
 		Yank() :
 			mode(YankMode::Tile),
@@ -200,6 +205,7 @@ namespace UwmfToolLib
 		lwlib::Font *font;
 		UwefPickerLib::Picker *picker;
 		int grid;
+		int actorGridTiles;
 		Yank yank;
 		double tileCursorSize;
 		bool ceilingMode;
@@ -317,6 +323,8 @@ namespace UwmfToolLib
 		virtual bool requestsDefaultRun() const;
 
 		virtual void handleEditActivation(lwlib::Edit *edit);
+
+		virtual void entered();
 
 		bool pickerPending();
 	};

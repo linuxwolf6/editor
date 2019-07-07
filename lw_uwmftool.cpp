@@ -64,6 +64,7 @@ namespace UwmfToolLib
 			"Preview",
 			"Picker",
 			"TileBox",
+			"Thing",
 		};
 	}
 
@@ -993,6 +994,25 @@ void UwmfTool::panMotion()
 			priv.grid = 16;
 		}
 	}
+
+	if (priv.yank.mode == YankMode::Thing)
+	{
+		auto clipLimits = [&]() {
+			lwlib::clipl(priv.actorGridTiles, 1, 8);
+		};
+
+		if (priv.commandSet.actorGridZoomIn->pending())
+		{
+			priv.actorGridTiles++;
+			clipLimits();
+		}
+
+		if (priv.commandSet.actorGridZoomOut->pending())
+		{
+			priv.actorGridTiles--;
+			clipLimits();
+		}
+	}
 }
 
 void UwmfTool::setYankMode(YankMode::e yankMode)
@@ -1059,6 +1079,10 @@ void UwmfTool::yankTile()
 		yank->map = map;
 		copyPlanes(yank->map, 0, 0, map, lwlib_X(pos), 
 			lwlib_Y(pos), lwlib_X(span) + 1, lwlib_Y(span) + 1);
+	}
+	else if (yank->mode == YankMode::Thing)
+	{
+		// TODO: thing
 	}
 	else
 		priv.yank.spot = curMapSpot(map);
@@ -1241,6 +1265,34 @@ namespace UwmfToolLib
 		addNewTile(contentType, map, UwmfContent(tile,sector,zone), tileind,
 			tileUseCounts);
 	}
+
+	class SameThingProperties
+	{
+		UwmfDoc::Thing thing;
+
+	public:
+		explicit SameThingProperties(UwmfDoc::Thing thing_) : thing(thing_)
+		{
+		}
+
+		bool operator()(const UwmfDoc::Thing &t) const
+		{
+			const double eps = 0.01;
+			return
+				thing.type == t.type &&
+				fabs(thing.x - t.x) < eps &&
+				fabs(thing.y - t.y) < eps &&
+				fabs(thing.z - t.z) < eps &&
+				thing.angle == t.angle &&
+				thing.ambush == t.ambush &&
+				thing.patrol == t.patrol &&
+				thing.skill1 == t.skill1 &&
+				thing.skill2 == t.skill2 &&
+				thing.skill3 == t.skill3 &&
+				thing.skill4 == t.skill4 &&
+				thing.comment == t.comment;
+		}
+	};
 }
 
 void UwmfTool::insertPicked()
@@ -1275,8 +1327,11 @@ void UwmfTool::insertPicked()
 				sector, spot.sectorind, priv.sectorUseCounts[priv.mapIndex]);
 		}
 		break;
+	// this case will not happen!
 	case UwefPickerLib::ObjType::Actor:
-		const auto pos = vec_double(priv.tilePos) + priv.tileMove;
+		const double gridsz = (double)priv.actorGridTiles;
+		const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * gridsz)) + 0.5) / gridsz);
+		const auto pos = vec_double(priv.tilePos) + tileMoveAdj;
 
 		UwmfDoc::Thing thing;
 		thing.type = name;
@@ -1287,7 +1342,12 @@ void UwmfTool::insertPicked()
 		thing.skill2 = true;
 		thing.skill3 = true;
 		thing.skill4 = true;
-		map.things.push_back(thing);
+
+		auto it = std::find_if(map.things.begin(), map.things.end(), SameThingProperties(thing));
+		if (it == map.things.end())
+		{
+			map.things.push_back(thing);
+		}
 		break;
 	}
 }
@@ -1404,6 +1464,23 @@ void UwmfTool::pasteTile()
 	case YankMode::TileBox:
 		pasteTileBox();
 		break;
+	case YankMode::Thing:
+		{
+			const double gridsz = (double)priv.actorGridTiles;
+			const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * gridsz)) + 0.5) / gridsz);
+			const auto pos = vec_double(priv.tilePos) + tileMoveAdj;
+
+			auto thing = priv.yank.thing;
+			vec2_get(pos, thing.x, thing.y);
+			thing.z = (double)priv.plane + 0.5;
+
+			auto it = std::find_if(map.things.begin(), map.things.end(), SameThingProperties(thing));
+			if (it == map.things.end())
+			{
+				map.things.push_back(thing);
+			}
+		}
+		break;
 	default:
 		break;
 	}
@@ -1441,6 +1518,22 @@ void UwmfTool::removeTile()
 			priv.zoneUseCounts[priv.mapIndex]);
 		break;
 	case YankMode::TileBox:
+		break;
+	case YankMode::Thing:
+		{
+			const double actorgridtiles = (double)priv.actorGridTiles;
+			const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
+			const auto pos = (vec_double(priv.tilePos) + tileMoveAdj) - ((1.0 / actorgridtiles) * 0.5);
+			const auto box = vec_pair(pos, pos + (1.0 / actorgridtiles));
+
+			std::vector<UwmfDoc::Thing> thingsLeft;
+			std::copy_if(map.things.begin(), map.things.end(),
+				std::back_inserter(thingsLeft),
+				[&](const UwmfDoc::Thing &t) -> bool {
+					return !box_test(box, lwlib::vec2f(t.x, t.y));
+				});
+			map.things = thingsLeft;
+		}
 		break;
 	default:
 		break;
@@ -1738,7 +1831,8 @@ namespace UwmfToolLib
 	bool ShowPreview(SpotContentType contentType, YankMode::e yankMode)
 	{
 		return (yankMode == YankMode::Preview || yankMode == YankMode::TileBox ||
-			yankMode == YankMode::Picker) || yankMode == YankModeFor(contentType);
+			yankMode == YankMode::Picker || yankMode == YankMode::Thing) ||
+			yankMode == YankModeFor(contentType);
 	}
 
 	template <typename SpotContentType>
@@ -2069,6 +2163,8 @@ void UwmfTool::commandSet_AddToEdit(Edit *edit)
 		priv.commandSet.yankModeZone->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "yankModePreview",
 		priv.commandSet.yankModePreview->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "yankModeThing",
+		priv.commandSet.yankModeThing->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "tileModeEast",
 		priv.commandSet.tileModeEast->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "tileModeNorth",
@@ -2077,6 +2173,10 @@ void UwmfTool::commandSet_AddToEdit(Edit *edit)
 		priv.commandSet.tileModeSouth->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "tileModeWest",
 		priv.commandSet.tileModeWest->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "actorGridZoomIn",
+		priv.commandSet.actorGridZoomIn->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "actorGridZoomOut",
+		priv.commandSet.actorGridZoomOut->addToEdit(edit));
 }
 
 lwlib::Point2i UwmfTool::mainWindowDims(void)
@@ -2111,6 +2211,7 @@ UwmfToolData::UwmfToolData(
 	font(NULL),
 	picker(NULL),
 	grid(0),
+	actorGridTiles(1),
 	tileCursorSize(0.0),
 	ceilingMode(false),
 	pickerPending(false),
@@ -2240,6 +2341,9 @@ UwmfTool::UwmfTool(
 	priv.commandSet.yankModePreview = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.yankModePreview);
+	priv.commandSet.yankModeThing = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.yankModeThing);
 	priv.commandSet.tileModeEast = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.tileModeEast);
@@ -2252,6 +2356,12 @@ UwmfTool::UwmfTool(
 	priv.commandSet.tileModeWest = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.tileModeWest);
+	priv.commandSet.actorGridZoomIn = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.actorGridZoomIn);
+	priv.commandSet.actorGridZoomOut = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.actorGridZoomOut);
 }
 
 UwmfTool::~UwmfTool()
@@ -2268,6 +2378,7 @@ void UwmfTool::addToEdit(Edit *edit)
 	edit->addItem_double("tileMoveSensitivity",
 		&priv.tileMoveSensitivity);
 	edit->addItem_int("grid", &priv.grid);
+	edit->addItem_int("actorGridTiles", &priv.actorGridTiles);
 	edit->addItem_double("tileCursorSize", &priv.tileCursorSize);
 	edit->addItem_bool("ceilingMode", &priv.ceilingMode);
 	lwlib_Edit_AddGroup(edit, "commandSet",
@@ -2455,6 +2566,10 @@ void UwmfTool::updateFrame()
 	{
 		priv.yank.mode = YankMode::Preview;
 	}
+	if (priv.commandSet.yankModeThing->pending())
+	{
+		priv.yank.mode = YankMode::Thing;
+	}
 
 	if (priv.commandSet.tileModeEast->pending())
 	{
@@ -2489,13 +2604,61 @@ void UwmfTool::draw(Gl *gl)
 	priv.gl->drawBox(0, 0, map.globProp.width * grid, map.globProp.height * grid, 
 		setBlend(colWhite / (unsigned char)2, 128), true);
 
+	auto insertThingMode = [&]() -> bool
+	{
+		if (priv.yank.mode == YankMode::Thing)
+			return true;
+		if (priv.yank.mode == YankMode::Picker)
+		{
+			std::string name;
+			auto pickerObjType = priv.picker->getObjType(name);
+			if (isActor(pickerObjType))
+				return true;
+		}
+		return false;
+	};
+
 	// highlight tile under cursor
-	priv.gl->drawBox(lwlib_X(priv.tilePos) * grid, 
-		lwlib_Y(priv.tilePos) * grid, grid, grid, setBlend(
-		colRed, 192), BOX_USE_LINES);
-	priv.gl->drawBox(lwlib_X(priv.tilePos) * grid, 
-		lwlib_Y(priv.tilePos) * grid, grid, grid, setBlend(
-		colRed, 64), true);
+	if (insertThingMode())
+	{
+		const double actorgridtiles = (double)priv.actorGridTiles;
+		const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
+		const auto pos = (vec_double(priv.tilePos) + tileMoveAdj) - ((1.0 / actorgridtiles) * 0.5);
+		const int actorgrid = grid / priv.actorGridTiles; 
+
+		int i;
+		for (i = 0; i < priv.actorGridTiles; i++)
+		{
+			{
+				auto pos = vec_double(priv.tilePos);
+				pos.v[0] += (i * (1.0 / actorgridtiles));
+				priv.gl->drawBox(pos.v[0] * grid, pos.v[1] * grid, 
+					actorgrid, grid, setBlend(colWhite, 128), true);
+			}
+			{
+				auto pos = vec_double(priv.tilePos);
+				pos.v[1] += (i * (1.0 / actorgridtiles));
+				priv.gl->drawBox(pos.v[0] * grid, pos.v[1] * grid, 
+					grid, actorgrid, setBlend(colWhite, 128), true);
+			}
+		}
+
+		priv.gl->drawBox(lwlib_X(pos) * grid, 
+			lwlib_Y(pos) * grid, actorgrid, actorgrid, setBlend(
+			colRed, 192), BOX_USE_LINES);
+		priv.gl->drawBox(lwlib_X(pos) * grid, 
+			lwlib_Y(pos) * grid, actorgrid, actorgrid, setBlend(
+			colRed, 64), true);
+	}
+	else
+	{
+		priv.gl->drawBox(lwlib_X(priv.tilePos) * grid, 
+			lwlib_Y(priv.tilePos) * grid, grid, grid, setBlend(
+			colRed, 192), BOX_USE_LINES);
+		priv.gl->drawBox(lwlib_X(priv.tilePos) * grid, 
+			lwlib_Y(priv.tilePos) * grid, grid, grid, setBlend(
+			colRed, 64), true);
+	}
 
 	drawTileCursor();
 	drawTileBox();
@@ -2661,6 +2824,22 @@ void UwmfTool::handleEditActivation(lwlib::Edit *edit)
 				priv.zoneUseCounts[priv.mapIndex]);
 
 			ResizeMap(map, width, height);
+		}
+	}
+}
+
+void UwmfTool::entered()
+{
+	if (priv.yank.mode == YankMode::Picker)
+	{
+		std::string name;
+		auto pickerObjType = priv.picker->getObjType(name);
+		if (isActor(pickerObjType))
+		{
+			setYankMode(YankMode::Thing);
+			auto &t = priv.yank.thing;
+			t = UwmfDoc::Thing();
+			t.type = name;
 		}
 	}
 }

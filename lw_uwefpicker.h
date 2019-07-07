@@ -38,6 +38,9 @@ namespace UwefPickerLib
 			Texture,
 			Actor,
 		};
+
+		inline bool isTexture(enum e x) { return x == Texture; }
+		inline bool isActor(enum e x) { return x == Actor; }
 	}
 
 	class CommandSet

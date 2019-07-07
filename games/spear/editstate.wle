@@ -2720,6 +2720,7 @@ true                         patrol
 0                        tilePos.y
 0.020000                 tileMoveSensitivity
 32                       grid
+1                        actorGridTiles
 0.200000                 tileCursorSize
 false                    ceilingMode
                          [commandSet]
@@ -2814,7 +2815,7 @@ false                            mouseEnabled
                              [removeTile]
 "d"                              key
 false                            go
-3                                event 3:Repeat
+0                                event 0:Down
 false                            mouseEnabled
 0                                mouseButton 0:Left
 0                                mouseEvent 0:Down
@@ -2948,7 +2949,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [panView]
                              [yankModeTile]
-"t"                              key
+"w"                              key
 false                            go
 1                                event 1:Pressed
 false                            mouseEnabled
@@ -2979,6 +2980,14 @@ false                            mouseEnabled
 0                                mouseButton 0:Left
 0                                mouseEvent 0:Down
                              [yankModePreview]
+                             [yankModeThing]
+"t"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [yankModeThing]
                              [tileModeEast]
 "1"                              key
 false                            go
@@ -3011,6 +3020,22 @@ false                            mouseEnabled
 0                                mouseButton 0:Left
 0                                mouseEvent 0:Down
                              [tileModeWest]
+                             [actorGridZoomIn]
+"shift-="                        key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [actorGridZoomIn]
+                             [actorGridZoomOut]
+"shift--"                        key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [actorGridZoomOut]
                          [commandSet]
 false                    showGrid
 0                        tileMode 0:east
