@@ -1601,6 +1601,18 @@ void UwmfTool::drawTileInfo()
 		pos = priv.font->printPosFit(pos, tmpStr);
 	}
 
+	if (ShowPreview(SpotContentTypes::Sector(), priv.yank.mode) &&
+		(unsigned)spot.sectorind < map.sectors.size())
+	{
+		UwmfDoc::Sector sector = map.sectors[spot.sectorind];
+		auto side = SectorSides::Resolver(priv.ceilingMode, !priv.ceilingMode);
+		auto name = AccessTexture(sector, side);
+
+		lwlib_Snprintf(tmpStr, "%s: %s\n", priv.ceilingMode ? "ceiling" : "floor",
+			name.c_str());
+		pos = priv.font->printPosFit(pos, tmpStr);
+	}
+
 	{
 		const bool insertThingMode = (priv.yank.mode == YankMode::Thing);
 		const double actorgridtiles = (insertThingMode ?
