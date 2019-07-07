@@ -994,6 +994,25 @@ void UwmfTool::panMotion()
 			priv.grid = 16;
 		}
 	}
+
+	if (priv.yank.mode == YankMode::Thing)
+	{
+		auto clipLimits = [&]() {
+			lwlib::clipl(priv.actorGridTiles, 1, 8);
+		};
+
+		if (priv.commandSet.actorGridZoomIn->pending())
+		{
+			priv.actorGridTiles++;
+			clipLimits();
+		}
+
+		if (priv.commandSet.actorGridZoomOut->pending())
+		{
+			priv.actorGridTiles--;
+			clipLimits();
+		}
+	}
 }
 
 void UwmfTool::setYankMode(YankMode::e yankMode)
@@ -2154,6 +2173,10 @@ void UwmfTool::commandSet_AddToEdit(Edit *edit)
 		priv.commandSet.tileModeSouth->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "tileModeWest",
 		priv.commandSet.tileModeWest->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "actorGridZoomIn",
+		priv.commandSet.actorGridZoomIn->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "actorGridZoomOut",
+		priv.commandSet.actorGridZoomOut->addToEdit(edit));
 }
 
 lwlib::Point2i UwmfTool::mainWindowDims(void)
@@ -2333,6 +2356,12 @@ UwmfTool::UwmfTool(
 	priv.commandSet.tileModeWest = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.tileModeWest);
+	priv.commandSet.actorGridZoomIn = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.actorGridZoomIn);
+	priv.commandSet.actorGridZoomOut = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.actorGridZoomOut);
 }
 
 UwmfTool::~UwmfTool()

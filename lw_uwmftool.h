@@ -88,6 +88,8 @@ namespace UwmfToolLib
 		lwlib::Command *tileModeNorth;
 		lwlib::Command *tileModeSouth;
 		lwlib::Command *tileModeWest;
+		lwlib::Command *actorGridZoomIn;
+		lwlib::Command *actorGridZoomOut;
 		lwlib::CommandPtrVec_t all;
 	};
 

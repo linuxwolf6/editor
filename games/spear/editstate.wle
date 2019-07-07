@@ -3020,6 +3020,22 @@ false                            mouseEnabled
 0                                mouseButton 0:Left
 0                                mouseEvent 0:Down
                              [tileModeWest]
+                             [actorGridZoomIn]
+"shift-="                        key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [actorGridZoomIn]
+                             [actorGridZoomOut]
+"shift--"                        key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [actorGridZoomOut]
                          [commandSet]
 false                    showGrid
 0                        tileMode 0:east
