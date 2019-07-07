@@ -1530,7 +1530,8 @@ void UwmfTool::removeTile()
 			std::copy_if(map.things.begin(), map.things.end(),
 				std::back_inserter(thingsLeft),
 				[&](const UwmfDoc::Thing &t) -> bool {
-					return !box_test(box, lwlib::vec2f(t.x, t.y));
+					return !(box_test(box, lwlib::vec2f(t.x, t.y)) &&
+						t.z >= priv.plane && t.z < priv.plane + 1);
 				});
 			map.things = thingsLeft;
 		}
@@ -1565,6 +1566,12 @@ void UwmfTool::tileManip()
 	}
 }
 
+namespace UwmfToolLib
+{
+	template <typename SpotContentType>
+	bool ShowPreview(SpotContentType contentType, YankMode::e yankMode);
+}
+
 void UwmfTool::drawTileInfo()
 {
 	lwlib_String_t tmpStr;
@@ -1583,16 +1590,41 @@ void UwmfTool::drawTileInfo()
 
 	pos = vec2i_zero();
 
-	if (spot.tileind == -1 && spot.zoneind != -1)
+	if (ShowPreview(SpotContentTypes::Tile(), priv.yank.mode) &&
+		(unsigned)spot.tileind < map.tiles.size())
 	{
-		lwlib_Snprintf(tmpStr, "zone: %d\n", spot.zoneind);
+		UwmfDoc::Tile tile = map.tiles[spot.tileind];
+		auto side = getCurTileSideToDraw(map);
+		auto name = AccessTexture(tile, side);
+
+		lwlib_Snprintf(tmpStr, "texture: %s\n", name.c_str());
 		pos = priv.font->printPosFit(pos, tmpStr);
 	}
 
-	if (spot.tileind != -1)
 	{
-		lwlib_Snprintf(tmpStr, "tile: %d\n", spot.tileind);
-		pos = priv.font->printPosFit(pos, tmpStr);
+		const bool insertThingMode = (priv.yank.mode == YankMode::Thing);
+		const double actorgridtiles = (insertThingMode ?
+			(double)priv.actorGridTiles : 1.0);
+		const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
+		const auto cellpos = (vec_double(priv.tilePos) + tileMoveAdj) - ((1.0 / actorgridtiles) * 0.5);
+		const auto box = vec_pair(cellpos, cellpos + (1.0 / actorgridtiles));
+
+		std::vector<UwmfDoc::Thing> things;
+		std::copy_if(map.things.begin(), map.things.end(),
+			std::back_inserter(things),
+			[&](const UwmfDoc::Thing &t) -> bool {
+				return box_test(box, lwlib::vec2f(t.x, t.y)) &&
+					t.z >= priv.plane && t.z < priv.plane + 1;
+			});
+
+		int cnt = 0;
+		for (const auto &t : things)
+		{
+			lwlib_Snprintf(tmpStr, "actor: %s\n", t.type.c_str());
+			pos = priv.font->printPosFit(pos, tmpStr);
+			if (cnt++ >= 3)
+				break;
+		}
 	}
 }
 
@@ -2063,7 +2095,7 @@ void UwmfTool::drawTiles()
 			{
 				const auto &actor = priv.uwefActorMap[thing.type];
 				const std::string texname = (thing.patrol ?
-					actor.standSprite : actor.patrolSprite);
+					actor.patrolSprite : actor.standSprite);
 
 				img = getTexture(texname);
 				if (!img)
@@ -2612,7 +2644,7 @@ void UwmfTool::draw(Gl *gl)
 		{
 			std::string name;
 			auto pickerObjType = priv.picker->getObjType(name);
-			if (isActor(pickerObjType))
+			if (isActor(pickerObjType)) // this should never happen!
 				return true;
 		}
 		return false;
