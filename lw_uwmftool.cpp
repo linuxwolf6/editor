@@ -2096,32 +2096,40 @@ void UwmfTool::drawTiles()
 	// things
 	//
 
-	for (const auto &thing : map.things)
+	std::multimap<double, UwmfDoc::Thing> yOrderedThingMap;
+	std::for_each(map.things.begin(), map.things.end(),
+		[&](const UwmfDoc::Thing &t) {
+			const int x = (int)((t.x * grid - (grid/2))+0.5);
+			const int y = (int)((t.y * grid - (grid/2))+0.5);
+			if (x + grid >= lwlib_X(p1) * grid && x < (lwlib_X(p2) + 1) * grid &&
+				y + grid >= lwlib_Y(p1) * grid && y < (lwlib_Y(p2) + 1) * grid)
+			{
+				yOrderedThingMap.insert(std::make_pair(t.y, t));
+			}
+		});
+	for (const auto &ything : yOrderedThingMap)
 	{
+		const auto &thing = ything.second;
+		if (priv.uwefActorMap.find(thing.type) != priv.uwefActorMap.end())
+		{
+			const auto &actor = priv.uwefActorMap[thing.type];
+			const std::string texname = (thing.patrol ?
+				actor.patrolSprite : actor.standSprite);
+
+			img = getTexture(texname);
+			if (!img)
+				img = getTexture("NOACT");
+		}
+		else
+		{
+			img = getTexture(thing.type);
+			if (!img)
+				img = getTexture("NOTHING");
+		}
+
 		const int x = (int)((thing.x * grid - (grid/2))+0.5);
 		const int y = (int)((thing.y * grid - (grid/2))+0.5);
-		if (x + grid >= lwlib_X(p1) * grid && x < (lwlib_X(p2) + 1) * grid &&
-			y + grid >= lwlib_Y(p1) * grid && y < (lwlib_Y(p2) + 1) * grid)
-		{
-			if (priv.uwefActorMap.find(thing.type) != priv.uwefActorMap.end())
-			{
-				const auto &actor = priv.uwefActorMap[thing.type];
-				const std::string texname = (thing.patrol ?
-					actor.patrolSprite : actor.standSprite);
-
-				img = getTexture(texname);
-				if (!img)
-					img = getTexture("NOACT");
-			}
-			else
-			{
-				img = getTexture(thing.type);
-				if (!img)
-					img = getTexture("NOTHING");
-			}
-
-			img->drawScaled(gl, x, y, grid, grid, true);
-		}
+		img->drawScaled(gl, x, y, grid, grid, true);
 	}
 
 	if (priv.showGrid)
