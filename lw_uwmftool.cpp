@@ -1901,10 +1901,9 @@ namespace UwmfToolLib
 			yankMode == YankModeFor(contentType);
 	}
 
-	template <>
-	bool ShowPreview<SpotContentTypes::Sector>(SpotContentTypes::Sector contentType, YankMode::e yankMode)
+	bool ShowPreview(SpotContentTypes::Sector contentType, YankMode::e yankMode)
 	{
-		if (ShowHighlighted(SpotContentTypes::Zone(), yankMode))
+		if (yankMode == YankMode::Zone)
 		{
 			return false;
 		}
@@ -1917,7 +1916,7 @@ namespace UwmfToolLib
 		{
 			return true;
 		}
-		if (ShowHighlighted(SpotContentTypes::Tile(), yankMode))
+		if (yankMode == YankMode::Tile)
 		{
 			return true;
 		}
@@ -2937,8 +2936,8 @@ void UwmfTool::entered()
 			t.type = name;
 
 			const double actorgridtiles = (double)priv.actorGridTiles;
-			t.x = 0.5 * actorgridtiles;
-			t.y = 0.5 * actorgridtiles;
+			t.x = 0.5 * (1.0 / actorgridtiles);
+			t.y = 0.5 * (1.0 / actorgridtiles);
 			t.z = 0.5;
 			priv.yank.things = things;
 			priv.yank.actorGridTiles = priv.actorGridTiles;
