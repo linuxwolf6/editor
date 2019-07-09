@@ -1879,6 +1879,29 @@ namespace UwmfToolLib
 			yankMode == YankModeFor(contentType);
 	}
 
+	template <>
+	bool ShowPreview<SpotContentTypes::Sector>(SpotContentTypes::Sector contentType, YankMode::e yankMode)
+	{
+		if (ShowHighlighted(SpotContentTypes::Zone(), yankMode))
+		{
+			return false;
+		}
+		if (yankMode == YankMode::Preview || yankMode == YankMode::TileBox ||
+			yankMode == YankMode::Picker || yankMode == YankMode::Thing)
+		{
+			return true;
+		}
+		if (yankMode == YankModeFor(contentType))
+		{
+			return true;
+		}
+		if (ShowHighlighted(SpotContentTypes::Tile(), yankMode))
+		{
+			return true;
+		}
+		return false;
+	}
+
 	template <typename SpotContentType>
 	bool ShowWireframe(SpotContentType contentType, YankMode::e yankMode)
 	{
@@ -1981,15 +2004,7 @@ void UwmfTool::drawTiles()
 				if (!img)
 					img = getTexture("NOSECTOR");
 
-				if (ShowWireframe(SpotContentTypes::Sector(), priv.yank.mode) &&
-					!ShowHighlighted(SpotContentTypes::Zone(), priv.yank.mode))
-				{
-					//gl->setCurColor(vec4b(128, 128, 128, 128));
-					img->drawScaled(gl, x * grid, y * grid, grid, 
-						grid, true);
-					//gl->resetCurColor();
-				}
-				else if (ShowPreview(SpotContentTypes::Sector(), priv.yank.mode))
+				if (ShowPreview(SpotContentTypes::Sector(), priv.yank.mode))
 				{
 					img->drawScaled(gl, x * grid, y * grid, grid, 
 						grid, false);
