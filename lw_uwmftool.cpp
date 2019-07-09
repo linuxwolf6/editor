@@ -1082,7 +1082,25 @@ void UwmfTool::yankTile()
 	}
 	else if (yank->mode == YankMode::Thing)
 	{
-		// TODO: thing
+		const double actorgridtiles = (double)priv.actorGridTiles;
+		const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
+		const auto pos = (vec_double(priv.tilePos) + tileMoveAdj) - ((1.0 / actorgridtiles) * 0.5);
+		const auto box = vec_pair(pos, pos + (1.0 / actorgridtiles));
+
+		std::vector<UwmfDoc::Thing> things;
+		std::copy_if(map.things.begin(), map.things.end(),
+			std::back_inserter(things),
+			[&](const UwmfDoc::Thing &t) -> bool {
+				return !(box_test(box, lwlib::vec2f(t.x, t.y)) &&
+					t.z >= priv.plane && t.z < priv.plane + 1);
+			});
+		for (auto &t : things)
+		{
+			t.x -= pos.v[0];
+			t.y -= pos.v[1];
+			t.z -= (double)priv.plane;
+		}
+		yank->things = things;
 	}
 	else
 		priv.yank.spot = curMapSpot(map);
@@ -1466,18 +1484,21 @@ void UwmfTool::pasteTile()
 		break;
 	case YankMode::Thing:
 		{
-			const double gridsz = (double)priv.actorGridTiles;
-			const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * gridsz)) + 0.5) / gridsz);
-			const auto pos = vec_double(priv.tilePos) + tileMoveAdj;
+			const double actorgridtiles = (double)priv.actorGridTiles;
+			const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
+			const auto pos = (vec_double(priv.tilePos) + tileMoveAdj) - ((1.0 / actorgridtiles) * 0.5);
 
-			auto thing = priv.yank.thing;
-			vec2_get(pos, thing.x, thing.y);
-			thing.z = (double)priv.plane + 0.5;
-
-			auto it = std::find_if(map.things.begin(), map.things.end(), SameThingProperties(thing));
-			if (it == map.things.end())
+			for (auto thing : priv.yank.things)
 			{
-				map.things.push_back(thing);
+				auto thingPos = pos + lwlib::vec2f(thing.x, thing.y);
+				vec2_get(thingPos, thing.x, thing.y);
+				thing.z += (double)priv.plane;
+
+				auto it = std::find_if(map.things.begin(), map.things.end(), SameThingProperties(thing));
+				if (it == map.things.end())
+				{
+					map.things.push_back(thing);
+				}
 			}
 		}
 		break;
@@ -2909,9 +2930,16 @@ void UwmfTool::entered()
 		if (isActor(pickerObjType))
 		{
 			setYankMode(YankMode::Thing);
-			auto &t = priv.yank.thing;
-			t = UwmfDoc::Thing();
+			std::vector<UwmfDoc::Thing> things;
+			things.push_back(UwmfDoc::Thing());
+			auto &t = things.back();
 			t.type = name;
+
+			const double actorgridtiles = (double)priv.actorGridTiles;
+			t.x = 0.5 * actorgridtiles;
+			t.y = 0.5 * actorgridtiles;
+			t.z = 0.5;
+			yank.things = things;
 		}
 	}
 }
