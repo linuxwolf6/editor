@@ -1101,6 +1101,7 @@ void UwmfTool::yankTile()
 			t.z -= (double)priv.plane;
 		}
 		yank->things = things;
+		yank->actorGridTiles = priv.actorGridTiles;
 	}
 	else
 		priv.yank.spot = curMapSpot(map);
@@ -1484,7 +1485,7 @@ void UwmfTool::pasteTile()
 		break;
 	case YankMode::Thing:
 		{
-			const double actorgridtiles = (double)priv.actorGridTiles;
+			const double actorgridtiles = (double)priv.yank.actorGridTiles;
 			const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
 			const auto pos = (vec_double(priv.tilePos) + tileMoveAdj) - ((1.0 / actorgridtiles) * 0.5);
 
@@ -2939,7 +2940,8 @@ void UwmfTool::entered()
 			t.x = 0.5 * actorgridtiles;
 			t.y = 0.5 * actorgridtiles;
 			t.z = 0.5;
-			yank.things = things;
+			priv.yank.things = things;
+			priv.yank.actorGridTiles = priv.actorGridTiles;
 		}
 	}
 }
