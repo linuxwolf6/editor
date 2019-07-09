@@ -2574,22 +2574,27 @@ void UwmfTool::updateFrame()
 		priv.mapIndex = (unsigned)(priv.mapIndex + priv.maps.size() - 1) % priv.maps.size();
 	}
 
+	const int actorgridtiles = (priv.yank.mode == YankMode::Thing ? priv.actorGridTiles : 1);
+	const double move = (1.0 / actorgridtiles);
+	auto tilePosf = vec_double(priv.tilePos) + priv.tileMove;
 	if (priv.commandSet.moveTileLeft->pending())
 	{
-		lwlib_X(priv.tilePos)--;
+		lwlib_X(tilePosf) -= move;
 	}
 	if (priv.commandSet.moveTileRight->pending())
 	{
-		lwlib_X(priv.tilePos)++;
+		lwlib_X(tilePosf) += move;
 	}
 	if (priv.commandSet.moveTileUp->pending())
 	{
-		lwlib_Y(priv.tilePos)--;
+		lwlib_Y(tilePosf) -= move;
 	}
 	if (priv.commandSet.moveTileDown->pending())
 	{
-		lwlib_Y(priv.tilePos)++;
+		lwlib_Y(tilePosf) += move;
 	}
+	priv.tilePos = vec_int(tilePosf);
+	priv.tileMove = tilePosf - vec_double(priv.tilePos);
 
 	if (priv.commandSet.moveViewLeft->pending())
 	{
