@@ -105,12 +105,10 @@ namespace UwmfToolLib
 		lwlib::Box2i tileBox;
 		Map map;
 		std::vector<UwmfDoc::Thing> things;
-		int actorGridTiles;
 
 		Yank() :
 			mode(YankMode::Tile),
-			tileBoxForming(false),
-			actorGridTiles(1)
+			tileBoxForming(false)
 		{
 			lwlib_Zero(tileBox);
 		}
