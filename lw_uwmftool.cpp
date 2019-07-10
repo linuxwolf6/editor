@@ -2596,47 +2596,52 @@ void UwmfTool::updateFrame()
 	}
 
 	const int actorgridtiles = (priv.yank.mode == YankMode::Thing ? priv.actorGridTiles : 1);
-	const double move = (1.0 / actorgridtiles);
+	const double movedist = (1.0 / actorgridtiles);
 	auto tilePosf = vec_double(priv.tilePos) + priv.tileMove;
+	auto move = lwlib::vec2f_zero();
 	if (priv.commandSet.moveTileLeft->pending())
 	{
-		lwlib_X(tilePosf) -= move;
+		move += lwlib::vec2f(-movedist, 0);
 	}
 	if (priv.commandSet.moveTileRight->pending())
 	{
-		lwlib_X(tilePosf) += move;
+		move += lwlib::vec2f(movedist, 0);
 	}
 	if (priv.commandSet.moveTileUp->pending())
 	{
-		lwlib_Y(tilePosf) -= move;
+		move += lwlib::vec2f(0, -movedist);
 	}
 	if (priv.commandSet.moveTileDown->pending())
 	{
-		lwlib_Y(tilePosf) += move;
+		move += lwlib::vec2f(0, movedist);
 	}
-	priv.tilePos = vec_int(tilePosf);
-	priv.tileMove = tilePosf - vec_double(priv.tilePos);
 
+	bool doViewMove = false;
 	if (priv.commandSet.moveViewLeft->pending())
 	{
-		lwlib_X(priv.pan) += priv.grid;
-		lwlib_X(priv.tilePos)--;
+		move += lwlib::vec2f(-movedist, 0);
+		doViewMove = true;
 	}
 	if (priv.commandSet.moveViewRight->pending())
 	{
-		lwlib_X(priv.pan) -= priv.grid;
-		lwlib_X(priv.tilePos)++;
+		move += lwlib::vec2f(movedist, 0);
+		doViewMove = true;
 	}
 	if (priv.commandSet.moveViewUp->pending())
 	{
-		lwlib_Y(priv.pan) += priv.grid;
-		lwlib_Y(priv.tilePos)--;
+		move += lwlib::vec2f(0, -movedist);
+		doViewMove = true;
 	}
 	if (priv.commandSet.moveViewDown->pending())
 	{
-		lwlib_Y(priv.pan) -= priv.grid;
-		lwlib_Y(priv.tilePos)++;
+		move += lwlib::vec2f(0, movedist);
+		doViewMove = true;
 	}
+	tilePosf += move;
+	if (doViewMove && !vec_equal(vec_int(tilePosf), priv.tilePos, 0))
+		priv.pan -= vec3(move * ((double)priv.grid / movedist));
+	priv.tilePos = vec_int(tilePosf);
+	priv.tileMove = tilePosf - vec_double(priv.tilePos);
 
 	if (priv.commandSet.toggleGrid->pending())
 	{
