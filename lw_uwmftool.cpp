@@ -1091,13 +1091,13 @@ void UwmfTool::yankTile()
 		std::copy_if(map.things.begin(), map.things.end(),
 			std::back_inserter(things),
 			[&](const UwmfDoc::Thing &t) -> bool {
-				return !(box_test(box, lwlib::vec2f(t.x, t.y)) &&
-					t.z >= priv.plane && t.z < priv.plane + 1);
+				return box_test(box, lwlib::vec2f(t.x, t.y)) &&
+					t.z >= priv.plane && t.z < priv.plane + 1;
 			});
 		for (auto &t : things)
 		{
-			t.x = (t.x - pos.v[0]) * actorgridtiles;
-			t.y = (t.y - pos.v[1]) * actorgridtiles;
+			const auto tpos = (lwlib::vec2f(t.x, t.y) - pos) / (1.0 / actorgridtiles);
+			vec2_get(tpos, t.x, t.y);
 			t.z -= (double)priv.plane;
 		}
 		yank->things = things;
