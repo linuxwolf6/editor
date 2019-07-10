@@ -1003,13 +1003,13 @@ void UwmfTool::panMotion()
 
 		if (priv.commandSet.actorGridZoomIn->pending())
 		{
-			priv.actorGridTiles++;
+			priv.actorGridTiles <<= 1;
 			clipLimits();
 		}
 
 		if (priv.commandSet.actorGridZoomOut->pending())
 		{
-			priv.actorGridTiles--;
+			priv.actorGridTiles >>= 1;
 			clipLimits();
 		}
 	}
