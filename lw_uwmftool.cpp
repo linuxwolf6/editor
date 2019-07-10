@@ -1003,13 +1003,13 @@ void UwmfTool::panMotion()
 
 		if (priv.commandSet.actorGridZoomIn->pending())
 		{
-			priv.actorGridTiles++;
+			priv.actorGridTiles <<= 1;
 			clipLimits();
 		}
 
 		if (priv.commandSet.actorGridZoomOut->pending())
 		{
-			priv.actorGridTiles--;
+			priv.actorGridTiles >>= 1;
 			clipLimits();
 		}
 	}
@@ -1082,7 +1082,25 @@ void UwmfTool::yankTile()
 	}
 	else if (yank->mode == YankMode::Thing)
 	{
-		// TODO: thing
+		const double actorgridtiles = (double)priv.actorGridTiles;
+		const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
+		const auto pos = (vec_double(priv.tilePos) + tileMoveAdj) - ((1.0 / actorgridtiles) * 0.5);
+		const auto box = vec_pair(pos, pos + (1.0 / actorgridtiles));
+
+		std::vector<UwmfDoc::Thing> things;
+		std::copy_if(map.things.begin(), map.things.end(),
+			std::back_inserter(things),
+			[&](const UwmfDoc::Thing &t) -> bool {
+				return box_test(box, lwlib::vec2f(t.x, t.y)) &&
+					t.z >= priv.plane && t.z < priv.plane + 1;
+			});
+		for (auto &t : things)
+		{
+			const auto tpos = (lwlib::vec2f(t.x, t.y) - pos) / (1.0 / actorgridtiles);
+			vec2_get(tpos, t.x, t.y);
+			t.z -= (double)priv.plane;
+		}
+		yank->things = things;
 	}
 	else
 		priv.yank.spot = curMapSpot(map);
@@ -1466,18 +1484,22 @@ void UwmfTool::pasteTile()
 		break;
 	case YankMode::Thing:
 		{
-			const double gridsz = (double)priv.actorGridTiles;
-			const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * gridsz)) + 0.5) / gridsz);
-			const auto pos = vec_double(priv.tilePos) + tileMoveAdj;
+			const double actorgridtiles = (double)priv.actorGridTiles;
+			const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
+			const auto pos = (vec_double(priv.tilePos) + tileMoveAdj) - ((1.0 / actorgridtiles) * 0.5);
 
-			auto thing = priv.yank.thing;
-			vec2_get(pos, thing.x, thing.y);
-			thing.z = (double)priv.plane + 0.5;
-
-			auto it = std::find_if(map.things.begin(), map.things.end(), SameThingProperties(thing));
-			if (it == map.things.end())
+			for (auto thing : priv.yank.things)
 			{
-				map.things.push_back(thing);
+				auto thingPos = pos + (lwlib::vec2f(thing.x, thing.y) *
+					(1.0 / actorgridtiles));
+				vec2_get(thingPos, thing.x, thing.y);
+				thing.z += (double)priv.plane;
+
+				auto it = std::find_if(map.things.begin(), map.things.end(), SameThingProperties(thing));
+				if (it == map.things.end())
+				{
+					map.things.push_back(thing);
+				}
 			}
 		}
 		break;
@@ -1530,7 +1552,8 @@ void UwmfTool::removeTile()
 			std::copy_if(map.things.begin(), map.things.end(),
 				std::back_inserter(thingsLeft),
 				[&](const UwmfDoc::Thing &t) -> bool {
-					return !box_test(box, lwlib::vec2f(t.x, t.y));
+					return !(box_test(box, lwlib::vec2f(t.x, t.y)) &&
+						t.z >= priv.plane && t.z < priv.plane + 1);
 				});
 			map.things = thingsLeft;
 		}
@@ -1565,6 +1588,12 @@ void UwmfTool::tileManip()
 	}
 }
 
+namespace UwmfToolLib
+{
+	template <typename SpotContentType>
+	bool ShowPreview(SpotContentType contentType, YankMode::e yankMode);
+}
+
 void UwmfTool::drawTileInfo()
 {
 	lwlib_String_t tmpStr;
@@ -1583,16 +1612,53 @@ void UwmfTool::drawTileInfo()
 
 	pos = vec2i_zero();
 
-	if (spot.tileind == -1 && spot.zoneind != -1)
+	if (ShowPreview(SpotContentTypes::Tile(), priv.yank.mode) &&
+		(unsigned)spot.tileind < map.tiles.size())
 	{
-		lwlib_Snprintf(tmpStr, "zone: %d\n", spot.zoneind);
+		UwmfDoc::Tile tile = map.tiles[spot.tileind];
+		auto side = getCurTileSideToDraw(map);
+		auto name = AccessTexture(tile, side);
+
+		lwlib_Snprintf(tmpStr, "texture: %s\n", name.c_str());
 		pos = priv.font->printPosFit(pos, tmpStr);
 	}
 
-	if (spot.tileind != -1)
+	if (ShowPreview(SpotContentTypes::Sector(), priv.yank.mode) &&
+		(unsigned)spot.sectorind < map.sectors.size())
 	{
-		lwlib_Snprintf(tmpStr, "tile: %d\n", spot.tileind);
+		UwmfDoc::Sector sector = map.sectors[spot.sectorind];
+		auto side = SectorSides::Resolver(priv.ceilingMode, !priv.ceilingMode);
+		auto name = AccessTexture(sector, side);
+
+		lwlib_Snprintf(tmpStr, "%s: %s\n", priv.ceilingMode ? "ceiling" : "floor",
+			name.c_str());
 		pos = priv.font->printPosFit(pos, tmpStr);
+	}
+
+	{
+		const bool insertThingMode = (priv.yank.mode == YankMode::Thing);
+		const double actorgridtiles = (insertThingMode ?
+			(double)priv.actorGridTiles : 1.0);
+		const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
+		const auto cellpos = (vec_double(priv.tilePos) + tileMoveAdj) - ((1.0 / actorgridtiles) * 0.5);
+		const auto box = vec_pair(cellpos, cellpos + (1.0 / actorgridtiles));
+
+		std::vector<UwmfDoc::Thing> things;
+		std::copy_if(map.things.begin(), map.things.end(),
+			std::back_inserter(things),
+			[&](const UwmfDoc::Thing &t) -> bool {
+				return box_test(box, lwlib::vec2f(t.x, t.y)) &&
+					t.z >= priv.plane && t.z < priv.plane + 1;
+			});
+
+		int cnt = 0;
+		for (const auto &t : things)
+		{
+			lwlib_Snprintf(tmpStr, "actor: %s\n", t.type.c_str());
+			pos = priv.font->printPosFit(pos, tmpStr);
+			if (cnt++ >= 3)
+				break;
+		}
 	}
 }
 
@@ -1835,6 +1901,28 @@ namespace UwmfToolLib
 			yankMode == YankModeFor(contentType);
 	}
 
+	bool ShowPreview(SpotContentTypes::Sector contentType, YankMode::e yankMode)
+	{
+		if (yankMode == YankMode::Zone)
+		{
+			return false;
+		}
+		if (yankMode == YankMode::Preview || yankMode == YankMode::TileBox ||
+			yankMode == YankMode::Picker || yankMode == YankMode::Thing)
+		{
+			return true;
+		}
+		if (yankMode == YankModeFor(contentType))
+		{
+			return true;
+		}
+		if (yankMode == YankMode::Tile)
+		{
+			return true;
+		}
+		return false;
+	}
+
 	template <typename SpotContentType>
 	bool ShowWireframe(SpotContentType contentType, YankMode::e yankMode)
 	{
@@ -1937,15 +2025,7 @@ void UwmfTool::drawTiles()
 				if (!img)
 					img = getTexture("NOSECTOR");
 
-				if (ShowWireframe(SpotContentTypes::Sector(), priv.yank.mode) &&
-					!ShowHighlighted(SpotContentTypes::Zone(), priv.yank.mode))
-				{
-					//gl->setCurColor(vec4b(128, 128, 128, 128));
-					img->drawScaled(gl, x * grid, y * grid, grid, 
-						grid, true);
-					//gl->resetCurColor();
-				}
-				else if (ShowPreview(SpotContentTypes::Sector(), priv.yank.mode))
+				if (ShowPreview(SpotContentTypes::Sector(), priv.yank.mode))
 				{
 					img->drawScaled(gl, x * grid, y * grid, grid, 
 						grid, false);
@@ -2052,32 +2132,40 @@ void UwmfTool::drawTiles()
 	// things
 	//
 
-	for (const auto &thing : map.things)
+	std::multimap<double, UwmfDoc::Thing> yOrderedThingMap;
+	std::for_each(map.things.begin(), map.things.end(),
+		[&](const UwmfDoc::Thing &t) {
+			const int x = (int)((t.x * grid - (grid/2))+0.5);
+			const int y = (int)((t.y * grid - (grid/2))+0.5);
+			if (x + grid >= lwlib_X(p1) * grid && x < (lwlib_X(p2) + 1) * grid &&
+				y + grid >= lwlib_Y(p1) * grid && y < (lwlib_Y(p2) + 1) * grid)
+			{
+				yOrderedThingMap.insert(std::make_pair(t.y, t));
+			}
+		});
+	for (const auto &ything : yOrderedThingMap)
 	{
+		const auto &thing = ything.second;
+		if (priv.uwefActorMap.find(thing.type) != priv.uwefActorMap.end())
+		{
+			const auto &actor = priv.uwefActorMap[thing.type];
+			const std::string texname = (thing.patrol ?
+				actor.patrolSprite : actor.standSprite);
+
+			img = getTexture(texname);
+			if (!img)
+				img = getTexture("NOACT");
+		}
+		else
+		{
+			img = getTexture(thing.type);
+			if (!img)
+				img = getTexture("NOTHING");
+		}
+
 		const int x = (int)((thing.x * grid - (grid/2))+0.5);
 		const int y = (int)((thing.y * grid - (grid/2))+0.5);
-		if (x + grid >= lwlib_X(p1) * grid && x < (lwlib_X(p2) + 1) * grid &&
-			y + grid >= lwlib_Y(p1) * grid && y < (lwlib_Y(p2) + 1) * grid)
-		{
-			if (priv.uwefActorMap.find(thing.type) != priv.uwefActorMap.end())
-			{
-				const auto &actor = priv.uwefActorMap[thing.type];
-				const std::string texname = (thing.patrol ?
-					actor.standSprite : actor.patrolSprite);
-
-				img = getTexture(texname);
-				if (!img)
-					img = getTexture("NOACT");
-			}
-			else
-			{
-				img = getTexture(thing.type);
-				if (!img)
-					img = getTexture("NOTHING");
-			}
-
-			img->drawScaled(gl, x, y, grid, grid, true);
-		}
+		img->drawScaled(gl, x, y, grid, grid, true);
 	}
 
 	if (priv.showGrid)
@@ -2507,43 +2595,53 @@ void UwmfTool::updateFrame()
 		priv.mapIndex = (unsigned)(priv.mapIndex + priv.maps.size() - 1) % priv.maps.size();
 	}
 
+	const int actorgridtiles = (priv.yank.mode == YankMode::Thing ? priv.actorGridTiles : 1);
+	const double movedist = (1.0 / actorgridtiles);
+	auto tilePosf = vec_double(priv.tilePos) + priv.tileMove;
+	auto move = lwlib::vec2f_zero();
 	if (priv.commandSet.moveTileLeft->pending())
 	{
-		lwlib_X(priv.tilePos)--;
+		move += lwlib::vec2f(-movedist, 0);
 	}
 	if (priv.commandSet.moveTileRight->pending())
 	{
-		lwlib_X(priv.tilePos)++;
+		move += lwlib::vec2f(movedist, 0);
 	}
 	if (priv.commandSet.moveTileUp->pending())
 	{
-		lwlib_Y(priv.tilePos)--;
+		move += lwlib::vec2f(0, -movedist);
 	}
 	if (priv.commandSet.moveTileDown->pending())
 	{
-		lwlib_Y(priv.tilePos)++;
+		move += lwlib::vec2f(0, movedist);
 	}
 
+	bool doViewMove = false;
 	if (priv.commandSet.moveViewLeft->pending())
 	{
-		lwlib_X(priv.pan) += priv.grid;
-		lwlib_X(priv.tilePos)--;
+		move += lwlib::vec2f(-movedist, 0);
+		doViewMove = true;
 	}
 	if (priv.commandSet.moveViewRight->pending())
 	{
-		lwlib_X(priv.pan) -= priv.grid;
-		lwlib_X(priv.tilePos)++;
+		move += lwlib::vec2f(movedist, 0);
+		doViewMove = true;
 	}
 	if (priv.commandSet.moveViewUp->pending())
 	{
-		lwlib_Y(priv.pan) += priv.grid;
-		lwlib_Y(priv.tilePos)--;
+		move += lwlib::vec2f(0, -movedist);
+		doViewMove = true;
 	}
 	if (priv.commandSet.moveViewDown->pending())
 	{
-		lwlib_Y(priv.pan) -= priv.grid;
-		lwlib_Y(priv.tilePos)++;
+		move += lwlib::vec2f(0, movedist);
+		doViewMove = true;
 	}
+	tilePosf += move;
+	if (doViewMove && !vec_equal(vec_int(tilePosf), priv.tilePos, 0))
+		priv.pan -= vec3(move * ((double)priv.grid / movedist));
+	priv.tilePos = vec_int(tilePosf);
+	priv.tileMove = tilePosf - vec_double(priv.tilePos);
 
 	if (priv.commandSet.toggleGrid->pending())
 	{
@@ -2612,7 +2710,7 @@ void UwmfTool::draw(Gl *gl)
 		{
 			std::string name;
 			auto pickerObjType = priv.picker->getObjType(name);
-			if (isActor(pickerObjType))
+			if (isActor(pickerObjType)) // this should never happen!
 				return true;
 		}
 		return false;
@@ -2837,9 +2935,14 @@ void UwmfTool::entered()
 		if (isActor(pickerObjType))
 		{
 			setYankMode(YankMode::Thing);
-			auto &t = priv.yank.thing;
-			t = UwmfDoc::Thing();
+			std::vector<UwmfDoc::Thing> things;
+			things.push_back(UwmfDoc::Thing());
+			auto &t = things.back();
 			t.type = name;
+			t.x = 0.5;
+			t.y = 0.5;
+			t.z = 0.5;
+			priv.yank.things = things;
 		}
 	}
 }

@@ -524,6 +524,6 @@ bool Picker::uwmfToolPending()
 
 ObjType::e Picker::getObjType(std::string &name)
 {
-	name = texNameForTile(priv.tileSelector);
+	name = nameForTile(priv.tileSelector);
 	return priv.curObjType;
 }

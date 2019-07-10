@@ -104,7 +104,7 @@ namespace UwmfToolLib
 		bool tileBoxForming;
 		lwlib::Box2i tileBox;
 		Map map;
-		UwmfDoc::Thing thing;
+		std::vector<UwmfDoc::Thing> things;
 
 		Yank() :
 			mode(YankMode::Tile),

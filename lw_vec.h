@@ -951,6 +951,32 @@ namespace lwlib
 	}
 
 	template <typename T, int N>
+	const Point<T, N> vec_zero_component(Point<T, N> a, int i)
+	{
+		a.v[i] = T();
+		return a;
+	}
+
+	template <typename T, int N>
+	const Point<T, N> vec_neg_component(Point<T, N> a, int i)
+	{
+		a.v[i] = -a.v[i];
+		return a;
+	}
+
+	template <typename T, int N>
+	bool operator==(const Point<T, N> &a, const Point<T, N> &b)
+	{
+		return vec_equal(a, b, T());
+	}
+
+	template <typename T, int N>
+	bool operator!=(const Point<T, N> &a, const Point<T, N> &b)
+	{
+		return !vec_equal(a, b, T());
+	}
+
+	template <typename T, int N>
 	int vec_sign_bits(Point<T, N> a, T b)
 	{
 		int i;
