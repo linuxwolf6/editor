@@ -122,11 +122,11 @@ namespace UwmfDoc
             int tileind;
             int sectorind;
             int zoneind;
-            // TODO: support tags
+            int tag;
 
             Spot();
 
-            Spot(int tileind, int sectorind, int zoneind);
+            Spot(int tileind, int sectorind, int zoneind, int tag);
         };
 
         std::vector<Spot> spots;

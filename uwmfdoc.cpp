@@ -54,10 +54,11 @@ Planemap::Spot::Spot() :
 {
 }
 
-Planemap::Spot::Spot(int tileind_, int sectorind_, int zoneind_) :
+Planemap::Spot::Spot(int tileind_, int sectorind_, int zoneind_, int tag_) :
     tileind(tileind_),
     sectorind(sectorind_),
-    zoneind(zoneind_)
+    zoneind(zoneind_),
+    tag(tag_)
 {
 }
 

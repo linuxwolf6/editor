@@ -820,7 +820,10 @@ namespace UwmfToolLib
 			auto emitPlanemap = [&](const UwmfDoc::Planemap &planemap) {
 				unsigned nspots = 0;
 				auto emitSpot = [&](const UwmfDoc::Planemap::Spot &spot) {
-					os << "    " << '{' << spot.tileind << ',' << spot.sectorind << ',' << spot.zoneind << '}';
+					os << "    " << '{' << spot.tileind << ',' << spot.sectorind << ',' << spot.zoneind;
+					if (spot.tag != 0)
+						os << ',' << spot.tag;
+					os << '}';
 					nspots++;
 					if (nspots != planemap.spots.size())
 						os << ',';

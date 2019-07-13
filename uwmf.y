@@ -92,6 +92,7 @@ namespace UwmfDoc
 %token TOK_TRIGGER
 
 %type <dnum> getnumber
+%type <dnum> tagnum
 
 %%
 document:       elemseq
@@ -191,7 +192,12 @@ spotseq2:       /* empty */
               | ',' spot spotseq2
               ;
 
-spot:         '{' TOK_NUM ',' TOK_NUM ',' TOK_NUM '}'  { UwmfDoc::planemap->spots.push_back(UwmfDoc::Planemap::Spot($2,$4,$6)); }
+spot:           '{' TOK_NUM ',' TOK_NUM ',' TOK_NUM tagnum '}'  { UwmfDoc::planemap->spots.push_back(UwmfDoc::Planemap::Spot($2,$4,$6,$7)); }
+              ;
+
+tagnum:         /* empty */                            { $$ = 0; }
+              | ',' TOK_NUM                            { $$ = $2; }
+              ;
 
 thing:          TOK_THING '{'                          { UwmfDoc::preparenewthing(); }
                 thingpropseq '}'
