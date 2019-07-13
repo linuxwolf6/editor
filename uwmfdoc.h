@@ -154,9 +154,9 @@ namespace UwmfDoc
     class Trigger
     {
     public:
-        double x;
-        double y;
-        double z;
+        int x;
+        int y;
+        int z;
         std::string action;
         int arg0;
         int arg1;

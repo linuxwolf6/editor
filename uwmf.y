@@ -233,9 +233,9 @@ triggerpropseq:   /* empty */
               | triggerpropseq triggerprop
               ;
 
-triggerprop:    'x' '=' getnumber ';'                  { UwmfDoc::trigger->x = $3; }
-              | 'y' '=' getnumber ';'                  { UwmfDoc::trigger->y = $3; }
-              | 'z' '=' getnumber ';'                  { UwmfDoc::trigger->z = $3; }
+triggerprop:    'x' '=' TOK_NUM ';'                    { UwmfDoc::trigger->x = $3; }
+              | 'y' '=' TOK_NUM ';'                    { UwmfDoc::trigger->y = $3; }
+              | 'z' '=' TOK_NUM ';'                    { UwmfDoc::trigger->z = $3; }
               | TOK_ACTION '=' TOK_STRING ';'          { UwmfDoc::trigger->action = $3; }
               | TOK_ARG0 '=' TOK_NUM ';'               { UwmfDoc::trigger->arg0 = $3; }
               | TOK_ARG1 '=' TOK_NUM ';'               { UwmfDoc::trigger->arg1 = $3; }

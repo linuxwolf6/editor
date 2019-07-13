@@ -79,9 +79,9 @@ Thing::Thing() :
 }
 
 Trigger::Trigger() :
-    x(0.0),
-    y(0.0),
-    z(0.0),
+    x(0),
+    y(0),
+    z(0),
     action(""),
     arg0(0),
     arg1(0),
