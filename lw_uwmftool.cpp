@@ -608,6 +608,7 @@ void UwmfTool::map_UpdateEdit(lwlib::Edit *edit)
 		priv.sectorUseCounts[priv.mapIndex], edit, "sector");
 	tileEdit_UpdateEdit(SpotContentTypes::Zone(), priv.zoneEdit, map, curTilePos,
 		priv.zoneUseCounts[priv.mapIndex], edit, "zone");
+	edit->addItem_int("tag", &priv.tagEdit);
 	
 	thingEdit_UpdateEdit(priv.thingEdit, edit, "thing");
 }
@@ -2338,7 +2339,8 @@ UwmfToolData::UwmfToolData(
 	showGrid(false),
 	uwefDoc(uwefDoc_),
 	resourceMgr(resourceMgr_),
-	tileMode(TileMode::east)
+	tileMode(TileMode::east),
+	tagEdit(0)
 {
 	lwlib_Zero(keys);
 
@@ -2863,6 +2865,30 @@ namespace UwmfToolLib
 		}
 	}
 
+	void handleTagEdit(int &tagEdit, Map &map, UwmfDoc::Planemap::Spot &curSpot,
+		lwlib::Point2i curTilePos, int curPlane, bool editActive)
+	{
+		auto &te = tagEdit;
+
+		if (editActive)
+		{
+			te = curSpot.tag;
+		}
+		else if (!editActive)
+		{
+			int x, y, plane;
+			x = curTilePos.v[0];
+			y = curTilePos.v[1];
+			plane = curPlane;
+
+			if (tileInMap(map, x, y, plane))
+			{
+				MapSpot &spot = getMapSpot(map, x, y, plane);
+				spot.tag = te;
+			}
+		}
+	}
+
 	template <typename SpotContentType>
 	void RemoveTileOutOfBounds(SpotContentType contentType, Map &map, int width,
 		int height, UseCountVec &tileUseCounts)
@@ -2933,6 +2959,8 @@ void UwmfTool::handleEditActivation(lwlib::Edit *edit)
 		handleTileEdit(SpotContentTypes::Zone(), priv.zoneEdit, map, spot,
 			priv.tilePos, priv.plane,
 			priv.zoneUseCounts[priv.mapIndex], edit->isActive());
+		handleTagEdit(priv.tagEdit, map, spot, priv.tilePos, priv.plane,
+			edit->isActive());
 	}
 
 	//
