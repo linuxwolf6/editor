@@ -562,6 +562,33 @@ namespace UwmfToolLib
 				curTilePos, tileUseCounts);
 		}
 	}
+
+	void addThingToEdit(UwmfDoc::Thing &thing, lwlib::Edit *edit)
+	{
+		edit->addItem_string("type", &thing.type);
+		edit->addItem_double("x", &thing.x);
+		edit->addItem_double("y", &thing.y);
+		edit->addItem_double("z", &thing.z);
+		edit->addItem_int("angle", &thing.angle);
+		edit->addItem_bool("ambush", &thing.ambush);
+		edit->addItem_bool("patrol", &thing.patrol);
+		edit->addItem_bool("skill1", &thing.skill1);
+		edit->addItem_bool("skill2", &thing.skill2);
+		edit->addItem_bool("skill3", &thing.skill3);
+		edit->addItem_bool("skill4", &thing.skill4);
+		edit->addItem_string("comment", &thing.comment);
+	}
+
+	void thingEdit_UpdateEdit(ThingEdit &thingEdit, lwlib::Edit *edit,
+		const char *itemName)
+	{
+		lwlib_Edit_AddGroup(edit, itemName,
+			addThingToEdit(thingEdit.first, edit));
+
+		int flg = edit->getItemFlags(itemName);
+		lwlib_SetBitLValue(flg, Edit_ItemFlag::GroupExpand, thingEdit.second);
+		edit->setItemFlags(itemName, flg);
+	}
 }
 
 void UwmfTool::map_UpdateEdit(lwlib::Edit *edit)
@@ -581,6 +608,8 @@ void UwmfTool::map_UpdateEdit(lwlib::Edit *edit)
 		priv.sectorUseCounts[priv.mapIndex], edit, "sector");
 	tileEdit_UpdateEdit(SpotContentTypes::Zone(), priv.zoneEdit, map, curTilePos,
 		priv.zoneUseCounts[priv.mapIndex], edit, "zone");
+	
+	thingEdit_UpdateEdit(priv.thingEdit, edit, "thing");
 }
 
 namespace UwmfToolLib
@@ -2885,7 +2914,9 @@ void UwmfTool::handleEditActivation(lwlib::Edit *edit)
 {
 	Map &map = getMap(priv.mapIndex);
 
+	//
 	// spot content editing
+	//
 
 	if (curTileInMap(map))
 	{
@@ -2901,7 +2932,9 @@ void UwmfTool::handleEditActivation(lwlib::Edit *edit)
 			priv.zoneUseCounts[priv.mapIndex], edit->isActive());
 	}
 
+	//
 	// map resize
+	//
 
 	if (edit->isActive())
 	{
@@ -2923,6 +2956,52 @@ void UwmfTool::handleEditActivation(lwlib::Edit *edit)
 
 			ResizeMap(map, width, height);
 		}
+	}
+
+	//
+	// thing
+	//
+
+	if (priv.yank.mode == YankMode::Thing)
+	{
+		const double actorgridtiles = (double)priv.actorGridTiles;
+		const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
+		const auto pos = (vec_double(priv.tilePos) + tileMoveAdj) - ((1.0 / actorgridtiles) * 0.5);
+		const auto box = vec_pair(pos, pos + (1.0 / actorgridtiles));
+
+		auto it = std::find_if(map.things.begin(), map.things.end(),
+			[&](const UwmfDoc::Thing &t) -> bool {
+				return box_test(box, lwlib::vec2f(t.x, t.y)) &&
+					t.z >= priv.plane && t.z < priv.plane + 1;
+			});
+		if (it != map.things.end())
+		{
+			if (edit->isActive())
+			{
+				priv.thingEdit = std::make_pair(*it, true);
+				auto &src = priv.thingEdit.first;
+				src.x = src.x - priv.tilePos.v[0];
+				src.y = src.y - priv.tilePos.v[1];
+				src.z = src.z - priv.plane;
+			}
+			else if (priv.thingEdit.second)
+			{
+				auto &dest = *it;
+				const auto &src = priv.thingEdit.first;
+				dest = src;
+				dest.x = priv.tilePos.v[0] + src.x;
+				dest.y = priv.tilePos.v[1] + src.y;
+				dest.z = priv.plane + src.z;
+			}
+		}
+		else
+		{
+			priv.thingEdit = std::make_pair(UwmfDoc::Thing(), false);
+		}
+	}
+	else
+	{
+		priv.thingEdit = std::make_pair(UwmfDoc::Thing(), false);
 	}
 }
 

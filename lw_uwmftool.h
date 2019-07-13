@@ -186,6 +186,8 @@ namespace UwmfToolLib
 		}
 	};
 
+	typedef std::pair<UwmfDoc::Thing, bool> ThingEdit;
+
 	class UwmfToolData
 	{
 	public:
@@ -223,6 +225,7 @@ namespace UwmfToolLib
 		TileEdit<UwmfDoc::Sector> sectorEdit;
 		TileEdit<UwmfDoc::Zone> zoneEdit;
 		UwmfDoc::GlobalProperties globPropEdit;
+		ThingEdit thingEdit;
 		std::map<std::string, UwefDoc::Actor> uwefActorMap;
 		SidePane sidePane;
 
