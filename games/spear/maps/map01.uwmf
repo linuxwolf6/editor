@@ -72,8 +72,8 @@ thing
 
 trigger
 {
-    x = 5;
-    y = 6;
+    x = 1;
+    y = 0;
     z = 0;
     action = "Door_Open";
     arg0 = 1; // tag

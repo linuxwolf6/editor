@@ -42,6 +42,7 @@ namespace UwmfToolLib
 			Picker,
 			TileBox,
 			Thing,
+			Trigger,
 			Max,
 		};
 
@@ -84,6 +85,7 @@ namespace UwmfToolLib
 		lwlib::Command *yankModeZone;
 		lwlib::Command *yankModePreview;
 		lwlib::Command *yankModeThing;
+		lwlib::Command *yankModeTrigger;
 		lwlib::Command *tileModeEast;
 		lwlib::Command *tileModeNorth;
 		lwlib::Command *tileModeSouth;
@@ -105,6 +107,7 @@ namespace UwmfToolLib
 		lwlib::Box2i tileBox;
 		Map map;
 		std::vector<UwmfDoc::Thing> things;
+		UwmfDoc::Trigger trigger;
 
 		Yank() :
 			mode(YankMode::Tile),
