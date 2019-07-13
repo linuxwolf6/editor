@@ -589,6 +589,37 @@ namespace UwmfToolLib
 		lwlib_SetBitLValue(flg, Edit_ItemFlag::GroupExpand, thingEdit.second);
 		edit->setItemFlags(itemName, flg);
 	}
+
+	void addTriggerToEdit(UwmfDoc::Trigger &trigger, lwlib::Edit *edit)
+	{
+		edit->addItem_string("action", &trigger.action);
+		edit->addItem_int("arg0", &trigger.arg0);
+		edit->addItem_int("arg1", &trigger.arg1);
+		edit->addItem_int("arg2", &trigger.arg2);
+		edit->addItem_int("arg3", &trigger.arg3);
+		edit->addItem_int("arg4", &trigger.arg4);
+		edit->addItem_bool("activateEast", &trigger.activateEast);
+		edit->addItem_bool("activateNorth", &trigger.activateNorth);
+		edit->addItem_bool("activateSouth", &trigger.activateSouth);
+		edit->addItem_bool("activateWest", &trigger.activateWest);
+		edit->addItem_bool("playerCross", &trigger.playerCross);
+		edit->addItem_bool("playerUse", &trigger.playerUse);
+		edit->addItem_bool("monsterUse", &trigger.monsterUse);
+		edit->addItem_bool("repeatable", &trigger.repeatable);
+		edit->addItem_bool("secret", &trigger.secret);
+		edit->addItem_string("comment", &trigger.comment);
+	}
+
+	void triggerEdit_UpdateEdit(TriggerEdit &triggerEdit, lwlib::Edit *edit,
+		const char *itemName)
+	{
+		lwlib_Edit_AddGroup(edit, itemName,
+			addTriggerToEdit(triggerEdit.first, edit));
+
+		int flg = edit->getItemFlags(itemName);
+		lwlib_SetBitLValue(flg, Edit_ItemFlag::GroupExpand, triggerEdit.second);
+		edit->setItemFlags(itemName, flg);
+	}
 }
 
 void UwmfTool::map_UpdateEdit(lwlib::Edit *edit)
@@ -611,6 +642,7 @@ void UwmfTool::map_UpdateEdit(lwlib::Edit *edit)
 	edit->addItem_int("tag", &priv.tagEdit);
 	
 	thingEdit_UpdateEdit(priv.thingEdit, edit, "thing");
+	triggerEdit_UpdateEdit(priv.triggerEdit, edit, "trigger");
 }
 
 namespace UwmfToolLib
@@ -1691,6 +1723,29 @@ void UwmfTool::drawTileInfo()
 			pos = priv.font->printPosFit(pos, tmpStr);
 			if (cnt++ >= 3)
 				break;
+		}
+	}
+
+	{
+		const bool insertThingMode = (priv.yank.mode == YankMode::Thing);
+		const double actorgridtiles = (insertThingMode ?
+			(double)priv.actorGridTiles : 1.0);
+		const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
+		const int triggerInd = vec_dot(vec_int(tileMoveAdj / (1.0 / actorgridtiles)), lwlib::vec2i(1, priv.actorGridTiles));
+		std::vector<UwmfDoc::Trigger> triggers;
+		std::for_each(map.triggers.begin(), map.triggers.end(),
+			[&](const UwmfDoc::Trigger &t) {
+				if (t.x == priv.tilePos.v[0] && t.y == priv.tilePos.v[1] &&
+					t.z == priv.plane)
+				{
+					triggers.push_back(t);
+				}
+			});
+		if ((unsigned)triggerInd < triggers.size())
+		{
+			const auto &t = triggers[triggerInd];
+			lwlib_Snprintf(tmpStr, "trigger: %s\n", t.action.c_str());
+			pos = priv.font->printPosFit(pos, tmpStr);
 		}
 	}
 }
@@ -3033,6 +3088,52 @@ void UwmfTool::handleEditActivation(lwlib::Edit *edit)
 	else
 	{
 		priv.thingEdit = std::make_pair(UwmfDoc::Thing(), false);
+	}
+
+	//
+	// trigger
+	//
+
+	if (priv.yank.mode == YankMode::Thing)
+	{
+		const double actorgridtiles = (double)priv.actorGridTiles;
+		const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
+		const int triggerInd = vec_dot(vec_int(tileMoveAdj / (1.0 / actorgridtiles)), lwlib::vec2i(1, priv.actorGridTiles));
+
+		std::vector<UwmfDoc::Trigger *> ptriggers;
+		std::for_each(map.triggers.begin(), map.triggers.end(),
+			[&](UwmfDoc::Trigger &t) {
+				if (t.x == priv.tilePos.v[0] && t.y == priv.tilePos.v[1] &&
+					t.z == priv.plane)
+				{
+					ptriggers.push_back(&t);
+				}
+			});
+		if ((unsigned)triggerInd < ptriggers.size())
+		{
+			auto *it = ptriggers[triggerInd];
+			if (edit->isActive())
+			{
+				priv.triggerEdit = std::make_pair(*it, true);
+			}
+			else if (priv.triggerEdit.second)
+			{
+				auto &dest = *it;
+				const auto &src = priv.triggerEdit.first;
+				dest = src;
+				dest.x = priv.tilePos.v[0];
+				dest.y = priv.tilePos.v[1];
+				dest.z = priv.plane;
+			}
+		}
+		else
+		{
+			priv.triggerEdit = std::make_pair(UwmfDoc::Trigger(), false);
+		}
+	}
+	else
+	{
+		priv.triggerEdit = std::make_pair(UwmfDoc::Trigger(), false);
 	}
 }
 

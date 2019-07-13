@@ -187,6 +187,7 @@ namespace UwmfToolLib
 	};
 
 	typedef std::pair<UwmfDoc::Thing, bool> ThingEdit;
+	typedef std::pair<UwmfDoc::Trigger, bool> TriggerEdit;
 
 	class UwmfToolData
 	{
@@ -227,6 +228,7 @@ namespace UwmfToolLib
 		int tagEdit;
 		UwmfDoc::GlobalProperties globPropEdit;
 		ThingEdit thingEdit;
+		TriggerEdit triggerEdit;
 		std::map<std::string, UwefDoc::Actor> uwefActorMap;
 		SidePane sidePane;
 
