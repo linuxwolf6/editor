@@ -1570,7 +1570,7 @@ void UwmfTool::pasteTile()
 		pasteTileInd(SpotContentTypes::Zone(), map, spot,
 			priv.yank.spot.zoneind, priv.zoneUseCounts[priv.mapIndex]);
 
-		if ((unsigned)spot.zoneind < map.tiles.size() && mapSpotIsSolid(map, spot))
+		if ((unsigned)spot.zoneind < map.zones.size() && mapSpotIsSolid(map, spot))
 		{
 			removeTileInd(SpotContentTypes::Tile(), map, spot,
 				priv.tileUseCounts[priv.mapIndex]);
