@@ -42,6 +42,7 @@ namespace UwmfToolLib
 			Picker,
 			TileBox,
 			Thing,
+			Trigger,
 			Max,
 		};
 
@@ -84,6 +85,7 @@ namespace UwmfToolLib
 		lwlib::Command *yankModeZone;
 		lwlib::Command *yankModePreview;
 		lwlib::Command *yankModeThing;
+		lwlib::Command *yankModeTrigger;
 		lwlib::Command *tileModeEast;
 		lwlib::Command *tileModeNorth;
 		lwlib::Command *tileModeSouth;
@@ -105,6 +107,7 @@ namespace UwmfToolLib
 		lwlib::Box2i tileBox;
 		Map map;
 		std::vector<UwmfDoc::Thing> things;
+		UwmfDoc::Trigger trigger;
 
 		Yank() :
 			mode(YankMode::Tile),
@@ -186,6 +189,9 @@ namespace UwmfToolLib
 		}
 	};
 
+	typedef std::pair<UwmfDoc::Thing, bool> ThingEdit;
+	typedef std::pair<UwmfDoc::Trigger, bool> TriggerEdit;
+
 	class UwmfToolData
 	{
 	public:
@@ -222,7 +228,10 @@ namespace UwmfToolLib
 		TileEdit<UwmfDoc::Tile> tileEdit;
 		TileEdit<UwmfDoc::Sector> sectorEdit;
 		TileEdit<UwmfDoc::Zone> zoneEdit;
+		int tagEdit;
 		UwmfDoc::GlobalProperties globPropEdit;
+		ThingEdit thingEdit;
+		TriggerEdit triggerEdit;
 		std::map<std::string, UwefDoc::Actor> uwefActorMap;
 		SidePane sidePane;
 

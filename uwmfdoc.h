@@ -122,11 +122,11 @@ namespace UwmfDoc
             int tileind;
             int sectorind;
             int zoneind;
-            // TODO: support tags
+            int tag;
 
             Spot();
 
-            Spot(int tileind, int sectorind, int zoneind);
+            Spot(int tileind, int sectorind, int zoneind, int tag);
         };
 
         std::vector<Spot> spots;
@@ -154,9 +154,9 @@ namespace UwmfDoc
     class Trigger
     {
     public:
-        double x;
-        double y;
-        double z;
+        int x;
+        int y;
+        int z;
         std::string action;
         int arg0;
         int arg1;

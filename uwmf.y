@@ -92,6 +92,7 @@ namespace UwmfDoc
 %token TOK_TRIGGER
 
 %type <dnum> getnumber
+%type <dnum> tagnum
 
 %%
 document:       elemseq
@@ -191,7 +192,12 @@ spotseq2:       /* empty */
               | ',' spot spotseq2
               ;
 
-spot:         '{' TOK_NUM ',' TOK_NUM ',' TOK_NUM '}'  { UwmfDoc::planemap->spots.push_back(UwmfDoc::Planemap::Spot($2,$4,$6)); }
+spot:           '{' TOK_NUM ',' TOK_NUM ',' TOK_NUM tagnum '}'  { UwmfDoc::planemap->spots.push_back(UwmfDoc::Planemap::Spot($2,$4,$6,$7)); }
+              ;
+
+tagnum:         /* empty */                            { $$ = 0; }
+              | ',' TOK_NUM                            { $$ = $2; }
+              ;
 
 thing:          TOK_THING '{'                          { UwmfDoc::preparenewthing(); }
                 thingpropseq '}'
@@ -227,9 +233,9 @@ triggerpropseq:   /* empty */
               | triggerpropseq triggerprop
               ;
 
-triggerprop:    'x' '=' getnumber ';'                  { UwmfDoc::trigger->x = $3; }
-              | 'y' '=' getnumber ';'                  { UwmfDoc::trigger->y = $3; }
-              | 'z' '=' getnumber ';'                  { UwmfDoc::trigger->z = $3; }
+triggerprop:    'x' '=' TOK_NUM ';'                    { UwmfDoc::trigger->x = $3; }
+              | 'y' '=' TOK_NUM ';'                    { UwmfDoc::trigger->y = $3; }
+              | 'z' '=' TOK_NUM ';'                    { UwmfDoc::trigger->z = $3; }
               | TOK_ACTION '=' TOK_STRING ';'          { UwmfDoc::trigger->action = $3; }
               | TOK_ARG0 '=' TOK_NUM ';'               { UwmfDoc::trigger->arg0 = $3; }
               | TOK_ARG1 '=' TOK_NUM ';'               { UwmfDoc::trigger->arg1 = $3; }

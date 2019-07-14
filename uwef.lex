@@ -6,6 +6,8 @@ static int include_stack_ptr = 0;
 static char *extractlit(char *p);
 %}
 
+%option always-interactive
+
 DIGIT        [0-9]
 
 %%

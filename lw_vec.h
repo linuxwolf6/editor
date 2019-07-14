@@ -893,6 +893,18 @@ namespace lwlib
 	}
 
 	template <typename T, int N>
+	Point<T, N> vec_floor(Point<T, N> a)
+	{
+		return vec_transform(a, floor);
+	}
+
+	template <typename T, int N>
+	Point<int, N> vec_floorint(Point<T, N> a)
+	{
+		return vec_int(vec_floor(a));
+	}
+
+	template <typename T, int N>
 	T vec_dist_sq(Point<T, N> a, Point<T, N> b)
 	{
 		return vec_length_sq(vec_sub(b, a));
