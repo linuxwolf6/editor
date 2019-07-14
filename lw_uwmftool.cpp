@@ -1683,6 +1683,8 @@ void UwmfTool::removeTile()
 		break;
 	case YankMode::Trigger:
 		{
+			const int numactortiles = priv.actorGridTiles;
+			const unsigned maxtriggers = (unsigned)(numactortiles*numactortiles);
 			const double actorgridtiles = (double)priv.actorGridTiles;
 			const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
 			const int triggerInd = vec_dot(vec_int(tileMoveAdj / (1.0 / actorgridtiles)), lwlib::vec2i(1, priv.actorGridTiles));
@@ -1696,10 +1698,20 @@ void UwmfTool::removeTile()
 						ptriggers.push_back(&t);
 					}
 				});
-			if ((unsigned)triggerInd < ptriggers.size())
+			if ((unsigned)triggerInd < ptriggers.size() &&
+				ptriggers.size() <= maxtriggers)
 			{
 				map.triggers.erase(map.triggers.begin() +
 					(ptriggers[triggerInd] - &map.triggers[0]));
+
+				if ((unsigned)triggerInd < maxtriggers - 1)
+				{
+					const int xa = (ptriggers.size() - 1) % numactortiles;
+					const int ya = (ptriggers.size() - 1) / numactortiles;
+
+					const double w = (1.0 / actorgridtiles);
+					priv.tileMove = (lwlib::vec2f(xa, ya) + 0.5) * w;
+				}
 			}
 		}
 		break;
