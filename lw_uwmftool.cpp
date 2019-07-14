@@ -47,6 +47,7 @@ namespace UwmfToolLib
 	static const lwlib::Point4b colBlue = lwlib::vec4b(0x00,0x00,0xff,0xff);
 	static const lwlib::Point4b colWhite = lwlib::vec4b(0xff,0xff,0xff,0xff);
 	static const lwlib::Point4b colYellow = lwlib::vec4b(0xff,0xff,0x00,0xff);
+	static const lwlib::Point4b colPurple = lwlib::vec4b(0x7f,0x00,0x7f,0xff);
 
 	inline lwlib::Point4b setBlend(lwlib::Point4b col, unsigned char blend)
 	{
@@ -2333,6 +2334,45 @@ void UwmfTool::drawTiles()
 		const int x = (int)((thing.x * grid - (grid/2))+0.5);
 		const int y = (int)((thing.y * grid - (grid/2))+0.5);
 		img->drawScaled(gl, x, y, grid, grid, true);
+	}
+
+	//
+	// triggers
+	//
+
+	for (y = lwlib_Y(p1); y < lwlib_Y(p2); y++)
+	{
+		for (x = lwlib_X(p1); x < lwlib_X(p2); x++)
+		{
+			if (!tileInMap(map, x, y, priv.plane))
+				continue;
+
+			const int numactortiles = (usesActorGrid(priv.yank.mode) ?
+				priv.actorGridTiles : 1);
+			const unsigned maxtriggers = (unsigned)(numactortiles*numactortiles);
+			const int actorgrid = grid / numactortiles; 
+			std::vector<UwmfDoc::Trigger> triggers;
+			std::for_each(map.triggers.begin(), map.triggers.end(),
+				[&](const UwmfDoc::Trigger &t) {
+					if (t.x == x && t.y == y && t.z == priv.plane &&
+						triggers.size() < maxtriggers)
+					{
+						triggers.push_back(t);
+					}
+				});
+			for (auto it = triggers.begin(); it != triggers.end(); ++it)
+			{
+				const int triggerInd = it - triggers.begin();
+				//const auto &trigger = *it;
+
+				const int xa = triggerInd % numactortiles;
+				const int ya = triggerInd / numactortiles;
+
+				priv.gl->drawBox(x * grid + xa * actorgrid, 
+					y * grid + ya * actorgrid, actorgrid, actorgrid,
+					setBlend(colPurple, 128), false);
+			}
+		}
 	}
 
 	if (priv.showGrid)
