@@ -2063,8 +2063,7 @@ namespace UwmfToolLib
 	bool ShowPreview(SpotContentType contentType, YankMode::e yankMode)
 	{
 		return (yankMode == YankMode::Preview || yankMode == YankMode::TileBox ||
-			yankMode == YankMode::Picker || yankMode == YankMode::Thing ||
-			yankMode == YankMode::Trigger) ||
+			yankMode == YankMode::Picker || yankMode == YankMode::Thing) ||
 			yankMode == YankModeFor(contentType);
 	}
 
@@ -2075,8 +2074,7 @@ namespace UwmfToolLib
 			return false;
 		}
 		if (yankMode == YankMode::Preview || yankMode == YankMode::TileBox ||
-			yankMode == YankMode::Picker || yankMode == YankMode::Thing ||
-			yankMode == YankMode::Trigger)
+			yankMode == YankMode::Picker || yankMode == YankMode::Thing)
 		{
 			return true;
 		}
@@ -2371,6 +2369,12 @@ void UwmfTool::drawTiles()
 				priv.gl->drawBox(x * grid + xa * actorgrid, 
 					y * grid + ya * actorgrid, actorgrid, actorgrid,
 					setBlend(colPurple, 128), false);
+				if (priv.yank.mode == YankMode::Trigger)
+				{
+					priv.gl->drawBox(x * grid + xa * actorgrid, 
+						y * grid + ya * actorgrid, actorgrid, actorgrid,
+						setBlend(colPurple, 64), true);
+				}
 			}
 		}
 	}
