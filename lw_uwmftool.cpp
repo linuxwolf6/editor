@@ -650,6 +650,10 @@ void UwmfTool::map_UpdateEdit(lwlib::Edit *edit)
 	
 	thingEdit_UpdateEdit(priv.thingEdit, edit, "thing");
 	triggerEdit_UpdateEdit(priv.triggerEdit, edit, "trigger");
+
+	edit->addItem_bool("forceAddTile", &priv.tileEdit.forceAdd);
+	edit->addItem_bool("forceAddSector", &priv.sectorEdit.forceAdd);
+	edit->addItem_bool("forceAddZone", &priv.zoneEdit.forceAdd);
 }
 
 namespace UwmfToolLib
@@ -1323,16 +1327,28 @@ namespace UwmfToolLib
 		return v[tileind];
 	}
 
+	namespace AddTileFlags
+	{
+		enum e
+		{
+			none = 0,
+			forceAdd = 1,
+		};
+
+		inline bool isForceAdd(enum e x) { return x == forceAdd; }
+	}
+
 	template <typename SpotContentType>
 	void addNewTile(SpotContentType contentType, Map &map, UwmfContent uwmfContent,
-		int &tileind, UseCountVec &tileUseCounts)
+		int &tileind, UseCountVec &tileUseCounts, AddTileFlags::e flgs)
 	{
 		auto tile = uwmfContent.resolve(contentType);
 
 		auto var = MakeSpotContentVariant3(map.tiles, map.sectors, map.zones);
 		auto &tiles = var.resolve(contentType);
 
-		auto it = std::find_if(tiles.begin(), tiles.end(), MakeSameTileProperties(tile));
+		auto it = isForceAdd(flgs) ? tiles.end() :
+			std::find_if(tiles.begin(), tiles.end(), MakeSameTileProperties(tile));
 		if (it != tiles.end())
 		{
 			tileind = it - tiles.begin();
@@ -1340,7 +1356,8 @@ namespace UwmfToolLib
 		}
 		else
 		{
-			tileUseCount(tileind, tileUseCounts)--;
+			if ((unsigned)tileind < tiles.size())
+				tileUseCount(tileind, tileUseCounts)--;
 			tileind = -1;
 
 			UseCountVec &v = tileUseCounts;
@@ -1362,7 +1379,7 @@ namespace UwmfToolLib
 	}
 
 	template <typename SpotContentType, typename UwmfTileType>
-	void addNewTile(SpotContentType contentType, Map &map, UwmfTileType uwmfTile, int &tileind, UseCountVec &tileUseCounts)
+	void addNewTile(SpotContentType contentType, Map &map, UwmfTileType uwmfTile, int &tileind, UseCountVec &tileUseCounts, AddTileFlags::e flgs)
 	{
 		UwmfDoc::Tile tile;
 		UwmfDoc::Sector sector;
@@ -1370,7 +1387,7 @@ namespace UwmfToolLib
 		auto var = MakeSpotContentVariant3(tile,sector,zone);
 		var.resolve(contentType) = uwmfTile;
 		addNewTile(contentType, map, UwmfContent(tile,sector,zone), tileind,
-			tileUseCounts);
+			tileUseCounts, flgs);
 	}
 
 	class SameThingProperties
@@ -1422,7 +1439,8 @@ void UwmfTool::insertPicked()
 			AccessTexture(tile, side) = name;
 
 			addNewTile(SpotContentTypes::Tile(), map,
-				tile, spot.tileind, priv.tileUseCounts[priv.mapIndex]);
+				tile, spot.tileind, priv.tileUseCounts[priv.mapIndex],
+				AddTileFlags::none);
 		}
 		else if ((unsigned)spot.sectorind < map.sectors.size())
 		{
@@ -1431,7 +1449,8 @@ void UwmfTool::insertPicked()
 			AccessTexture(sector, side) = name;
 
 			addNewTile(SpotContentTypes::Sector(), map,
-				sector, spot.sectorind, priv.sectorUseCounts[priv.mapIndex]);
+				sector, spot.sectorind, priv.sectorUseCounts[priv.mapIndex],
+				AddTileFlags::none);
 		}
 		break;
 	// this case will not happen!
@@ -2253,7 +2272,7 @@ void UwmfTool::drawTiles()
 					const ZoneBoundaryRects rects = zoneBoundaryRects(vec2(tilePos), grid, gap);
 
 					const unsigned area = spot.zoneind;
-					const uint32_t col = (map.zones.size() - area) * 0xFFFFFF / map.zones.size();
+					const uint32_t col = ((NUMAREAS - area) * 0xFFFFFF / NUMAREAS) % 0x1000000;
 					const auto areacol = lwlib::vec4b(col & 0xff, (col & 0xff00) >> 8, (col & 0xff0000) >> 16, 255);
 
 					const auto zoneLineColor = vec_uc((vec_int(areacol) * vec_int(zoneShade)) / 255);
@@ -3027,8 +3046,9 @@ namespace UwmfToolLib
 		if (editActive)
 		{
 			te.starttile = te.tile = ContentEdit().tile;
-			te.pos = lwlib::vec2i_zero();
-			te.plane = 0;
+			te.pos = curTilePos;
+			te.plane = curPlane;
+			te.forceAdd = false;
 
 			auto &spot = curSpot;
 			auto spotcontentind = MakeSpotContentVariant3(spot.tileind, spot.sectorind, spot.zoneind);
@@ -3037,8 +3057,6 @@ namespace UwmfToolLib
 			if ((unsigned)spottileind < tiles.size())
 			{
 				te.starttile = te.tile = tiles[spottileind];
-				te.pos = curTilePos;
-				te.plane = curPlane;
 			}
 		}
 		else if (!editActive)
@@ -3050,17 +3068,15 @@ namespace UwmfToolLib
 
 			auto sameProp = MakeSameTileProperties(te.starttile);
 
-			if (!sameProp(te.tile) && tileInMap(map, x, y, plane))
+			if ((te.forceAdd || !sameProp(te.tile)) && tileInMap(map, x, y, plane))
 			{
 				MapSpot &spot = getMapSpot(map, x, y, plane);
 				auto spotcontentind = MakeSpotContentVariant3(spot.tileind, spot.sectorind, spot.zoneind);
 				auto &spottileind = spotcontentind.resolve(contentType);
 
-				if ((unsigned)spottileind < tiles.size())
-				{
-					addNewTile(contentType, map,
-						te.tile, spottileind, tileUseCounts);
-				}
+				addNewTile(contentType, map,
+					te.tile, spottileind, tileUseCounts,
+					te.forceAdd ? AddTileFlags::forceAdd : AddTileFlags::none);
 			}
 		}
 	}
