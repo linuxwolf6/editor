@@ -3158,7 +3158,7 @@ namespace UwmfToolLib
 			[&](const UwmfDoc::Thing &thing) -> bool {
 				return (thing.x < width && thing.y < height);
 			});
-		map.things = things;
+		newMap.things = things;
 
 		decltype(map.triggers) triggers;
 		std::copy_if(map.triggers.begin(), map.triggers.end(),
@@ -3166,7 +3166,7 @@ namespace UwmfToolLib
 			[&](const UwmfDoc::Trigger &trigger) -> bool {
 				return (trigger.x < width && trigger.y < height);
 			});
-		map.triggers = triggers;
+		newMap.triggers = triggers;
 
 		map = newMap;
 	}
