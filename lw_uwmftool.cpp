@@ -1159,7 +1159,7 @@ void UwmfTool::yankTile()
 	else if (yank->mode == YankMode::Thing)
 	{
 		const double actorgridtiles = (double)priv.actorGridTiles;
-		const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
+		const auto tileMoveAdj = ((vec_double(vec_floorint(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
 		const auto pos = (vec_double(priv.tilePos) + tileMoveAdj) - ((1.0 / actorgridtiles) * 0.5);
 		const auto box = vec_pair(pos, pos + (1.0 / actorgridtiles));
 
@@ -1181,8 +1181,8 @@ void UwmfTool::yankTile()
 	else if (yank->mode == YankMode::Trigger)
 	{
 		const double actorgridtiles = (double)priv.actorGridTiles;
-		const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
-		const int triggerInd = vec_dot(vec_int(tileMoveAdj / (1.0 / actorgridtiles)), lwlib::vec2i(1, priv.actorGridTiles));
+		const auto tileMoveAdj = ((vec_double(vec_floorint(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
+		const int triggerInd = vec_dot(vec_floorint(tileMoveAdj / (1.0 / actorgridtiles)), lwlib::vec2i(1, priv.actorGridTiles));
 
 		std::vector<UwmfDoc::Trigger> triggers;
 		std::for_each(map.triggers.begin(), map.triggers.end(),
@@ -1456,7 +1456,7 @@ void UwmfTool::insertPicked()
 	// this case will not happen!
 	case UwefPickerLib::ObjType::Actor:
 		const double gridsz = (double)priv.actorGridTiles;
-		const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * gridsz)) + 0.5) / gridsz);
+		const auto tileMoveAdj = ((vec_double(vec_floorint(priv.tileMove * gridsz)) + 0.5) / gridsz);
 		const auto pos = vec_double(priv.tilePos) + tileMoveAdj;
 
 		UwmfDoc::Thing thing;
@@ -1593,7 +1593,7 @@ void UwmfTool::pasteTile()
 	case YankMode::Thing:
 		{
 			const double actorgridtiles = (double)priv.actorGridTiles;
-			const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
+			const auto tileMoveAdj = ((vec_double(vec_floorint(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
 			const auto pos = (vec_double(priv.tilePos) + tileMoveAdj) - ((1.0 / actorgridtiles) * 0.5);
 
 			for (auto thing : priv.yank.things)
@@ -1614,8 +1614,8 @@ void UwmfTool::pasteTile()
 	case YankMode::Trigger:
 		{
 			const double actorgridtiles = (double)priv.actorGridTiles;
-			const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
-			const int triggerInd = vec_dot(vec_int(tileMoveAdj / (1.0 / actorgridtiles)), lwlib::vec2i(1, priv.actorGridTiles));
+			const auto tileMoveAdj = ((vec_double(vec_floorint(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
+			const int triggerInd = vec_dot(vec_floorint(tileMoveAdj / (1.0 / actorgridtiles)), lwlib::vec2i(1, priv.actorGridTiles));
 
 			std::vector<UwmfDoc::Trigger *> ptriggers;
 			std::for_each(map.triggers.begin(), map.triggers.end(),
@@ -1686,7 +1686,7 @@ void UwmfTool::removeTile()
 	case YankMode::Thing:
 		{
 			const double actorgridtiles = (double)priv.actorGridTiles;
-			const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
+			const auto tileMoveAdj = ((vec_double(vec_floorint(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
 			const auto pos = (vec_double(priv.tilePos) + tileMoveAdj) - ((1.0 / actorgridtiles) * 0.5);
 			const auto box = vec_pair(pos, pos + (1.0 / actorgridtiles));
 
@@ -1705,8 +1705,8 @@ void UwmfTool::removeTile()
 			const int numactortiles = priv.actorGridTiles;
 			const unsigned maxtriggers = (unsigned)(numactortiles*numactortiles);
 			const double actorgridtiles = (double)priv.actorGridTiles;
-			const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
-			const int triggerInd = vec_dot(vec_int(tileMoveAdj / (1.0 / actorgridtiles)), lwlib::vec2i(1, priv.actorGridTiles));
+			const auto tileMoveAdj = ((vec_double(vec_floorint(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
+			const int triggerInd = vec_dot(vec_floorint(tileMoveAdj / (1.0 / actorgridtiles)), lwlib::vec2i(1, priv.actorGridTiles));
 
 			std::vector<UwmfDoc::Trigger *> ptriggers;
 			std::for_each(map.triggers.begin(), map.triggers.end(),
@@ -1814,7 +1814,7 @@ void UwmfTool::drawTileInfo()
 	{
 		const double actorgridtiles = (usesActorGrid(priv.yank.mode) ?
 			(double)priv.actorGridTiles : 1.0);
-		const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
+		const auto tileMoveAdj = ((vec_double(vec_floorint(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
 		const auto cellpos = (vec_double(priv.tilePos) + tileMoveAdj) - ((1.0 / actorgridtiles) * 0.5);
 		const auto box = vec_pair(cellpos, cellpos + (1.0 / actorgridtiles));
 
@@ -1839,8 +1839,8 @@ void UwmfTool::drawTileInfo()
 	{
 		const double actorgridtiles = (usesActorGrid(priv.yank.mode) ?
 			(double)priv.actorGridTiles : 1.0);
-		const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
-		const int triggerInd = vec_dot(vec_int(tileMoveAdj / (1.0 / actorgridtiles)), lwlib::vec2i(1, priv.actorGridTiles));
+		const auto tileMoveAdj = ((vec_double(vec_floorint(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
+		const int triggerInd = vec_dot(vec_floorint(tileMoveAdj / (1.0 / actorgridtiles)), lwlib::vec2i(1, priv.actorGridTiles));
 		std::vector<UwmfDoc::Trigger> triggers;
 		std::for_each(map.triggers.begin(), map.triggers.end(),
 			[&](const UwmfDoc::Trigger &t) {
@@ -1875,8 +1875,9 @@ void UwmfTool::drawTileCursor()
 		lwlib_C(size, i) = priv.tileCursorSize * grid;
 	}
 
-	priv.gl->drawBox((int)lwlib_X(pos),
-		(int)lwlib_Y(pos), (int)lwlib_X(size), (int)lwlib_Y(size), 
+	auto posi = vec_floorint(pos);
+	priv.gl->drawBox(posi.v[0],
+		posi.v[1], (int)lwlib_X(size), (int)lwlib_Y(size), 
 		setBlend(colYellow, 0), BOX_USE_LINES);
 }
 
@@ -2887,9 +2888,9 @@ void UwmfTool::updateFrame()
 		doViewMove = true;
 	}
 	tilePosf += move;
-	if (doViewMove && !vec_equal(vec_int(tilePosf), priv.tilePos, 0))
+	if (doViewMove && !vec_equal(vec_floorint(tilePosf), priv.tilePos, 0))
 		priv.pan -= vec3(move * ((double)priv.grid / movedist));
-	priv.tilePos = vec_int(tilePosf);
+	priv.tilePos = vec_floorint(tilePosf);
 	priv.tileMove = tilePosf - vec_double(priv.tilePos);
 
 	if (priv.commandSet.toggleGrid->pending())
@@ -2973,7 +2974,7 @@ void UwmfTool::draw(Gl *gl)
 	if (insertThingMode())
 	{
 		const double actorgridtiles = (double)priv.actorGridTiles;
-		const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
+		const auto tileMoveAdj = ((vec_double(vec_floorint(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
 		const auto pos = (vec_double(priv.tilePos) + tileMoveAdj) - ((1.0 / actorgridtiles) * 0.5);
 		const int actorgrid = grid / priv.actorGridTiles; 
 
@@ -3228,7 +3229,7 @@ void UwmfTool::handleEditActivation(lwlib::Edit *edit)
 	if (priv.yank.mode == YankMode::Thing)
 	{
 		const double actorgridtiles = (double)priv.actorGridTiles;
-		const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
+		const auto tileMoveAdj = ((vec_double(vec_floorint(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
 		const auto pos = (vec_double(priv.tilePos) + tileMoveAdj) - ((1.0 / actorgridtiles) * 0.5);
 		const auto box = vec_pair(pos, pos + (1.0 / actorgridtiles));
 
@@ -3274,8 +3275,8 @@ void UwmfTool::handleEditActivation(lwlib::Edit *edit)
 	if (priv.yank.mode == YankMode::Trigger)
 	{
 		const double actorgridtiles = (double)priv.actorGridTiles;
-		const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
-		const int triggerInd = vec_dot(vec_int(tileMoveAdj / (1.0 / actorgridtiles)), lwlib::vec2i(1, priv.actorGridTiles));
+		const auto tileMoveAdj = ((vec_double(vec_floorint(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
+		const int triggerInd = vec_dot(vec_floorint(tileMoveAdj / (1.0 / actorgridtiles)), lwlib::vec2i(1, priv.actorGridTiles));
 
 		std::vector<UwmfDoc::Trigger *> ptriggers;
 		std::for_each(map.triggers.begin(), map.triggers.end(),
