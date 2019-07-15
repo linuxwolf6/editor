@@ -166,8 +166,9 @@ namespace UwmfToolLib
 		T tile;
 		lwlib::Point2i pos;
 		int plane;
+		bool forceAdd;
 
-		TileEdit() : pos(lwlib::vec2i_zero()), plane(0)
+		TileEdit() : pos(lwlib::vec2i_zero()), plane(0), forceAdd(false)
 		{
 		}
 	};

@@ -650,6 +650,10 @@ void UwmfTool::map_UpdateEdit(lwlib::Edit *edit)
 	
 	thingEdit_UpdateEdit(priv.thingEdit, edit, "thing");
 	triggerEdit_UpdateEdit(priv.triggerEdit, edit, "trigger");
+
+	edit->addItem_bool("forceAddTile", &priv.tileEdit.forceAdd);
+	edit->addItem_bool("forceAddSector", &priv.sectorEdit.forceAdd);
+	edit->addItem_bool("forceAddZone", &priv.zoneEdit.forceAdd);
 }
 
 namespace UwmfToolLib
@@ -1155,7 +1159,7 @@ void UwmfTool::yankTile()
 	else if (yank->mode == YankMode::Thing)
 	{
 		const double actorgridtiles = (double)priv.actorGridTiles;
-		const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
+		const auto tileMoveAdj = ((vec_double(vec_floorint(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
 		const auto pos = (vec_double(priv.tilePos) + tileMoveAdj) - ((1.0 / actorgridtiles) * 0.5);
 		const auto box = vec_pair(pos, pos + (1.0 / actorgridtiles));
 
@@ -1177,8 +1181,8 @@ void UwmfTool::yankTile()
 	else if (yank->mode == YankMode::Trigger)
 	{
 		const double actorgridtiles = (double)priv.actorGridTiles;
-		const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
-		const int triggerInd = vec_dot(vec_int(tileMoveAdj / (1.0 / actorgridtiles)), lwlib::vec2i(1, priv.actorGridTiles));
+		const auto tileMoveAdj = ((vec_double(vec_floorint(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
+		const int triggerInd = vec_dot(vec_floorint(tileMoveAdj / (1.0 / actorgridtiles)), lwlib::vec2i(1, priv.actorGridTiles));
 
 		std::vector<UwmfDoc::Trigger> triggers;
 		std::for_each(map.triggers.begin(), map.triggers.end(),
@@ -1323,16 +1327,28 @@ namespace UwmfToolLib
 		return v[tileind];
 	}
 
+	namespace AddTileFlags
+	{
+		enum e
+		{
+			none = 0,
+			forceAdd = 1,
+		};
+
+		inline bool isForceAdd(enum e x) { return x == forceAdd; }
+	}
+
 	template <typename SpotContentType>
 	void addNewTile(SpotContentType contentType, Map &map, UwmfContent uwmfContent,
-		int &tileind, UseCountVec &tileUseCounts)
+		int &tileind, UseCountVec &tileUseCounts, AddTileFlags::e flgs)
 	{
 		auto tile = uwmfContent.resolve(contentType);
 
 		auto var = MakeSpotContentVariant3(map.tiles, map.sectors, map.zones);
 		auto &tiles = var.resolve(contentType);
 
-		auto it = std::find_if(tiles.begin(), tiles.end(), MakeSameTileProperties(tile));
+		auto it = isForceAdd(flgs) ? tiles.end() :
+			std::find_if(tiles.begin(), tiles.end(), MakeSameTileProperties(tile));
 		if (it != tiles.end())
 		{
 			tileind = it - tiles.begin();
@@ -1340,7 +1356,8 @@ namespace UwmfToolLib
 		}
 		else
 		{
-			tileUseCount(tileind, tileUseCounts)--;
+			if ((unsigned)tileind < tiles.size())
+				tileUseCount(tileind, tileUseCounts)--;
 			tileind = -1;
 
 			UseCountVec &v = tileUseCounts;
@@ -1362,7 +1379,7 @@ namespace UwmfToolLib
 	}
 
 	template <typename SpotContentType, typename UwmfTileType>
-	void addNewTile(SpotContentType contentType, Map &map, UwmfTileType uwmfTile, int &tileind, UseCountVec &tileUseCounts)
+	void addNewTile(SpotContentType contentType, Map &map, UwmfTileType uwmfTile, int &tileind, UseCountVec &tileUseCounts, AddTileFlags::e flgs)
 	{
 		UwmfDoc::Tile tile;
 		UwmfDoc::Sector sector;
@@ -1370,7 +1387,7 @@ namespace UwmfToolLib
 		auto var = MakeSpotContentVariant3(tile,sector,zone);
 		var.resolve(contentType) = uwmfTile;
 		addNewTile(contentType, map, UwmfContent(tile,sector,zone), tileind,
-			tileUseCounts);
+			tileUseCounts, flgs);
 	}
 
 	class SameThingProperties
@@ -1422,7 +1439,8 @@ void UwmfTool::insertPicked()
 			AccessTexture(tile, side) = name;
 
 			addNewTile(SpotContentTypes::Tile(), map,
-				tile, spot.tileind, priv.tileUseCounts[priv.mapIndex]);
+				tile, spot.tileind, priv.tileUseCounts[priv.mapIndex],
+				AddTileFlags::none);
 		}
 		else if ((unsigned)spot.sectorind < map.sectors.size())
 		{
@@ -1431,13 +1449,14 @@ void UwmfTool::insertPicked()
 			AccessTexture(sector, side) = name;
 
 			addNewTile(SpotContentTypes::Sector(), map,
-				sector, spot.sectorind, priv.sectorUseCounts[priv.mapIndex]);
+				sector, spot.sectorind, priv.sectorUseCounts[priv.mapIndex],
+				AddTileFlags::none);
 		}
 		break;
 	// this case will not happen!
 	case UwefPickerLib::ObjType::Actor:
 		const double gridsz = (double)priv.actorGridTiles;
-		const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * gridsz)) + 0.5) / gridsz);
+		const auto tileMoveAdj = ((vec_double(vec_floorint(priv.tileMove * gridsz)) + 0.5) / gridsz);
 		const auto pos = vec_double(priv.tilePos) + tileMoveAdj;
 
 		UwmfDoc::Thing thing;
@@ -1551,7 +1570,7 @@ void UwmfTool::pasteTile()
 		pasteTileInd(SpotContentTypes::Zone(), map, spot,
 			priv.yank.spot.zoneind, priv.zoneUseCounts[priv.mapIndex]);
 
-		if ((unsigned)spot.zoneind < map.tiles.size() && mapSpotIsSolid(map, spot))
+		if ((unsigned)spot.zoneind < map.zones.size() && mapSpotIsSolid(map, spot))
 		{
 			removeTileInd(SpotContentTypes::Tile(), map, spot,
 				priv.tileUseCounts[priv.mapIndex]);
@@ -1574,7 +1593,7 @@ void UwmfTool::pasteTile()
 	case YankMode::Thing:
 		{
 			const double actorgridtiles = (double)priv.actorGridTiles;
-			const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
+			const auto tileMoveAdj = ((vec_double(vec_floorint(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
 			const auto pos = (vec_double(priv.tilePos) + tileMoveAdj) - ((1.0 / actorgridtiles) * 0.5);
 
 			for (auto thing : priv.yank.things)
@@ -1595,8 +1614,8 @@ void UwmfTool::pasteTile()
 	case YankMode::Trigger:
 		{
 			const double actorgridtiles = (double)priv.actorGridTiles;
-			const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
-			const int triggerInd = vec_dot(vec_int(tileMoveAdj / (1.0 / actorgridtiles)), lwlib::vec2i(1, priv.actorGridTiles));
+			const auto tileMoveAdj = ((vec_double(vec_floorint(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
+			const int triggerInd = vec_dot(vec_floorint(tileMoveAdj / (1.0 / actorgridtiles)), lwlib::vec2i(1, priv.actorGridTiles));
 
 			std::vector<UwmfDoc::Trigger *> ptriggers;
 			std::for_each(map.triggers.begin(), map.triggers.end(),
@@ -1667,7 +1686,7 @@ void UwmfTool::removeTile()
 	case YankMode::Thing:
 		{
 			const double actorgridtiles = (double)priv.actorGridTiles;
-			const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
+			const auto tileMoveAdj = ((vec_double(vec_floorint(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
 			const auto pos = (vec_double(priv.tilePos) + tileMoveAdj) - ((1.0 / actorgridtiles) * 0.5);
 			const auto box = vec_pair(pos, pos + (1.0 / actorgridtiles));
 
@@ -1686,8 +1705,8 @@ void UwmfTool::removeTile()
 			const int numactortiles = priv.actorGridTiles;
 			const unsigned maxtriggers = (unsigned)(numactortiles*numactortiles);
 			const double actorgridtiles = (double)priv.actorGridTiles;
-			const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
-			const int triggerInd = vec_dot(vec_int(tileMoveAdj / (1.0 / actorgridtiles)), lwlib::vec2i(1, priv.actorGridTiles));
+			const auto tileMoveAdj = ((vec_double(vec_floorint(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
+			const int triggerInd = vec_dot(vec_floorint(tileMoveAdj / (1.0 / actorgridtiles)), lwlib::vec2i(1, priv.actorGridTiles));
 
 			std::vector<UwmfDoc::Trigger *> ptriggers;
 			std::for_each(map.triggers.begin(), map.triggers.end(),
@@ -1795,7 +1814,7 @@ void UwmfTool::drawTileInfo()
 	{
 		const double actorgridtiles = (usesActorGrid(priv.yank.mode) ?
 			(double)priv.actorGridTiles : 1.0);
-		const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
+		const auto tileMoveAdj = ((vec_double(vec_floorint(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
 		const auto cellpos = (vec_double(priv.tilePos) + tileMoveAdj) - ((1.0 / actorgridtiles) * 0.5);
 		const auto box = vec_pair(cellpos, cellpos + (1.0 / actorgridtiles));
 
@@ -1820,8 +1839,8 @@ void UwmfTool::drawTileInfo()
 	{
 		const double actorgridtiles = (usesActorGrid(priv.yank.mode) ?
 			(double)priv.actorGridTiles : 1.0);
-		const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
-		const int triggerInd = vec_dot(vec_int(tileMoveAdj / (1.0 / actorgridtiles)), lwlib::vec2i(1, priv.actorGridTiles));
+		const auto tileMoveAdj = ((vec_double(vec_floorint(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
+		const int triggerInd = vec_dot(vec_floorint(tileMoveAdj / (1.0 / actorgridtiles)), lwlib::vec2i(1, priv.actorGridTiles));
 		std::vector<UwmfDoc::Trigger> triggers;
 		std::for_each(map.triggers.begin(), map.triggers.end(),
 			[&](const UwmfDoc::Trigger &t) {
@@ -1856,8 +1875,9 @@ void UwmfTool::drawTileCursor()
 		lwlib_C(size, i) = priv.tileCursorSize * grid;
 	}
 
-	priv.gl->drawBox((int)lwlib_X(pos),
-		(int)lwlib_Y(pos), (int)lwlib_X(size), (int)lwlib_Y(size), 
+	auto posi = vec_floorint(pos);
+	priv.gl->drawBox(posi.v[0],
+		posi.v[1], (int)lwlib_X(size), (int)lwlib_Y(size), 
 		setBlend(colYellow, 0), BOX_USE_LINES);
 }
 
@@ -2253,7 +2273,7 @@ void UwmfTool::drawTiles()
 					const ZoneBoundaryRects rects = zoneBoundaryRects(vec2(tilePos), grid, gap);
 
 					const unsigned area = spot.zoneind;
-					const uint32_t col = (map.zones.size() - area) * 0xFFFFFF / map.zones.size();
+					const uint32_t col = ((NUMAREAS - area) * 0xFFFFFF / NUMAREAS) % 0x1000000;
 					const auto areacol = lwlib::vec4b(col & 0xff, (col & 0xff00) >> 8, (col & 0xff0000) >> 16, 255);
 
 					const auto zoneLineColor = vec_uc((vec_int(areacol) * vec_int(zoneShade)) / 255);
@@ -2868,9 +2888,9 @@ void UwmfTool::updateFrame()
 		doViewMove = true;
 	}
 	tilePosf += move;
-	if (doViewMove && !vec_equal(vec_int(tilePosf), priv.tilePos, 0))
+	if (doViewMove && !vec_equal(vec_floorint(tilePosf), priv.tilePos, 0))
 		priv.pan -= vec3(move * ((double)priv.grid / movedist));
-	priv.tilePos = vec_int(tilePosf);
+	priv.tilePos = vec_floorint(tilePosf);
 	priv.tileMove = tilePosf - vec_double(priv.tilePos);
 
 	if (priv.commandSet.toggleGrid->pending())
@@ -2954,7 +2974,7 @@ void UwmfTool::draw(Gl *gl)
 	if (insertThingMode())
 	{
 		const double actorgridtiles = (double)priv.actorGridTiles;
-		const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
+		const auto tileMoveAdj = ((vec_double(vec_floorint(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
 		const auto pos = (vec_double(priv.tilePos) + tileMoveAdj) - ((1.0 / actorgridtiles) * 0.5);
 		const int actorgrid = grid / priv.actorGridTiles; 
 
@@ -3027,8 +3047,9 @@ namespace UwmfToolLib
 		if (editActive)
 		{
 			te.starttile = te.tile = ContentEdit().tile;
-			te.pos = lwlib::vec2i_zero();
-			te.plane = 0;
+			te.pos = curTilePos;
+			te.plane = curPlane;
+			te.forceAdd = false;
 
 			auto &spot = curSpot;
 			auto spotcontentind = MakeSpotContentVariant3(spot.tileind, spot.sectorind, spot.zoneind);
@@ -3037,8 +3058,6 @@ namespace UwmfToolLib
 			if ((unsigned)spottileind < tiles.size())
 			{
 				te.starttile = te.tile = tiles[spottileind];
-				te.pos = curTilePos;
-				te.plane = curPlane;
 			}
 		}
 		else if (!editActive)
@@ -3050,17 +3069,15 @@ namespace UwmfToolLib
 
 			auto sameProp = MakeSameTileProperties(te.starttile);
 
-			if (!sameProp(te.tile) && tileInMap(map, x, y, plane))
+			if ((te.forceAdd || !sameProp(te.tile)) && tileInMap(map, x, y, plane))
 			{
 				MapSpot &spot = getMapSpot(map, x, y, plane);
 				auto spotcontentind = MakeSpotContentVariant3(spot.tileind, spot.sectorind, spot.zoneind);
 				auto &spottileind = spotcontentind.resolve(contentType);
 
-				if ((unsigned)spottileind < tiles.size())
-				{
-					addNewTile(contentType, map,
-						te.tile, spottileind, tileUseCounts);
-				}
+				addNewTile(contentType, map,
+					te.tile, spottileind, tileUseCounts,
+					te.forceAdd ? AddTileFlags::forceAdd : AddTileFlags::none);
 			}
 		}
 	}
@@ -3135,6 +3152,22 @@ namespace UwmfToolLib
 			}
 		}
 
+		decltype(map.things) things;
+		std::copy_if(map.things.begin(), map.things.end(),
+			std::back_inserter(things),
+			[&](const UwmfDoc::Thing &thing) -> bool {
+				return (thing.x < width && thing.y < height);
+			});
+		newMap.things = things;
+
+		decltype(map.triggers) triggers;
+		std::copy_if(map.triggers.begin(), map.triggers.end(),
+			std::back_inserter(triggers),
+			[&](const UwmfDoc::Trigger &trigger) -> bool {
+				return (trigger.x < width && trigger.y < height);
+			});
+		newMap.triggers = triggers;
+
 		map = newMap;
 	}
 }
@@ -3196,7 +3229,7 @@ void UwmfTool::handleEditActivation(lwlib::Edit *edit)
 	if (priv.yank.mode == YankMode::Thing)
 	{
 		const double actorgridtiles = (double)priv.actorGridTiles;
-		const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
+		const auto tileMoveAdj = ((vec_double(vec_floorint(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
 		const auto pos = (vec_double(priv.tilePos) + tileMoveAdj) - ((1.0 / actorgridtiles) * 0.5);
 		const auto box = vec_pair(pos, pos + (1.0 / actorgridtiles));
 
@@ -3242,8 +3275,8 @@ void UwmfTool::handleEditActivation(lwlib::Edit *edit)
 	if (priv.yank.mode == YankMode::Trigger)
 	{
 		const double actorgridtiles = (double)priv.actorGridTiles;
-		const auto tileMoveAdj = ((vec_double(vec_int(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
-		const int triggerInd = vec_dot(vec_int(tileMoveAdj / (1.0 / actorgridtiles)), lwlib::vec2i(1, priv.actorGridTiles));
+		const auto tileMoveAdj = ((vec_double(vec_floorint(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
+		const int triggerInd = vec_dot(vec_floorint(tileMoveAdj / (1.0 / actorgridtiles)), lwlib::vec2i(1, priv.actorGridTiles));
 
 		std::vector<UwmfDoc::Trigger *> ptriggers;
 		std::for_each(map.triggers.begin(), map.triggers.end(),
