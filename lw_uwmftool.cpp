@@ -720,6 +720,25 @@ namespace UwmfToolLib
 			}
 		};
 
+		class PropertySpacer
+		{
+		public:
+			std::string gap;
+
+			static PropertySpacer &getInstance();
+		};
+
+		PropertySpacer &PropertySpacer::getInstance()
+		{
+			static PropertySpacer inst;
+			return inst;
+		}
+
+		inline std::string &propGap()
+		{
+			return PropertySpacer::getInstance().gap;
+		}
+
 		template <typename T>
 		class Property
 		{
@@ -766,21 +785,21 @@ namespace UwmfToolLib
 		std::ostream &operator<<(std::ostream &os, const Property<T> &property)
 		{
 			if (!(property.hasDefault && property.noemit == property.v))
-				os << "    " << property.name << " = " << property.v << ';' << std::endl;
+				os << propGap() << property.name << " = " << property.v << ';' << std::endl;
 			return os;
 		}
 
 		std::ostream &operator<<(std::ostream &os, const Property<std::string> &property)
 		{
 			if (!(property.hasDefault && property.noemit == property.v))
-				os << "    " << property.name << " = " << Quoted(property.v) << ';' << std::endl;
+				os << propGap() << property.name << " = " << Quoted(property.v) << ';' << std::endl;
 			return os;
 		}
 
 		std::ostream &operator<<(std::ostream &os, const Property<bool> &property)
 		{
 			if (!(property.hasDefault && property.noemit == property.v))
-				os << "    " << property.name << " = " << Boolean(property.v) << ';' << std::endl;
+				os << propGap() << property.name << " = " << Boolean(property.v) << ';' << std::endl;
 			return os;
 		}
 
@@ -801,6 +820,7 @@ namespace UwmfToolLib
 			const UwmfDoc::Thing dftThing;
 			const UwmfDoc::Trigger dftTrigger;
 
+			propGap() = "";
 			os << MakeProperty("namespace", map.globProp.ns);
 			os << MakeProperty("name", map.globProp.name);
 			os << MakeProperty("tileSize", map.globProp.tileSize);
@@ -808,6 +828,7 @@ namespace UwmfToolLib
 			os << MakeProperty("height", map.globProp.height);
 			os << std::endl;
 
+			propGap() = "    ";
 			auto emitTile = [&](const UwmfDoc::Tile &tile) {
 				os << "tile" << std::endl;
 				os << '{' << std::endl;
@@ -891,10 +912,10 @@ namespace UwmfToolLib
 				os << MakeProperty("angle", thing.angle, dftThing.angle);
 				os << MakeProperty("ambush", thing.ambush, dftThing.ambush);
 				os << MakeProperty("patrol", thing.patrol, dftThing.patrol);
-				os << MakeProperty("skill1", thing.skill1, dftThing.skill1);
-				os << MakeProperty("skill2", thing.skill2, dftThing.skill2);
-				os << MakeProperty("skill3", thing.skill3, dftThing.skill3);
-				os << MakeProperty("skill4", thing.skill4, dftThing.skill4);
+				os << MakeProperty("skill1", thing.skill1);
+				os << MakeProperty("skill2", thing.skill2);
+				os << MakeProperty("skill3", thing.skill3);
+				os << MakeProperty("skill4", thing.skill4);
 				os << MakeProperty("comment", thing.comment, dftThing.comment);
 				os << '}' << std::endl;
 			};

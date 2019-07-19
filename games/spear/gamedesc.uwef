@@ -698,6 +698,6 @@ actor
 
 actor
 {
-	name = "BJPlayer";
+	name = "$Player1Start";
 	standSprite = "PISGA0";
 }
