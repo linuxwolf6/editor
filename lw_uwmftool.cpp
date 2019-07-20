@@ -99,6 +99,9 @@ namespace UwmfToolLib
 		std::string &AccessTexture(UwmfDoc::Tile &tile, TileSide tileSide);
 
 		template <typename TileSide>
+		std::string &AccessTexture(UwefDoc::TileMode &tileMode, TileSide tileSide);
+
+		template <typename TileSide>
 		void PosOffset(TileSide tileSide, int &x, int &y);
 
 		template <typename TileSide>
@@ -126,6 +129,30 @@ namespace UwmfToolLib
 		std::string &AccessTexture<West>(UwmfDoc::Tile &tile, West tileSide)
 		{
 			return tile.textureWest;
+		}
+
+		template <>
+		std::string &AccessTexture<East>(UwefDoc::TileMode &tileMode, East tileSide)
+		{
+			return tileMode.textureEast;
+		}
+
+		template <>
+		std::string &AccessTexture<North>(UwefDoc::TileMode &tileMode, North tileSide)
+		{
+			return tileMode.textureNorth;
+		}
+
+		template <>
+		std::string &AccessTexture<South>(UwefDoc::TileMode &tileMode, South tileSide)
+		{
+			return tileMode.textureSouth;
+		}
+
+		template <>
+		std::string &AccessTexture<West>(UwefDoc::TileMode &tileMode, West tileSide)
+		{
+			return tileMode.textureWest;
 		}
 
 		template <>
@@ -206,6 +233,20 @@ namespace UwmfToolLib
 				return AccessTexture(tile, South());
 			if (resolver.west)
 				return AccessTexture(tile, West());
+			fprintf(stderr, "AccessTexture: Cannot resolve tile side\n");
+			exit(1);
+		}
+
+		std::string &AccessTexture(UwefDoc::TileMode &tileMode, Resolver resolver)
+		{
+			if (resolver.east)
+				return AccessTexture(tileMode, East());
+			if (resolver.north)
+				return AccessTexture(tileMode, North());
+			if (resolver.south)
+				return AccessTexture(tileMode, South());
+			if (resolver.west)
+				return AccessTexture(tileMode, West());
 			fprintf(stderr, "AccessTexture: Cannot resolve tile side\n");
 			exit(1);
 		}
@@ -2457,7 +2498,9 @@ void UwmfTool::drawSidePane()
 	auto bounds = sidePaneBounds();
 
 	// display tile mode at top of side pane
-	auto img = getTexture(priv.uwefDoc->tileMode.textureEast);
+	auto side = TileSides::Resolver(priv.tileMode);
+
+	auto img = getTexture(AccessTexture(priv.uwefDoc->tileMode, side));
 	if (img)
 	{
 		auto w = box_span(bounds).v[0];

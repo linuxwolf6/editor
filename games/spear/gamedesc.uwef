@@ -294,7 +294,10 @@ nativeTextures
 
 extTextures
 {
-    "TMODE1"
+	"TMODE1",   // Tile Mode East
+	"TMODE2",   // Tile Mode North
+	"TMODE3",   // Tile Mode South
+	"TMODE4"    // Tile Mode West
 }
 
 //
@@ -705,8 +708,8 @@ actor
 
 tileMode
 {
-    textureEast = "TMODE1";
-    textureNorth = "GSTONEA1";
-    textureWest = "GSTONEB2";
-    textureSouth = "GSTONEB1";
+	textureEast = "TMODE1";
+	textureNorth = "TMODE2";
+	textureSouth = "TMODE3";
+	textureWest = "TMODE4";
 }
