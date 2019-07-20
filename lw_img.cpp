@@ -1017,7 +1017,7 @@ void Img::refreshTex(Gl *gl)
 	if (priv.texId == 0)
 	{
 		priv.texId = gl->uploadTex(priv.data, priv.w, priv.h, 
-			priv.bpp, priv.palette);
+			priv.bpp);
 	}
 }
 

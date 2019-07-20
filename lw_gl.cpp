@@ -210,8 +210,7 @@ void Gl::updateScreen()
 #endif
 }
 
-int Gl::uploadTex(lwlib_Byte_t *data, int w, int h, int bpp,
-	SDL_Color *palette)
+int Gl::uploadTex(lwlib_Byte_t *data, int w, int h, int bpp)
 {
 	int texId;
 
