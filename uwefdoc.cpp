@@ -17,3 +17,11 @@ Actor::Actor() :
     patrolSprite("-")
 {
 }
+
+TileMode::TileMode() :
+    textureEast("-"),
+    textureNorth("-"),
+    textureSouth("-"),
+    textureWest("-")
+{
+}

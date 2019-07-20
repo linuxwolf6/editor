@@ -33,6 +33,11 @@ name                      { return TOK_NAME; }
 rotations                 { return TOK_ROTATIONS; }
 standSprite               { return TOK_STANDSPRITE; }
 patrolSprite              { return TOK_PATROLSPRITE; }
+textureEast               { return TOK_TEXTUREEAST; }
+textureNorth              { return TOK_TEXTURENORTH; }
+textureSouth              { return TOK_TEXTURESOUTH; }
+textureWest               { return TOK_TEXTUREWEST; }
+tileMode                  { return TOK_TILEMODE; }
 [,{};=]                   { return *yytext; }
 .|\n|\r                   { /* NO ECHO */ }
 

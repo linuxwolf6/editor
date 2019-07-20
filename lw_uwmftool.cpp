@@ -2449,6 +2449,36 @@ void UwmfTool::drawTiles()
 	}
 }
 
+void UwmfTool::drawSidePane()
+{
+	if (!priv.sidePane.active)
+		return;
+
+	auto bounds = sidePaneBounds();
+
+	// display tile mode at top of side pane
+	auto img = getTexture(priv.uwefDoc->tileMode.textureEast);
+	if (img)
+	{
+		auto w = box_span(bounds).v[0];
+		auto iconw = 80 * w / 100;
+		auto iconbounds = bounds;
+		auto gap = (w - iconw) / 2;
+		iconbounds.p[0].v[0] += gap;
+		iconbounds.p[1].v[0] -= gap;
+		iconbounds.p[0].v[1] = gap;
+		iconbounds.p[1].v[1] = gap + iconw;
+
+		{
+			int x, y;
+			int w, h;
+			vec2_get(iconbounds.p[0], x, y);
+			vec2_get(box_span(iconbounds), w, h);
+			img->drawScaled(priv.gl, x, y, w, h, true);
+		}
+	}
+}
+
 void UwmfTool::commandSet_AddToEdit(Edit *edit)
 {
 	lwlib_Edit_AddGroup(edit, "yankTile",
@@ -2545,6 +2575,15 @@ lwlib::Point2i UwmfTool::mainWindowDims(void)
 	}
 
 	return glDims;
+}
+
+lwlib::Box2i UwmfTool::sidePaneBounds(void)
+{
+	auto mwDims = mainWindowDims();
+	auto spDims = vec2i(priv.gl->getDims().v[0] - mwDims.v[0],
+		mwDims.v[1]);
+	auto spOrigin = vec2i(mwDims.v[0], 0);
+	return box2i(spOrigin, spOrigin + spDims);
 }
 
 UwmfToolData::UwmfToolData(
@@ -3043,6 +3082,8 @@ void UwmfTool::draw(Gl *gl)
 	drawTileInfo();
 
 	priv.gl->disableScissor();
+
+	drawSidePane();
 }
 
 void UwmfTool::startup()

@@ -40,6 +40,11 @@ namespace UwefDoc
 %token TOK_ROTATIONS
 %token TOK_STANDSPRITE
 %token TOK_PATROLSPRITE
+%token TOK_TEXTUREEAST
+%token TOK_TEXTURENORTH
+%token TOK_TEXTURESOUTH
+%token TOK_TEXTUREWEST
+%token TOK_TILEMODE
 
 %%
 document:       elemseq
@@ -55,6 +60,7 @@ elem:           globprop
               | extspriteseq
               | exttextureseq
               | actor
+              | tilemode
               ;
 
 nativespriteseq:   TOK_NATIVESPRITES          { UwefDoc::sprites = &UwefDoc::doc->nativeSprites; }
@@ -103,6 +109,19 @@ actorprop:       TOK_NAME '=' TOK_STRING ';'           { UwefDoc::actor->name = 
                | TOK_ROTATIONS '=' TOK_NUM ';'         { UwefDoc::actor->rotations = $3; }
                | TOK_STANDSPRITE '=' TOK_STRING ';'    { UwefDoc::actor->standSprite = $3; }
                | TOK_PATROLSPRITE '=' TOK_STRING ';'   { UwefDoc::actor->patrolSprite = $3; }
+               ;
+
+tilemode:        TOK_TILEMODE '{' tilemodepropseq '}'
+               ;
+
+tilemodepropseq: /* empty */
+               | tilemodepropseq tilemodeprop
+               ;
+
+tilemodeprop:    TOK_TEXTUREEAST '=' TOK_STRING ';'     { UwefDoc::doc->tileMode.textureEast = $3; }
+               | TOK_TEXTURENORTH '=' TOK_STRING ';'    { UwefDoc::doc->tileMode.textureNorth = $3; }
+               | TOK_TEXTURESOUTH '=' TOK_STRING ';'    { UwefDoc::doc->tileMode.textureSouth = $3; }
+               | TOK_TEXTUREWEST '=' TOK_STRING ';'     { UwefDoc::doc->tileMode.textureWest = $3; }
                ;
 %%
 
