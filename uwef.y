@@ -45,6 +45,15 @@ namespace UwefDoc
 %token TOK_TEXTURESOUTH
 %token TOK_TEXTUREWEST
 %token TOK_TILEMODE
+%token TOK_TEXTURETILE
+%token TOK_TEXTURESECTOR
+%token TOK_TEXTUREZONE
+%token TOK_TEXTUREPREVIEW
+%token TOK_TEXTUREPICKER
+%token TOK_TEXTURETILEBOX
+%token TOK_TEXTURETHING
+%token TOK_TEXTURETRIGGER
+%token TOK_YANKMODE
 
 %%
 document:       elemseq
@@ -61,6 +70,7 @@ elem:           globprop
               | exttextureseq
               | actor
               | tilemode
+              | yankmode
               ;
 
 nativespriteseq:   TOK_NATIVESPRITES          { UwefDoc::sprites = &UwefDoc::doc->nativeSprites; }
@@ -122,6 +132,23 @@ tilemodeprop:    TOK_TEXTUREEAST '=' TOK_STRING ';'     { UwefDoc::doc->tileMode
                | TOK_TEXTURENORTH '=' TOK_STRING ';'    { UwefDoc::doc->tileMode.textureNorth = $3; }
                | TOK_TEXTURESOUTH '=' TOK_STRING ';'    { UwefDoc::doc->tileMode.textureSouth = $3; }
                | TOK_TEXTUREWEST '=' TOK_STRING ';'     { UwefDoc::doc->tileMode.textureWest = $3; }
+               ;
+
+yankmode:        TOK_YANKMODE '{' yankmodepropseq '}'
+               ;
+
+yankmodepropseq: /* empty */
+               | yankmodepropseq yankmodeprop
+               ;
+
+yankmodeprop:    TOK_TEXTURETILE '=' TOK_STRING ';'     { UwefDoc::doc->yankMode.textureTile = $3; }
+               | TOK_TEXTURESECTOR '=' TOK_STRING ';'   { UwefDoc::doc->yankMode.textureSector = $3; }
+               | TOK_TEXTUREZONE '=' TOK_STRING ';'     { UwefDoc::doc->yankMode.textureZone = $3; }
+               | TOK_TEXTUREPREVIEW '=' TOK_STRING ';'  { UwefDoc::doc->yankMode.texturePreview = $3; }
+               | TOK_TEXTUREPICKER '=' TOK_STRING ';'   { UwefDoc::doc->yankMode.texturePicker = $3; }
+               | TOK_TEXTURETILEBOX '=' TOK_STRING ';'  { UwefDoc::doc->yankMode.textureTileBox = $3; }
+               | TOK_TEXTURETHING '=' TOK_STRING ';'    { UwefDoc::doc->yankMode.textureThing = $3; }
+               | TOK_TEXTURETRIGGER '=' TOK_STRING ';'  { UwefDoc::doc->yankMode.textureTrigger = $3; }
                ;
 %%
 

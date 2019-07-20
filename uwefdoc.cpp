@@ -25,3 +25,15 @@ TileMode::TileMode() :
     textureWest("-")
 {
 }
+
+YankMode::YankMode() :
+    textureTile("-"),
+    textureSector("-"),
+    textureZone("-"),
+    texturePreview("-"),
+    texturePicker("-"),
+    textureTileBox("-"),
+    textureThing("-"),
+    textureTrigger("-")
+{
+}

@@ -2497,29 +2497,63 @@ void UwmfTool::drawSidePane()
 
 	auto bounds = sidePaneBounds();
 
-	// display tile mode at top of side pane
-	auto side = TileSides::Resolver(priv.tileMode);
+	auto w = box_span(bounds).v[0];
+	auto iconw = 80 * w / 100;
+	auto iconbounds = bounds;
+	auto gap = (w - iconw) / 2;
+	iconbounds.p[0].v[0] += gap;
+	iconbounds.p[1].v[0] -= gap;
+	iconbounds.p[0].v[1] = gap;
+	iconbounds.p[1].v[1] = gap + iconw;
 
+	auto drawIcon = [&](Img *img) {
+		int x, y;
+		int w, h;
+		vec2_get(iconbounds.p[0], x, y);
+		vec2_get(box_span(iconbounds), w, h);
+		img->drawScaled(priv.gl, x, y, w, h, true);
+	};
+
+	auto side = TileSides::Resolver(priv.tileMode);
 	auto img = getTexture(AccessTexture(priv.uwefDoc->tileMode, side));
 	if (img)
-	{
-		auto w = box_span(bounds).v[0];
-		auto iconw = 80 * w / 100;
-		auto iconbounds = bounds;
-		auto gap = (w - iconw) / 2;
-		iconbounds.p[0].v[0] += gap;
-		iconbounds.p[1].v[0] -= gap;
-		iconbounds.p[0].v[1] = gap;
-		iconbounds.p[1].v[1] = gap + iconw;
+		drawIcon(img);
 
-		{
-			int x, y;
-			int w, h;
-			vec2_get(iconbounds.p[0], x, y);
-			vec2_get(box_span(iconbounds), w, h);
-			img->drawScaled(priv.gl, x, y, w, h, true);
-		}
+	iconbounds.p[0].v[1] += iconw + gap;
+	iconbounds.p[1].v[1] += iconw + gap;
+
+	img = NULL;
+	switch (priv.yank.mode)
+	{
+		case YankMode::Tile:
+			img = getTexture(priv.uwefDoc->yankMode.textureTile);
+			break;
+		case YankMode::Sector:
+			img = getTexture(priv.uwefDoc->yankMode.textureSector);
+			break;
+		case YankMode::Zone:
+			img = getTexture(priv.uwefDoc->yankMode.textureZone);
+			break;
+		case YankMode::Preview:
+			img = getTexture(priv.uwefDoc->yankMode.texturePreview);
+			break;
+		case YankMode::Picker:
+			img = getTexture(priv.uwefDoc->yankMode.texturePicker);
+			break;
+		case YankMode::TileBox:
+			img = getTexture(priv.uwefDoc->yankMode.textureTileBox);
+			break;
+		case YankMode::Thing:
+			img = getTexture(priv.uwefDoc->yankMode.textureThing);
+			break;
+		case YankMode::Trigger:
+			img = getTexture(priv.uwefDoc->yankMode.textureTrigger);
+			break;
+		case YankMode::Max:
+			break;
 	}
+	if (img)
+		drawIcon(img);
 }
 
 void UwmfTool::commandSet_AddToEdit(Edit *edit)
