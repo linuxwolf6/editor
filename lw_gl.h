@@ -125,6 +125,10 @@ namespace lwlib
 		void enableSaturate();
 
 		void disableSaturate();
+
+		void enableScissor(int x, int y, int w, int h);
+
+		void disableScissor(void);
 	};
 
 #ifndef LWLIB_GL_PTRTYPE

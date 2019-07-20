@@ -179,7 +179,7 @@ namespace UwmfToolLib
 		bool active;
 		int percentWidth;
 
-		SidePane() : active(false), percentWidth(20)
+		SidePane() : active(true), percentWidth(20)
 		{
 		}
 

@@ -493,6 +493,18 @@ void Gl::transferSurfPixels(SDL_Surface *surf, int x, int y)
 	//glFlush();
 }
 
+void Gl::enableScissor(int x, int y, int w, int h)
+{
+	glEnable(GL_SCISSOR_TEST);
+	glScissor(x, y, w, h);
+}
+
+void Gl::disableScissor(void)
+{
+	glScissor(0, 0, priv.screenWidth, priv.screenHeight);
+	glDisable(GL_SCISSOR_TEST);
+}
+
 #if 0
 void lwlib_GL_SaveBMP(SDL_Surface *surf, const char *fname)
 {

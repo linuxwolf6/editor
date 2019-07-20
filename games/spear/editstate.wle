@@ -3049,7 +3049,7 @@ false                    showGrid
 0                        tileMode 0:east
 0                        yankMode 0:Tile
                          [sidePane]
-false                        active
+true                         active
 20                           percentWidth
                          [sidePane]
                      [uwmfTool]

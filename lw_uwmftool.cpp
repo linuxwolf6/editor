@@ -2971,6 +2971,8 @@ void UwmfTool::draw(Gl *gl)
 	const int grid = priv.grid;
 	Map &map = getMap(priv.mapIndex);
 
+	priv.gl->enableScissor(0, 0, mainWindowDims().v[0], priv.gl->getDims().v[1]);
+
 	drawTiles();
 
 	// map boundary
@@ -3039,6 +3041,8 @@ void UwmfTool::draw(Gl *gl)
 	gl->popMatrix();
 
 	drawTileInfo();
+
+	priv.gl->disableScissor();
 }
 
 void UwmfTool::startup()
