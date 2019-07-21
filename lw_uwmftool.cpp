@@ -99,7 +99,7 @@ namespace UwmfToolLib
 		std::string &AccessTexture(UwmfDoc::Tile &tile, TileSide tileSide);
 
 		template <typename TileSide>
-		std::string &AccessTexture(UwefDoc::TileMode &tileMode, TileSide tileSide);
+		std::string &AccessTexture(UwefDoc::SidePane::TileMode &tileMode, TileSide tileSide);
 
 		template <typename TileSide>
 		void PosOffset(TileSide tileSide, int &x, int &y);
@@ -132,25 +132,25 @@ namespace UwmfToolLib
 		}
 
 		template <>
-		std::string &AccessTexture<East>(UwefDoc::TileMode &tileMode, East tileSide)
+		std::string &AccessTexture<East>(UwefDoc::SidePane::TileMode &tileMode, East tileSide)
 		{
 			return tileMode.textureEast;
 		}
 
 		template <>
-		std::string &AccessTexture<North>(UwefDoc::TileMode &tileMode, North tileSide)
+		std::string &AccessTexture<North>(UwefDoc::SidePane::TileMode &tileMode, North tileSide)
 		{
 			return tileMode.textureNorth;
 		}
 
 		template <>
-		std::string &AccessTexture<South>(UwefDoc::TileMode &tileMode, South tileSide)
+		std::string &AccessTexture<South>(UwefDoc::SidePane::TileMode &tileMode, South tileSide)
 		{
 			return tileMode.textureSouth;
 		}
 
 		template <>
-		std::string &AccessTexture<West>(UwefDoc::TileMode &tileMode, West tileSide)
+		std::string &AccessTexture<West>(UwefDoc::SidePane::TileMode &tileMode, West tileSide)
 		{
 			return tileMode.textureWest;
 		}
@@ -237,7 +237,7 @@ namespace UwmfToolLib
 			exit(1);
 		}
 
-		std::string &AccessTexture(UwefDoc::TileMode &tileMode, Resolver resolver)
+		std::string &AccessTexture(UwefDoc::SidePane::TileMode &tileMode, Resolver resolver)
 		{
 			if (resolver.east)
 				return AccessTexture(tileMode, East());
@@ -2514,46 +2514,47 @@ void UwmfTool::drawSidePane()
 		img->drawScaled(priv.gl, x, y, w, h, true);
 	};
 
+	auto nextRow = [&]() {
+		iconbounds.p[0].v[1] += iconw + gap;
+		iconbounds.p[1].v[1] += iconw + gap;
+	};
+
 	auto side = TileSides::Resolver(priv.tileMode);
 	auto img = getTexture(AccessTexture(priv.uwefDoc->tileMode, side));
 	if (img)
 		drawIcon(img);
+	
+	nextRow();
 
-	iconbounds.p[0].v[1] += iconw + gap;
-	iconbounds.p[1].v[1] += iconw + gap;
-
-	img = NULL;
-	switch (priv.yank.mode)
 	{
-		case YankMode::Tile:
-			img = getTexture(priv.uwefDoc->yankMode.textureTile);
-			break;
-		case YankMode::Sector:
-			img = getTexture(priv.uwefDoc->yankMode.textureSector);
-			break;
-		case YankMode::Zone:
-			img = getTexture(priv.uwefDoc->yankMode.textureZone);
-			break;
-		case YankMode::Preview:
-			img = getTexture(priv.uwefDoc->yankMode.texturePreview);
-			break;
-		case YankMode::Picker:
-			img = getTexture(priv.uwefDoc->yankMode.texturePicker);
-			break;
-		case YankMode::TileBox:
-			img = getTexture(priv.uwefDoc->yankMode.textureTileBox);
-			break;
-		case YankMode::Thing:
-			img = getTexture(priv.uwefDoc->yankMode.textureThing);
-			break;
-		case YankMode::Trigger:
-			img = getTexture(priv.uwefDoc->yankMode.textureTrigger);
-			break;
-		case YankMode::Max:
-			break;
+		const std::map<YankMode::e, std::string> m =
+		{
+			{ YankMode::Tile,        priv.uwefDoc->yankMode.textureTile },
+			{ YankMode::Sector,      priv.uwefDoc->yankMode.textureSector },
+			{ YankMode::Zone,        priv.uwefDoc->yankMode.textureZone },
+			{ YankMode::Preview,     priv.uwefDoc->yankMode.texturePreview },
+			{ YankMode::Picker,      priv.uwefDoc->yankMode.texturePicker },
+			{ YankMode::TileBox,     priv.uwefDoc->yankMode.textureTileBox },
+			{ YankMode::Thing,       priv.uwefDoc->yankMode.textureThing },
+			{ YankMode::Trigger,     priv.uwefDoc->yankMode.textureTrigger },
+		};
+		auto it = m.find(priv.yank.mode);
+		if (it != m.end() && (img = getTexture(it->second)))
+			drawIcon(img);
 	}
-	if (img)
-		drawIcon(img);
+
+	nextRow();
+
+	{
+		const std::map<bool, std::string> m =
+		{
+			{ false,        priv.uwefDoc->floorCeilingToggle.textureFloor },
+			{ true,         priv.uwefDoc->floorCeilingToggle.textureCeiling },
+		};
+		auto it = m.find(priv.ceilingMode);
+		if (it != m.end() && (img = getTexture(it->second)))
+			drawIcon(img);
+	}
 }
 
 void UwmfTool::commandSet_AddToEdit(Edit *edit)

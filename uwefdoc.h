@@ -19,31 +19,43 @@ namespace UwefDoc
         Actor();
     };
 
-    class TileMode
+    namespace SidePane
     {
-    public:
-        std::string textureEast;
-        std::string textureNorth;
-        std::string textureSouth;
-        std::string textureWest;
+        class TileMode
+        {
+        public:
+            std::string textureEast;
+            std::string textureNorth;
+            std::string textureSouth;
+            std::string textureWest;
 
-        TileMode();
-    };
+            TileMode();
+        };
 
-    class YankMode
-    {
-    public:
-        std::string textureTile;
-        std::string textureSector;
-        std::string textureZone;
-        std::string texturePreview;
-        std::string texturePicker;
-        std::string textureTileBox;
-        std::string textureThing;
-        std::string textureTrigger;
+        class YankMode
+        {
+        public:
+            std::string textureTile;
+            std::string textureSector;
+            std::string textureZone;
+            std::string texturePreview;
+            std::string texturePicker;
+            std::string textureTileBox;
+            std::string textureThing;
+            std::string textureTrigger;
 
-        YankMode();
-    };
+            YankMode();
+        };
+
+        class FloorCeilingToggle
+        {
+        public:
+            std::string textureFloor;
+            std::string textureCeiling;
+
+            FloorCeilingToggle();
+        };
+    }
 
     class Document
     {
@@ -58,8 +70,9 @@ namespace UwefDoc
         std::vector<std::string> extSprites;
         std::vector<std::string> extTextures;
         std::vector<Actor> actors;
-        TileMode tileMode;
-        YankMode yankMode;
+        SidePane::TileMode tileMode;
+        SidePane::YankMode yankMode;
+        SidePane::FloorCeilingToggle floorCeilingToggle;
 
         Document();
     };

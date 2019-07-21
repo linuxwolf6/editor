@@ -18,22 +18,34 @@ Actor::Actor() :
 {
 }
 
-TileMode::TileMode() :
-    textureEast("-"),
-    textureNorth("-"),
-    textureSouth("-"),
-    textureWest("-")
+namespace UwefDoc
 {
-}
+    namespace SidePane
+    {
+        TileMode::TileMode() :
+            textureEast("-"),
+            textureNorth("-"),
+            textureSouth("-"),
+            textureWest("-")
+        {
+        }
 
-YankMode::YankMode() :
-    textureTile("-"),
-    textureSector("-"),
-    textureZone("-"),
-    texturePreview("-"),
-    texturePicker("-"),
-    textureTileBox("-"),
-    textureThing("-"),
-    textureTrigger("-")
-{
+        YankMode::YankMode() :
+            textureTile("-"),
+            textureSector("-"),
+            textureZone("-"),
+            texturePreview("-"),
+            texturePicker("-"),
+            textureTileBox("-"),
+            textureThing("-"),
+            textureTrigger("-")
+        {
+        }
+
+        FloorCeilingToggle::FloorCeilingToggle() :
+            textureFloor("-"),
+            textureCeiling("-")
+        {
+        }
+    }
 }

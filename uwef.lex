@@ -47,6 +47,10 @@ textureTileBox            { return TOK_TEXTURETILEBOX; }
 textureThing              { return TOK_TEXTURETHING; }
 textureTrigger            { return TOK_TEXTURETRIGGER; }
 yankMode                  { return TOK_YANKMODE; }
+textureFloor              { return TOK_TEXTUREFLOOR; }
+textureCeiling            { return TOK_TEXTURECEILING; }
+floorCeilingToggle        { return TOK_FLOORCEILINGTOGGLE; }
+sidePane                  { return TOK_SIDEPANE; }
 [,{};=]                   { return *yytext; }
 .|\n|\r                   { /* NO ECHO */ }
 

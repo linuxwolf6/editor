@@ -54,6 +54,10 @@ namespace UwefDoc
 %token TOK_TEXTURETHING
 %token TOK_TEXTURETRIGGER
 %token TOK_YANKMODE
+%token TOK_TEXTUREFLOOR
+%token TOK_TEXTURECEILING
+%token TOK_FLOORCEILINGTOGGLE
+%token TOK_SIDEPANE
 
 %%
 document:       elemseq
@@ -69,8 +73,10 @@ elem:           globprop
               | extspriteseq
               | exttextureseq
               | actor
-              | tilemode
-              | yankmode
+              | sidepane
+              ;
+
+sidepane:       TOK_SIDEPANE '{' tilemode yankmode floorceilingtoggle '}'
               ;
 
 nativespriteseq:   TOK_NATIVESPRITES          { UwefDoc::sprites = &UwefDoc::doc->nativeSprites; }
@@ -150,6 +156,17 @@ yankmodeprop:    TOK_TEXTURETILE '=' TOK_STRING ';'     { UwefDoc::doc->yankMode
                | TOK_TEXTURETHING '=' TOK_STRING ';'    { UwefDoc::doc->yankMode.textureThing = $3; }
                | TOK_TEXTURETRIGGER '=' TOK_STRING ';'  { UwefDoc::doc->yankMode.textureTrigger = $3; }
                ;
+
+floorceilingtoggle:             TOK_FLOORCEILINGTOGGLE '{' floorceilingtogglepropseq '}'
+                              ;
+
+floorceilingtogglepropseq:      /* empty */
+                              | floorceilingtogglepropseq floorceilingtoggleprop
+                              ;
+
+floorceilingtoggleprop:         TOK_TEXTUREFLOOR '=' TOK_STRING ';'    { UwefDoc::doc->floorCeilingToggle.textureFloor = $3; }
+                              | TOK_TEXTURECEILING '=' TOK_STRING ';'  { UwefDoc::doc->floorCeilingToggle.textureCeiling = $3; }
+                              ;
 %%
 
 int yyuweferror (char *s)
