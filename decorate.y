@@ -19,6 +19,7 @@ namespace DecorateDoc
     bool enabled;
     double dnum;
     char *ident;
+    int32_t fpnum;
 }
 %token <num> TOK_NUM
 %token <lit> TOK_STRING
@@ -29,6 +30,10 @@ namespace DecorateDoc
 %token TOK_STATES
 %token TOK_POINTS
 %token TOK_HEALTH
+%token TOK_SPEED
+%token TOK_SIGHTTIME
+
+%type <fpnum> fixednum
 
 %%
 document:             elemseq
@@ -56,10 +61,19 @@ actorelem:            actorprop
 actorprop:            TOK_POINTS TOK_NUM                                      { DecorateDoc::actor->points = $2; }
                     | TOK_HEALTH TOK_NUM                                      { DecorateDoc::actor->health = $2; }
                     | TOK_SPEED actorpropspeed
+                    | TOK_SIGHTTIME actorpropsighttime
                     ;
 
-actorpropspeed:       TOK_NUM                                                 { DecorateDoc::actor->speed = std::make_pair($1, 0); }
-                    | TOK_NUM ',' TOK_NUM                                     { DecorateDoc::actor->speed = std::make_pair($1, $2); }
+actorpropspeed:       fixednum                                                { DecorateDoc::actor->speed = DecorateDoc::actor->runspeed = $1/128; }
+                    | fixednum ',' fixednum                                   { DecorateDoc::actor->speed = $1/128; DecorateDoc::actor->runspeed = $2/128; }
+                    ;
+
+actorpropsighttime:   TOK_NUM                                                 { DecorateDoc::actor->sighttime = $1; DecorateDoc::actor->sightrandom = 0; }
+                    | TOK_NUM ',' TOK_NUM                                     { DecorateDoc::actor->sighttime = $1; DecorateDoc::actor->sightrandom = ($2 <= 255 ? $2 : 0); }
+                    ;
+
+
+fixednum:             TOK_NUM                                                 { $$ = (int32_t)$1; }
                     ;
 %%
 
