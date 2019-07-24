@@ -1,0 +1,75 @@
+%{
+#include "decorate.tab.h"
+#define MAX_INCLUDE_DEPTH 10
+static YY_BUFFER_STATE include_stack[MAX_INCLUDE_DEPTH];
+static int include_stack_ptr = 0;
+static char *extractlit(char *p);
+%}
+
+%option always-interactive
+
+DIGIT        [0-9]
+
+%%
+
+[+-]?[0-9]*[.][0-9]+      { yydecoratelval.dnum = strtod(yytext, NULL); return TOK_DOUBLE; }
+[+-]?[0-9]+               { yydecoratelval.num = atoi(yytext); return TOK_NUM; }
+\"(\\.|[^"\\])*\"         { yydecoratelval.lit = extractlit(yytext); return TOK_STRING; }
+true                      { yydecoratelval.enabled = true; return TOK_BOOL; }
+false                     { yydecoratelval.enabled = false; return TOK_BOOL; }
+[/][/].*                  { /* DO NOTHING */ }
+
+actor                     { return TOK_ACTOR; }
+states                    { return TOK_STATES; }
+points                    { return TOK_POINTS; }
+health                    { return TOK_HEALTH; }
+speed                     { return TOK_SPEED; }
+sighttime                 { return TOK_SIGHTTIME; }
+[a-zA-Z_][a-zA-Z_0-9]*    { yydecoratelval.ident = yytext; return TOK_IDENTIFIER; }
+[,{};=]                   { return *yytext; }
+.|\n|\r                   { /* NO ECHO */ }
+
+%%
+
+int yydecoratewrap(void)
+{
+    return 1;
+}
+
+void yydecoratepushbuffer(FILE *fp)
+{
+    if (include_stack_ptr >= MAX_INCLUDE_DEPTH)
+    {
+        fprintf( stderr, "Includes nested too deeply" );
+        exit( 1 );
+    }
+
+    include_stack[include_stack_ptr++] = YY_CURRENT_BUFFER;
+
+    yydecoratein = fp;
+    yy_switch_to_buffer(yy_create_buffer(yydecoratein, YY_BUF_SIZE));
+}
+
+void yydecoratepopbuffer(void)
+{
+    if (--include_stack_ptr >= 0)
+    {
+        yy_delete_buffer(YY_CURRENT_BUFFER);
+        yy_switch_to_buffer(include_stack[include_stack_ptr]);
+    }
+}
+
+static char *extractlit(char *p)
+{
+    p++; // skip first double-quote
+    char *start = p;
+    while (*p != '"')
+    {
+        if (*p == '\\')
+            p++;
+        p++;
+    }
+    // add nul
+    *p = '\0';
+    return start;
+}
