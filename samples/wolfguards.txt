@@ -1,0 +1,10 @@
+actor Guard
+{
+	points 100
+	health 25
+	speed 1, 3
+	sighttime 1, 4
+	states
+	{
+	}
+}
