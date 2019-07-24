@@ -227,6 +227,7 @@ SRCS += lw_uwefpicker.cpp
 SRCS += lw_resourcelib.cpp
 SRCS += uwmfdoc.cpp
 SRCS += uwefdoc.cpp
+SRCS += decoratedoc.cpp
 SRCS += asmcomp.cpp
 SRCS += vieasm.cpp
 ifneq ($(USE_GLFW),)
@@ -239,7 +240,7 @@ ifeq ($(LEGACYENGINE_CROSSCOMPILE),y)
 #ICORES  = Legacy.res
 endif
 
-PARSERLANGS = uwmf uwef
+PARSERLANGS = uwmf uwef decorate
 PARSERSRCS = $(foreach lang,$(PARSERLANGS),$(lang).yy.cc $(lang).tab.cc)
 PARSEROBJS = $(foreach lang,$(PARSERLANGS),$(lang).yy.o $(lang).tab.o)
 PARSERSRCHEADERS = $(foreach lang,$(PARSERLANGS),$(lang).tab.h)

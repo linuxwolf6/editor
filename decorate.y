@@ -71,15 +71,21 @@ actorprop:            TOK_POINTS TOK_NUM                                      { 
                     ;
 
 actorpropspeed:       fixednum                                                { DecorateDoc::actor->speed = DecorateDoc::actor->runspeed = $1/128; }
-                    | fixednum ',' fixednum                                   { DecorateDoc::actor->speed = $1/128; DecorateDoc::actor->runspeed = $2/128; }
+                    | fixednum ',' fixednum                                   { DecorateDoc::actor->speed = $1/128; DecorateDoc::actor->runspeed = $3/128; }
                     ;
 
 actorpropsighttime:   TOK_NUM                                                 { DecorateDoc::actor->sighttime = $1; DecorateDoc::actor->sightrandom = 0; }
-                    | TOK_NUM ',' TOK_NUM                                     { DecorateDoc::actor->sighttime = $1; DecorateDoc::actor->sightrandom = ($2 <= 255 ? $2 : 0); }
+                    | TOK_NUM ',' TOK_NUM                                     { DecorateDoc::actor->sighttime = $1; DecorateDoc::actor->sightrandom = ($3 <= 255 ? $3 : 0); }
                     ;
 
-
 fixednum:             TOK_NUM                                                 { $$ = (int32_t)$1; }
+                    ;
+
+stateseq:             /* empty */
+                    | stateseq state
+                    ;
+
+state:                TOK_IDENTIFIER
                     ;
 %%
 
