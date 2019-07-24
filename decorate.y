@@ -1,6 +1,9 @@
 %{
 #include <iostream>
 #include <stdio.h>
+#if !defined(_WIN32)
+#include <stdint.h>
+#endif
 #include "decoratedoc.h"
 int yydecoratelex();
 int yydecorateerror(char *s);
@@ -10,6 +13,9 @@ void yydecoratepopbuffer();
 namespace DecorateDoc
 {
     extern Document *doc;
+    extern Actor *actor;
+
+    void preparenewactor(std::string name);
 }
 %}
 
@@ -46,7 +52,7 @@ elemseq:             /* empty */
 elem:                 actor
                     ;
 
-actor:                TOK_ACTOR TOK_IDENTIFIER '{'                            { preparenewactor($2); }
+actor:                TOK_ACTOR TOK_IDENTIFIER '{'                            { DecorateDoc::preparenewactor($2); }
                       actorelemseq '}'
                     ;
 
@@ -85,6 +91,14 @@ int yydecorateerror (char *s)
 namespace DecorateDoc
 {
     Document *doc;
+    Actor *actor;
+
+    void preparenewactor(std::string name)
+    {
+        doc->actors.push_back(Actor());
+        actor = &doc->actors.back();
+        actor->name = name;
+    }
 
     void parse(FILE *fp, Document &out)
     {
