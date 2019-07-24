@@ -26,32 +26,41 @@ namespace DecorateDoc
 %token <enabled> TOK_BOOL
 %token <dnum> TOK_DOUBLE
 %token TOK_ACTOR
-
-%type <dnum> getnumber
-%type <dnum> tagnum
+%token TOK_STATES
+%token TOK_POINTS
+%token TOK_HEALTH
 
 %%
-document:       elemseq
-              ;
+document:             elemseq
+                    ;
 
-elemseq:       /* empty */
-              | elemseq elem
-              ;
+elemseq:             /* empty */
+                    | elemseq elem
+                    ;
 
-elem:           actor
-              ;
+elem:                 actor
+                    ;
 
-actor:          TOK_ACTOR TOK_IDENTIFIER '{'                { preparenewactor($2); }
-                actorelemseq '}'
-              ;
+actor:                TOK_ACTOR TOK_IDENTIFIER '{'                            { preparenewactor($2); }
+                      actorelemseq '}'
+                    ;
 
-actorelemseq:   /* empty */
-              | actorelemseq actorelem
-              ;
+actorelemseq:         /* empty */
+                    | actorelemseq actorelem
+                    ;
 
-actorelem:      prop
-              | TOK_STATES '{' stateseq '}'
-              ;
+actorelem:            actorprop
+                    | TOK_STATES '{' stateseq '}'
+                    ;
+
+actorprop:            TOK_POINTS TOK_NUM                                      { DecorateDoc::actor->points = $2; }
+                    | TOK_HEALTH TOK_NUM                                      { DecorateDoc::actor->health = $2; }
+                    | TOK_SPEED actorpropspeed
+                    ;
+
+actorpropspeed:       TOK_NUM                                                 { DecorateDoc::actor->speed = std::make_pair($1, 0); }
+                    | TOK_NUM ',' TOK_NUM                                     { DecorateDoc::actor->speed = std::make_pair($1, $2); }
+                    ;
 %%
 
 int yydecorateerror (char *s)
