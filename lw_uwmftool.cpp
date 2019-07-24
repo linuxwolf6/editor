@@ -99,6 +99,9 @@ namespace UwmfToolLib
 		std::string &AccessTexture(UwmfDoc::Tile &tile, TileSide tileSide);
 
 		template <typename TileSide>
+		std::string &AccessTexture(UwefDoc::SidePane::TileMode &tileMode, TileSide tileSide);
+
+		template <typename TileSide>
 		void PosOffset(TileSide tileSide, int &x, int &y);
 
 		template <typename TileSide>
@@ -126,6 +129,30 @@ namespace UwmfToolLib
 		std::string &AccessTexture<West>(UwmfDoc::Tile &tile, West tileSide)
 		{
 			return tile.textureWest;
+		}
+
+		template <>
+		std::string &AccessTexture<East>(UwefDoc::SidePane::TileMode &tileMode, East tileSide)
+		{
+			return tileMode.textureEast;
+		}
+
+		template <>
+		std::string &AccessTexture<North>(UwefDoc::SidePane::TileMode &tileMode, North tileSide)
+		{
+			return tileMode.textureNorth;
+		}
+
+		template <>
+		std::string &AccessTexture<South>(UwefDoc::SidePane::TileMode &tileMode, South tileSide)
+		{
+			return tileMode.textureSouth;
+		}
+
+		template <>
+		std::string &AccessTexture<West>(UwefDoc::SidePane::TileMode &tileMode, West tileSide)
+		{
+			return tileMode.textureWest;
 		}
 
 		template <>
@@ -206,6 +233,20 @@ namespace UwmfToolLib
 				return AccessTexture(tile, South());
 			if (resolver.west)
 				return AccessTexture(tile, West());
+			fprintf(stderr, "AccessTexture: Cannot resolve tile side\n");
+			exit(1);
+		}
+
+		std::string &AccessTexture(UwefDoc::SidePane::TileMode &tileMode, Resolver resolver)
+		{
+			if (resolver.east)
+				return AccessTexture(tileMode, East());
+			if (resolver.north)
+				return AccessTexture(tileMode, North());
+			if (resolver.south)
+				return AccessTexture(tileMode, South());
+			if (resolver.west)
+				return AccessTexture(tileMode, West());
 			fprintf(stderr, "AccessTexture: Cannot resolve tile side\n");
 			exit(1);
 		}
@@ -720,6 +761,25 @@ namespace UwmfToolLib
 			}
 		};
 
+		class PropertySpacer
+		{
+		public:
+			std::string gap;
+
+			static PropertySpacer &getInstance();
+		};
+
+		PropertySpacer &PropertySpacer::getInstance()
+		{
+			static PropertySpacer inst;
+			return inst;
+		}
+
+		inline std::string &propGap()
+		{
+			return PropertySpacer::getInstance().gap;
+		}
+
 		template <typename T>
 		class Property
 		{
@@ -766,21 +826,21 @@ namespace UwmfToolLib
 		std::ostream &operator<<(std::ostream &os, const Property<T> &property)
 		{
 			if (!(property.hasDefault && property.noemit == property.v))
-				os << "    " << property.name << " = " << property.v << ';' << std::endl;
+				os << propGap() << property.name << " = " << property.v << ';' << std::endl;
 			return os;
 		}
 
 		std::ostream &operator<<(std::ostream &os, const Property<std::string> &property)
 		{
 			if (!(property.hasDefault && property.noemit == property.v))
-				os << "    " << property.name << " = " << Quoted(property.v) << ';' << std::endl;
+				os << propGap() << property.name << " = " << Quoted(property.v) << ';' << std::endl;
 			return os;
 		}
 
 		std::ostream &operator<<(std::ostream &os, const Property<bool> &property)
 		{
 			if (!(property.hasDefault && property.noemit == property.v))
-				os << "    " << property.name << " = " << Boolean(property.v) << ';' << std::endl;
+				os << propGap() << property.name << " = " << Boolean(property.v) << ';' << std::endl;
 			return os;
 		}
 
@@ -801,6 +861,7 @@ namespace UwmfToolLib
 			const UwmfDoc::Thing dftThing;
 			const UwmfDoc::Trigger dftTrigger;
 
+			propGap() = "";
 			os << MakeProperty("namespace", map.globProp.ns);
 			os << MakeProperty("name", map.globProp.name);
 			os << MakeProperty("tileSize", map.globProp.tileSize);
@@ -808,6 +869,7 @@ namespace UwmfToolLib
 			os << MakeProperty("height", map.globProp.height);
 			os << std::endl;
 
+			propGap() = "    ";
 			auto emitTile = [&](const UwmfDoc::Tile &tile) {
 				os << "tile" << std::endl;
 				os << '{' << std::endl;
@@ -891,10 +953,10 @@ namespace UwmfToolLib
 				os << MakeProperty("angle", thing.angle, dftThing.angle);
 				os << MakeProperty("ambush", thing.ambush, dftThing.ambush);
 				os << MakeProperty("patrol", thing.patrol, dftThing.patrol);
-				os << MakeProperty("skill1", thing.skill1, dftThing.skill1);
-				os << MakeProperty("skill2", thing.skill2, dftThing.skill2);
-				os << MakeProperty("skill3", thing.skill3, dftThing.skill3);
-				os << MakeProperty("skill4", thing.skill4, dftThing.skill4);
+				os << MakeProperty("skill1", thing.skill1);
+				os << MakeProperty("skill2", thing.skill2);
+				os << MakeProperty("skill3", thing.skill3);
+				os << MakeProperty("skill4", thing.skill4);
 				os << MakeProperty("comment", thing.comment, dftThing.comment);
 				os << '}' << std::endl;
 			};
@@ -2428,6 +2490,73 @@ void UwmfTool::drawTiles()
 	}
 }
 
+void UwmfTool::drawSidePane()
+{
+	if (!priv.sidePane.active)
+		return;
+
+	auto bounds = sidePaneBounds();
+
+	auto w = box_span(bounds).v[0];
+	auto iconw = 80 * w / 100;
+	auto iconbounds = bounds;
+	auto gap = (w - iconw) / 2;
+	iconbounds.p[0].v[0] += gap;
+	iconbounds.p[1].v[0] -= gap;
+	iconbounds.p[0].v[1] = gap;
+	iconbounds.p[1].v[1] = gap + iconw;
+
+	auto drawIcon = [&](Img *img) {
+		int x, y;
+		int w, h;
+		vec2_get(iconbounds.p[0], x, y);
+		vec2_get(box_span(iconbounds), w, h);
+		img->drawScaled(priv.gl, x, y, w, h, true);
+	};
+
+	auto nextRow = [&]() {
+		iconbounds.p[0].v[1] += iconw + gap;
+		iconbounds.p[1].v[1] += iconw + gap;
+	};
+
+	auto side = TileSides::Resolver(priv.tileMode);
+	auto img = getTexture(AccessTexture(priv.uwefDoc->tileMode, side));
+	if (img)
+		drawIcon(img);
+	
+	nextRow();
+
+	{
+		const std::map<YankMode::e, std::string> m =
+		{
+			{ YankMode::Tile,        priv.uwefDoc->yankMode.textureTile },
+			{ YankMode::Sector,      priv.uwefDoc->yankMode.textureSector },
+			{ YankMode::Zone,        priv.uwefDoc->yankMode.textureZone },
+			{ YankMode::Preview,     priv.uwefDoc->yankMode.texturePreview },
+			{ YankMode::Picker,      priv.uwefDoc->yankMode.texturePicker },
+			{ YankMode::TileBox,     priv.uwefDoc->yankMode.textureTileBox },
+			{ YankMode::Thing,       priv.uwefDoc->yankMode.textureThing },
+			{ YankMode::Trigger,     priv.uwefDoc->yankMode.textureTrigger },
+		};
+		auto it = m.find(priv.yank.mode);
+		if (it != m.end() && (img = getTexture(it->second)))
+			drawIcon(img);
+	}
+
+	nextRow();
+
+	{
+		const std::map<bool, std::string> m =
+		{
+			{ false,        priv.uwefDoc->floorCeilingToggle.textureFloor },
+			{ true,         priv.uwefDoc->floorCeilingToggle.textureCeiling },
+		};
+		auto it = m.find(priv.ceilingMode);
+		if (it != m.end() && (img = getTexture(it->second)))
+			drawIcon(img);
+	}
+}
+
 void UwmfTool::commandSet_AddToEdit(Edit *edit)
 {
 	lwlib_Edit_AddGroup(edit, "yankTile",
@@ -2524,6 +2653,15 @@ lwlib::Point2i UwmfTool::mainWindowDims(void)
 	}
 
 	return glDims;
+}
+
+lwlib::Box2i UwmfTool::sidePaneBounds(void)
+{
+	auto mwDims = mainWindowDims();
+	auto spDims = vec2i(priv.gl->getDims().v[0] - mwDims.v[0],
+		mwDims.v[1]);
+	auto spOrigin = vec2i(mwDims.v[0], 0);
+	return box2i(spOrigin, spOrigin + spDims);
 }
 
 UwmfToolData::UwmfToolData(
@@ -2950,6 +3088,8 @@ void UwmfTool::draw(Gl *gl)
 	const int grid = priv.grid;
 	Map &map = getMap(priv.mapIndex);
 
+	priv.gl->enableScissor(0, 0, mainWindowDims().v[0], priv.gl->getDims().v[1]);
+
 	drawTiles();
 
 	// map boundary
@@ -3018,6 +3158,10 @@ void UwmfTool::draw(Gl *gl)
 	gl->popMatrix();
 
 	drawTileInfo();
+
+	priv.gl->disableScissor();
+
+	drawSidePane();
 }
 
 void UwmfTool::startup()

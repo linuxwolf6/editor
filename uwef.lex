@@ -33,6 +33,24 @@ name                      { return TOK_NAME; }
 rotations                 { return TOK_ROTATIONS; }
 standSprite               { return TOK_STANDSPRITE; }
 patrolSprite              { return TOK_PATROLSPRITE; }
+textureEast               { return TOK_TEXTUREEAST; }
+textureNorth              { return TOK_TEXTURENORTH; }
+textureSouth              { return TOK_TEXTURESOUTH; }
+textureWest               { return TOK_TEXTUREWEST; }
+tileMode                  { return TOK_TILEMODE; }
+textureTile               { return TOK_TEXTURETILE; }
+textureSector             { return TOK_TEXTURESECTOR; }
+textureZone               { return TOK_TEXTUREZONE; }
+texturePreview            { return TOK_TEXTUREPREVIEW; }
+texturePicker             { return TOK_TEXTUREPICKER; }
+textureTileBox            { return TOK_TEXTURETILEBOX; }
+textureThing              { return TOK_TEXTURETHING; }
+textureTrigger            { return TOK_TEXTURETRIGGER; }
+yankMode                  { return TOK_YANKMODE; }
+textureFloor              { return TOK_TEXTUREFLOOR; }
+textureCeiling            { return TOK_TEXTURECEILING; }
+floorCeilingToggle        { return TOK_FLOORCEILINGTOGGLE; }
+sidePane                  { return TOK_SIDEPANE; }
 [,{};=]                   { return *yytext; }
 .|\n|\r                   { /* NO ECHO */ }
 

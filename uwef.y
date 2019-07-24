@@ -40,6 +40,24 @@ namespace UwefDoc
 %token TOK_ROTATIONS
 %token TOK_STANDSPRITE
 %token TOK_PATROLSPRITE
+%token TOK_TEXTUREEAST
+%token TOK_TEXTURENORTH
+%token TOK_TEXTURESOUTH
+%token TOK_TEXTUREWEST
+%token TOK_TILEMODE
+%token TOK_TEXTURETILE
+%token TOK_TEXTURESECTOR
+%token TOK_TEXTUREZONE
+%token TOK_TEXTUREPREVIEW
+%token TOK_TEXTUREPICKER
+%token TOK_TEXTURETILEBOX
+%token TOK_TEXTURETHING
+%token TOK_TEXTURETRIGGER
+%token TOK_YANKMODE
+%token TOK_TEXTUREFLOOR
+%token TOK_TEXTURECEILING
+%token TOK_FLOORCEILINGTOGGLE
+%token TOK_SIDEPANE
 
 %%
 document:       elemseq
@@ -55,6 +73,10 @@ elem:           globprop
               | extspriteseq
               | exttextureseq
               | actor
+              | sidepane
+              ;
+
+sidepane:       TOK_SIDEPANE '{' tilemode yankmode floorceilingtoggle '}'
               ;
 
 nativespriteseq:   TOK_NATIVESPRITES          { UwefDoc::sprites = &UwefDoc::doc->nativeSprites; }
@@ -104,6 +126,47 @@ actorprop:       TOK_NAME '=' TOK_STRING ';'           { UwefDoc::actor->name = 
                | TOK_STANDSPRITE '=' TOK_STRING ';'    { UwefDoc::actor->standSprite = $3; }
                | TOK_PATROLSPRITE '=' TOK_STRING ';'   { UwefDoc::actor->patrolSprite = $3; }
                ;
+
+tilemode:        TOK_TILEMODE '{' tilemodepropseq '}'
+               ;
+
+tilemodepropseq: /* empty */
+               | tilemodepropseq tilemodeprop
+               ;
+
+tilemodeprop:    TOK_TEXTUREEAST '=' TOK_STRING ';'     { UwefDoc::doc->tileMode.textureEast = $3; }
+               | TOK_TEXTURENORTH '=' TOK_STRING ';'    { UwefDoc::doc->tileMode.textureNorth = $3; }
+               | TOK_TEXTURESOUTH '=' TOK_STRING ';'    { UwefDoc::doc->tileMode.textureSouth = $3; }
+               | TOK_TEXTUREWEST '=' TOK_STRING ';'     { UwefDoc::doc->tileMode.textureWest = $3; }
+               ;
+
+yankmode:        TOK_YANKMODE '{' yankmodepropseq '}'
+               ;
+
+yankmodepropseq: /* empty */
+               | yankmodepropseq yankmodeprop
+               ;
+
+yankmodeprop:    TOK_TEXTURETILE '=' TOK_STRING ';'     { UwefDoc::doc->yankMode.textureTile = $3; }
+               | TOK_TEXTURESECTOR '=' TOK_STRING ';'   { UwefDoc::doc->yankMode.textureSector = $3; }
+               | TOK_TEXTUREZONE '=' TOK_STRING ';'     { UwefDoc::doc->yankMode.textureZone = $3; }
+               | TOK_TEXTUREPREVIEW '=' TOK_STRING ';'  { UwefDoc::doc->yankMode.texturePreview = $3; }
+               | TOK_TEXTUREPICKER '=' TOK_STRING ';'   { UwefDoc::doc->yankMode.texturePicker = $3; }
+               | TOK_TEXTURETILEBOX '=' TOK_STRING ';'  { UwefDoc::doc->yankMode.textureTileBox = $3; }
+               | TOK_TEXTURETHING '=' TOK_STRING ';'    { UwefDoc::doc->yankMode.textureThing = $3; }
+               | TOK_TEXTURETRIGGER '=' TOK_STRING ';'  { UwefDoc::doc->yankMode.textureTrigger = $3; }
+               ;
+
+floorceilingtoggle:             TOK_FLOORCEILINGTOGGLE '{' floorceilingtogglepropseq '}'
+                              ;
+
+floorceilingtogglepropseq:      /* empty */
+                              | floorceilingtogglepropseq floorceilingtoggleprop
+                              ;
+
+floorceilingtoggleprop:         TOK_TEXTUREFLOOR '=' TOK_STRING ';'    { UwefDoc::doc->floorCeilingToggle.textureFloor = $3; }
+                              | TOK_TEXTURECEILING '=' TOK_STRING ';'  { UwefDoc::doc->floorCeilingToggle.textureCeiling = $3; }
+                              ;
 %%
 
 int yyuweferror (char *s)

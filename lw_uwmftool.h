@@ -179,7 +179,7 @@ namespace UwmfToolLib
 		bool active;
 		int percentWidth;
 
-		SidePane() : active(false), percentWidth(20)
+		SidePane() : active(true), percentWidth(20)
 		{
 		}
 
@@ -302,9 +302,13 @@ namespace UwmfToolLib
 
 		void drawTiles();
 
+		void drawSidePane();
+
 		void commandSet_AddToEdit(lwlib::Edit *edit);
 
 		lwlib::Point2i mainWindowDims();
+
+		lwlib::Box2i sidePaneBounds();
 
 	public:
 		UwmfTool(

@@ -67,8 +67,7 @@ namespace lwlib
 
 		void updateScreen();
 
-		int uploadTex(lwlib_Byte_t *data, int w, int h, int bpp, 
-			SDL_Color *palette);
+		int uploadTex(lwlib_Byte_t *data, int w, int h, int bpp);
 
 		void deleteTex(int texId);
 
@@ -125,6 +124,10 @@ namespace lwlib
 		void enableSaturate();
 
 		void disableSaturate();
+
+		void enableScissor(int x, int y, int w, int h);
+
+		void disableScissor(void);
 	};
 
 #ifndef LWLIB_GL_PTRTYPE

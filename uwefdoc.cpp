@@ -17,3 +17,35 @@ Actor::Actor() :
     patrolSprite("-")
 {
 }
+
+namespace UwefDoc
+{
+    namespace SidePane
+    {
+        TileMode::TileMode() :
+            textureEast("-"),
+            textureNorth("-"),
+            textureSouth("-"),
+            textureWest("-")
+        {
+        }
+
+        YankMode::YankMode() :
+            textureTile("-"),
+            textureSector("-"),
+            textureZone("-"),
+            texturePreview("-"),
+            texturePicker("-"),
+            textureTileBox("-"),
+            textureThing("-"),
+            textureTrigger("-")
+        {
+        }
+
+        FloorCeilingToggle::FloorCeilingToggle() :
+            textureFloor("-"),
+            textureCeiling("-")
+        {
+        }
+    }
+}

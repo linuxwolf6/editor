@@ -8,45 +8,6 @@
 
 namespace UwefDoc
 {
-    template <typename T>
-    class OptionalProperty
-    {
-        typename std::pair<bool, T> p;
-
-    public:
-        class UndefinedValueException
-        {
-        public:
-        };
-
-        OptionalProperty() { }
-
-        explicit OptionalProperty(const T &x) : p(true, x) { }
-
-        T &val()
-        {
-            p.first = true;
-            return p.second;
-        }
-
-        bool defined() const
-        {
-            return p.first;
-        }
-
-        const T &val() const
-        {
-            if (!defined())
-                throw UndefinedValueException();
-            return p.second;
-        }
-
-        bool operator==(const OptionalProperty &x) const
-        {
-            return p == x.p;
-        }
-    };
-
     class Actor
     {
     public:
@@ -57,6 +18,44 @@ namespace UwefDoc
 
         Actor();
     };
+
+    namespace SidePane
+    {
+        class TileMode
+        {
+        public:
+            std::string textureEast;
+            std::string textureNorth;
+            std::string textureSouth;
+            std::string textureWest;
+
+            TileMode();
+        };
+
+        class YankMode
+        {
+        public:
+            std::string textureTile;
+            std::string textureSector;
+            std::string textureZone;
+            std::string texturePreview;
+            std::string texturePicker;
+            std::string textureTileBox;
+            std::string textureThing;
+            std::string textureTrigger;
+
+            YankMode();
+        };
+
+        class FloorCeilingToggle
+        {
+        public:
+            std::string textureFloor;
+            std::string textureCeiling;
+
+            FloorCeilingToggle();
+        };
+    }
 
     class Document
     {
@@ -71,6 +70,9 @@ namespace UwefDoc
         std::vector<std::string> extSprites;
         std::vector<std::string> extTextures;
         std::vector<Actor> actors;
+        SidePane::TileMode tileMode;
+        SidePane::YankMode yankMode;
+        SidePane::FloorCeilingToggle floorCeilingToggle;
 
         Document();
     };

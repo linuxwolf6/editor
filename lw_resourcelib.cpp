@@ -115,17 +115,15 @@ Img_t ResourceMgr::getTexture(const std::string &name)
 		{
 			if (resourceInfo.nativeInd == -1 && !resourceInfo.path.empty())
 			{
-				SDL_Surface *surf = SDL_LoadBMP(resourceInfo.path.c_str());
+				const auto extpath = resourceInfo.path + ".bmp";
+				SDL_Surface *surf = SDL_LoadBMP(extpath.c_str());
 				if (surf != NULL)
 				{
-					if (surf->format && surf->format->BitsPerPixel == 8 &&
-						surf->format->palette &&
-						surf->format->palette->ncolors == 256 &&
-						surf->format->palette->colors)
+					if (surf->format && surf->format->BitsPerPixel == 8)
 					{
 						img = new lwlib::Img();
 						img->fromSource((lwlib_Byte_t *)surf->pixels, surf->w, surf->h, 1,
-							surf->pitch, false, surf->format->palette->colors);
+							surf->pitch, false, gamepal);
 						img->expandPalette(true);
 					}
 					SDL_FreeSurface(surf);

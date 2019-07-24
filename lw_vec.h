@@ -1246,6 +1246,11 @@ namespace lwlib
 		return vec_pair<double, 3>(a, b);
 	}
 
+	static inline Box2i box2i(Point2i a, Point2i b)
+	{
+		return vec_pair<int, 2>(a, b);
+	}
+
 	static inline Box3i box3i(Point3i a, Point3i b)
 	{
 		return vec_pair<int, 3>(a, b);

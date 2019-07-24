@@ -210,8 +210,7 @@ void Gl::updateScreen()
 #endif
 }
 
-int Gl::uploadTex(lwlib_Byte_t *data, int w, int h, int bpp,
-	SDL_Color *palette)
+int Gl::uploadTex(lwlib_Byte_t *data, int w, int h, int bpp)
 {
 	int texId;
 
@@ -491,6 +490,18 @@ void Gl::transferSurfPixels(SDL_Surface *surf, int x, int y)
 	glPixelZoom(1.0,-1.0);
 	glDrawPixels(surf->w, surf->h, GL_RGBA, GL_UNSIGNED_BYTE, (GLbyte*)surf->pixels);
 	//glFlush();
+}
+
+void Gl::enableScissor(int x, int y, int w, int h)
+{
+	glEnable(GL_SCISSOR_TEST);
+	glScissor(x, y, w, h);
+}
+
+void Gl::disableScissor(void)
+{
+	glScissor(0, 0, priv.screenWidth, priv.screenHeight);
+	glDisable(GL_SCISSOR_TEST);
 }
 
 #if 0
