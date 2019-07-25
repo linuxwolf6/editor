@@ -274,6 +274,15 @@ namespace DecorateDoc
         Actor();
     };
 
+    class Inventory
+    {
+    public:
+        unsigned int	amount;
+        unsigned int	maxamount;
+
+        Inventory();
+    };
+
     class Document
     {
     public:
