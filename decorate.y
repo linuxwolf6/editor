@@ -10,6 +10,8 @@ int yydecorateerror(char *s);
 void yydecoratepushbuffer(FILE *fp);
 void yydecoratepopbuffer();
 
+extern int decorate_enter_ap;
+
 namespace DecorateDoc
 {
     extern Document *doc;
@@ -52,8 +54,8 @@ elemseq:             /* empty */
 elem:                 actor
                     ;
 
-actor:                TOK_ACTOR TOK_IDENTIFIER '{'                            { DecorateDoc::preparenewactor($2); }
-                      actorelemseq '}'
+actor:                TOK_ACTOR TOK_IDENTIFIER '{'                            { DecorateDoc::preparenewactor($2); decorate_enter_ap = 1; }
+                      actorelemseq '}'                                        { decorate_enter_ap = 0; }
                     ;
 
 actorelemseq:         /* empty */
@@ -61,7 +63,8 @@ actorelemseq:         /* empty */
                     ;
 
 actorelem:            actorprop
-                    | TOK_STATES '{' stateseq '}'
+                    | TOK_STATES '{'                                          { decorate_enter_ap = 0; }
+                      stateseq '}'                                            { decorate_enter_ap = 1; }
                     ;
 
 actorprop:            TOK_POINTS TOK_NUM                                      { DecorateDoc::actor->points = $2; }

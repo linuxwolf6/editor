@@ -7,27 +7,35 @@ static char *extractlit(char *p);
 %}
 
 %option always-interactive
+%s actorproperties
+
+int decorate_enter_ap;
 
 DIGIT        [0-9]
 
 %%
 
-[+-]?[0-9]*[.][0-9]+      { yydecoratelval.dnum = strtod(yytext, NULL); return TOK_DOUBLE; }
-[+-]?[0-9]+               { yydecoratelval.num = atoi(yytext); return TOK_NUM; }
-\"(\\.|[^"\\])*\"         { yydecoratelval.lit = extractlit(yytext); return TOK_STRING; }
-true                      { yydecoratelval.enabled = true; return TOK_BOOL; }
-false                     { yydecoratelval.enabled = false; return TOK_BOOL; }
-[/][/].*                  { /* DO NOTHING */ }
+if (decorate_enter_ap)
+    BEGIN(actorproperties);
+else
+    BEGIN(INITIAL);
 
-actor                     { return TOK_ACTOR; }
-states                    { return TOK_STATES; }
-points                    { return TOK_POINTS; }
-health                    { return TOK_HEALTH; }
-speed                     { return TOK_SPEED; }
-sighttime                 { return TOK_SIGHTTIME; }
-[a-zA-Z_][a-zA-Z_0-9]*    { yydecoratelval.ident = yytext; return TOK_IDENTIFIER; }
-[,{};=]                   { return *yytext; }
-.|\n|\r                   { /* NO ECHO */ }
+[+-]?[0-9]*[.][0-9]+           { yydecoratelval.dnum = strtod(yytext, NULL); return TOK_DOUBLE; }
+[+-]?[0-9]+                    { yydecoratelval.num = atoi(yytext); return TOK_NUM; }
+\"(\\.|[^"\\])*\"              { yydecoratelval.lit = extractlit(yytext); return TOK_STRING; }
+true                           { yydecoratelval.enabled = true; return TOK_BOOL; }
+false                          { yydecoratelval.enabled = false; return TOK_BOOL; }
+[/][/].*                       { /* DO NOTHING */ }
+
+actor                          { return TOK_ACTOR; }
+<actorproperties>states        { return TOK_STATES; }
+<actorproperties>points        { return TOK_POINTS; }
+<actorproperties>health        { return TOK_HEALTH; }
+<actorproperties>speed         { return TOK_SPEED; }
+<actorproperties>sighttime     { return TOK_SIGHTTIME; }
+[a-zA-Z_][a-zA-Z_0-9]*         { yydecoratelval.ident = yytext; return TOK_IDENTIFIER; }
+[,{};=]                        { return *yytext; }
+.|\n|\r                        { /* NO ECHO */ }
 
 %%
 
