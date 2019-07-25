@@ -53,6 +53,7 @@ namespace DecorateDoc
 %token TOK_SCALE
 %token TOK_XSCALE
 %token TOK_YSCALE
+%token TOK_DAMAGE
 
 %type <fpnum> fixednum
 

@@ -44,6 +44,7 @@ actor                               { return TOK_ACTOR; }
 <actorproperties>scale              { return TOK_SCALE; }
 <actorproperties>xscale             { return TOK_XSCALE; }
 <actorproperties>yscale             { return TOK_YSCALE; }
+<actorproperties>damage             { return TOK_DAMAGE; }
 [a-zA-Z_][a-zA-Z_0-9]*              { yydecoratelval.ident = yytext; return TOK_IDENTIFIER; }
 [,{};=]                             { return *yytext; }
 .|\n|\r                             { /* NO ECHO */ }
