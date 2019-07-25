@@ -5,6 +5,7 @@ namespace DecorateDoc
 {
     const fixed FRACBITS = 16;
     const fixed FRACUNIT = (1<<FRACBITS);
+    std::function<int(int,int)> RANDFUNC;
 }
 
 DropItem::DropItem() :
@@ -27,43 +28,4 @@ Actor::Actor() :
     scaleX(1*FRACUNIT),
     scaleY(1*FRACUNIT)
 {
-}
-
-namespace DecorateDoc
-{
-    namespace Expressions
-    {
-        namespace BinaryOperator
-        {
-            void SetBinaryOperator(Expr &x, Add op)
-            {
-                x.add.second = true;
-            }
-
-            void SetBinaryOperator(Expr &x, Subtract op)
-            {
-                x.subtract.second = true;
-            }
-
-            void SetBinaryOperator(Expr &x, Multiply op)
-            {
-                x.multiply.second = true;
-            }
-
-            void SetBinaryOperator(Expr &x, Divide op)
-            {
-                x.divide.second = true;
-            }
-
-            void SetBinaryOperator(Expr &x, BitwiseOR op)
-            {
-                x.bitwiseor.second = true;
-            }
-
-            void SetBinaryOperator(Expr &x, BitwiseAND op)
-            {
-                x.bitwiseand.second = true;
-            }
-        }
-    }
 }

@@ -51,7 +51,7 @@ namespace DecorateDoc
         auto &binop = *(res.binaryop);
         binop.left = exprs[left];
         binop.right = exprs[right];
-        SetBinaryOperator(binop, op);
+        StatusOf(binop, op) = true;
         return exprind;
     }
 }
@@ -230,6 +230,14 @@ int main(int argc, char **argv)
 
     DecorateDoc::Document doc;
     parse(fp, doc);
+
+    DecorateDoc::RANDFUNC = [](int min, int max) -> int
+    {
+        return (min+max)/2;
+    };
+
+    int res = 0;
+    Evaluate(doc.actors[0].damage, doc.actors[0], res);
 
     if (fp != stdin)
         fclose(fp);

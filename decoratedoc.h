@@ -68,57 +68,88 @@ namespace DecorateDoc
 
         namespace BinaryOperator
         {
-            class Add { };
-            class Subtract { };
-            class Multiply { };
-            class Divide { };
-            class BitwiseOR { };
-            class BitwiseAND { };
+            class Bool
+            {
+                bool enabled;
+
+            public:
+                Bool() : enabled(false)
+                {
+                }
+
+                bool &Status() { return enabled; }
+            };
+
+            class Add : public Bool { };
+            class Subtract : public Bool { };
+            class Multiply : public Bool { };
+            class Divide : public Bool { };
+            class BitwiseOR : public Bool { };
+            class BitwiseAND : public Bool { };
 
             class Expr
             {
             public:
                 RootExpr                          left;
                 RootExpr                          right;
-                std::pair<Add, bool>              add;
-                std::pair<Subtract, bool>         subtract;
-                std::pair<Multiply, bool>         multiply;
-                std::pair<Divide, bool>           divide;
-                std::pair<BitwiseOR, bool>        bitwiseor;
-                std::pair<BitwiseAND, bool>       bitwiseand;
+                Add                               add;
+                Subtract                          subtract;
+                Multiply                          multiply;
+                Divide                            divide;
+                BitwiseOR                         bitwiseor;
+                BitwiseAND                        bitwiseand;
             };
 
-            extern void SetBinaryOperator(Expr &x, Add op);
-            extern void SetBinaryOperator(Expr &x, Subtract op);
-            extern void SetBinaryOperator(Expr &x, Multiply op);
-            extern void SetBinaryOperator(Expr &x, Divide op);
-            extern void SetBinaryOperator(Expr &x, BitwiseOR op);
-            extern void SetBinaryOperator(Expr &x, BitwiseAND op);
+            inline bool &StatusOf(Expr &x, Add op) { return x.add.Status(); }
+            inline bool &StatusOf(Expr &x, Subtract op) { return x.subtract.Status(); }
+            inline bool &StatusOf(Expr &x, Multiply op) { return x.multiply.Status(); }
+            inline bool &StatusOf(Expr &x, Divide op) { return x.divide.Status(); }
+            inline bool &StatusOf(Expr &x, BitwiseOR op) { return x.bitwiseor.Status(); }
+            inline bool &StatusOf(Expr &x, BitwiseAND op) { return x.bitwiseand.Status(); }
         }
 
         namespace UnaryOperator
         {
-            class Negate { };
+            class Bool
+            {
+            public:
+                bool enabled;
+
+                Bool() : enabled(false)
+                {
+                }
+            };
+
+            class Negate : public Bool { };
 
             class Expr
             {
             public:
                 RootExpr                          operand;
-                std::pair<Negate, bool>           negate;
+                Negate                            negate;
             };
         }
 
         namespace GetProperty
         {
-            class Health
+            class Bool
             {
+                bool enabled;
+
             public:
+                Bool() : enabled(false)
+                {
+                }
+
+                bool &Status() { return enabled; }
             };
+
+            class Health : public Bool { };
 
             class Expr
             {
             public:
-                std::pair<Health, bool>     health;
+                Health                      health;
             };
         }
 
@@ -163,10 +194,10 @@ namespace DecorateDoc
         }
 
         template <typename T, typename Op>
-        void RunBinaryOp(T left, T right, typename std::pair<Op, bool> p, T &result)
+        void RunBinaryOp(T left, T right, Op op, T &result)
         {
-            if (p.second)
-                result = RunBinaryOp(left, right, p.first);
+            if (op.Status())
+                result = RunBinaryOp(left, right, op);
         }
 
         template <typename T>
@@ -176,10 +207,10 @@ namespace DecorateDoc
         }
 
         template <typename T, typename Op>
-        void RunUnaryOp(T operand, typename std::pair<Op, bool> p, T &result)
+        void RunUnaryOp(T operand, Op op, T &result)
         {
-            if (p.second)
-                result = RunUnaryOp(operand, p.first);
+            if (op.enabled)
+                result = RunUnaryOp(operand, op);
         }
 
         template <typename T, typename R>
@@ -213,16 +244,16 @@ namespace DecorateDoc
         }
 
         template <typename T, typename R>
-        void ReadProperty(const T &obj,  R &result, GetProperty::Health prop)
+        R ReadProperty(const T &obj, GetProperty::Health prop)
         {
-            result = obj.health;
+            return obj.health;
         }
 
         template <typename T, typename R, typename Op>
-        void ReadProperty(const T &obj, R &result, typename std::pair<Op, bool> p)
+        void ReadProperty(const T &obj, R &result, Op op)
         {
-            if (p.second)
-                ReadProperty(obj, result, p.first);
+            if (op.Status())
+                result = ReadProperty<T, R>(obj, op);
         }
 
         template <typename T, typename R>
@@ -236,13 +267,13 @@ namespace DecorateDoc
         void Evaluate(const Expr &expr, const T &obj, R &result)
         {
             if (expr.random)
-                Evaluate(expr.random, obj, result);
+                Evaluate(*(expr.random), obj, result);
             else if (expr.binaryop)
-                Evaluate(expr.binaryop, obj, result);
+                Evaluate(*(expr.binaryop), obj, result);
             else if (expr.unaryop)
-                Evaluate(expr.unaryop, obj, result);
+                Evaluate(*(expr.unaryop), obj, result);
             else if (expr.getproperty)
-                Evaluate(expr.getproperty, obj, result);
+                Evaluate(*(expr.getproperty), obj, result);
             // add more expressions here..
         }
     }
@@ -274,7 +305,7 @@ namespace DecorateDoc
         Actor();
     };
 
-    class Inventory
+    class Inventory : public Actor
     {
     public:
         unsigned int	amount;
@@ -287,6 +318,7 @@ namespace DecorateDoc
     {
     public:
         std::vector<Actor> actors;
+        std::vector<Inventory> inventoryitems;
     };
 
     void parse(FILE *fp, Document &doc);
