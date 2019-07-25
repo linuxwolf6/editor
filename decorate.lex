@@ -46,7 +46,7 @@ actor                               { return TOK_ACTOR; }
 <actorproperties>yscale             { return TOK_YSCALE; }
 <actorproperties>damage             { return TOK_DAMAGE; }
 [a-zA-Z_][a-zA-Z_0-9]*              { yydecoratelval.ident = yytext; return TOK_IDENTIFIER; }
-[,{};=]                             { return *yytext; }
+[,{};=()+-*/&|]                     { return *yytext; }
 .|\n|\r                             { /* NO ECHO */ }
 
 %%

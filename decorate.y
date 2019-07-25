@@ -18,9 +18,31 @@ namespace DecorateDoc
     extern Actor *actor;
     extern DropItem *dropitem;
 
-    void preparenewactor(std::string name);
-    void preparenewdropitem();
+    static void preparenewactor(std::string name);
+    static void preparenewdropitem();
+
+    inline Expr makerandomexpr(int min, int max)
+    {
+        Expr res;
+        res.random = std::make_shared<Random::Expression>();
+        res.random.min = min;
+        res.random.max = max;
+        return res;
+    }
+
+    template <typename Op>
+    Expr makebinaryopexpr(Op op, Expr left, Expr right)
+    {
+        Expr res;
+        res.binaryop = std::make_shared<Expressions::BinaryOperator::Expression>();
+        auto &binop = *(res.binaryop);
+        binop.left = left;
+        binop.right = right;
+        SetBinaryOperator(binop, op);
+    }
 }
+
+namespace DecorateDocBinOps = DecorateDoc::Expressions::BinaryOperator;
 %}
 
 %union {
@@ -30,6 +52,7 @@ namespace DecorateDoc
     double dnum;
     char *ident;
     int32_t fpnum;
+    DecorateDoc::Expr expr;
 }
 %token <num> TOK_NUM
 %token <lit> TOK_STRING
@@ -56,6 +79,7 @@ namespace DecorateDoc
 %token TOK_DAMAGE
 
 %type <fpnum> fixednum
+%type <expr> expr
 
 %%
 document:             elemseq
@@ -96,6 +120,7 @@ actorprop:            TOK_POINTS TOK_NUM                                      { 
                     | TOK_SCALE fixednum                                      { DecorateDoc::actor->scaleX = DecorateDoc::actor->scaleY = $2; }
                     | TOK_XSCALE fixednum                                     { DecorateDoc::actor->scaleX = $2; }
                     | TOK_YSCALE fixednum                                     { DecorateDoc::actor->scaleY = $2; }
+                    | TOK_DAMAGE '(' expr ')'                                 { DecorateDoc::actor->damage = $3; }
                     ;
 
 actorpropspeed:       fixednum                                                { DecorateDoc::actor->speed = DecorateDoc::actor->runspeed = $1/128; }
@@ -129,6 +154,15 @@ stateseq:             /* empty */
 
 state:                TOK_IDENTIFIER
                     ;
+
+expr:                 TOK_RANDOM '(' TOK_NUM ',' TOK_NUM ')'                  { $$ = DecorateDoc::makerandomexpr($3, $4); }
+                    | expr '+' expr                                           { $$ = DecorateDoc::makebinaryopexpr(DecorateDocBinOps::Add(), $1, $3); }
+                    | expr '-' expr                                           { $$ = DecorateDoc::makebinaryopexpr(DecorateDocBinOps::Subtract(), $1, $3); }
+                    | expr '*' expr                                           { $$ = DecorateDoc::makebinaryopexpr(DecorateDocBinOps::Multiply(), $1, $3); }
+                    | expr '/' expr                                           { $$ = DecorateDoc::makebinaryopexpr(DecorateDocBinOps::Divide(), $1, $3); }
+                    | expr '|' expr                                           { $$ = DecorateDoc::makebinaryopexpr(DecorateDocBinOps::BitwiseOR(), $1, $3); }
+                    | expr '&' expr                                           { $$ = DecorateDoc::makebinaryopexpr(DecorateDocBinOps::BitwiseAND(), $1, $3); }
+                    ;
 %%
 
 int yydecorateerror (char *s)
@@ -142,14 +176,14 @@ namespace DecorateDoc
     Actor *actor;
     DropItem *dropitem;
 
-    void preparenewactor(std::string name)
+    static void preparenewactor(std::string name)
     {
         doc->actors.push_back(Actor());
         actor = &doc->actors.back();
         actor->name = name;
     }
 
-    void preparenewdropitem()
+    static void preparenewdropitem()
     {
         actor->dropitems.push_back(DropItem());
         dropitem = &actor->dropitems.back();

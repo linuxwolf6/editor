@@ -74,6 +74,13 @@ namespace DecorateDoc
                 std::pair<BitwiseOR, bool>        bitwiseor;
                 std::pair<BitwiseAND, bool>       bitwiseand;
             };
+
+            extern void SetBinaryOperator(Expression &x, Add op);
+            extern void SetBinaryOperator(Expression &x, Subtract op);
+            extern void SetBinaryOperator(Expression &x, Multiply op);
+            extern void SetBinaryOperator(Expression &x, Divide op);
+            extern void SetBinaryOperator(Expression &x, BitwiseOR op);
+            extern void SetBinaryOperator(Expression &x, BitwiseAND op);
         }
 
         namespace UnaryOperator

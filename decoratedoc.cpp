@@ -28,3 +28,42 @@ Actor::Actor() :
     scaleY(1*FRACUNIT)
 {
 }
+
+namespace DecorateDoc
+{
+    namespace Expressions
+    {
+        namespace BinaryOperator
+        {
+            void SetBinaryOperator(Expression &x, Add op)
+            {
+                x.add.second = true;
+            }
+
+            void SetBinaryOperator(Expression &x, Subtract op)
+            {
+                x.subtract.second = true;
+            }
+
+            void SetBinaryOperator(Expression &x, Multiply op)
+            {
+                x.multiply.second = true;
+            }
+
+            void SetBinaryOperator(Expression &x, Divide op)
+            {
+                x.divide.second = true;
+            }
+
+            void SetBinaryOperator(Expression &x, BitwiseOR op)
+            {
+                x.bitwiseor.second = true;
+            }
+
+            void SetBinaryOperator(Expression &x, BitwiseAND op)
+            {
+                x.bitwiseand.second = true;
+            }
+        }
+    }
+}
