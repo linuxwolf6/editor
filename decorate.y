@@ -48,15 +48,28 @@ namespace DecorateDoc
         auto exprind = allocexpr();
         Expr &res = exprs[exprind];
         res.binaryop = std::make_shared<Expressions::BinaryOperator::Expr>();
-        auto &binop = *(res.binaryop);
-        binop.left = exprs[left];
-        binop.right = exprs[right];
-        StatusOf(binop, op) = true;
+        auto &binaryop = *(res.binaryop);
+        binaryop.left = exprs[left];
+        binaryop.right = exprs[right];
+        binaryop.id = op.id;
+        return exprind;
+    }
+
+    template <typename Op>
+    exprind_t makeunaryopexpr(Op op, exprind_t operand)
+    {
+        auto exprind = allocexpr();
+        Expr &res = exprs[exprind];
+        res.unaryop = std::make_shared<Expressions::UnaryOperator::Expr>();
+        auto &unaryop = *(res.unaryop);
+        unaryop.operand = exprs[operand];
+        unaryop.id = op.id;
         return exprind;
     }
 }
 
-namespace docbinops = DecorateDoc::Expressions::BinaryOperator;
+namespace docbinaryops = DecorateDoc::Expressions::BinaryOperator;
+namespace docunaryops  = DecorateDoc::Expressions::UnaryOperator;
 %}
 
 %union {
@@ -100,6 +113,7 @@ namespace docbinops = DecorateDoc::Expressions::BinaryOperator;
 %left '+' '-'
 %left '*' '/'
 %left '&' '|'
+%left UMINUS
 
 %%
 document:             elemseq
@@ -176,13 +190,14 @@ state:                TOK_IDENTIFIER ':'
                     ;
 
 expr:                 TOK_RANDOM '(' TOK_NUM ',' TOK_NUM ')'                  { $$ = DecorateDoc::makerandomexpr($3, $5); }
-                    | expr '+' expr                                           { $$ = DecorateDoc::makebinaryopexpr(docbinops::Add(), $1, $3); }
-                    | expr '-' expr                                           { $$ = DecorateDoc::makebinaryopexpr(docbinops::Subtract(), $1, $3); }
-                    | expr '*' expr                                           { $$ = DecorateDoc::makebinaryopexpr(docbinops::Multiply(), $1, $3); }
-                    | expr '/' expr                                           { $$ = DecorateDoc::makebinaryopexpr(docbinops::Divide(), $1, $3); }
-                    | expr '|' expr                                           { $$ = DecorateDoc::makebinaryopexpr(docbinops::BitwiseOR(), $1, $3); }
-                    | expr '&' expr                                           { $$ = DecorateDoc::makebinaryopexpr(docbinops::BitwiseAND(), $1, $3); }
+                    | expr '+' expr                                           { $$ = DecorateDoc::makebinaryopexpr(docbinaryops::Add(), $1, $3); }
+                    | expr '-' expr                                           { $$ = DecorateDoc::makebinaryopexpr(docbinaryops::Subtract(), $1, $3); }
+                    | expr '*' expr                                           { $$ = DecorateDoc::makebinaryopexpr(docbinaryops::Multiply(), $1, $3); }
+                    | expr '/' expr                                           { $$ = DecorateDoc::makebinaryopexpr(docbinaryops::Divide(), $1, $3); }
+                    | expr '|' expr                                           { $$ = DecorateDoc::makebinaryopexpr(docbinaryops::BitwiseOR(), $1, $3); }
+                    | expr '&' expr                                           { $$ = DecorateDoc::makebinaryopexpr(docbinaryops::BitwiseAND(), $1, $3); }
                     | '(' expr ')'                                            { $$ = $2; }
+                    | '-' expr %prec UMINUS                                   { $$ = DecorateDoc::makeunaryopexpr(docunaryops::Negate(), $2); }
                     ;
 %%
 

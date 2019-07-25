@@ -18,6 +18,21 @@ namespace DecorateDoc
     extern const fixed FRACUNIT;
     extern std::function<int(int,int)> RANDFUNC;
 
+    class RttiID
+    {
+        int x;
+
+    public:
+        explicit RttiID(int x_) : x(x_)
+        {
+        }
+
+        operator bool(const RttiID &id) const
+        { 
+            return id.x == x;
+        }
+    };
+
     class DropItem
     {
     public:
@@ -68,88 +83,50 @@ namespace DecorateDoc
 
         namespace BinaryOperator
         {
-            class Bool
-            {
-                bool enabled;
+            typedef DecorateDoc::RttiID ID;
 
-            public:
-                Bool() : enabled(false)
-                {
-                }
+            struct Add        { ID id = ID(0); };
+            struct Subtract   { ID id = ID(1); };
+            struct Multiply   { ID id = ID(2); };
+            struct Divide     { ID id = ID(3); };
+            struct BitwiseOR  { ID id = ID(4); };
+            struct BitwiseAND { ID id = ID(5); };
 
-                bool &Status() { return enabled; }
-            };
-
-            class Add : public Bool { };
-            class Subtract : public Bool { };
-            class Multiply : public Bool { };
-            class Divide : public Bool { };
-            class BitwiseOR : public Bool { };
-            class BitwiseAND : public Bool { };
+            //typedef std::tuple<Add, Subtract, Multiply, Divide, BitwiseOR, BitwiseAND> Tuple;
 
             class Expr
             {
             public:
-                RootExpr                          left;
-                RootExpr                          right;
-                Add                               add;
-                Subtract                          subtract;
-                Multiply                          multiply;
-                Divide                            divide;
-                BitwiseOR                         bitwiseor;
-                BitwiseAND                        bitwiseand;
+                RootExpr      left;
+                RootExpr      right;
+                ID            id;
             };
-
-            inline bool &StatusOf(Expr &x, Add op) { return x.add.Status(); }
-            inline bool &StatusOf(Expr &x, Subtract op) { return x.subtract.Status(); }
-            inline bool &StatusOf(Expr &x, Multiply op) { return x.multiply.Status(); }
-            inline bool &StatusOf(Expr &x, Divide op) { return x.divide.Status(); }
-            inline bool &StatusOf(Expr &x, BitwiseOR op) { return x.bitwiseor.Status(); }
-            inline bool &StatusOf(Expr &x, BitwiseAND op) { return x.bitwiseand.Status(); }
         }
 
         namespace UnaryOperator
         {
-            class Bool
-            {
-            public:
-                bool enabled;
+            typedef DecorateDoc::RttiID ID;
 
-                Bool() : enabled(false)
-                {
-                }
-            };
-
-            class Negate : public Bool { };
+            struct Negate      { ID id = ID(0); };
 
             class Expr
             {
             public:
-                RootExpr                          operand;
-                Negate                            negate;
+                RootExpr       operand;
+                ID             id;
             };
         }
 
         namespace GetProperty
         {
-            class Bool
-            {
-                bool enabled;
+            typedef DecorateDoc::RttiID ID;
 
-            public:
-                Bool() : enabled(false)
-                {
-                }
-
-                bool &Status() { return enabled; }
-            };
-
-            class Health : public Bool { };
+            struct Health      { ID id = ID(0); };
 
             class Expr
             {
             public:
-                Health                      health;
+                ID             id;
             };
         }
 
@@ -193,24 +170,10 @@ namespace DecorateDoc
             return left & right;
         }
 
-        template <typename T, typename Op>
-        void RunBinaryOp(T left, T right, Op op, T &result)
-        {
-            if (op.Status())
-                result = RunBinaryOp(left, right, op);
-        }
-
         template <typename T>
         T RunUnaryOp(T operand, UnaryOperator::Negate op)
         {
             return -operand;
-        }
-
-        template <typename T, typename Op>
-        void RunUnaryOp(T operand, Op op, T &result)
-        {
-            if (op.enabled)
-                result = RunUnaryOp(operand, op);
         }
 
         template <typename T, typename R>
@@ -225,12 +188,18 @@ namespace DecorateDoc
             R left, right;
             Evaluate(binary.left, obj, left);
             Evaluate(binary.right, obj, right);
-            RunBinaryOp(left, right, binary.add, result);
-            RunBinaryOp(left, right, binary.subtract, result);
-            RunBinaryOp(left, right, binary.multiply, result);
-            RunBinaryOp(left, right, binary.divide, result);
-            RunBinaryOp(left, right, binary.bitwiseor, result);
-            RunBinaryOp(left, right, binary.bitwiseand, result);
+            if (binary.id == BinaryOperator::Add().id)
+                result = RunBinaryOp(left, right, BinaryOperator::Add());
+            if (binary.id == BinaryOperator::Subtract().id)
+                result = RunBinaryOp(left, right, BinaryOperator::Subtract());
+            if (binary.id == BinaryOperator::Multiply().id)
+                result = RunBinaryOp(left, right, BinaryOperator::Multiply());
+            if (binary.id == BinaryOperator::Divide().id)
+                result = RunBinaryOp(left, right, BinaryOperator::Divide());
+            if (binary.id == BinaryOperator::BitwiseOR().id)
+                result = RunBinaryOp(left, right, BinaryOperator::BitwiseOR());
+            if (binary.id == BinaryOperator::BitwiseAND().id)
+                result = RunBinaryOp(left, right, BinaryOperator::BitwiseAND());
             // add more operators here..
         }
 
@@ -239,7 +208,8 @@ namespace DecorateDoc
         {
             R operand;
             Evaluate(unary.operand, obj, operand);
-            RunUnaryOp(operand, unary.negate, result);
+            if (unary.id == UnaryOperator::Negate().id)
+                result = RunUnaryOp(operand, UnaryOperator::Negate());
             // add more operators here..
         }
 
@@ -249,17 +219,11 @@ namespace DecorateDoc
             return obj.health;
         }
 
-        template <typename T, typename R, typename Op>
-        void ReadProperty(const T &obj, R &result, Op op)
-        {
-            if (op.Status())
-                result = ReadProperty<T, R>(obj, op);
-        }
-
         template <typename T, typename R>
         void Evaluate(const GetProperty::Expr &getproperty, const T &obj, R &result)
         {
-            ReadProperty(obj, result, getproperty.health);
+            if (getproperty.id == GetProperty::Health().id)
+                result = ReadProperty(obj, GetProperty::Health());
             // add more properties here..
         }
 
