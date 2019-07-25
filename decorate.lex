@@ -9,16 +9,20 @@ static char *extractlit(char *p);
 %option always-interactive
 %s actorproperties
 
-int decorate_enter_ap;
+	int decorate_startcond;
 
 DIGIT        [0-9]
 
 %%
 
-if (decorate_enter_ap)
-    BEGIN(actorproperties);
-else
-    BEGIN(INITIAL);
+	if (decorate_startcond)
+	{
+		BEGIN(actorproperties);
+	}
+	else
+	{
+		BEGIN(INITIAL);
+	}
 
 [+-]?[0-9]*[.][0-9]+                { yydecoratelval.dnum = strtod(yytext, NULL); return TOK_DOUBLE; }
 [+-]?[0-9]+                         { yydecoratelval.num = atoi(yytext); return TOK_NUM; }
@@ -45,8 +49,9 @@ actor                               { return TOK_ACTOR; }
 <actorproperties>xscale             { return TOK_XSCALE; }
 <actorproperties>yscale             { return TOK_YSCALE; }
 <actorproperties>damage             { return TOK_DAMAGE; }
+<actorproperties>random             { return TOK_RANDOM; }
 [a-zA-Z_][a-zA-Z_0-9]*              { yydecoratelval.ident = yytext; return TOK_IDENTIFIER; }
-[,{};=()+-*/&|]                     { return *yytext; }
+[,{};=()+\-*/&|]                    { return *yytext; }
 .|\n|\r                             { /* NO ECHO */ }
 
 %%

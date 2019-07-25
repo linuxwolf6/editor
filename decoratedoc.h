@@ -241,6 +241,8 @@ namespace DecorateDoc
         }
     }
 
+    typedef Expressions::Expr Expr;
+
     class Actor
     {
     public:
@@ -261,7 +263,7 @@ namespace DecorateDoc
         fixed                meleerange;
         fixed                scaleX;
         fixed                scaleY;
-        Expressions::Expr    damage;
+        Expr                 damage;
 
         Actor();
     };

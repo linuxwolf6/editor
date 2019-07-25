@@ -292,7 +292,7 @@ endif
 
 %parser: %.yy.cc %.tab.cc
 	@echo '===> LD $@'
-	$(Q)( PARSELANG="$(call getlang,$<,yy.cc)"; $(CXX) -DSTANDALONEPARSER $(PARSERCFLAGS) $${PARSELANG}.yy.cc $${PARSELANG}.tab.cc $${PARSELANG}doc.cpp -o $${PARSELANG}parser )
+	$(Q)( PARSELANG="$(call getlang,$<,yy.cc)"; $(CXX) $(CXXFLAGS) -DSTANDALONEPARSER $(PARSERCFLAGS) $${PARSELANG}.yy.cc $${PARSELANG}.tab.cc $${PARSELANG}doc.cpp -o $${PARSELANG}parser )
 
 cleanparser:
 	$(RM) $(PARSEROBJS) $(PARSERSRCS) $(PARSERSRCHEADERS) $(patsubst %,%parser,$(PARSERLANGS))

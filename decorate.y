@@ -10,7 +10,7 @@ int yydecorateerror(char *s);
 void yydecoratepushbuffer(FILE *fp);
 void yydecoratepopbuffer();
 
-extern int decorate_enter_ap;
+extern int decorate_startcond;
 
 namespace DecorateDoc
 {
@@ -52,7 +52,7 @@ namespace docbinops = DecorateDoc::Expressions::BinaryOperator;
     double dnum;
     char *ident;
     int32_t fpnum;
-    DecorateDoc::Expr expr;
+    //docexpr expr;
 }
 %token <num> TOK_NUM
 %token <lit> TOK_STRING
@@ -77,6 +77,7 @@ namespace docbinops = DecorateDoc::Expressions::BinaryOperator;
 %token TOK_XSCALE
 %token TOK_YSCALE
 %token TOK_DAMAGE
+%token TOK_RANDOM
 
 %type <fpnum> fixednum
 %type <expr> expr
@@ -92,8 +93,8 @@ elemseq:             /* empty */
 elem:                 actor
                     ;
 
-actor:                TOK_ACTOR TOK_IDENTIFIER '{'                            { DecorateDoc::preparenewactor($2); decorate_enter_ap = 1; }
-                      actorelemseq '}'                                        { decorate_enter_ap = 0; }
+actor:                TOK_ACTOR TOK_IDENTIFIER '{'                            { DecorateDoc::preparenewactor($2); decorate_startcond = 1; }
+                      actorelemseq '}'                                        { decorate_startcond = 0; }
                     ;
 
 actorelemseq:         /* empty */
@@ -101,8 +102,8 @@ actorelemseq:         /* empty */
                     ;
 
 actorelem:            actorprop
-                    | TOK_STATES '{'                                          { decorate_enter_ap = 0; }
-                      stateseq '}'                                            { decorate_enter_ap = 1; }
+                    | TOK_STATES '{'                                          { decorate_startcond = 0; }
+                      stateseq '}'                                            { decorate_startcond = 1; }
                     ;
 
 actorprop:            TOK_POINTS TOK_NUM                                      { DecorateDoc::actor->points = $2; }
@@ -131,7 +132,7 @@ actorpropsighttime:   TOK_NUM                                                 { 
                     | TOK_NUM ',' TOK_NUM                                     { DecorateDoc::actor->sighttime = $1; DecorateDoc::actor->sightrandom = ($3 <= 255 ? $3 : 0); }
                     ;
 
-actorpropdropitem:    TOK_DROPITEM TOK_STRING                                 { DecorateDoc::preparenewdropitem(); DecorateDoc::dropitem->className = $1; }
+actorpropdropitem:    TOK_DROPITEM TOK_STRING                                 { DecorateDoc::preparenewdropitem(); DecorateDoc::dropitem->className = $2; }
                       actorpropdropitem2
                     ;
 
@@ -155,7 +156,7 @@ stateseq:             /* empty */
 state:                TOK_IDENTIFIER
                     ;
 
-expr:                 TOK_RANDOM '(' TOK_NUM ',' TOK_NUM ')'                  { $$ = DecorateDoc::makerandomexpr($3, $4); }
+expr:                 TOK_RANDOM '(' TOK_NUM ',' TOK_NUM ')'                  { $$ = DecorateDoc::makerandomexpr($3, $5); }
                     | expr '+' expr                                           { $$ = DecorateDoc::makebinaryopexpr(docbinops::Add(), $1, $3); }
                     | expr '-' expr                                           { $$ = DecorateDoc::makebinaryopexpr(docbinops::Subtract(), $1, $3); }
                     | expr '*' expr                                           { $$ = DecorateDoc::makebinaryopexpr(docbinops::Multiply(), $1, $3); }
