@@ -22,6 +22,7 @@ Actor::Actor() :
     speed(0),
     runspeed(0),
     missilefrequency(1*FRACUNIT),
-    minmissilechance(56)
+    minmissilechance(256 - 200),
+    meleerange((44 * FRACUNIT) / 64)
 {
 }

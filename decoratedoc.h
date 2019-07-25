@@ -42,8 +42,9 @@ namespace DecorateDoc
         std::string    deathsound;
         std::string    secretdeathsound;
         std::string    seesound;
-        int32_t        missilefrequency;
+        fixed          missilefrequency;
         uint16_t       minmissilechance;
+        fixed          meleerange;
 
         Actor();
     };

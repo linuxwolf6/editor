@@ -49,6 +49,7 @@ namespace DecorateDoc
 %token TOK_SEESOUND
 %token TOK_MISSILEFREQUENCY
 %token TOK_MINMISSILECHANCE
+%token TOK_MELEERANGE
 
 %type <fpnum> fixednum
 
@@ -87,6 +88,7 @@ actorprop:            TOK_POINTS TOK_NUM                                      { 
                     | TOK_SEESOUND TOK_STRING                                 { DecorateDoc::actor->seesound = $2; }
                     | TOK_MISSILEFREQUENCY fixednum                           { DecorateDoc::actor->missilefrequency = $2; }
                     | TOK_MINMISSILECHANCE TOK_NUM                            { DecorateDoc::actor->minmissilechance = 256 - ($2 > 256 ? 256 : ($2 < 0 ? 0 : $2)); }
+                    | TOK_MELEERANGE fixednum                                 { DecorateDoc::actor->meleerange = $2/64; }
                     ;
 
 actorpropspeed:       fixednum                                                { DecorateDoc::actor->speed = DecorateDoc::actor->runspeed = $1/128; }
