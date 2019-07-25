@@ -36,18 +36,31 @@ namespace DecorateDoc
         // expression data model
         //
 
-        class Expr;
-        typedef std::shared_ptr<Expr> Subexpr;
+        namespace Random { class Expr; }
+        namespace BinaryOperator { class Expr; }
+        namespace UnaryOperator { class Expr; }
+        namespace GetProperty { class Expr; }
+
+        class Expr
+        {
+        public:
+            std::shared_ptr<Random::Expr>           random;
+            std::shared_ptr<BinaryOperator::Expr>   binaryop;
+            std::shared_ptr<UnaryOperator::Expr>    unaryop;
+            std::shared_ptr<GetProperty::Expr>      getproperty;
+        };
+
+        typedef Expr RootExpr;
 
         namespace Random
         {
-            class Expression
+            class Expr
             {
             public:
                 int     min;
                 int     max;
 
-                Expression() : min(0), max(0)
+                Expr() : min(0), max(0)
                 {
                 }
             };
@@ -62,11 +75,11 @@ namespace DecorateDoc
             class BitwiseOR { };
             class BitwiseAND { };
 
-            class Expression
+            class Expr
             {
             public:
-                Subexpr                           left;
-                Subexpr                           right;
+                RootExpr                          left;
+                RootExpr                          right;
                 std::pair<Add, bool>              add;
                 std::pair<Subtract, bool>         subtract;
                 std::pair<Multiply, bool>         multiply;
@@ -75,22 +88,22 @@ namespace DecorateDoc
                 std::pair<BitwiseAND, bool>       bitwiseand;
             };
 
-            extern void SetBinaryOperator(Expression &x, Add op);
-            extern void SetBinaryOperator(Expression &x, Subtract op);
-            extern void SetBinaryOperator(Expression &x, Multiply op);
-            extern void SetBinaryOperator(Expression &x, Divide op);
-            extern void SetBinaryOperator(Expression &x, BitwiseOR op);
-            extern void SetBinaryOperator(Expression &x, BitwiseAND op);
+            extern void SetBinaryOperator(Expr &x, Add op);
+            extern void SetBinaryOperator(Expr &x, Subtract op);
+            extern void SetBinaryOperator(Expr &x, Multiply op);
+            extern void SetBinaryOperator(Expr &x, Divide op);
+            extern void SetBinaryOperator(Expr &x, BitwiseOR op);
+            extern void SetBinaryOperator(Expr &x, BitwiseAND op);
         }
 
         namespace UnaryOperator
         {
             class Negate { };
 
-            class Expression
+            class Expr
             {
             public:
-                Subexpr                           operand;
+                RootExpr                          operand;
                 std::pair<Negate, bool>           negate;
             };
         }
@@ -102,21 +115,12 @@ namespace DecorateDoc
             public:
             };
 
-            class Expression
+            class Expr
             {
             public:
                 std::pair<Health, bool>     health;
             };
         }
-
-        class Expr
-        {
-        public:
-            std::shared_ptr<Random::Expression>           random;
-            std::shared_ptr<BinaryOperator::Expression>   binaryop;
-            std::shared_ptr<UnaryOperator::Expression>    unaryop;
-            std::shared_ptr<GetProperty::Expression>      getproperty;
-        };
 
         //
         // evaluation
@@ -179,16 +183,17 @@ namespace DecorateDoc
         }
 
         template <typename T, typename R>
-        void Evaluate(const Random::Expression &random, const T &obj, R &result)
+        void Evaluate(const Random::Expr &random, const T &obj, R &result)
         {
             result = RANDFUNC(random.min, random.max);
         }
 
         template <typename T, typename R>
-        void Evaluate(const BinaryOperator::Expression &binary, const T &obj, R &result)
+        void Evaluate(const BinaryOperator::Expr &binary, const T &obj, R &result)
         {
-            const R left = Evaluate(*(binary.left), obj, result);
-            const R right = Evaluate(*(binary.right), obj, result);
+            R left, right;
+            Evaluate(binary.left, obj, left);
+            Evaluate(binary.right, obj, right);
             RunBinaryOp(left, right, binary.add, result);
             RunBinaryOp(left, right, binary.subtract, result);
             RunBinaryOp(left, right, binary.multiply, result);
@@ -199,10 +204,11 @@ namespace DecorateDoc
         }
 
         template <typename T, typename R>
-        void Evaluate(const UnaryOperator::Expression &unary, const T &obj, R &result)
+        void Evaluate(const UnaryOperator::Expr &unary, const T &obj, R &result)
         {
-            const R result = Evaluate(*(unary.operand), obj, result);
-            RunUnaryOp(result, unary.negate, result);
+            R operand;
+            Evaluate(unary.operand, obj, operand);
+            RunUnaryOp(operand, unary.negate, result);
             // add more operators here..
         }
 
@@ -220,7 +226,7 @@ namespace DecorateDoc
         }
 
         template <typename T, typename R>
-        void Evaluate(const GetProperty::Expression &getproperty, const T &obj, R &result)
+        void Evaluate(const GetProperty::Expr &getproperty, const T &obj, R &result)
         {
             ReadProperty(obj, result, getproperty.health);
             // add more properties here..

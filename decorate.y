@@ -6,39 +6,53 @@
 #endif
 #include "decoratedoc.h"
 int yydecoratelex();
-int yydecorateerror(char *s);
+int yydecorateerror(const char *s);
 void yydecoratepushbuffer(FILE *fp);
 void yydecoratepopbuffer();
 
 extern int decorate_startcond;
+
+typedef std::vector<DecorateDoc::Expr> exprvec_t;
+typedef size_t exprind_t;
 
 namespace DecorateDoc
 {
     extern Document *doc;
     extern Actor *actor;
     extern DropItem *dropitem;
+    extern exprvec_t exprs;
 
     static void preparenewactor(std::string name);
     static void preparenewdropitem();
 
-    inline Expr makerandomexpr(int min, int max)
+    inline exprind_t allocexpr()
     {
-        Expr res;
-        res.random = std::make_shared<Random::Expression>();
-        res.random.min = min;
-        res.random.max = max;
-        return res;
+        exprs.push_back(Expr());
+        return exprs.size()-1;
+    }
+
+    inline exprind_t makerandomexpr(int min, int max)
+    {
+        auto exprind = allocexpr();
+        Expr &res = exprs[exprind];
+        res.random = std::make_shared<Expressions::Random::Expr>();
+        auto &random = *(res.random);
+        random.min = min;
+        random.max = max;
+        return exprind;
     }
 
     template <typename Op>
-    Expr makebinaryopexpr(Op op, Expr left, Expr right)
+    exprind_t makebinaryopexpr(Op op, exprind_t left, exprind_t right)
     {
-        Expr res;
-        res.binaryop = std::make_shared<Expressions::BinaryOperator::Expression>();
+        auto exprind = allocexpr();
+        Expr &res = exprs[exprind];
+        res.binaryop = std::make_shared<Expressions::BinaryOperator::Expr>();
         auto &binop = *(res.binaryop);
-        binop.left = left;
-        binop.right = right;
+        binop.left = exprs[left];
+        binop.right = exprs[right];
         SetBinaryOperator(binop, op);
+        return exprind;
     }
 }
 
@@ -52,7 +66,7 @@ namespace docbinops = DecorateDoc::Expressions::BinaryOperator;
     double dnum;
     char *ident;
     int32_t fpnum;
-    //docexpr expr;
+    size_t exprind;
 }
 %token <num> TOK_NUM
 %token <lit> TOK_STRING
@@ -80,7 +94,7 @@ namespace docbinops = DecorateDoc::Expressions::BinaryOperator;
 %token TOK_RANDOM
 
 %type <fpnum> fixednum
-%type <expr> expr
+%type <exprind> expr
 
 %%
 document:             elemseq
@@ -121,7 +135,7 @@ actorprop:            TOK_POINTS TOK_NUM                                      { 
                     | TOK_SCALE fixednum                                      { DecorateDoc::actor->scaleX = DecorateDoc::actor->scaleY = $2; }
                     | TOK_XSCALE fixednum                                     { DecorateDoc::actor->scaleX = $2; }
                     | TOK_YSCALE fixednum                                     { DecorateDoc::actor->scaleY = $2; }
-                    | TOK_DAMAGE '(' expr ')'                                 { DecorateDoc::actor->damage = $3; }
+                    | TOK_DAMAGE '(' expr ')'                                 { DecorateDoc::actor->damage = DecorateDoc::exprs[$3]; DecorateDoc::exprs.clear(); }
                     ;
 
 actorpropspeed:       fixednum                                                { DecorateDoc::actor->speed = DecorateDoc::actor->runspeed = $1/128; }
@@ -166,7 +180,7 @@ expr:                 TOK_RANDOM '(' TOK_NUM ',' TOK_NUM ')'                  { 
                     ;
 %%
 
-int yydecorateerror (char *s)
+int yydecorateerror (const char *s)
 {
     fprintf(stderr, "%s\n", s);
 }
@@ -176,6 +190,7 @@ namespace DecorateDoc
     Document *doc;
     Actor *actor;
     DropItem *dropitem;
+    exprvec_t exprs;
 
     static void preparenewactor(std::string name)
     {

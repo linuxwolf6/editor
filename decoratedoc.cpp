@@ -35,32 +35,32 @@ namespace DecorateDoc
     {
         namespace BinaryOperator
         {
-            void SetBinaryOperator(Expression &x, Add op)
+            void SetBinaryOperator(Expr &x, Add op)
             {
                 x.add.second = true;
             }
 
-            void SetBinaryOperator(Expression &x, Subtract op)
+            void SetBinaryOperator(Expr &x, Subtract op)
             {
                 x.subtract.second = true;
             }
 
-            void SetBinaryOperator(Expression &x, Multiply op)
+            void SetBinaryOperator(Expr &x, Multiply op)
             {
                 x.multiply.second = true;
             }
 
-            void SetBinaryOperator(Expression &x, Divide op)
+            void SetBinaryOperator(Expr &x, Divide op)
             {
                 x.divide.second = true;
             }
 
-            void SetBinaryOperator(Expression &x, BitwiseOR op)
+            void SetBinaryOperator(Expr &x, BitwiseOR op)
             {
                 x.bitwiseor.second = true;
             }
 
-            void SetBinaryOperator(Expression &x, BitwiseAND op)
+            void SetBinaryOperator(Expr &x, BitwiseAND op)
             {
                 x.bitwiseand.second = true;
             }
