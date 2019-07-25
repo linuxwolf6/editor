@@ -25,14 +25,18 @@ namespace DecorateDoc
     class Actor
     {
     public:
-        std::string name;
-        int32_t	    health;
-        int         points;
-        uint16_t    sighttime;
-        uint8_t     sightrandom;
-        int32_t     speed;
-        int32_t     runspeed;
-        DropItems   dropitems;
+        std::string    name;
+        int32_t	       health;
+        int            points;
+        uint16_t       sighttime;
+        uint8_t        sightrandom;
+        int32_t        speed;
+        int32_t        runspeed;
+        DropItems      dropitems;
+        std::string    attacksound;
+        std::string    deathsound;
+        std::string    secretdeathsound;
+        std::string    seesound;
 
         Actor();
     };

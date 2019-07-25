@@ -20,23 +20,27 @@ if (decorate_enter_ap)
 else
     BEGIN(INITIAL);
 
-[+-]?[0-9]*[.][0-9]+           { yydecoratelval.dnum = strtod(yytext, NULL); return TOK_DOUBLE; }
-[+-]?[0-9]+                    { yydecoratelval.num = atoi(yytext); return TOK_NUM; }
-\"(\\.|[^"\\])*\"              { yydecoratelval.lit = extractlit(yytext); return TOK_STRING; }
-true                           { yydecoratelval.enabled = true; return TOK_BOOL; }
-false                          { yydecoratelval.enabled = false; return TOK_BOOL; }
-[/][/].*                       { /* DO NOTHING */ }
+[+-]?[0-9]*[.][0-9]+                { yydecoratelval.dnum = strtod(yytext, NULL); return TOK_DOUBLE; }
+[+-]?[0-9]+                         { yydecoratelval.num = atoi(yytext); return TOK_NUM; }
+\"(\\.|[^"\\])*\"                   { yydecoratelval.lit = extractlit(yytext); return TOK_STRING; }
+true                                { yydecoratelval.enabled = true; return TOK_BOOL; }
+false                               { yydecoratelval.enabled = false; return TOK_BOOL; }
+[/][/].*                            { /* DO NOTHING */ }
 
-actor                          { return TOK_ACTOR; }
-<actorproperties>states        { return TOK_STATES; }
-<actorproperties>points        { return TOK_POINTS; }
-<actorproperties>health        { return TOK_HEALTH; }
-<actorproperties>speed         { return TOK_SPEED; }
-<actorproperties>sighttime     { return TOK_SIGHTTIME; }
-<actorproperties>dropitem      { return TOK_DROPITEM; }
-[a-zA-Z_][a-zA-Z_0-9]*         { yydecoratelval.ident = yytext; return TOK_IDENTIFIER; }
-[,{};=]                        { return *yytext; }
-.|\n|\r                        { /* NO ECHO */ }
+actor                               { return TOK_ACTOR; }
+<actorproperties>states             { return TOK_STATES; }
+<actorproperties>points             { return TOK_POINTS; }
+<actorproperties>health             { return TOK_HEALTH; }
+<actorproperties>speed              { return TOK_SPEED; }
+<actorproperties>sighttime          { return TOK_SIGHTTIME; }
+<actorproperties>dropitem           { return TOK_DROPITEM; }
+<actorproperties>attacksound        { return TOK_ATTACKSOUND; }
+<actorproperties>deathsound         { return TOK_DEATHSOUND; }
+<actorproperties>secretdeathsound   { return TOK_SECRETDEATHSOUND; }
+<actorproperties>seesound           { return TOK_SEESOUND; }
+[a-zA-Z_][a-zA-Z_0-9]*              { yydecoratelval.ident = yytext; return TOK_IDENTIFIER; }
+[,{};=]                             { return *yytext; }
+.|\n|\r                             { /* NO ECHO */ }
 
 %%
 

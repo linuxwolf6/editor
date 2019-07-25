@@ -43,6 +43,10 @@ namespace DecorateDoc
 %token TOK_SPEED
 %token TOK_SIGHTTIME
 %token TOK_DROPITEM
+%token TOK_ATTACKSOUND
+%token TOK_DEATHSOUND
+%token TOK_SECRETDEATHSOUND
+%token TOK_SEESOUND
 
 %type <fpnum> fixednum
 
@@ -75,6 +79,10 @@ actorprop:            TOK_POINTS TOK_NUM                                      { 
                     | TOK_SPEED actorpropspeed
                     | TOK_SIGHTTIME actorpropsighttime
                     | actorpropdropitem  
+                    | TOK_ATTACKSOUND TOK_STRING                              { DecorateDoc::actor->attacksound = $2; }
+                    | TOK_DEATHSOUND TOK_STRING                               { DecorateDoc::actor->deathsound = $2; }
+                    | TOK_SECRETDEATHSOUND TOK_STRING                         { DecorateDoc::actor->secretdeathsound = $2; }
+                    | TOK_SEESOUND TOK_STRING                                 { DecorateDoc::actor->seesound = $2; }
                     ;
 
 actorpropspeed:       fixednum                                                { DecorateDoc::actor->speed = DecorateDoc::actor->runspeed = $1/128; }
@@ -89,12 +97,12 @@ actorpropdropitem:    TOK_DROPITEM TOK_STRING                                 { 
                       actorpropdropitem2
                     ;
 
-actorpropdropitem2:   /*empty */
+actorpropdropitem2:   /* empty */
                     | ',' TOK_NUM                                             { DecorateDoc::dropitem->probability = ($2 > 255 ? 255 : ($2 < 0 ? 0 : $2)); }
                       actorpropdropitem3
                     ;
 
-actorpropdropitem3:   /*empty */
+actorpropdropitem3:   /* empty */
                     | ',' TOK_NUM                                             { DecorateDoc::dropitem->amount = $2; }
                     ;
 
