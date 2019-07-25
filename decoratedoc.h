@@ -45,6 +45,8 @@ namespace DecorateDoc
         fixed          missilefrequency;
         uint16_t       minmissilechance;
         fixed          meleerange;
+        fixed          scaleX;
+        fixed          scaleY;
 
         Actor();
     };

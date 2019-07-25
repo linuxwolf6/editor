@@ -41,6 +41,9 @@ actor                               { return TOK_ACTOR; }
 <actorproperties>missilefrequency   { return TOK_MISSILEFREQUENCY; }
 <actorproperties>minmissilechance   { return TOK_MINMISSILECHANCE; }
 <actorproperties>meleerange         { return TOK_MELEERANGE; }
+<actorproperties>scale              { return TOK_SCALE; }
+<actorproperties>xscale             { return TOK_XSCALE; }
+<actorproperties>yscale             { return TOK_YSCALE; }
 [a-zA-Z_][a-zA-Z_0-9]*              { yydecoratelval.ident = yytext; return TOK_IDENTIFIER; }
 [,{};=]                             { return *yytext; }
 .|\n|\r                             { /* NO ECHO */ }
