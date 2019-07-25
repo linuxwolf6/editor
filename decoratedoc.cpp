@@ -1,6 +1,12 @@
 #include "decoratedoc.h"
 using namespace DecorateDoc;
 
+namespace DecorateDoc
+{
+    const fixed FRACBITS = 16;
+    const fixed FRACUNIT = (1<<FRACBITS);
+}
+
 DropItem::DropItem() :
     className("-"),
     amount(0),
@@ -14,6 +20,8 @@ Actor::Actor() :
     sighttime(1),
     sightrandom(0),
     speed(0),
-    runspeed(0)
+    runspeed(0),
+    missilefrequency(1*FRACUNIT),
+    minmissilechance(56)
 {
 }

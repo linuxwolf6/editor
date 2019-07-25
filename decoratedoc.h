@@ -10,6 +10,11 @@
 
 namespace DecorateDoc
 {
+    typedef int32_t fixed;
+
+    extern const fixed FRACBITS;
+    extern const fixed FRACUNIT;
+
     class DropItem
     {
     public:
@@ -37,6 +42,8 @@ namespace DecorateDoc
         std::string    deathsound;
         std::string    secretdeathsound;
         std::string    seesound;
+        int32_t        missilefrequency;
+        uint16_t       minmissilechance;
 
         Actor();
     };

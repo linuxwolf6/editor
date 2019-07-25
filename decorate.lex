@@ -38,6 +38,8 @@ actor                               { return TOK_ACTOR; }
 <actorproperties>deathsound         { return TOK_DEATHSOUND; }
 <actorproperties>secretdeathsound   { return TOK_SECRETDEATHSOUND; }
 <actorproperties>seesound           { return TOK_SEESOUND; }
+<actorproperties>missilefrequency   { return TOK_MISSILEFREQUENCY; }
+<actorproperties>minmissilechance   { return TOK_MINMISSILECHANCE; }
 [a-zA-Z_][a-zA-Z_0-9]*              { yydecoratelval.ident = yytext; return TOK_IDENTIFIER; }
 [,{};=]                             { return *yytext; }
 .|\n|\r                             { /* NO ECHO */ }

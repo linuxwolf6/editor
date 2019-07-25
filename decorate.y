@@ -47,6 +47,8 @@ namespace DecorateDoc
 %token TOK_DEATHSOUND
 %token TOK_SECRETDEATHSOUND
 %token TOK_SEESOUND
+%token TOK_MISSILEFREQUENCY
+%token TOK_MINMISSILECHANCE
 
 %type <fpnum> fixednum
 
@@ -83,6 +85,8 @@ actorprop:            TOK_POINTS TOK_NUM                                      { 
                     | TOK_DEATHSOUND TOK_STRING                               { DecorateDoc::actor->deathsound = $2; }
                     | TOK_SECRETDEATHSOUND TOK_STRING                         { DecorateDoc::actor->secretdeathsound = $2; }
                     | TOK_SEESOUND TOK_STRING                                 { DecorateDoc::actor->seesound = $2; }
+                    | TOK_MISSILEFREQUENCY fixednum                           { DecorateDoc::actor->missilefrequency = $2; }
+                    | TOK_MINMISSILECHANCE TOK_NUM                            { DecorateDoc::actor->minmissilechance = 256 - ($2 > 256 ? 256 : ($2 < 0 ? 0 : $2)); }
                     ;
 
 actorpropspeed:       fixednum                                                { DecorateDoc::actor->speed = DecorateDoc::actor->runspeed = $1/128; }
@@ -106,7 +110,8 @@ actorpropdropitem3:   /* empty */
                     | ',' TOK_NUM                                             { DecorateDoc::dropitem->amount = $2; }
                     ;
 
-fixednum:             TOK_NUM                                                 { $$ = (int32_t)$1; }
+fixednum:             TOK_DOUBLE                                              { $$ = (int32_t)($1*DecorateDoc::FRACUNIT); }
+                    | TOK_NUM                                                 { $$ = ((int32_t)$1)*DecorateDoc::FRACUNIT; }
                     ;
 
 stateseq:             /* empty */
