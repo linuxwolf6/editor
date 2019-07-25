@@ -2,6 +2,7 @@
 #define DECORATEDOC_H
 
 #include <algorithm>
+#include <functional>
 #include <string>
 #include <vector>
 #include <memory>
@@ -15,6 +16,7 @@ namespace DecorateDoc
 
     extern const fixed FRACBITS;
     extern const fixed FRACUNIT;
+    extern std::function<int(int,int)> RANDFUNC;
 
     class DropItem
     {
@@ -30,6 +32,10 @@ namespace DecorateDoc
 
     namespace Expressions
     {
+        //
+        // expression data model
+        //
+
         class Expr;
         typedef std::shared_ptr<Expr> Subexpr;
 
@@ -104,6 +110,128 @@ namespace DecorateDoc
             std::shared_ptr<UnaryOperator::Expression>    unaryop;
             std::shared_ptr<GetProperty::Expression>      getproperty;
         };
+
+        //
+        // evaluation
+        //
+
+        template <typename T>
+        T RunBinaryOp(T left, T right, BinaryOperator::Add op)
+        {
+            return left + right;
+        }
+
+        template <typename T>
+        T RunBinaryOp(T left, T right, BinaryOperator::Subtract op)
+        {
+            return left - right;
+        }
+
+        template <typename T>
+        T RunBinaryOp(T left, T right, BinaryOperator::Multiply op)
+        {
+            return left * right;
+        }
+
+        template <typename T>
+        T RunBinaryOp(T left, T right, BinaryOperator::Divide op)
+        {
+            return left / right;
+        }
+
+        template <typename T>
+        T RunBinaryOp(T left, T right, BinaryOperator::BitwiseOR op)
+        {
+            return left | right;
+        }
+
+        template <typename T>
+        T RunBinaryOp(T left, T right, BinaryOperator::BitwiseAND op)
+        {
+            return left & right;
+        }
+
+        template <typename T, typename Op>
+        void RunBinaryOp(T left, T right, typename std::pair<Op, bool> p, T &result)
+        {
+            if (p.second)
+                result = RunBinaryOp(left, right, p.first);
+        }
+
+        template <typename T>
+        T RunUnaryOp(T operand, UnaryOperator::Negate op)
+        {
+            return -operand;
+        }
+
+        template <typename T, typename Op>
+        void RunUnaryOp(T operand, typename std::pair<Op, bool> p, T &result)
+        {
+            if (p.second)
+                result = RunUnaryOp(operand, p.first);
+        }
+
+        template <typename T, typename R>
+        void Evaluate(const Random::Expression &random, const T &obj, R &result)
+        {
+            result = RANDFUNC(random.min, random.max);
+        }
+
+        template <typename T, typename R>
+        void Evaluate(const BinaryOperator::Expression &binary, const T &obj, R &result)
+        {
+            const R left = Evaluate(*(binary.left), obj, result);
+            const R right = Evaluate(*(binary.right), obj, result);
+            RunBinaryOp(left, right, binary.add, result);
+            RunBinaryOp(left, right, binary.subtract, result);
+            RunBinaryOp(left, right, binary.multiply, result);
+            RunBinaryOp(left, right, binary.divide, result);
+            RunBinaryOp(left, right, binary.bitwiseor, result);
+            RunBinaryOp(left, right, binary.bitwiseand, result);
+            // add more operators here..
+        }
+
+        template <typename T, typename R>
+        void Evaluate(const UnaryOperator::Expression &unary, const T &obj, R &result)
+        {
+            const R result = Evaluate(*(unary.operand), obj, result);
+            RunUnaryOp(result, unary.negate, result);
+            // add more operators here..
+        }
+
+        template <typename T, typename R>
+        void ReadProperty(const T &obj,  R &result, GetProperty::Health prop)
+        {
+            result = obj.health;
+        }
+
+        template <typename T, typename R, typename Op>
+        void ReadProperty(const T &obj, R &result, typename std::pair<Op, bool> p)
+        {
+            if (p.second)
+                ReadProperty(obj, result, p.first);
+        }
+
+        template <typename T, typename R>
+        void Evaluate(const GetProperty::Expression &getproperty, const T &obj, R &result)
+        {
+            ReadProperty(obj, result, getproperty.health);
+            // add more properties here..
+        }
+
+        template <typename T, typename R>
+        void Evaluate(const Expr &expr, const T &obj, R &result)
+        {
+            if (expr.random)
+                Evaluate(expr.random, obj, result);
+            else if (expr.binaryop)
+                Evaluate(expr.binaryop, obj, result);
+            else if (expr.unaryop)
+                Evaluate(expr.unaryop, obj, result);
+            else if (expr.getproperty)
+                Evaluate(expr.getproperty, obj, result);
+            // add more expressions here..
+        }
     }
 
     class Actor
