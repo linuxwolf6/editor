@@ -42,7 +42,7 @@ namespace DecorateDoc
     }
 }
 
-namespace DecorateDocBinOps = DecorateDoc::Expressions::BinaryOperator;
+namespace docbinops = DecorateDoc::Expressions::BinaryOperator;
 %}
 
 %union {
@@ -156,12 +156,12 @@ state:                TOK_IDENTIFIER
                     ;
 
 expr:                 TOK_RANDOM '(' TOK_NUM ',' TOK_NUM ')'                  { $$ = DecorateDoc::makerandomexpr($3, $4); }
-                    | expr '+' expr                                           { $$ = DecorateDoc::makebinaryopexpr(DecorateDocBinOps::Add(), $1, $3); }
-                    | expr '-' expr                                           { $$ = DecorateDoc::makebinaryopexpr(DecorateDocBinOps::Subtract(), $1, $3); }
-                    | expr '*' expr                                           { $$ = DecorateDoc::makebinaryopexpr(DecorateDocBinOps::Multiply(), $1, $3); }
-                    | expr '/' expr                                           { $$ = DecorateDoc::makebinaryopexpr(DecorateDocBinOps::Divide(), $1, $3); }
-                    | expr '|' expr                                           { $$ = DecorateDoc::makebinaryopexpr(DecorateDocBinOps::BitwiseOR(), $1, $3); }
-                    | expr '&' expr                                           { $$ = DecorateDoc::makebinaryopexpr(DecorateDocBinOps::BitwiseAND(), $1, $3); }
+                    | expr '+' expr                                           { $$ = DecorateDoc::makebinaryopexpr(docbinops::Add(), $1, $3); }
+                    | expr '-' expr                                           { $$ = DecorateDoc::makebinaryopexpr(docbinops::Subtract(), $1, $3); }
+                    | expr '*' expr                                           { $$ = DecorateDoc::makebinaryopexpr(docbinops::Multiply(), $1, $3); }
+                    | expr '/' expr                                           { $$ = DecorateDoc::makebinaryopexpr(docbinops::Divide(), $1, $3); }
+                    | expr '|' expr                                           { $$ = DecorateDoc::makebinaryopexpr(docbinops::BitwiseOR(), $1, $3); }
+                    | expr '&' expr                                           { $$ = DecorateDoc::makebinaryopexpr(docbinops::BitwiseAND(), $1, $3); }
                     ;
 %%
 
