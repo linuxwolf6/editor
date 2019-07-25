@@ -10,6 +10,18 @@
 
 namespace DecorateDoc
 {
+    class DropItem
+    {
+    public:
+        std::string     className;
+        unsigned int	amount;
+        uint8_t			probability;
+
+        DropItem();
+    };
+
+    typedef std::vector<DropItem> DropItems;
+
     class Actor
     {
     public:
@@ -20,6 +32,7 @@ namespace DecorateDoc
         uint8_t     sightrandom;
         int32_t     speed;
         int32_t     runspeed;
+        DropItems   dropitems;
 
         Actor();
     };

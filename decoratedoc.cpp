@@ -1,6 +1,13 @@
 #include "decoratedoc.h"
 using namespace DecorateDoc;
 
+DropItem::DropItem() :
+    className("-"),
+    amount(0),
+    probability(255)
+{
+}
+
 Actor::Actor() :
     health(1000),
     points(0),

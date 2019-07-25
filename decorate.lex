@@ -33,6 +33,7 @@ actor                          { return TOK_ACTOR; }
 <actorproperties>health        { return TOK_HEALTH; }
 <actorproperties>speed         { return TOK_SPEED; }
 <actorproperties>sighttime     { return TOK_SIGHTTIME; }
+<actorproperties>dropitem      { return TOK_DROPITEM; }
 [a-zA-Z_][a-zA-Z_0-9]*         { yydecoratelval.ident = yytext; return TOK_IDENTIFIER; }
 [,{};=]                        { return *yytext; }
 .|\n|\r                        { /* NO ECHO */ }

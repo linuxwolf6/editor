@@ -16,8 +16,10 @@ namespace DecorateDoc
 {
     extern Document *doc;
     extern Actor *actor;
+    extern DropItem *dropitem;
 
     void preparenewactor(std::string name);
+    void preparenewdropitem();
 }
 %}
 
@@ -40,6 +42,7 @@ namespace DecorateDoc
 %token TOK_HEALTH
 %token TOK_SPEED
 %token TOK_SIGHTTIME
+%token TOK_DROPITEM
 
 %type <fpnum> fixednum
 
@@ -71,6 +74,7 @@ actorprop:            TOK_POINTS TOK_NUM                                      { 
                     | TOK_HEALTH TOK_NUM                                      { DecorateDoc::actor->health = $2; }
                     | TOK_SPEED actorpropspeed
                     | TOK_SIGHTTIME actorpropsighttime
+                    | actorpropdropitem  
                     ;
 
 actorpropspeed:       fixednum                                                { DecorateDoc::actor->speed = DecorateDoc::actor->runspeed = $1/128; }
@@ -79,6 +83,19 @@ actorpropspeed:       fixednum                                                { 
 
 actorpropsighttime:   TOK_NUM                                                 { DecorateDoc::actor->sighttime = $1; DecorateDoc::actor->sightrandom = 0; }
                     | TOK_NUM ',' TOK_NUM                                     { DecorateDoc::actor->sighttime = $1; DecorateDoc::actor->sightrandom = ($3 <= 255 ? $3 : 0); }
+                    ;
+
+actorpropdropitem:    TOK_DROPITEM TOK_STRING                                 { DecorateDoc::preparenewdropitem(); DecorateDoc::dropitem->className = $1; }
+                      actorpropdropitem2
+                    ;
+
+actorpropdropitem2:   /*empty */
+                    | ',' TOK_NUM                                             { DecorateDoc::dropitem->probability = ($2 > 255 ? 255 : ($2 < 0 ? 0 : $2)); }
+                      actorpropdropitem3
+                    ;
+
+actorpropdropitem3:   /*empty */
+                    | ',' TOK_NUM                                             { DecorateDoc::dropitem->amount = $2; }
                     ;
 
 fixednum:             TOK_NUM                                                 { $$ = (int32_t)$1; }
@@ -101,12 +118,19 @@ namespace DecorateDoc
 {
     Document *doc;
     Actor *actor;
+    DropItem *dropitem;
 
     void preparenewactor(std::string name)
     {
         doc->actors.push_back(Actor());
         actor = &doc->actors.back();
         actor->name = name;
+    }
+
+    void preparenewdropitem()
+    {
+        actor->dropitems.push_back(DropItem());
+        dropitem = &actor->dropitems.back();
     }
 
     void parse(FILE *fp, Document &out)
