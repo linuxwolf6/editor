@@ -95,6 +95,11 @@ namespace docbinops = DecorateDoc::Expressions::BinaryOperator;
 
 %type <fpnum> fixednum
 %type <exprind> expr
+%type <ident> state
+
+%left '+' '-'
+%left '*' '/'
+%left '&' '|'
 
 %%
 document:             elemseq
@@ -167,7 +172,7 @@ stateseq:             /* empty */
                     | stateseq state
                     ;
 
-state:                TOK_IDENTIFIER
+state:                TOK_IDENTIFIER ':'
                     ;
 
 expr:                 TOK_RANDOM '(' TOK_NUM ',' TOK_NUM ')'                  { $$ = DecorateDoc::makerandomexpr($3, $5); }
@@ -177,6 +182,7 @@ expr:                 TOK_RANDOM '(' TOK_NUM ',' TOK_NUM ')'                  { 
                     | expr '/' expr                                           { $$ = DecorateDoc::makebinaryopexpr(docbinops::Divide(), $1, $3); }
                     | expr '|' expr                                           { $$ = DecorateDoc::makebinaryopexpr(docbinops::BitwiseOR(), $1, $3); }
                     | expr '&' expr                                           { $$ = DecorateDoc::makebinaryopexpr(docbinops::BitwiseAND(), $1, $3); }
+                    | '(' expr ')'                                            { $$ = $2; }
                     ;
 %%
 

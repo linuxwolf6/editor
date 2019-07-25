@@ -51,7 +51,7 @@ actor                               { return TOK_ACTOR; }
 <actorproperties>damage             { return TOK_DAMAGE; }
 <actorproperties>random             { return TOK_RANDOM; }
 [a-zA-Z_][a-zA-Z_0-9]*              { yydecoratelval.ident = yytext; return TOK_IDENTIFIER; }
-[,{};=()+\-*/&|]                    { return *yytext; }
+[,{};=()+\-*/&|:]                   { return *yytext; }
 .|\n|\r                             { /* NO ECHO */ }
 
 %%

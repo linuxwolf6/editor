@@ -4,6 +4,7 @@ actor Guard
 	health 25
 	speed 1, 3
 	sighttime 1, 4
+	damage (random(1,2))
 	states
 	{
 	}
