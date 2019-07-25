@@ -31,61 +31,78 @@ namespace DecorateDoc
     namespace Expressions
     {
         class Expr;
+        typedef std::shared_ptr<Expr> Subexpr;
 
-        class Random
+        namespace Random
         {
-        public:
-            int     min;
-            int     max;
-
-            Random() : min(0), max(0)
+            class Expression
             {
-            }
-        };
+            public:
+                int     min;
+                int     max;
 
-        class Binary
-        {
-        public:
-            std::shared_ptr<Expr> left;
-            std::shared_ptr<Expr> right;
-        };
+                Expression() : min(0), max(0)
+                {
+                }
+            };
+        }
 
-        class Unary
+        namespace BinaryOperator
         {
-        public:
-            std::shared_ptr<Expr> operand;
-        };
+            class Add { };
+            class Subtract { };
+            class Multiply { };
+            class Divide { };
+            class BitwiseOR { };
+            class BitwiseAND { };
 
-        class Add : public Binary
-        {
-        public:
-        };
+            class Expression
+            {
+            public:
+                Subexpr                           left;
+                Subexpr                           right;
+                std::pair<Add, bool>              add;
+                std::pair<Subtract, bool>         subtract;
+                std::pair<Multiply, bool>         multiply;
+                std::pair<Divide, bool>           divide;
+                std::pair<BitwiseOR, bool>        bitwiseor;
+                std::pair<BitwiseAND, bool>       bitwiseand;
+            };
+        }
 
-        class Subtract : public Binary
+        namespace UnaryOperator
         {
-        public:
-        };
+            class Negate { };
 
-        class Negate : public Unary
-        {
-        public:
-        };
+            class Expression
+            {
+            public:
+                Subexpr                           operand;
+                std::pair<Negate, bool>           negate;
+            };
+        }
 
-        class GetProperty
+        namespace GetProperty
         {
-        public:
-            std::string    name;
-            std::string    memberOf;
-        };
+            class Health
+            {
+            public:
+            };
+
+            class Expression
+            {
+            public:
+                std::pair<Health, bool>     health;
+            };
+        }
 
         class Expr
         {
         public:
-            std::shared_ptr<Random>         random;
-            std::shared_ptr<Add>            add;
-            std::shared_ptr<Subtract>       subtract;
-            std::shared_ptr<Negate>         negate;
-            std::shared_ptr<GetProperty>    getProperty;
+            std::shared_ptr<Random::Expression>           random;
+            std::shared_ptr<BinaryOperator::Expression>   binaryop;
+            std::shared_ptr<UnaryOperator::Expression>    unaryop;
+            std::shared_ptr<GetProperty::Expression>      getproperty;
         };
     }
 
