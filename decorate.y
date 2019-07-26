@@ -66,10 +66,22 @@ namespace DecorateDoc
         unaryop.id = op.id;
         return exprind;
     }
+
+    template <typename Prop>
+    exprind_t makegetpropertyexpr(Prop prop)
+    {
+        auto exprind = allocexpr();
+        Expr &res = exprs[exprind];
+        res.getproperty = std::make_shared<Expressions::GetProperty::Expr>();
+        auto &getproperty = *(res.getproperty);
+        getproperty.id = prop.id;
+        return exprind;
+    }
 }
 
-namespace docbinaryops = DecorateDoc::Expressions::BinaryOperator;
-namespace docunaryops  = DecorateDoc::Expressions::UnaryOperator;
+namespace docbinaryops    = DecorateDoc::Expressions::BinaryOperator;
+namespace docunaryops     = DecorateDoc::Expressions::UnaryOperator;
+namespace docgetproperty  = DecorateDoc::Expressions::GetProperty;
 %}
 
 %union {
@@ -198,6 +210,7 @@ expr:                 TOK_RANDOM '(' TOK_NUM ',' TOK_NUM ')'                  { 
                     | expr '&' expr                                           { $$ = DecorateDoc::makebinaryopexpr(docbinaryops::BitwiseAND(), $1, $3); }
                     | '(' expr ')'                                            { $$ = $2; }
                     | '-' expr %prec UMINUS                                   { $$ = DecorateDoc::makeunaryopexpr(docunaryops::Negate(), $2); }
+                    | TOK_HEALTH                                              { $$ = DecorateDoc::makegetpropertyexpr(docgetproperty::Health()); }
                     ;
 %%
 
