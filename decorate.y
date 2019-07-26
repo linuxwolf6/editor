@@ -27,10 +27,15 @@ namespace DecorateDoc
     extern exprvec_t exprs;
     extern actioncallvec_t actioncalls;
     extern ActionCalls::Func *actioncall;
+    extern std::vector<ConcreteFrames::Normal *> normalframes;
+    extern ConcreteFrames::Goto *gotoframe;
 
     static void preparenewactor(std::string name, std::string basecls);
     static void preparenewdropitem();
     static Inventory *validateinventory();
+    static void addframe(Frames::Stop frame);
+    static void addframe(Frames::Goto frame);
+    static void addframes(Frames::Normal frame, std::string sprite, std::string letters);
 
     inline exprind_t allocexpr()
     {
@@ -239,12 +244,20 @@ frameseq:             /* empty */
 frame:                framesprite frameletters frameduration
                       actioncall actioncall                                   { 
                                                                                 using namespace DecorateDoc;
-                                                                                addframes(Frames::Normal(), $1, $2, $3, actioncalls[$4], actioncalls[$5]);
+                                                                                addframes(Frames::Normal(), $1, $2);
+                                                                                for (auto f : normalframes)
+                                                                                {
+                                                                                    f->duration = exprs[$3];
+                                                                                    f->actionfn = actioncalls[$4];
+                                                                                    f->thinkfn = actioncalls[$5];
+                                                                                }
                                                                                 actioncalls.clear();
+                                                                                exprs.clear();
                                                                               }
                     | TOK_STOP                                                { addframe(DecorateDoc::Frames::Stop()); }
                     | TOK_LOOP                                                { addframe(DecorateDoc::Frames::Loop()); }
-                    | TOK_GOTO TOK_IDENTIFIER                                 { addframe(DecorateDoc::Frames::Goto(), $2); }
+                    | TOK_GOTO                                                { addframe(DecorateDoc::Frames::Goto()); }
+                      TOK_IDENTIFIER                                          { gotoframe->statelabel = $1; }
                     ;
 
 framesprite:          TOK_IDENTIFIER
@@ -312,6 +325,8 @@ namespace DecorateDoc
     Inventory *inventory;
     exprvec_t exprs;
     ActionCalls::Func *actioncall;
+    std::vector<ConcreteFrames::Normal *> normalframes;
+    ConcreteFrames::Goto *gotoframe;
     std::set<std::string> inventoryclsnames { "Inventory" };
 
     static bool inheritsinventory(std::string name)
@@ -348,6 +363,32 @@ namespace DecorateDoc
         if (!inventory)
             yydecorateerror("cannot validate inventory");
         return inventory;
+    }
+
+    static void addframe(Frames::Stop frame)
+    {
+        auto *f = new ConcreteFrames::Stop();
+        state->frames.push_back(Frame(frame, f));
+    }
+
+    static void addframe(Frames::Goto frame)
+    {
+        auto *f = new ConcreteFrames::Goto();
+        state->frames.push_back(Frame(frame, f));
+        gotoframe = f;
+    }
+
+    static void addframes(Frames::Normal frame, std::string sprite, std::string letters)
+    {
+        normalframes.clear();
+        for (char ch : letters)
+        {
+            auto *f = new ConcreteFrames::Normal();
+            f->sprite = sprite + ch;
+            normalframes.push_back(f);
+
+            state->frames.push_back(Frame(Frames::Normal(), f));
+        }
     }
 
     void parse(FILE *fp, Document &out)

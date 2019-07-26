@@ -376,13 +376,49 @@ namespace DecorateDoc
         struct Goto       { ID id = ID(2); };
     }
 
+    class BaseFrame
+    {
+    public:
+        virtual ~BaseFrame() { }
+    };
+
     class Frame
     {
     public:
-        Frames::ID            id;
-        std::string           gotolabel;
-        ActionCalls::Func     actionfn;
+        Frames::ID                   id;
+        std::shared_ptr<BaseFrame>   pimpl;
+
+        explicit Frame(Frames::ID id_, BaseFrame *baseFrame) :
+            id(id_), pimpl(baseFrame)
+        {
+        }
     };
+
+    namespace ConcreteFrames
+    {
+        namespace actioncalls = DecorateDoc::ActionCalls;
+
+        class Normal : public DecorateDoc::BaseFrame
+        {
+        public:
+            std::string           sprite;
+            DecorateDoc::Expr     duration;
+            actioncalls::Func     actionfn;
+            actioncalls::Func     thinkfn;
+        };
+
+        class Loop : public DecorateDoc::BaseFrame
+        {
+        public:
+        };
+
+        class Goto : public DecorateDoc::BaseFrame
+        {
+        public:
+            std::string           statelabel;
+        };
+    }
+
 
     class State
     {
