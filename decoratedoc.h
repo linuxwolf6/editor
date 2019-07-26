@@ -248,6 +248,12 @@ namespace DecorateDoc
 
     typedef Expressions::Expr Expr;
 
+    class StateKey
+    {
+    public:
+        std::string name;
+    };
+
     namespace ActionCalls
     {
         //
@@ -269,25 +275,52 @@ namespace DecorateDoc
         };
 
         //
-        // action function evaluation
+        // action call evaluation
         //
 
-        template <typename T>
-        void Invoke(const Func &func, const T &obj, A_Look op)
+        class Callback
         {
+        public:
+            std::function<bool(double minseedist, double maxseedist, double maxheardist, double fov, const StateKey &state)> SightPlayer;
+        };
+
+        namespace exp = DecorateDoc::Expressions;
+
+        template <typename T>
+        void A_Look(const T &obj, const std::vector<Expr> &args)
+        {
+            int flags;
+            double minseedist;
+            double maxseedist;
+            double maxheardist;
+            double fov;
+            StateKey state;
+
+            exp::Evaluate(args[0], obj, flags);
+            exp::Evaluate(args[1], obj, minseedist);
+            exp::Evaluate(args[2], obj, maxseedist);
+            exp::Evaluate(args[3], obj, maxheardist);
+            exp::Evaluate(args[4], obj, fov);
+            exp::Evaluate(args[5], obj, state.name);
+
+            // FOV of 0 indicates default
+            if(fov < 0.00001)
+                fov = 180;
+
+            cb.SightPlayer(self, minseedist, maxseedist, maxheardist, fov, state);
         }
 
         template <typename T>
         void Invoke(const Func &func, const T &obj)
         {
             if (func.id == A_Look().id)
-                Invoke(func, obj, A_Look());
+                A_Look(obj, func.args);
             if (func.id == A_Chase().id)
-                Invoke(func, obj, A_Chase());
+                A_Chase(obj, func.args);
             if (func.id == A_FaceTarget().id)
-                Invoke(func, obj, A_FaceTarget());
+                A_FaceTarget(obj, func.args);
             if (func.id == A_WolfAttack().id)
-                Invoke(func, obj, A_WolfAttack());
+                A_WolfAttack(obj, func.args);
         }
     }
 
