@@ -15,6 +15,9 @@ extern int decorate_startcond;
 typedef std::vector<DecorateDoc::Expr> exprvec_t;
 typedef size_t exprind_t;
 
+typedef std::vector<DecorateDoc::ActionCalls::Func> actioncallvec_t;
+typedef size_t actioncallind_t;
+
 namespace DecorateDoc
 {
     extern Document *doc;
@@ -22,7 +25,8 @@ namespace DecorateDoc
     extern DropItem *dropitem;
     extern Inventory *inventory;
     extern exprvec_t exprs;
-    extern ActionCalls::Func actioncall, savedactioncall;
+    extern actioncallvec_t actioncalls;
+    extern ActionCalls::Func *actioncall;
 
     static void preparenewactor(std::string name, std::string basecls);
     static void preparenewdropitem();
@@ -80,11 +84,20 @@ namespace DecorateDoc
         getproperty.id = prop.id;
         return exprind;
     }
+
+    template <typename ActionCall>
+    actioncallind_t allocactioncall(ActionCall actionCall)
+    {
+        actioncalls.push_back(ActionCalls::Make(actionCall));
+        actioncall = &actioncalls.back();
+        return actioncalls.size()-1;
+    }
 }
 
 namespace docbinaryops    = DecorateDoc::Expressions::BinaryOperator;
 namespace docunaryops     = DecorateDoc::Expressions::UnaryOperator;
 namespace docgetproperty  = DecorateDoc::Expressions::GetProperty;
+namespace docactioncalls  = DecorateDoc::ActionCalls;
 %}
 
 %union {
@@ -95,6 +108,7 @@ namespace docgetproperty  = DecorateDoc::Expressions::GetProperty;
     char *ident;
     int32_t fpnum;
     size_t exprind;
+    size_t actioncallind;
 }
 %token <num> TOK_NUM
 %token <lit> TOK_STRING
@@ -127,6 +141,8 @@ namespace docgetproperty  = DecorateDoc::Expressions::GetProperty;
 
 %type <fpnum> fixednum
 %type <exprind> expr
+%type <actioncallind> actioncall
+%type <actioncallind> actioncallfn
 %type <ident> state
 %type <ident> actorbase
 
@@ -221,13 +237,10 @@ frameseq:             /* empty */
                     ;
 
 frame:                framesprite frameletters frameduration
-                      actioncall                                              { 
+                      actioncall actioncall                                   { 
                                                                                 using namespace DecorateDoc;
-                                                                                savedactioncall = actioncall;
-                                                                              }
-                      actioncall                                              {
-                                                                                using namespace DecorateDoc;
-                                                                                addframes(Frames::Normal(), $1, $2, $3, savedactioncall, actioncall);
+                                                                                addframes(Frames::Normal(), $1, $2, $3, actioncalls[$4], actioncalls[$5]);
+                                                                                actioncalls.clear();
                                                                               }
                     | TOK_STOP                                                { addframe(DecorateDoc::Frames::Stop()); }
                     | TOK_LOOP                                                { addframe(DecorateDoc::Frames::Loop()); }
@@ -243,15 +256,15 @@ frameletters:         TOK_IDENTIFIER
 frameduration:        expr
                     ;
 
-actioncall:           /* empty */                                             { DecorateDoc::preparenewactioncall(docactioncalls::NOP()); }
-                    | TOK_NOP                                                 { DecorateDoc::preparenewactioncall(docactioncalls::NOP()); }
-                    | actioncallfn actionargs
+actioncall:           /* empty */                                             { $$ = allocactioncall(docactioncalls::NOP()); }
+                    | TOK_NOP                                                 { $$ = allocactioncall(docactioncalls::NOP()); }
+                    | actioncallfn actionargs                                 { $$ = $1; }
                     ;
 
-actioncallfn:         TOK_ACTIONFN_A_LOOK                                     { DecorateDoc::preparenewactioncall(docactioncalls::A_Look()); }
-                    | TOK_ACTIONFN_A_CHASE                                    { DecorateDoc::preparenewactioncall(docactioncalls::A_Chase()); }
-                    | TOK_ACTIONFN_A_FACETARGET                               { DecorateDoc::preparenewactioncall(docactioncalls::A_FaceTarget()); }
-                    | TOK_ACTIONFN_A_WOLFATTACK                               { DecorateDoc::preparenewactioncall(docactioncalls::A_WolfAttack()); }
+actioncallfn:         TOK_ACTIONFN_A_LOOK                                     { $$ = allocactioncall(docactioncalls::A_Look()); }
+                    | TOK_ACTIONFN_A_CHASE                                    { $$ = allocactioncall(docactioncalls::A_Chase()); }
+                    | TOK_ACTIONFN_A_FACETARGET                               { $$ = allocactioncall(docactioncalls::A_FaceTarget()); }
+                    | TOK_ACTIONFN_A_WOLFATTACK                               { $$ = allocactioncall(docactioncalls::A_WolfAttack()); }
                     ;
 
 actionargs:           /* empty */
@@ -268,7 +281,7 @@ actionargseqne:       actionarg
                     ;
 
 actionarg:            expr                                                    {
-                                                                                DecorateDoc::actioncall.AddArg(DecorateDoc::exprs[$1]);
+                                                                                DecorateDoc::actioncall->AddArg(DecorateDoc::exprs[$1]);
                                                                                 DecorateDoc::exprs.clear();
                                                                               }
                     ;
@@ -298,7 +311,7 @@ namespace DecorateDoc
     DropItem *dropitem;
     Inventory *inventory;
     exprvec_t exprs;
-    ActionCalls::Func actioncall, savedactioncall;
+    ActionCalls::Func *actioncall;
     std::set<std::string> inventoryclsnames { "Inventory" };
 
     static bool inheritsinventory(std::string name)

@@ -283,7 +283,12 @@ namespace DecorateDoc
         {
         public:
             ID id;
-            std::shared_ptr<BaseFunc *> pimpl;
+            std::shared_ptr<BaseFunc> pimpl;
+
+            explicit Func(ID id_, BaseFunc *baseFunc) :
+                id(id_), pimpl(baseFunc)
+            {
+            }
         };
 
         namespace ConcreteFuncs
@@ -334,6 +339,31 @@ namespace DecorateDoc
                     argnum++;
                 }
             };
+        }
+
+        Func Make(NOP actionCall)
+        {
+            return Func(actionCall.id, NULL);
+        }
+
+        Func Make(A_Look actionCall)
+        {
+            return Func(actionCall.id, new ConcreteFuncs::A_Look());
+        }
+
+        Func Make(A_Chase actionCall)
+        {
+            return Func(actionCall.id, new ConcreteFuncs::A_Chase());
+        }
+
+        Func Make(A_FaceTarget actionCall)
+        {
+            return Func(actionCall.id, new ConcreteFuncs::A_FaceTarget());
+        }
+
+        Func Make(A_WolfAttack actionCall)
+        {
+            return Func(actionCall.id, new ConcreteFuncs::A_WolfAttack());
         }
     }
 
