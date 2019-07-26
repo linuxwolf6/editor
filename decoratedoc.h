@@ -71,6 +71,22 @@ namespace DecorateDoc
 
         typedef Expr RootExpr;
 
+        namespace Typed
+        {
+            typedef DecorateDoc::RttiID ID;
+
+            struct Double     { ID id = ID(0); };
+            struct Integer    { ID id = ID(1); };
+            struct String     { ID id = ID(2); };
+
+            class Expr
+            {
+            public:
+                ID             id;
+                RootExpr       expr;
+            };
+        }
+
         namespace Random
         {
             class Expr
@@ -244,6 +260,34 @@ namespace DecorateDoc
                 Evaluate(*(expr.getproperty), obj, result);
             // add more expressions here..
         }
+
+        namespace Typed
+        {
+            class Result
+            {
+            public:
+                double              dnum;
+                int                 num;
+                std::string         str;
+
+                Result() :
+                    dnum(0.0), num(0)
+                {
+                }
+            };
+
+            template <typename T>
+            void Evaluate(const Expr &expr, const T &obj, Result &result)
+            {
+                if (expr.id == Double().id)
+                    DecorateDoc::Expressions::Evaluate(expr.expr, obj, result.dnum);
+                if (expr.id == Integer().id)
+                    DecorateDoc::Expressions::Evaluate(expr.expr, obj, result.num);
+                if (expr.id == String().id)
+                    DecorateDoc::Expressions::Evaluate(expr.expr, obj, result.str);
+                // add more types here..
+            }
+        }
     }
 
     typedef Expressions::Expr Expr;
@@ -267,12 +311,45 @@ namespace DecorateDoc
         struct A_FaceTarget          { ID id = ID(2); };
         struct A_WolfAttack          { ID id = ID(3); };
 
+        namespace typedexp = DecorateDoc::Expressions::Typed;
+
+        class BaseFunc
+        {
+        public:
+        };
+
         class Func
         {
         public:
             ID id;
-            std::vector<Expr> args;
+            std::shared_ptr<BaseFunc *> pimpl;
         };
+
+        namespace FuncParams
+        {
+            namespace actioncalls = DecorateDoc::ActionCalls;
+
+            class A_Look : public actioncalls::BaseFunc
+            {
+            public:
+                int           flags;
+                double        minseedist;
+                double        maxseedist;
+                double        maxheardist;
+                double        fov;
+                std::string   state;
+            };
+
+            void Evaluate(const std::vector<typedexp::Expr> &args, A_Look &func)
+            {
+                exp::Evaluate(args[0], obj, func.flags);
+                exp::Evaluate(args[1], obj, func.minseedist);
+                exp::Evaluate(args[2], obj, func.maxseedist);
+                exp::Evaluate(args[3], obj, func.maxheardist);
+                exp::Evaluate(args[4], obj, func.fov);
+                exp::Evaluate(args[5], obj, func.state);
+            }
+        }
 
         //
         // action call evaluation
@@ -289,6 +366,7 @@ namespace DecorateDoc
         template <typename T>
         void A_Look(const T &obj, const std::vector<Expr> &args)
         {
+            std::vector<typedexp::Result> res;
             int flags;
             double minseedist;
             double maxseedist;
