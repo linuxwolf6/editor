@@ -23,6 +23,10 @@ namespace DecorateDoc
         int x;
 
     public:
+        RttiID() : x(-1)
+        {
+        }
+
         explicit RttiID(int x_) : x(x_)
         {
         }
@@ -131,7 +135,7 @@ namespace DecorateDoc
         }
 
         //
-        // evaluation
+        // expression evaluation
         //
 
         template <typename T>
@@ -244,13 +248,72 @@ namespace DecorateDoc
 
     typedef Expressions::Expr Expr;
 
+    namespace ActionCalls
+    {
+        //
+        // action call data model
+        //
+
+        typedef DecorateDoc::RttiID ID;
+
+        struct A_Look                { ID id = ID(0); };
+        struct A_Chase               { ID id = ID(1); };
+        struct A_FaceTarget          { ID id = ID(2); };
+        struct A_WolfAttack          { ID id = ID(3); };
+
+        class Func
+        {
+        public:
+            ID id;
+            std::vector<Expr> args;
+        };
+
+        //
+        // action function evaluation
+        //
+
+        template <typename T>
+        void Invoke(const Func &func, const T &obj, A_Look op)
+        {
+        }
+
+        template <typename T>
+        void Invoke(const Func &func, const T &obj)
+        {
+            if (func.id == A_Look().id)
+                Invoke(func, obj, A_Look());
+            if (func.id == A_Chase().id)
+                Invoke(func, obj, A_Chase());
+            if (func.id == A_FaceTarget().id)
+                Invoke(func, obj, A_FaceTarget());
+            if (func.id == A_WolfAttack().id)
+                Invoke(func, obj, A_WolfAttack());
+        }
+    }
+
+    namespace Frames
+    {
+        typedef DecorateDoc::RttiID ID;
+
+        struct Normal     { ID id = ID(0); };
+        struct Loop       { ID id = ID(1); };
+        struct Goto       { ID id = ID(2); };
+    }
+
+    class Frame
+    {
+    public:
+        Frames::ID            id;
+        std::string           gotolabel;
+        ActionCalls::Func     actionfn;
+    };
+
     class State
     {
     public:
         std::string name;
+        Frames frames;
     };
-
-    typedef std::vector<State> States;
 
     class Actor
     {
@@ -273,7 +336,7 @@ namespace DecorateDoc
         fixed                scaleX;
         fixed                scaleY;
         Expr                 damage;
-        States               states;
+        std::vector<State>   states;
 
         Actor();
     };
