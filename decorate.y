@@ -178,8 +178,8 @@ actorprop:            TOK_POINTS TOK_NUM                                      { 
                     | TOK_XSCALE fixednum                                     { DecorateDoc::actor->scaleX = $2; }
                     | TOK_YSCALE fixednum                                     { DecorateDoc::actor->scaleY = $2; }
                     | TOK_DAMAGE '(' expr ')'                                 { DecorateDoc::actor->damage = DecorateDoc::exprs[$3]; DecorateDoc::exprs.clear(); }
-                    | TOK_INVENTORY '.' TOK_AMOUNT TOK_NUM                    { DecorateDoc::validateinventory()->amount = (unsigned)$4; }
-                    | TOK_INVENTORY '.' TOK_MAXAMOUNT TOK_NUM                 { DecorateDoc::validateinventory()->maxamount = (unsigned)$4; }
+                    | TOK_INVENTORY '.' TOK_AMOUNT TOK_NUM                    { if (!validateinventory()) YYABORT; DecorateDoc::inventory->amount = (unsigned)$4; }
+                    | TOK_INVENTORY '.' TOK_MAXAMOUNT TOK_NUM                 { if (!validateinventory()) YYABORT; DecorateDoc::inventory->maxamount = (unsigned)$4; }
                     ;
 
 actorpropspeed:       fixednum                                                { DecorateDoc::actor->speed = DecorateDoc::actor->runspeed = $1/128; }
@@ -239,14 +239,29 @@ namespace DecorateDoc
     DropItem *dropitem;
     Inventory *inventory;
     exprvec_t exprs;
+    std::set<std::string> inventoryclsnames { "Inventory" };
+
+    static bool inheritsinventory(std::string name)
+    {
+        return inventoryclsnames.find(name) != inventoryclsnames.end();
+    }
 
     static void preparenewactor(std::string name, std::string basecls)
     {
-        doc->actors.push_back(Actor());
-        actor = &doc->actors.back();
-        actor->name = name;
-        // TODO: inventory actors
         inventory = NULL;
+        if (inheritsinventory(basecls))
+        {
+            doc->inventorys.push_back(Inventory());
+            inventory = &doc->inventorys.back();
+            actor = inventory;
+            inventoryclsnames.insert(inventoryclsnames.begin(), name);
+        }
+        else
+        {
+            doc->actors.push_back(Actor());
+            actor = &doc->actors.back();
+        }
+        actor->name = name;
     }
 
     static void preparenewdropitem()
