@@ -7,7 +7,7 @@ static char *extractlit(char *p);
 %}
 
 %option always-interactive
-%s actorproperties
+%s actorproperties frames
 
 	int decorate_startcond;
 
@@ -15,7 +15,11 @@ DIGIT        [0-9]
 
 %%
 
-	if (decorate_startcond)
+	if (decorate_startcond == 2)
+	{
+		BEGIN(frames);
+	}
+	else if (decorate_startcond == 1)
 	{
 		BEGIN(actorproperties);
 	}
@@ -24,39 +28,47 @@ DIGIT        [0-9]
 		BEGIN(INITIAL);
 	}
 
-[+-]?[0-9]*[.][0-9]+                { yydecoratelval.dnum = strtod(yytext, NULL); return TOK_DOUBLE; }
-[+-]?[0-9]+                         { yydecoratelval.num = atoi(yytext); return TOK_NUM; }
-\"(\\.|[^"\\])*\"                   { yydecoratelval.lit = extractlit(yytext); return TOK_STRING; }
-true                                { yydecoratelval.enabled = true; return TOK_BOOL; }
-false                               { yydecoratelval.enabled = false; return TOK_BOOL; }
-[/][/].*                            { /* DO NOTHING */ }
+[+-]?[0-9]*[.][0-9]+                                  { yydecoratelval.dnum = strtod(yytext, NULL); return TOK_DOUBLE; }
+[+-]?[0-9]+                                           { yydecoratelval.num = atoi(yytext); return TOK_NUM; }
+\"(\\.|[^"\\])*\"                                     { yydecoratelval.lit = extractlit(yytext); return TOK_STRING; }
+true                                                  { yydecoratelval.enabled = true; return TOK_BOOL; }
+false                                                 { yydecoratelval.enabled = false; return TOK_BOOL; }
+[/][/].*                                              { /* DO NOTHING */ }
 
-actor                               { return TOK_ACTOR; }
-native                              { return TOK_NATIVE; }
-<actorproperties>states             { return TOK_STATES; }
-<actorproperties>points             { return TOK_POINTS; }
-<actorproperties>health             { return TOK_HEALTH; }
-<actorproperties>speed              { return TOK_SPEED; }
-<actorproperties>sighttime          { return TOK_SIGHTTIME; }
-<actorproperties>dropitem           { return TOK_DROPITEM; }
-<actorproperties>attacksound        { return TOK_ATTACKSOUND; }
-<actorproperties>deathsound         { return TOK_DEATHSOUND; }
-<actorproperties>secretdeathsound   { return TOK_SECRETDEATHSOUND; }
-<actorproperties>seesound           { return TOK_SEESOUND; }
-<actorproperties>missilefrequency   { return TOK_MISSILEFREQUENCY; }
-<actorproperties>minmissilechance   { return TOK_MINMISSILECHANCE; }
-<actorproperties>meleerange         { return TOK_MELEERANGE; }
-<actorproperties>scale              { return TOK_SCALE; }
-<actorproperties>xscale             { return TOK_XSCALE; }
-<actorproperties>yscale             { return TOK_YSCALE; }
-<actorproperties>damage             { return TOK_DAMAGE; }
-<actorproperties>random             { return TOK_RANDOM; }
-<actorproperties>amount             { return TOK_AMOUNT; }
-<actorproperties>maxamount          { return TOK_MAXAMOUNT; }
-<actorproperties>inventory          { return TOK_INVENTORY; }
-[a-zA-Z_][a-zA-Z_0-9]*              { yydecoratelval.ident = yytext; return TOK_IDENTIFIER; }
-[,{};=()+\-*/&|:.]                  { return *yytext; }
-.|\n|\r                             { /* NO ECHO */ }
+actor                                                 { return TOK_ACTOR; }
+native                                                { return TOK_NATIVE; }
+<frames>goto                                          { return TOK_GOTO; }
+<frames>stop                                          { return TOK_STOP; }
+<frames>loop                                          { return TOK_LOOP; }
+<frames>NOP                                           { return TOK_NOP; }
+<actorproperties>states                               { return TOK_STATES; }
+<actorproperties>points                               { return TOK_POINTS; }
+<actorproperties,frames>health                        { return TOK_HEALTH; }
+<actorproperties>speed                                { return TOK_SPEED; }
+<actorproperties>sighttime                            { return TOK_SIGHTTIME; }
+<actorproperties>dropitem                             { return TOK_DROPITEM; }
+<actorproperties>attacksound                          { return TOK_ATTACKSOUND; }
+<actorproperties>deathsound                           { return TOK_DEATHSOUND; }
+<actorproperties>secretdeathsound                     { return TOK_SECRETDEATHSOUND; }
+<actorproperties>seesound                             { return TOK_SEESOUND; }
+<actorproperties>missilefrequency                     { return TOK_MISSILEFREQUENCY; }
+<actorproperties>minmissilechance                     { return TOK_MINMISSILECHANCE; }
+<actorproperties>meleerange                           { return TOK_MELEERANGE; }
+<actorproperties>scale                                { return TOK_SCALE; }
+<actorproperties>xscale                               { return TOK_XSCALE; }
+<actorproperties>yscale                               { return TOK_YSCALE; }
+<actorproperties>damage                               { return TOK_DAMAGE; }
+<actorproperties,frames>random                        { return TOK_RANDOM; }
+<actorproperties>amount                               { return TOK_AMOUNT; }
+<actorproperties>maxamount                            { return TOK_MAXAMOUNT; }
+<actorproperties>inventory                            { return TOK_INVENTORY; }
+<frames>A_Look                                        { return TOK_ACTIONFN_A_LOOK; }
+<frames>A_Chase                                       { return TOK_ACTIONFN_A_CHASE; }
+<frames>A_FaceTarget                                  { return TOK_ACTIONFN_A_FACETARGET; }
+<frames>A_WolfAttack                                  { return TOK_ACTIONFN_A_WOLFATTACK; }
+[a-zA-Z_][a-zA-Z_0-9]*                                { yydecoratelval.ident = yytext; return TOK_IDENTIFIER; }
+[,{};=()+\-*/&|:.]                                    { return *yytext; }
+.|\n|\r                                               { /* NO ECHO */ }
 
 %%
 

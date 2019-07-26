@@ -29,6 +29,8 @@ namespace DecorateDoc
     extern ActionCalls::Func *actioncall;
     extern std::vector<ConcreteFrames::Normal *> normalframes;
     extern ConcreteFrames::Goto *gotoframe;
+    extern char *actorclsname;
+    extern char *inventoryclsname;
 
     static void preparenewactor(std::string name, std::string basecls);
     static void preparenewdropitem();
@@ -143,13 +145,24 @@ namespace docactioncalls  = DecorateDoc::ActionCalls;
 %token TOK_AMOUNT
 %token TOK_MAXAMOUNT
 %token TOK_INVENTORY
+%token TOK_GOTO
+%token TOK_STOP
+%token TOK_LOOP
+%token TOK_NOP
+%token TOK_ACTIONFN_A_LOOK
+%token TOK_ACTIONFN_A_CHASE
+%token TOK_ACTIONFN_A_FACETARGET
+%token TOK_ACTIONFN_A_WOLFATTACK
 
-%type <fpnum> fixednum
-%type <exprind> expr
-%type <actioncallind> actioncall
-%type <actioncallind> actioncallfn
-%type <ident> state
-%type <ident> actorbase
+%type <fpnum>          fixednum
+%type <exprind>        expr
+%type <actioncallind>  actioncall
+%type <actioncallind>  actioncallfn
+%type <ident>          state
+%type <ident>          actorbase
+%type <ident>          framesprite
+%type <ident>          frameletters
+%type <exprind>        frameduration
 
 %left '+' '-'
 %left '*' '/'
@@ -171,7 +184,7 @@ actor:                TOK_ACTOR TOK_IDENTIFIER actorbase '{'                  { 
                       actorelemseq '}'                                        { decorate_startcond = 0; }
                     ;
 
-actorbase:            /* empty */                                             { $$ = "Actor"; }
+actorbase:            /* empty */                                             { $$ = DecorateDoc::actorclsname; }
                     | ':' TOK_IDENTIFIER                                      { $$ = $2; }
                     ;
 
@@ -200,8 +213,11 @@ actorprop:            TOK_POINTS TOK_NUM                                      { 
                     | TOK_XSCALE fixednum                                     { DecorateDoc::actor->scaleX = $2; }
                     | TOK_YSCALE fixednum                                     { DecorateDoc::actor->scaleY = $2; }
                     | TOK_DAMAGE '(' expr ')'                                 { DecorateDoc::actor->damage = DecorateDoc::exprs[$3]; DecorateDoc::exprs.clear(); }
-                    | TOK_INVENTORY '.' TOK_AMOUNT TOK_NUM                    { if (!validateinventory()) YYABORT; DecorateDoc::inventory->amount = (unsigned)$4; }
-                    | TOK_INVENTORY '.' TOK_MAXAMOUNT TOK_NUM                 { if (!validateinventory()) YYABORT; DecorateDoc::inventory->maxamount = (unsigned)$4; }
+                    | inventoryprop TOK_AMOUNT TOK_NUM                        { DecorateDoc::inventory->amount = (unsigned)$3; }
+                    | inventoryprop TOK_MAXAMOUNT TOK_NUM                     { DecorateDoc::inventory->maxamount = (unsigned)$3; }
+                    ;
+
+inventoryprop:        TOK_INVENTORY '.'                                       { if (!DecorateDoc::validateinventory()) YYABORT; }
                     ;
 
 actorpropspeed:       fixednum                                                { DecorateDoc::actor->speed = DecorateDoc::actor->runspeed = $1/128; }
@@ -233,8 +249,8 @@ stateseq:             /* empty */
                     | stateseq state
                     ;
 
-state:                TOK_IDENTIFIER ':'                                      { DecorateDoc::preparenewstate($1); }
-                      frameseq
+state:                TOK_IDENTIFIER ':'                                      { DecorateDoc::preparenewstate($1); decorate_startcond = 2; }
+                      frameseq                                                { decorate_startcond = 0; }
                     ;
 
 frameseq:             /* empty */
@@ -256,17 +272,16 @@ frame:                framesprite frameletters frameduration
                                                                               }
                     | TOK_STOP                                                { addframe(DecorateDoc::Frames::Stop()); }
                     | TOK_LOOP                                                { addframe(DecorateDoc::Frames::Loop()); }
-                    | TOK_GOTO                                                { addframe(DecorateDoc::Frames::Goto()); }
-                      TOK_IDENTIFIER                                          { gotoframe->statelabel = $1; }
+                    | TOK_GOTO TOK_IDENTIFIER                                 { addframe(DecorateDoc::Frames::Goto()); gotoframe->statelabel = $2; }
                     ;
 
-framesprite:          TOK_IDENTIFIER
+framesprite:          TOK_IDENTIFIER                                          { $$ = $1; }
                     ;
 
-frameletters:         TOK_IDENTIFIER
+frameletters:         TOK_IDENTIFIER                                          { $$ = $1; }
                     ;
 
-frameduration:        expr
+frameduration:        expr                                                    { $$ = $1; }
                     ;
 
 actioncall:           /* empty */                                             { $$ = allocactioncall(docactioncalls::NOP()); }
@@ -290,7 +305,7 @@ actionargseq:         /* empty */
                     ;
 
 actionargseqne:       actionarg
-                    | actionargseqnonempty ',' actionarg
+                    | actionargseqne ',' actionarg
                     ;
 
 actionarg:            expr                                                    {
@@ -327,7 +342,9 @@ namespace DecorateDoc
     ActionCalls::Func *actioncall;
     std::vector<ConcreteFrames::Normal *> normalframes;
     ConcreteFrames::Goto *gotoframe;
-    std::set<std::string> inventoryclsnames { "Inventory" };
+    extern char *actorclsname = "Actor";
+    extern char *inventoryclsname = "Inventory";
+    std::set<std::string> inventoryclsnames { inventoryclsname };
 
     static bool inheritsinventory(std::string name)
     {

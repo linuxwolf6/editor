@@ -31,7 +31,7 @@ namespace DecorateDoc
         {
         }
 
-        operator bool(const RttiID &id) const
+        bool operator==(const RttiID &id) const
         { 
             return id.x == x;
         }
@@ -320,12 +320,22 @@ namespace DecorateDoc
             class A_Look : public actioncalls::BaseFunc
             {
             public:
-                TypedExprParm<int>          flags(0);
-                TypedExprParm<double>       minseedist(0.0);
-                TypedExprParm<double>       maxseedist(0.0);
-                TypedExprParm<double>       maxheardist(0.0);
-                TypedExprParm<double>       fov(180.0);
-                TypedExprParm<std::string>  state("*");
+                TypedExprParm<int>          flags;
+                TypedExprParm<double>       minseedist;
+                TypedExprParm<double>       maxseedist;
+                TypedExprParm<double>       maxheardist;
+                TypedExprParm<double>       fov;
+                TypedExprParm<std::string>  state;
+
+                A_Look() :
+                    flags(0),
+                    minseedist(0.0),
+                    maxseedist(0.0),
+                    maxheardist(0.0),
+                    fov(180.0),
+                    state("*")
+                {
+                }
 
                 void AddArg(const Expr &expr) override
                 {
@@ -351,20 +361,20 @@ namespace DecorateDoc
             return Func(actionCall.id, new ConcreteFuncs::A_Look());
         }
 
-        Func Make(A_Chase actionCall)
-        {
-            return Func(actionCall.id, new ConcreteFuncs::A_Chase());
-        }
+        //Func Make(A_Chase actionCall)
+        //{
+        //    return Func(actionCall.id, new ConcreteFuncs::A_Chase());
+        //}
 
-        Func Make(A_FaceTarget actionCall)
-        {
-            return Func(actionCall.id, new ConcreteFuncs::A_FaceTarget());
-        }
+        //Func Make(A_FaceTarget actionCall)
+        //{
+        //    return Func(actionCall.id, new ConcreteFuncs::A_FaceTarget());
+        //}
 
-        Func Make(A_WolfAttack actionCall)
-        {
-            return Func(actionCall.id, new ConcreteFuncs::A_WolfAttack());
-        }
+        //Func Make(A_WolfAttack actionCall)
+        //{
+        //    return Func(actionCall.id, new ConcreteFuncs::A_WolfAttack());
+        //}
     }
 
     namespace Frames
@@ -374,6 +384,7 @@ namespace DecorateDoc
         struct Normal     { ID id = ID(0); };
         struct Loop       { ID id = ID(1); };
         struct Goto       { ID id = ID(2); };
+        struct Stop       { ID id = ID(3); };
     }
 
     class BaseFrame
@@ -424,7 +435,7 @@ namespace DecorateDoc
     {
     public:
         std::string name;
-        Frames frames;
+        std::vector<Frame> frames;
     };
 
     class Actor
