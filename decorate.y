@@ -267,9 +267,10 @@ actionargseqne:       actionarg
                     | actionargseqnonempty ',' actionarg
                     ;
 
-actionarg:            TOK_NUM                                                 { DecorateDoc::actioncall.AddArg($1); }
-                    | TOK_DOUBLE                                              { DecorateDoc::actioncall.AddArg($1); }
-                    | TOK_STRING                                              { DecorateDoc::actioncall.AddArg($1); }
+actionarg:            expr                                                    {
+                                                                                DecorateDoc::actioncall.AddArg(DecorateDoc::exprs[$1]);
+                                                                                DecorateDoc::exprs.clear();
+                                                                              }
                     ;
 
 expr:                 TOK_RANDOM '(' TOK_NUM ',' TOK_NUM ')'                  { $$ = DecorateDoc::makerandomexpr($3, $5); }

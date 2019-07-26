@@ -71,22 +71,6 @@ namespace DecorateDoc
 
         typedef Expr RootExpr;
 
-        namespace Typed
-        {
-            typedef DecorateDoc::RttiID ID;
-
-            struct Double     { ID id = ID(0); };
-            struct Integer    { ID id = ID(1); };
-            struct String     { ID id = ID(2); };
-
-            class Expr
-            {
-            public:
-                ID             id;
-                RootExpr       expr;
-            };
-        }
-
         namespace Random
         {
             class Expr
@@ -260,34 +244,6 @@ namespace DecorateDoc
                 Evaluate(*(expr.getproperty), obj, result);
             // add more expressions here..
         }
-
-        namespace Typed
-        {
-            class Result
-            {
-            public:
-                double              dnum;
-                int                 num;
-                std::string         str;
-
-                Result() :
-                    dnum(0.0), num(0)
-                {
-                }
-            };
-
-            template <typename T>
-            void Evaluate(const Expr &expr, const T &obj, Result &result)
-            {
-                if (expr.id == Double().id)
-                    DecorateDoc::Expressions::Evaluate(expr.expr, obj, result.dnum);
-                if (expr.id == Integer().id)
-                    DecorateDoc::Expressions::Evaluate(expr.expr, obj, result.num);
-                if (expr.id == String().id)
-                    DecorateDoc::Expressions::Evaluate(expr.expr, obj, result.str);
-                // add more types here..
-            }
-        }
     }
 
     typedef Expressions::Expr Expr;
@@ -312,11 +268,15 @@ namespace DecorateDoc
         struct A_FaceTarget          { ID id = ID(3); };
         struct A_WolfAttack          { ID id = ID(4); };
 
-        namespace typedexp = DecorateDoc::Expressions::Typed;
-
         class BaseFunc
         {
+        protected:
+            int argnum = 0;
+
         public:
+            virtual ~BaseFunc() { }
+
+            virtual void AddArg(const Expr &expr) = 0;
         };
 
         class Func
@@ -326,70 +286,54 @@ namespace DecorateDoc
             std::shared_ptr<BaseFunc *> pimpl;
         };
 
-        namespace FuncParams
+        namespace ConcreteFuncs
         {
             namespace actioncalls = DecorateDoc::ActionCalls;
+
+            template <typename T>
+            class TypedExprParm
+            {
+            public:
+                Expr expr;
+
+                TypedExprParm() : Expr(T())
+                {
+                }
+
+                explicit TypedExprParm(const T &x) : Expr(x)
+                {
+                }
+            };
+
+            template <typename T>
+            void AssignExprToParm(T &parm, const Expr &expr, bool apply)
+            {
+                if (apply)
+                    parm.expr = expr;
+            }
 
             class A_Look : public actioncalls::BaseFunc
             {
             public:
-                int           flags;
-                double        minseedist;
-                double        maxseedist;
-                double        maxheardist;
-                double        fov;
-                std::string   state;
+                TypedExprParm<int>          flags(0);
+                TypedExprParm<double>       minseedist(0.0);
+                TypedExprParm<double>       maxseedist(0.0);
+                TypedExprParm<double>       maxheardist(0.0);
+                TypedExprParm<double>       fov(180.0);
+                TypedExprParm<std::string>  state("*");
+
+                void AddArg(const Expr &expr) override
+                {
+                    AssignExprToParm(flags,       expr, (argnum == 0));
+                    AssignExprToParm(minseedist,  expr, (argnum == 1));
+                    AssignExprToParm(minseedist,  expr, (argnum == 2));
+                    AssignExprToParm(maxseedist,  expr, (argnum == 3));
+                    AssignExprToParm(maxheardist, expr, (argnum == 4));
+                    AssignExprToParm(fov,         expr, (argnum == 5));
+                    AssignExprToParm(state,       expr, (argnum == 6));
+                    argnum++;
+                }
             };
-        }
-
-        //
-        // action call evaluation
-        //
-
-        class Callback
-        {
-        public:
-            std::function<bool(double minseedist, double maxseedist, double maxheardist, double fov, const StateKey &state)> SightPlayer;
-        };
-
-        namespace exp = DecorateDoc::Expressions;
-
-        template <typename T>
-        void A_Look(const T &obj, const std::vector<Expr> &args)
-        {
-            std::vector<typedexp::Result> res;
-            int flags;
-            double minseedist;
-            double maxseedist;
-            double maxheardist;
-            double fov;
-            StateKey state;
-
-            exp::Evaluate(args[0], obj, flags);
-            exp::Evaluate(args[1], obj, minseedist);
-            exp::Evaluate(args[2], obj, maxseedist);
-            exp::Evaluate(args[3], obj, maxheardist);
-            exp::Evaluate(args[4], obj, fov);
-            exp::Evaluate(args[5], obj, state.name);
-
-            // FOV of 0 indicates default
-            if(fov < 0.00001)
-                fov = 180;
-
-            cb.SightPlayer(self, minseedist, maxseedist, maxheardist, fov, state);
-        }
-
-        template <typename T>
-        void Invoke(const Func &func, const T &obj)
-        {
-            if (func.id == A_Look().id)
-                A_Look(obj, func.args);
-            if (func.id == A_Chase().id)
-                A_Chase(obj, func.args);
-            if (func.id == A_FaceTarget().id)
-                A_FaceTarget(obj, func.args);
-            if (func.id == A_WolfAttack().id)
-                A_WolfAttack(obj, func.args);
         }
     }
 
