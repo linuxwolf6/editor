@@ -22,6 +22,7 @@ namespace DecorateDoc
     extern DropItem *dropitem;
     extern Inventory *inventory;
     extern exprvec_t exprs;
+    extern ActionCalls::Func actioncall, savedactioncall;
 
     static void preparenewactor(std::string name, std::string basecls);
     static void preparenewdropitem();
@@ -220,7 +221,14 @@ frameseq:             /* empty */
                     ;
 
 frame:                framesprite frameletters frameduration
-                      actioncall thinkcall                                    { addframes(DecorateDoc::Frames::Normal(), $1, $2, $3, $4, $5); }
+                      actioncall                                              { 
+                                                                                using namespace DecorateDoc;
+                                                                                savedactioncall = actioncall;
+                                                                              }
+                      actioncall                                              {
+                                                                                using namespace DecorateDoc;
+                                                                                addframes(Frames::Normal(), $1, $2, $3, savedactioncall, actioncall);
+                                                                              }
                     | TOK_STOP                                                { addframe(DecorateDoc::Frames::Stop()); }
                     | TOK_LOOP                                                { addframe(DecorateDoc::Frames::Loop()); }
                     | TOK_GOTO TOK_IDENTIFIER                                 { addframe(DecorateDoc::Frames::Goto(), $2); }
@@ -235,14 +243,34 @@ frameletters:         TOK_IDENTIFIER
 frameduration:        expr
                     ;
 
-actioncall:           /* empty */
-                    | TOK_NOP
+actioncall:           /* empty */                                             { DecorateDoc::preparenewactioncall(docactioncalls::NOP()); }
+                    | TOK_NOP                                                 { DecorateDoc::preparenewactioncall(docactioncalls::NOP()); }
+                    | actioncallfn actionargs
                     ;
 
-thinkcall:            /* empty */
-                    | TOK_NOP
+actioncallfn:         TOK_ACTIONFN_A_LOOK                                     { DecorateDoc::preparenewactioncall(docactioncalls::A_Look()); }
+                    | TOK_ACTIONFN_A_CHASE                                    { DecorateDoc::preparenewactioncall(docactioncalls::A_Chase()); }
+                    | TOK_ACTIONFN_A_FACETARGET                               { DecorateDoc::preparenewactioncall(docactioncalls::A_FaceTarget()); }
+                    | TOK_ACTIONFN_A_WOLFATTACK                               { DecorateDoc::preparenewactioncall(docactioncalls::A_WolfAttack()); }
                     ;
 
+actionargs:           /* empty */
+                    | '(' actionargseq ')'
+                    ;
+
+actionargseq:         /* empty */
+                    | actionarg
+                    | actionargseqne ',' actionarg
+                    ;
+
+actionargseqne:       actionarg
+                    | actionargseqnonempty ',' actionarg
+                    ;
+
+actionarg:            TOK_NUM                                                 { DecorateDoc::actioncall.AddArg($1); }
+                    | TOK_DOUBLE                                              { DecorateDoc::actioncall.AddArg($1); }
+                    | TOK_STRING                                              { DecorateDoc::actioncall.AddArg($1); }
+                    ;
 
 expr:                 TOK_RANDOM '(' TOK_NUM ',' TOK_NUM ')'                  { $$ = DecorateDoc::makerandomexpr($3, $5); }
                     | expr '+' expr                                           { $$ = DecorateDoc::makebinaryopexpr(docbinaryops::Add(), $1, $3); }
@@ -269,6 +297,7 @@ namespace DecorateDoc
     DropItem *dropitem;
     Inventory *inventory;
     exprvec_t exprs;
+    ActionCalls::Func actioncall, savedactioncall;
     std::set<std::string> inventoryclsnames { "Inventory" };
 
     static bool inheritsinventory(std::string name)

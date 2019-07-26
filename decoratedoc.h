@@ -306,10 +306,11 @@ namespace DecorateDoc
 
         typedef DecorateDoc::RttiID ID;
 
-        struct A_Look                { ID id = ID(0); };
-        struct A_Chase               { ID id = ID(1); };
-        struct A_FaceTarget          { ID id = ID(2); };
-        struct A_WolfAttack          { ID id = ID(3); };
+        struct NOP                   { ID id = ID(0); };
+        struct A_Look                { ID id = ID(1); };
+        struct A_Chase               { ID id = ID(2); };
+        struct A_FaceTarget          { ID id = ID(3); };
+        struct A_WolfAttack          { ID id = ID(4); };
 
         namespace typedexp = DecorateDoc::Expressions::Typed;
 
@@ -339,16 +340,6 @@ namespace DecorateDoc
                 double        fov;
                 std::string   state;
             };
-
-            void Evaluate(const std::vector<typedexp::Expr> &args, A_Look &func)
-            {
-                exp::Evaluate(args[0], obj, func.flags);
-                exp::Evaluate(args[1], obj, func.minseedist);
-                exp::Evaluate(args[2], obj, func.maxseedist);
-                exp::Evaluate(args[3], obj, func.maxheardist);
-                exp::Evaluate(args[4], obj, func.fov);
-                exp::Evaluate(args[5], obj, func.state);
-            }
         }
 
         //
