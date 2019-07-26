@@ -244,6 +244,14 @@ namespace DecorateDoc
 
     typedef Expressions::Expr Expr;
 
+    class State
+    {
+    public:
+        std::string name;
+    };
+
+    typedef std::vector<State> States;
+
     class Actor
     {
     public:
@@ -265,6 +273,7 @@ namespace DecorateDoc
         fixed                scaleX;
         fixed                scaleY;
         Expr                 damage;
+        States               states;
 
         Actor();
     };

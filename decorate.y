@@ -211,8 +211,38 @@ stateseq:             /* empty */
                     | stateseq state
                     ;
 
-state:                TOK_IDENTIFIER ':'
+state:                TOK_IDENTIFIER ':'                                      { DecorateDoc::preparenewstate($1); }
+                      frameseq
                     ;
+
+frameseq:             /* empty */
+                    | frameseq frame
+                    ;
+
+frame:                framesprite frameletters frameduration
+                      actioncall thinkcall                                    { addframes(DecorateDoc::Frames::Normal(), $1, $2, $3, $4, $5); }
+                    | TOK_STOP                                                { addframe(DecorateDoc::Frames::Stop()); }
+                    | TOK_LOOP                                                { addframe(DecorateDoc::Frames::Loop()); }
+                    | TOK_GOTO TOK_IDENTIFIER                                 { addframe(DecorateDoc::Frames::Goto(), $2); }
+                    ;
+
+framesprite:          TOK_IDENTIFIER
+                    ;
+
+frameletters:         TOK_IDENTIFIER
+                    ;
+
+frameduration:        expr
+                    ;
+
+actioncall:           /* empty */
+                    | TOK_NOP
+                    ;
+
+thinkcall:            /* empty */
+                    | TOK_NOP
+                    ;
+
 
 expr:                 TOK_RANDOM '(' TOK_NUM ',' TOK_NUM ')'                  { $$ = DecorateDoc::makerandomexpr($3, $5); }
                     | expr '+' expr                                           { $$ = DecorateDoc::makebinaryopexpr(docbinaryops::Add(), $1, $3); }
