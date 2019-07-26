@@ -29,3 +29,9 @@ Actor::Actor() :
     scaleY(1*FRACUNIT)
 {
 }
+
+Inventory::Inventory() :
+    amount(1),
+    maxamount(1)
+{
+}

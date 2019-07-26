@@ -20,10 +20,12 @@ namespace DecorateDoc
     extern Document *doc;
     extern Actor *actor;
     extern DropItem *dropitem;
+    extern Inventory *inventory;
     extern exprvec_t exprs;
 
-    static void preparenewactor(std::string name);
+    static void preparenewactor(std::string name, std::string basecls);
     static void preparenewdropitem();
+    static Inventory *validateinventory();
 
     inline exprind_t allocexpr()
     {
@@ -117,10 +119,15 @@ namespace docgetproperty  = DecorateDoc::Expressions::GetProperty;
 %token TOK_YSCALE
 %token TOK_DAMAGE
 %token TOK_RANDOM
+%token TOK_NATIVE
+%token TOK_AMOUNT
+%token TOK_MAXAMOUNT
+%token TOK_INVENTORY
 
 %type <fpnum> fixednum
 %type <exprind> expr
 %type <ident> state
+%type <ident> actorbase
 
 %left '+' '-'
 %left '*' '/'
@@ -138,8 +145,12 @@ elemseq:             /* empty */
 elem:                 actor
                     ;
 
-actor:                TOK_ACTOR TOK_IDENTIFIER '{'                            { DecorateDoc::preparenewactor($2); decorate_startcond = 1; }
+actor:                TOK_ACTOR TOK_IDENTIFIER actorbase '{'                  { DecorateDoc::preparenewactor($2, $3); decorate_startcond = 1; }
                       actorelemseq '}'                                        { decorate_startcond = 0; }
+                    ;
+
+actorbase:            /* empty */                                             { $$ = "Actor"; }
+                    | ':' TOK_IDENTIFIER                                      { $$ = $2; }
                     ;
 
 actorelemseq:         /* empty */
@@ -167,6 +178,8 @@ actorprop:            TOK_POINTS TOK_NUM                                      { 
                     | TOK_XSCALE fixednum                                     { DecorateDoc::actor->scaleX = $2; }
                     | TOK_YSCALE fixednum                                     { DecorateDoc::actor->scaleY = $2; }
                     | TOK_DAMAGE '(' expr ')'                                 { DecorateDoc::actor->damage = DecorateDoc::exprs[$3]; DecorateDoc::exprs.clear(); }
+                    | TOK_INVENTORY '.' TOK_AMOUNT TOK_NUM                    { DecorateDoc::validateinventory()->amount = (unsigned)$4; }
+                    | TOK_INVENTORY '.' TOK_MAXAMOUNT TOK_NUM                 { DecorateDoc::validateinventory()->maxamount = (unsigned)$4; }
                     ;
 
 actorpropspeed:       fixednum                                                { DecorateDoc::actor->speed = DecorateDoc::actor->runspeed = $1/128; }
@@ -224,19 +237,29 @@ namespace DecorateDoc
     Document *doc;
     Actor *actor;
     DropItem *dropitem;
+    Inventory *inventory;
     exprvec_t exprs;
 
-    static void preparenewactor(std::string name)
+    static void preparenewactor(std::string name, std::string basecls)
     {
         doc->actors.push_back(Actor());
         actor = &doc->actors.back();
         actor->name = name;
+        // TODO: inventory actors
+        inventory = NULL;
     }
 
     static void preparenewdropitem()
     {
         actor->dropitems.push_back(DropItem());
         dropitem = &actor->dropitems.back();
+    }
+
+    static Inventory *validateinventory()
+    {
+        if (!inventory)
+            yydecorateerror("cannot validate inventory");
+        return inventory;
     }
 
     void parse(FILE *fp, Document &out)

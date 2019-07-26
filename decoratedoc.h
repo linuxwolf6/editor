@@ -282,7 +282,7 @@ namespace DecorateDoc
     {
     public:
         std::vector<Actor> actors;
-        std::vector<Inventory> inventoryitems;
+        std::vector<Inventory> inventorys;
     };
 
     void parse(FILE *fp, Document &doc);

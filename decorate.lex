@@ -32,6 +32,7 @@ false                               { yydecoratelval.enabled = false; return TOK
 [/][/].*                            { /* DO NOTHING */ }
 
 actor                               { return TOK_ACTOR; }
+native                              { return TOK_NATIVE; }
 <actorproperties>states             { return TOK_STATES; }
 <actorproperties>points             { return TOK_POINTS; }
 <actorproperties>health             { return TOK_HEALTH; }
@@ -50,8 +51,11 @@ actor                               { return TOK_ACTOR; }
 <actorproperties>yscale             { return TOK_YSCALE; }
 <actorproperties>damage             { return TOK_DAMAGE; }
 <actorproperties>random             { return TOK_RANDOM; }
+<actorproperties>amount             { return TOK_AMOUNT; }
+<actorproperties>maxamount          { return TOK_MAXAMOUNT; }
+<actorproperties>inventory          { return TOK_INVENTORY; }
 [a-zA-Z_][a-zA-Z_0-9]*              { yydecoratelval.ident = yytext; return TOK_IDENTIFIER; }
-[,{};=()+\-*/&|:]                   { return *yytext; }
+[,{};=()+\-*/&|:.]                  { return *yytext; }
 .|\n|\r                             { /* NO ECHO */ }
 
 %%
