@@ -158,6 +158,9 @@ namespace docactioncalls  = DecorateDoc::ActionCalls;
 %token TOK_ACTIONFN_A_CHASE
 %token TOK_ACTIONFN_A_FACETARGET
 %token TOK_ACTIONFN_A_WOLFATTACK
+%token TOK_ACTIONFN_A_SCREAM
+%token TOK_ACTIONFN_A_FALL
+%token TOK_ACTIONFN_A_JUMPIF
 
 %type <fpnum>          fixednum
 %type <exprind>        expr
@@ -302,6 +305,9 @@ actioncallfn:         TOK_ACTIONFN_A_LOOK                                     { 
                     | TOK_ACTIONFN_A_CHASE                                    { $$ = DecorateDoc::allocactioncall(docactioncalls::A_Chase()); }
                     | TOK_ACTIONFN_A_FACETARGET                               { $$ = DecorateDoc::allocactioncall(docactioncalls::A_FaceTarget()); }
                     | TOK_ACTIONFN_A_WOLFATTACK                               { $$ = DecorateDoc::allocactioncall(docactioncalls::A_WolfAttack()); }
+                    | TOK_ACTIONFN_A_SCREAM                                   { $$ = DecorateDoc::allocactioncall(docactioncalls::A_Scream()); }
+                    | TOK_ACTIONFN_A_FALL                                     { $$ = DecorateDoc::allocactioncall(docactioncalls::A_Fall()); }
+                    | TOK_ACTIONFN_A_JUMPIF                                   { $$ = DecorateDoc::allocactioncall(docactioncalls::A_JumpIf()); }
                     ;
 
 actionargs:           /* empty */

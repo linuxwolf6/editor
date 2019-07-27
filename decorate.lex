@@ -66,6 +66,9 @@ native                                                { return TOK_NATIVE; }
 <frames>A_Chase                                       { return TOK_ACTIONFN_A_CHASE; }
 <frames>A_FaceTarget                                  { return TOK_ACTIONFN_A_FACETARGET; }
 <frames>A_WolfAttack                                  { return TOK_ACTIONFN_A_WOLFATTACK; }
+<frames>A_Scream                                      { return TOK_ACTIONFN_A_SCREAM; }
+<frames>A_Fall                                        { return TOK_ACTIONFN_A_FALL; }
+<frames>A_JumpIf                                      { return TOK_ACTIONFN_A_JUMPIF; }
 [a-zA-Z_][a-zA-Z_0-9]*                                { yydecoratelval.ident = yytext; return TOK_IDENTIFIER; }
 [,{};=()+\-*/&|:.]                                    { return *yytext; }
 .|\n|\r                                               { /* NO ECHO */ }

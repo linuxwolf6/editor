@@ -7,6 +7,7 @@
 #include <vector>
 #include <memory>
 #include <sstream>
+#include <exception>
 #if !defined(_WIN32)
 #include <stdint.h>
 #endif
@@ -320,21 +321,27 @@ namespace DecorateDoc
 
         typedef DecorateDoc::RttiID ID;
 
-        struct NOP                   { ID id = ID(0); };
-        struct A_Look                { ID id = ID(1); };
-        struct A_Chase               { ID id = ID(2); };
-        struct A_FaceTarget          { ID id = ID(3); };
-        struct A_WolfAttack          { ID id = ID(4); };
-
         class BaseFunc
         {
         protected:
             int argnum = 0;
 
         public:
+            class ArgUnexpected : public std::exception
+            {
+            public:
+                virtual const char *what() const throw() 
+                {
+                    return "arg unexpected!";
+                }
+            };
+
             virtual ~BaseFunc() { }
 
-            virtual void AddArg(const Expr &expr) = 0;
+            virtual void AddArg(const Expr &expr)
+            {
+                throw ArgUnexpected();
+            }
         };
 
         class Func
@@ -343,9 +350,7 @@ namespace DecorateDoc
             ID id;
             std::shared_ptr<BaseFunc> pimpl;
 
-            Func() : id(NOP().id)
-            {
-            }
+            Func() { }
 
             explicit Func(ID id_, BaseFunc *baseFunc) :
                 id(id_), pimpl(baseFunc)
@@ -497,31 +502,43 @@ namespace DecorateDoc
                     argnum++;
                 }
             };
+
+            class A_Scream : public actioncalls::BaseFunc { };
+            class A_Fall : public actioncalls::BaseFunc { };
+
+            class A_JumpIf : public actioncalls::BaseFunc
+            {
+            public:
+                TypedExprParm<bool>          cond;
+                TypedExprParm<int>           frame;
+
+                void AddArg(const Expr &expr) override
+                {
+                    AssignExprToParm(cond,        expr, (argnum == 0));
+                    AssignExprToParm(frame,       expr, (argnum == 1));
+                    argnum++;
+                }
+            };
+        }
+
+        struct NOP                   { ID id = ID(0); typedef int                            concrete_type; };
+        struct A_Look                { ID id = ID(1); typedef ConcreteFuncs::A_Look          concrete_type; };
+        struct A_Chase               { ID id = ID(2); typedef ConcreteFuncs::A_Chase         concrete_type; };
+        struct A_FaceTarget          { ID id = ID(3); typedef ConcreteFuncs::A_FaceTarget    concrete_type; };
+        struct A_WolfAttack          { ID id = ID(4); typedef ConcreteFuncs::A_WolfAttack    concrete_type; };
+        struct A_Scream              { ID id = ID(5); typedef ConcreteFuncs::A_Scream        concrete_type; };
+        struct A_Fall                { ID id = ID(6); typedef ConcreteFuncs::A_Fall          concrete_type; };
+        struct A_JumpIf              { ID id = ID(7); typedef ConcreteFuncs::A_JumpIf        concrete_type; };
+
+        template <typename T>
+        Func Make(T actionCall)
+        {
+            return Func(actionCall.id, new typename T::concrete_type());
         }
 
         inline Func Make(NOP actionCall)
         {
             return Func(actionCall.id, NULL);
-        }
-
-        inline Func Make(A_Look actionCall)
-        {
-            return Func(actionCall.id, new ConcreteFuncs::A_Look());
-        }
-
-        inline Func Make(A_Chase actionCall)
-        {
-            return Func(actionCall.id, new ConcreteFuncs::A_Chase());
-        }
-
-        inline Func Make(A_FaceTarget actionCall)
-        {
-            return Func(actionCall.id, new ConcreteFuncs::A_FaceTarget());
-        }
-
-        inline Func Make(A_WolfAttack actionCall)
-        {
-            return Func(actionCall.id, new ConcreteFuncs::A_WolfAttack());
         }
     }
 
