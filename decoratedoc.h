@@ -289,6 +289,11 @@ namespace DecorateDoc
                 id(id_), pimpl(baseFunc)
             {
             }
+
+            void AddArg(const Expr &expr)
+            {
+                pimpl->AddArg(expr);
+            }
         };
 
         namespace ConcreteFuncs

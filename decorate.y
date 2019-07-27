@@ -4,6 +4,8 @@
 #if !defined(_WIN32)
 #include <stdint.h>
 #endif
+#include <string.h>
+#include <set>
 #include "decoratedoc.h"
 int yydecoratelex();
 int yydecorateerror(const char *s);
@@ -25,6 +27,7 @@ namespace DecorateDoc
     extern DropItem *dropitem;
     extern Inventory *inventory;
     extern exprvec_t exprs;
+    extern State *state;
     extern actioncallvec_t actioncalls;
     extern ActionCalls::Func *actioncall;
     extern std::vector<ConcreteFrames::Normal *> normalframes;
@@ -35,8 +38,10 @@ namespace DecorateDoc
     static void preparenewactor(std::string name, std::string basecls);
     static void preparenewdropitem();
     static Inventory *validateinventory();
+    static void preparenewstate();
     static void addframe(Frames::Stop frame);
     static void addframe(Frames::Goto frame);
+    static void addframe(Frames::Loop frame);
     static void addframes(Frames::Normal frame, std::string sprite, std::string letters);
 
     inline exprind_t allocexpr()
@@ -249,7 +254,7 @@ stateseq:             /* empty */
                     | stateseq state
                     ;
 
-state:                TOK_IDENTIFIER ':'                                      { DecorateDoc::preparenewstate($1); decorate_startcond = 2; }
+state:                TOK_IDENTIFIER ':'                                      { DecorateDoc::preparenewstate(); DecorateDoc::state->name = $1; decorate_startcond = 2; }
                       frameseq                                                { decorate_startcond = 0; }
                     ;
 
@@ -270,9 +275,13 @@ frame:                framesprite frameletters frameduration
                                                                                 actioncalls.clear();
                                                                                 exprs.clear();
                                                                               }
-                    | TOK_STOP                                                { addframe(DecorateDoc::Frames::Stop()); }
-                    | TOK_LOOP                                                { addframe(DecorateDoc::Frames::Loop()); }
-                    | TOK_GOTO TOK_IDENTIFIER                                 { addframe(DecorateDoc::Frames::Goto()); gotoframe->statelabel = $2; }
+                    | TOK_STOP                                                { DecorateDoc::addframe(DecorateDoc::Frames::Stop()); }
+                    | TOK_LOOP                                                { DecorateDoc::addframe(DecorateDoc::Frames::Loop()); }
+                    | TOK_GOTO TOK_IDENTIFIER                                 {
+                                                                                using namespace DecorateDoc;
+                                                                                addframe(DecorateDoc::Frames::Goto());
+                                                                                gotoframe->statelabel = $2;
+                                                                              }
                     ;
 
 framesprite:          TOK_IDENTIFIER                                          { $$ = $1; }
@@ -284,15 +293,15 @@ frameletters:         TOK_IDENTIFIER                                          { 
 frameduration:        expr                                                    { $$ = $1; }
                     ;
 
-actioncall:           /* empty */                                             { $$ = allocactioncall(docactioncalls::NOP()); }
-                    | TOK_NOP                                                 { $$ = allocactioncall(docactioncalls::NOP()); }
+actioncall:           /* empty */                                             { $$ = DecorateDoc::allocactioncall(docactioncalls::NOP()); }
+                    | TOK_NOP                                                 { $$ = DecorateDoc::allocactioncall(docactioncalls::NOP()); }
                     | actioncallfn actionargs                                 { $$ = $1; }
                     ;
 
-actioncallfn:         TOK_ACTIONFN_A_LOOK                                     { $$ = allocactioncall(docactioncalls::A_Look()); }
-                    | TOK_ACTIONFN_A_CHASE                                    { $$ = allocactioncall(docactioncalls::A_Chase()); }
-                    | TOK_ACTIONFN_A_FACETARGET                               { $$ = allocactioncall(docactioncalls::A_FaceTarget()); }
-                    | TOK_ACTIONFN_A_WOLFATTACK                               { $$ = allocactioncall(docactioncalls::A_WolfAttack()); }
+actioncallfn:         TOK_ACTIONFN_A_LOOK                                     { $$ = DecorateDoc::allocactioncall(docactioncalls::A_Look()); }
+                    | TOK_ACTIONFN_A_CHASE                                    { $$ = DecorateDoc::allocactioncall(docactioncalls::A_Chase()); }
+                    | TOK_ACTIONFN_A_FACETARGET                               { $$ = DecorateDoc::allocactioncall(docactioncalls::A_FaceTarget()); }
+                    | TOK_ACTIONFN_A_WOLFATTACK                               { $$ = DecorateDoc::allocactioncall(docactioncalls::A_WolfAttack()); }
                     ;
 
 actionargs:           /* empty */
@@ -339,11 +348,12 @@ namespace DecorateDoc
     DropItem *dropitem;
     Inventory *inventory;
     exprvec_t exprs;
+    State *state;
     ActionCalls::Func *actioncall;
     std::vector<ConcreteFrames::Normal *> normalframes;
     ConcreteFrames::Goto *gotoframe;
-    extern char *actorclsname = "Actor";
-    extern char *inventoryclsname = "Inventory";
+    char *actorclsname = strdup("Actor");
+    char *inventoryclsname = strdup("Inventory");
     std::set<std::string> inventoryclsnames { inventoryclsname };
 
     static bool inheritsinventory(std::string name)
@@ -375,6 +385,12 @@ namespace DecorateDoc
         dropitem = &actor->dropitems.back();
     }
 
+    static void preparenewstate()
+    {
+        actor->states.push_back(State());
+        state = &actor->states.back();
+    }
+
     static Inventory *validateinventory()
     {
         if (!inventory)
@@ -385,6 +401,12 @@ namespace DecorateDoc
     static void addframe(Frames::Stop frame)
     {
         auto *f = new ConcreteFrames::Stop();
+        state->frames.push_back(Frame(frame, f));
+    }
+
+    static void addframe(Frames::Loop frame)
+    {
+        auto *f = new ConcreteFrames::Loop();
         state->frames.push_back(Frame(frame, f));
     }
 
