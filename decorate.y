@@ -97,6 +97,15 @@ namespace DecorateDoc
         return exprind;
     }
 
+    template <typename T>
+    exprind_t makevalueexpr(T val)
+    {
+        auto exprind = allocexpr();
+        Expr &res = exprs[exprind];
+        res = Expressions::Expr(val);
+        return exprind;
+    }
+
     template <typename ActionCall>
     actioncallind_t allocactioncall(ActionCall actionCall)
     {
@@ -339,6 +348,9 @@ expr:                 TOK_RANDOM '(' TOK_NUM ',' TOK_NUM ')'                  { 
                     | '(' expr ')'                                            { $$ = $2; }
                     | '-' expr %prec UMINUS                                   { $$ = DecorateDoc::makeunaryopexpr(docunaryops::Negate(), $2); }
                     | TOK_HEALTH                                              { $$ = DecorateDoc::makegetpropertyexpr(docgetproperty::Health()); }
+                    | TOK_NUM                                                 { $$ = DecorateDoc::makevalueexpr($1); }
+                    | TOK_DOUBLE                                              { $$ = DecorateDoc::makevalueexpr($1); }
+                    | TOK_STRING                                              { $$ = DecorateDoc::makevalueexpr($1); }
                     ;
 %%
 
