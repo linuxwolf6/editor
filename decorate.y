@@ -30,7 +30,7 @@ namespace DecorateDoc
     extern State *state;
     extern actioncallvec_t actioncalls;
     extern ActionCalls::Func *actioncall;
-    extern std::vector<ConcreteFrames::Normal *> normalframes;
+    extern std::vector<std::shared_ptr<ConcreteFrames::Normal>> normalframes;
     extern ConcreteFrames::Goto *gotoframe;
     extern char *actorclsname;
     extern char *inventoryclsname;
@@ -350,7 +350,7 @@ namespace DecorateDoc
     exprvec_t exprs;
     State *state;
     ActionCalls::Func *actioncall;
-    std::vector<ConcreteFrames::Normal *> normalframes;
+    std::vector<std::shared_ptr<ConcreteFrames::Normal>> normalframes;
     ConcreteFrames::Goto *gotoframe;
     char *actorclsname = strdup("Actor");
     char *inventoryclsname = strdup("Inventory");
@@ -400,21 +400,21 @@ namespace DecorateDoc
 
     static void addframe(Frames::Stop frame)
     {
-        auto *f = new ConcreteFrames::Stop();
-        state->frames.push_back(Frame(frame, f));
+        auto f = std::make_shared<ConcreteFrames::Stop>();
+        state->frames.push_back(Frame(frame.id, f));
     }
 
     static void addframe(Frames::Loop frame)
     {
-        auto *f = new ConcreteFrames::Loop();
-        state->frames.push_back(Frame(frame, f));
+        auto f = std::make_shared<ConcreteFrames::Loop>();
+        state->frames.push_back(Frame(frame.id, f));
     }
 
     static void addframe(Frames::Goto frame)
     {
-        auto *f = new ConcreteFrames::Goto();
-        state->frames.push_back(Frame(frame, f));
-        gotoframe = f;
+        auto f = std::make_shared<ConcreteFrames::Goto>();
+        state->frames.push_back(Frame(frame.id, f));
+        gotoframe = f.get();
     }
 
     static void addframes(Frames::Normal frame, std::string sprite, std::string letters)
@@ -422,11 +422,11 @@ namespace DecorateDoc
         normalframes.clear();
         for (char ch : letters)
         {
-            auto *f = new ConcreteFrames::Normal();
+            auto f = std::make_shared<ConcreteFrames::Normal>();
             f->sprite = sprite + ch;
             normalframes.push_back(f);
 
-            state->frames.push_back(Frame(Frames::Normal(), f));
+            state->frames.push_back(Frame(Frames::Normal().id, f));
         }
     }
 

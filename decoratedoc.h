@@ -67,6 +67,23 @@ namespace DecorateDoc
             std::shared_ptr<BinaryOperator::Expr>   binaryop;
             std::shared_ptr<UnaryOperator::Expr>    unaryop;
             std::shared_ptr<GetProperty::Expr>      getproperty;
+
+            Expr() { }
+
+            explicit Expr(double dnum)
+            {
+                // TODO:
+            }
+
+            explicit Expr(int num)
+            {
+                // TODO:
+            }
+
+            explicit Expr(std::string str)
+            {
+                // TODO:
+            }
         };
 
         typedef Expr RootExpr;
@@ -306,11 +323,11 @@ namespace DecorateDoc
             public:
                 Expr expr;
 
-                TypedExprParm() : Expr(T())
+                TypedExprParm() : expr(T())
                 {
                 }
 
-                explicit TypedExprParm(const T &x) : Expr(x)
+                explicit TypedExprParm(const T &x) : expr(x)
                 {
                 }
             };
@@ -404,8 +421,8 @@ namespace DecorateDoc
         Frames::ID                   id;
         std::shared_ptr<BaseFrame>   pimpl;
 
-        explicit Frame(Frames::ID id_, BaseFrame *baseFrame) :
-            id(id_), pimpl(baseFrame)
+        explicit Frame(Frames::ID id_, std::shared_ptr<BaseFrame> pimpl_) :
+            id(id_), pimpl(pimpl_)
         {
         }
     };
@@ -432,6 +449,11 @@ namespace DecorateDoc
         {
         public:
             std::string           statelabel;
+        };
+
+        class Stop : public DecorateDoc::BaseFrame
+        {
+        public:
         };
     }
 
