@@ -235,16 +235,16 @@ namespace DecorateDoc
         }
 
         template <typename T, typename R>
-        R ReadProperty(const T &obj, GetProperty::Health prop)
+        void ReadProperty(const T &obj, GetProperty::Health prop, R &result)
         {
-            return obj.health;
+            result = obj.health;
         }
 
         template <typename T, typename R>
         void Evaluate(const GetProperty::Expr &getproperty, const T &obj, R &result)
         {
             if (getproperty.id == GetProperty::Health().id)
-                result = ReadProperty(obj, GetProperty::Health());
+                ReadProperty(obj, GetProperty::Health(), result);
             // add more properties here..
         }
 
@@ -301,6 +301,10 @@ namespace DecorateDoc
         public:
             ID id;
             std::shared_ptr<BaseFunc> pimpl;
+
+            Func() : id(NOP().id)
+            {
+            }
 
             explicit Func(ID id_, BaseFunc *baseFunc) :
                 id(id_), pimpl(baseFunc)
@@ -371,32 +375,113 @@ namespace DecorateDoc
                     argnum++;
                 }
             };
+
+            class A_Chase : public actioncalls::BaseFunc
+            {
+            public:
+                TypedExprParm<std::string>  MeleeState;
+                TypedExprParm<std::string>  MissileState;
+                TypedExprParm<int>          flags;
+
+                A_Chase() :
+                    MeleeState("*"),
+                    MissileState("*"),
+                    flags(0)
+                {
+                }
+
+                void AddArg(const Expr &expr) override
+                {
+                    AssignExprToParm(MeleeState,    expr, (argnum == 0));
+                    AssignExprToParm(MissileState,  expr, (argnum == 1));
+                    AssignExprToParm(flags,         expr, (argnum == 2));
+                    argnum++;
+                }
+            };
+
+            class A_FaceTarget : public actioncalls::BaseFunc
+            {
+            public:
+                TypedExprParm<double>       max_turn;
+                TypedExprParm<double>       max_pitch;
+
+                A_FaceTarget() :
+                    max_turn(0),
+                    max_pitch(270)
+                {
+                }
+
+                void AddArg(const Expr &expr) override
+                {
+                    AssignExprToParm(max_turn,    expr, (argnum == 0));
+                    AssignExprToParm(max_pitch,   expr, (argnum == 1));
+                    argnum++;
+                }
+            };
+
+            class A_WolfAttack : public actioncalls::BaseFunc
+            {
+            public:
+                TypedExprParm<int>          flags;
+                TypedExprParm<std::string>  sound;
+                TypedExprParm<fixed>        snipe;
+                TypedExprParm<int>          maxdamage;
+                TypedExprParm<int>          blocksize;
+                TypedExprParm<int>          pointblank;
+                TypedExprParm<int>          longrange;
+                TypedExprParm<double>       runspeed;
+
+                A_WolfAttack() :
+                    flags(0),
+                    sound("*"),
+                    snipe(FRACUNIT),
+                    maxdamage(64),
+                    blocksize(128),
+                    pointblank(2),
+                    longrange(4),
+                    runspeed(160.0)
+                {
+                }
+
+                void AddArg(const Expr &expr) override
+                {
+                    AssignExprToParm(flags,       expr, (argnum == 0));
+                    AssignExprToParm(sound,       expr, (argnum == 1));
+                    AssignExprToParm(snipe,       expr, (argnum == 2));
+                    AssignExprToParm(maxdamage,   expr, (argnum == 3));
+                    AssignExprToParm(blocksize,   expr, (argnum == 4));
+                    AssignExprToParm(pointblank,  expr, (argnum == 5));
+                    AssignExprToParm(longrange,   expr, (argnum == 6));
+                    AssignExprToParm(runspeed,    expr, (argnum == 7));
+                    argnum++;
+                }
+            };
         }
 
-        Func Make(NOP actionCall)
+        inline Func Make(NOP actionCall)
         {
             return Func(actionCall.id, NULL);
         }
 
-        Func Make(A_Look actionCall)
+        inline Func Make(A_Look actionCall)
         {
             return Func(actionCall.id, new ConcreteFuncs::A_Look());
         }
 
-        //Func Make(A_Chase actionCall)
-        //{
-        //    return Func(actionCall.id, new ConcreteFuncs::A_Chase());
-        //}
+        inline Func Make(A_Chase actionCall)
+        {
+            return Func(actionCall.id, new ConcreteFuncs::A_Chase());
+        }
 
-        //Func Make(A_FaceTarget actionCall)
-        //{
-        //    return Func(actionCall.id, new ConcreteFuncs::A_FaceTarget());
-        //}
+        inline Func Make(A_FaceTarget actionCall)
+        {
+            return Func(actionCall.id, new ConcreteFuncs::A_FaceTarget());
+        }
 
-        //Func Make(A_WolfAttack actionCall)
-        //{
-        //    return Func(actionCall.id, new ConcreteFuncs::A_WolfAttack());
-        //}
+        inline Func Make(A_WolfAttack actionCall)
+        {
+            return Func(actionCall.id, new ConcreteFuncs::A_WolfAttack());
+        }
     }
 
     namespace Frames

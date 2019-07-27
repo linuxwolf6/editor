@@ -349,6 +349,7 @@ namespace DecorateDoc
     Inventory *inventory;
     exprvec_t exprs;
     State *state;
+    actioncallvec_t actioncalls;
     ActionCalls::Func *actioncall;
     std::vector<std::shared_ptr<ConcreteFrames::Normal>> normalframes;
     ConcreteFrames::Goto *gotoframe;
