@@ -264,7 +264,7 @@ ifeq ($(findstring $(MAKECMDGOALS), clean depend Data latest $(patsubst %,%parse
 endif
 endif
 
-%.tab.h: %.y
+%.tab.h: %.y %doc.h
 	@echo '===> BISON $< -> $@'
 	$(Q)bison -d -p yy$(call getlang,$<,y) $<
 	$(Q)rm $(call getlang,$<,y).tab.c # don't want the C file

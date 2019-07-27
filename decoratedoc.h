@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 #include <memory>
+#include <sstream>
 #if !defined(_WIN32)
 #include <stdint.h>
 #endif
@@ -60,29 +61,50 @@ namespace DecorateDoc
         namespace UnaryOperator { class Expr; }
         namespace GetProperty { class Expr; }
 
+        namespace Value
+        {
+            template <typename T>
+            class Expr
+            {
+            public:
+                T              val;
+
+                explicit Expr(T val_) : val(val_)
+                {
+                }
+            };
+        }
+
+        typedef Value::Expr<int>          NumExpr;
+        typedef Value::Expr<double>       DNumExpr;
+        typedef Value::Expr<std::string>  StringExpr;
+
         class Expr
         {
         public:
-            std::shared_ptr<Random::Expr>           random;
-            std::shared_ptr<BinaryOperator::Expr>   binaryop;
-            std::shared_ptr<UnaryOperator::Expr>    unaryop;
-            std::shared_ptr<GetProperty::Expr>      getproperty;
+            std::shared_ptr<Random::Expr>               random;
+            std::shared_ptr<BinaryOperator::Expr>       binaryop;
+            std::shared_ptr<UnaryOperator::Expr>        unaryop;
+            std::shared_ptr<GetProperty::Expr>          getproperty;
+            std::shared_ptr<NumExpr>                    num;
+            std::shared_ptr<DNumExpr>                   dnum;
+            std::shared_ptr<StringExpr>                 string;
 
             Expr() { }
 
-            explicit Expr(double dnum)
+            explicit Expr(int val)
             {
-                // TODO:
+                num = std::make_shared<NumExpr>(val);
             }
 
-            explicit Expr(int num)
+            explicit Expr(double val)
             {
-                // TODO:
+                dnum = std::make_shared<DNumExpr>(val);
             }
 
-            explicit Expr(std::string str)
+            explicit Expr(std::string val)
             {
-                // TODO:
+                string = std::make_shared<StringExpr>(val);
             }
         };
 
@@ -248,6 +270,19 @@ namespace DecorateDoc
             // add more properties here..
         }
 
+        template <typename ValueType, typename T, typename R>
+        void Evaluate(const Value::Expr<ValueType> &value, const T &obj, R &result)
+        {
+            result = value.val;
+        }
+
+        template <typename T, typename R>
+        void Evaluate(const Value::Expr<std::string> &value, const T &obj, R &result)
+        {
+            std::stringstream ss(value.val);
+            ss >> result;
+        }
+
         template <typename T, typename R>
         void Evaluate(const Expr &expr, const T &obj, R &result)
         {
@@ -259,6 +294,12 @@ namespace DecorateDoc
                 Evaluate(*(expr.unaryop), obj, result);
             else if (expr.getproperty)
                 Evaluate(*(expr.getproperty), obj, result);
+            else if (expr.num)
+                Evaluate(*(expr.num), obj, result);
+            else if (expr.dnum)
+                Evaluate(*(expr.dnum), obj, result);
+            else if (expr.string)
+                Evaluate(*(expr.string), obj, result);
             // add more expressions here..
         }
     }
@@ -331,7 +372,7 @@ namespace DecorateDoc
                 {
                 }
 
-                explicit TypedExprParm(const T &x) : expr(x)
+                explicit TypedExprParm(T x) : expr(x)
                 {
                 }
             };
