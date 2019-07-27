@@ -4,6 +4,7 @@
 static YY_BUFFER_STATE include_stack[MAX_INCLUDE_DEPTH];
 static int include_stack_ptr = 0;
 static char *extractlit(char *p);
+static char *extractstatelabel(char *p);
 %}
 
 %option always-interactive
@@ -62,6 +63,7 @@ native                                                { return TOK_NATIVE; }
 <actorproperties>amount                               { return TOK_AMOUNT; }
 <actorproperties>maxamount                            { return TOK_MAXAMOUNT; }
 <actorproperties>inventory                            { return TOK_INVENTORY; }
+<frames>bright                                        { return TOK_BRIGHT; }
 <frames>A_Look                                        { return TOK_ACTIONFN_A_LOOK; }
 <frames>A_Chase                                       { return TOK_ACTIONFN_A_CHASE; }
 <frames>A_FaceTarget                                  { return TOK_ACTIONFN_A_FACETARGET; }
@@ -69,6 +71,7 @@ native                                                { return TOK_NATIVE; }
 <frames>A_Scream                                      { return TOK_ACTIONFN_A_SCREAM; }
 <frames>A_Fall                                        { return TOK_ACTIONFN_A_FALL; }
 <frames>A_JumpIf                                      { return TOK_ACTIONFN_A_JUMPIF; }
+<frames>[a-zA-Z_][a-zA-Z_0-9]*[ \t]*:                 { yydecoratelval.ident = extractstatelabel(yytext); return TOK_STATELABEL; }
 [a-zA-Z_][a-zA-Z_0-9]*                                { yydecoratelval.ident = yytext; return TOK_IDENTIFIER; }
 [,{};=()+\-*/&|:.]                                    { return *yytext; }
 .|\n|\r                                               { /* NO ECHO */ }
@@ -113,6 +116,16 @@ static char *extractlit(char *p)
             p++;
         p++;
     }
+    // add nul
+    *p = '\0';
+    return start;
+}
+
+static char *extractstatelabel(char *p)
+{
+    char *start = p;
+    while (*p != ':')
+        p++;
     // add nul
     *p = '\0';
     return start;

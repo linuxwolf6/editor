@@ -570,6 +570,18 @@ namespace DecorateDoc
         }
     };
 
+    class FrameFlags
+    {
+    public:
+        int mask;
+
+        FrameFlags() : mask(0)
+        {
+        }
+
+        static const int fullbright = 0x0001;
+    };
+
     namespace ConcreteFrames
     {
         namespace actioncalls = DecorateDoc::ActionCalls;
@@ -579,6 +591,7 @@ namespace DecorateDoc
         public:
             std::string           sprite;
             DecorateDoc::Expr     duration;
+            FrameFlags            flags;
             actioncalls::Func     actionfn;
             actioncalls::Func     thinkfn;
         };
@@ -599,7 +612,6 @@ namespace DecorateDoc
         public:
         };
     }
-
 
     class State
     {

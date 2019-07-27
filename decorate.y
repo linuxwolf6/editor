@@ -136,6 +136,7 @@ namespace docactioncalls  = DecorateDoc::ActionCalls;
 %token <ident> TOK_IDENTIFIER
 %token <enabled> TOK_BOOL
 %token <dnum> TOK_DOUBLE
+%token <ident> TOK_STATELABEL
 %token TOK_ACTOR
 %token TOK_STATES
 %token TOK_POINTS
@@ -159,6 +160,8 @@ namespace docactioncalls  = DecorateDoc::ActionCalls;
 %token TOK_AMOUNT
 %token TOK_MAXAMOUNT
 %token TOK_INVENTORY
+%token TOK_STATELABEL
+%token TOK_BRIGHT
 %token TOK_GOTO
 %token TOK_STOP
 %token TOK_LOOP
@@ -180,6 +183,7 @@ namespace docactioncalls  = DecorateDoc::ActionCalls;
 %type <ident>          framesprite
 %type <ident>          frameletters
 %type <exprind>        frameduration
+%type <num>            frameflags
 
 %left '+' '-'
 %left '*' '/'
@@ -210,7 +214,7 @@ actorelemseq:         /* empty */
                     ;
 
 actorelem:            actorprop
-                    | TOK_STATES '{'                                          { decorate_startcond = 0; }
+                    | TOK_STATES '{'                                          { decorate_startcond = 2; }
                       stateseq '}'                                            { decorate_startcond = 1; }
                     ;
 
@@ -266,23 +270,24 @@ stateseq:             /* empty */
                     | stateseq state
                     ;
 
-state:                TOK_IDENTIFIER ':'                                      { DecorateDoc::preparenewstate(); DecorateDoc::state->name = $1; decorate_startcond = 2; }
-                      frameseq                                                { decorate_startcond = 0; }
+state:                TOK_STATELABEL                                          { DecorateDoc::preparenewstate(); DecorateDoc::state->name = $1; }
+                      frameseq
                     ;
 
 frameseq:             /* empty */
                     | frameseq frame
                     ;
 
-frame:                framesprite frameletters frameduration
+frame:                framesprite frameletters frameduration frameflags
                       actioncall actioncall                                   { 
                                                                                 using namespace DecorateDoc;
                                                                                 addframes(Frames::Normal(), $1, $2);
                                                                                 for (auto f : normalframes)
                                                                                 {
                                                                                     f->duration = exprs[$3];
-                                                                                    f->actionfn = actioncalls[$4];
-                                                                                    f->thinkfn = actioncalls[$5];
+                                                                                    f->flags.mask = $3;
+                                                                                    f->actionfn = actioncalls[$5];
+                                                                                    f->thinkfn = actioncalls[$6];
                                                                                 }
                                                                                 actioncalls.clear();
                                                                                 exprs.clear();
@@ -303,6 +308,10 @@ frameletters:         TOK_IDENTIFIER                                          { 
                     ;
 
 frameduration:        expr                                                    { $$ = $1; }
+                    ;
+
+frameflags:           /* empty */                                             { $$ = 0; }
+                    | TOK_BRIGHT                                              { $$ = DecorateDoc::FrameFlags::fullbright; }
                     ;
 
 actioncall:           /* empty */                                             { $$ = DecorateDoc::allocactioncall(docactioncalls::NOP()); }
