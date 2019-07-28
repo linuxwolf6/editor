@@ -620,11 +620,38 @@ namespace DecorateDoc
         std::vector<Frame> frames;
     };
 
+
+    namespace ActorFlags
+    {
+        static const uint64_t ismonster       = (uint64_t)1 << 0;
+        static const uint64_t shootable       = (uint64_t)1 << 1;
+        static const uint64_t canusewalls     = (uint64_t)1 << 2;
+        static const uint64_t countkill       = (uint64_t)1 << 3;
+        static const uint64_t solid           = (uint64_t)1 << 4;
+        static const uint64_t alwaysfast      = (uint64_t)1 << 5;
+        static const uint64_t randomize       = (uint64_t)1 << 6;
+        static const uint64_t oldrandomchase  = (uint64_t)1 << 7;
+        static const uint64_t statusbar       = (uint64_t)1 << 8;
+        static const uint64_t missile         = (uint64_t)1 << 9;
+    }
+
     class Actor
     {
     public:
+        class Flags
+        {
+        public:
+            uint64_t mask;
+
+            Flags() : mask(0)
+            {
+            }
+        };
+
         std::string          name;
         int32_t	             health;
+        int                  height;
+        fixed                radius;
         int                  points;
         uint16_t             sighttime;
         uint8_t              sightrandom;
@@ -642,6 +669,7 @@ namespace DecorateDoc
         fixed                scaleY;
         Expr                 damage;
         std::vector<State>   states;
+        Flags                flags;
 
         Actor();
     };

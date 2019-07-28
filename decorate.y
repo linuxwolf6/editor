@@ -43,6 +43,7 @@ namespace DecorateDoc
     static void addframe(Frames::Goto frame);
     static void addframe(Frames::Loop frame);
     static void addframes(Frames::Normal frame, std::string sprite, std::string letters);
+    static void setmonsterflags();
 
     inline exprind_t allocexpr()
     {
@@ -119,6 +120,7 @@ namespace docbinaryops    = DecorateDoc::Expressions::BinaryOperator;
 namespace docunaryops     = DecorateDoc::Expressions::UnaryOperator;
 namespace docgetproperty  = DecorateDoc::Expressions::GetProperty;
 namespace docactioncalls  = DecorateDoc::ActionCalls;
+namespace docflags        = DecorateDoc::ActorFlags;
 %}
 
 %union {
@@ -130,6 +132,7 @@ namespace docactioncalls  = DecorateDoc::ActionCalls;
     int32_t fpnum;
     size_t exprind;
     size_t actioncallind;
+    int64_t actorflag;
 }
 %token <num> TOK_NUM
 %token <lit> TOK_STRING
@@ -137,10 +140,13 @@ namespace docactioncalls  = DecorateDoc::ActionCalls;
 %token <enabled> TOK_BOOL
 %token <dnum> TOK_DOUBLE
 %token <ident> TOK_STATELABEL
+%token UMINUS
 %token TOK_ACTOR
 %token TOK_STATES
 %token TOK_POINTS
 %token TOK_HEALTH
+%token TOK_HEIGHT
+%token TOK_RADIUS
 %token TOK_SPEED
 %token TOK_SIGHTTIME
 %token TOK_DROPITEM
@@ -165,6 +171,17 @@ namespace docactioncalls  = DecorateDoc::ActionCalls;
 %token TOK_GOTO
 %token TOK_STOP
 %token TOK_LOOP
+%token TOK_MONSTER
+%token TOK_PROJECTILE
+%token TOK_STATUSBAR
+%token TOK_ALWAYSFAST
+%token TOK_RANDOMIZE
+%token TOK_OLDRANDOMCHASE
+%token TOK_ISMONSTER
+%token TOK_SHOOTABLE
+%token TOK_CANUSEWALLS
+%token TOK_COUNTKILL
+%token TOK_SOLID
 %token TOK_NOP
 %token TOK_ACTIONFN_A_LOOK
 %token TOK_ACTIONFN_A_CHASE
@@ -184,11 +201,12 @@ namespace docactioncalls  = DecorateDoc::ActionCalls;
 %type <ident>          frameletters
 %type <exprind>        frameduration
 %type <num>            frameflags
+%type <actorflag>      actorflag
 
 %left '+' '-'
 %left '*' '/'
 %left '&' '|'
-%left UMINUS
+%right UMINUS
 
 %%
 document:             elemseq
@@ -220,6 +238,8 @@ actorelem:            actorprop
 
 actorprop:            TOK_POINTS TOK_NUM                                      { DecorateDoc::actor->points = $2; }
                     | TOK_HEALTH TOK_NUM                                      { DecorateDoc::actor->health = $2; }
+                    | TOK_HEIGHT TOK_NUM                                      { DecorateDoc::actor->height = $2; }
+                    | TOK_RADIUS fixednum                                     { DecorateDoc::actor->radius = $2/64; }
                     | TOK_SPEED actorpropspeed
                     | TOK_SIGHTTIME actorpropsighttime
                     | actorpropdropitem  
@@ -236,6 +256,21 @@ actorprop:            TOK_POINTS TOK_NUM                                      { 
                     | TOK_DAMAGE '(' expr ')'                                 { DecorateDoc::actor->damage = DecorateDoc::exprs[$3]; DecorateDoc::exprs.clear(); }
                     | inventoryprop TOK_AMOUNT TOK_NUM                        { DecorateDoc::inventory->amount = (unsigned)$3; }
                     | inventoryprop TOK_MAXAMOUNT TOK_NUM                     { DecorateDoc::inventory->maxamount = (unsigned)$3; }
+                    | TOK_MONSTER                                             { DecorateDoc::setmonsterflags(); }
+                    | TOK_PROJECTILE                                          { DecorateDoc::actor->flags.mask |= docflags::missile; }
+                    | '+' actorflag                                           { DecorateDoc::actor->flags.mask |= $2; }
+                    | '-' actorflag                                           { DecorateDoc::actor->flags.mask &= ~($2); }
+                    ;
+
+actorflag:            TOK_ALWAYSFAST                                          { $$ = docflags::alwaysfast; }
+                    | TOK_RANDOMIZE                                           { $$ = docflags::randomize; }
+                    | TOK_OLDRANDOMCHASE                                      { $$ = docflags::oldrandomchase; }
+                    | TOK_ISMONSTER                                           { $$ = docflags::ismonster; }
+                    | TOK_SHOOTABLE                                           { $$ = docflags::shootable; }
+                    | TOK_CANUSEWALLS                                         { $$ = docflags::canusewalls; }
+                    | TOK_COUNTKILL                                           { $$ = docflags::countkill; }
+                    | TOK_SOLID                                               { $$ = docflags::solid; }
+                    | TOK_STATUSBAR                                           { $$ = docflags::statusbar; }
                     ;
 
 inventoryprop:        TOK_INVENTORY '.'                                       { if (!DecorateDoc::validateinventory()) YYABORT; }
@@ -278,20 +313,17 @@ frameseq:             /* empty */
                     | frameseq frame
                     ;
 
-frame:                framesprite frameletters frameduration frameflags
-                      actioncall actioncall                                   { 
+frame:                framesprite frameletters frameduration frameflags       { 
                                                                                 using namespace DecorateDoc;
                                                                                 addframes(Frames::Normal(), $1, $2);
                                                                                 for (auto f : normalframes)
                                                                                 {
                                                                                     f->duration = exprs[$3];
-                                                                                    f->flags.mask = $3;
-                                                                                    f->actionfn = actioncalls[$5];
-                                                                                    f->thinkfn = actioncalls[$6];
+                                                                                    f->flags.mask = $4;
                                                                                 }
-                                                                                actioncalls.clear();
                                                                                 exprs.clear();
                                                                               }
+                      actioncalls
                     | TOK_STOP                                                { DecorateDoc::addframe(DecorateDoc::Frames::Stop()); }
                     | TOK_LOOP                                                { DecorateDoc::addframe(DecorateDoc::Frames::Loop()); }
                     | TOK_GOTO TOK_IDENTIFIER                                 {
@@ -314,9 +346,30 @@ frameflags:           /* empty */                                             { 
                     | TOK_BRIGHT                                              { $$ = DecorateDoc::FrameFlags::fullbright; }
                     ;
 
-actioncall:           /* empty */                                             { $$ = DecorateDoc::allocactioncall(docactioncalls::NOP()); }
-                    | TOK_NOP                                                 { $$ = DecorateDoc::allocactioncall(docactioncalls::NOP()); }
+actioncall:           TOK_NOP                                                 { $$ = DecorateDoc::allocactioncall(docactioncalls::NOP()); }
                     | actioncallfn actionargs                                 { $$ = $1; }
+                    ;
+
+actioncalls:          /* empty */
+                      actioncall                                              {
+                                                                                using namespace DecorateDoc;
+                                                                                for (auto f : normalframes)
+                                                                                {
+                                                                                    f->actionfn = actioncalls[$1];
+                                                                                }
+                                                                                actioncalls.clear();
+                                                                                exprs.clear();
+                                                                              }
+                    | actioncall actioncall                                   {
+                                                                                using namespace DecorateDoc;
+                                                                                for (auto f : normalframes)
+                                                                                {
+                                                                                    f->actionfn = actioncalls[$1];
+                                                                                    f->thinkfn = actioncalls[$2];
+                                                                                }
+                                                                                actioncalls.clear();
+                                                                                exprs.clear();
+                                                                              }
                     ;
 
 actioncallfn:         TOK_ACTIONFN_A_LOOK                                     { $$ = DecorateDoc::allocactioncall(docactioncalls::A_Look()); }
@@ -348,18 +401,19 @@ actionarg:            expr                                                    {
                     ;
 
 expr:                 TOK_RANDOM '(' TOK_NUM ',' TOK_NUM ')'                  { $$ = DecorateDoc::makerandomexpr($3, $5); }
+                    | TOK_HEALTH                                              { $$ = DecorateDoc::makegetpropertyexpr(docgetproperty::Health()); }
+                    | TOK_NUM                                                 { $$ = DecorateDoc::makevalueexpr($1); }
+                    | TOK_DOUBLE                                              { $$ = DecorateDoc::makevalueexpr($1); }
+                    | TOK_STRING                                              { $$ = DecorateDoc::makevalueexpr($1); }
                     | expr '+' expr                                           { $$ = DecorateDoc::makebinaryopexpr(docbinaryops::Add(), $1, $3); }
                     | expr '-' expr                                           { $$ = DecorateDoc::makebinaryopexpr(docbinaryops::Subtract(), $1, $3); }
                     | expr '*' expr                                           { $$ = DecorateDoc::makebinaryopexpr(docbinaryops::Multiply(), $1, $3); }
                     | expr '/' expr                                           { $$ = DecorateDoc::makebinaryopexpr(docbinaryops::Divide(), $1, $3); }
                     | expr '|' expr                                           { $$ = DecorateDoc::makebinaryopexpr(docbinaryops::BitwiseOR(), $1, $3); }
                     | expr '&' expr                                           { $$ = DecorateDoc::makebinaryopexpr(docbinaryops::BitwiseAND(), $1, $3); }
-                    | '(' expr ')'                                            { $$ = $2; }
+                    | '+' expr %prec UMINUS                                   { $$ = $2; }
                     | '-' expr %prec UMINUS                                   { $$ = DecorateDoc::makeunaryopexpr(docunaryops::Negate(), $2); }
-                    | TOK_HEALTH                                              { $$ = DecorateDoc::makegetpropertyexpr(docgetproperty::Health()); }
-                    | TOK_NUM                                                 { $$ = DecorateDoc::makevalueexpr($1); }
-                    | TOK_DOUBLE                                              { $$ = DecorateDoc::makevalueexpr($1); }
-                    | TOK_STRING                                              { $$ = DecorateDoc::makevalueexpr($1); }
+                    | '(' expr ')'                                            { $$ = $2; }
                     ;
 %%
 
@@ -456,6 +510,11 @@ namespace DecorateDoc
 
             state->frames.push_back(Frame(Frames::Normal().id, f));
         }
+    }
+
+    static void setmonsterflags()
+    {
+        actor->flags.mask |= docflags::ismonster | docflags::shootable | docflags::canusewalls | docflags::countkill | docflags::solid;
     }
 
     void parse(FILE *fp, Document &out)

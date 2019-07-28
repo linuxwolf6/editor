@@ -45,6 +45,8 @@ native                                                { return TOK_NATIVE; }
 <actorproperties>states                               { return TOK_STATES; }
 <actorproperties>points                               { return TOK_POINTS; }
 <actorproperties,frames>health                        { return TOK_HEALTH; }
+<actorproperties>height                               { return TOK_HEIGHT; }
+<actorproperties>radius                               { return TOK_RADIUS; }
 <actorproperties>speed                                { return TOK_SPEED; }
 <actorproperties>sighttime                            { return TOK_SIGHTTIME; }
 <actorproperties>dropitem                             { return TOK_DROPITEM; }
@@ -63,6 +65,17 @@ native                                                { return TOK_NATIVE; }
 <actorproperties>amount                               { return TOK_AMOUNT; }
 <actorproperties>maxamount                            { return TOK_MAXAMOUNT; }
 <actorproperties>inventory                            { return TOK_INVENTORY; }
+<actorproperties>MONSTER                              { return TOK_MONSTER; }
+<actorproperties>PROJECTILE                           { return TOK_PROJECTILE; }
+<actorproperties>STATUSBAR                            { return TOK_STATUSBAR; }
+<actorproperties>ALWAYSFAST                           { return TOK_ALWAYSFAST; }
+<actorproperties>RANDOMIZE                            { return TOK_RANDOMIZE; }
+<actorproperties>OLDRANDOMCHASE                       { return TOK_OLDRANDOMCHASE; }
+<actorproperties>ISMONSTER                            { return TOK_ISMONSTER; }
+<actorproperties>SHOOTABLE                            { return TOK_SHOOTABLE; }
+<actorproperties>CANUSEWALLS                          { return TOK_CANUSEWALLS; }
+<actorproperties>COUNTKILL                            { return TOK_COUNTKILL; }
+<actorproperties>SOLID                                { return TOK_SOLID; }
 <frames>bright                                        { return TOK_BRIGHT; }
 <frames>A_Look                                        { return TOK_ACTIONFN_A_LOOK; }
 <frames>A_Chase                                       { return TOK_ACTIONFN_A_CHASE; }

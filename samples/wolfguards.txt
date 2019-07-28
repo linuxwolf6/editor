@@ -1,3 +1,20 @@
+actor WolfensteinMonster
+{
+	missilefrequency 0.08
+	minmissilechance 256
+	height 64
+	radius 42
+	painchance 256
+	meleerange 42
+	//damageresistance "FireDamage", 50
+	//enemyfaction "AlliedForces"
+	//faction "Nazis"
+	MONSTER
+	+ALWAYSFAST
+	+RANDOMIZE
+	+OLDRANDOMCHASE
+}
+
 actor Guard : WolfensteinMonster
 {
 	points 100

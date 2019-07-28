@@ -17,6 +17,8 @@ DropItem::DropItem() :
 
 Actor::Actor() :
     health(1000),
+    height(16),
+    radius((20*FRACUNIT)/64),
     points(0),
     sighttime(1),
     sightrandom(0),
