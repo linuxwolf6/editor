@@ -1,0 +1,232 @@
+#ifndef DECORATECALL_H
+#define DECORATECALL_H
+
+#include "decoratedoc.h"
+
+namespace DecorateObject
+{
+    namespace Expressions
+    {
+        class UnsupportedProperty : public std::exception
+        {
+        public:
+            virtual const char *what() const throw() 
+            {
+                return "unsupported property!";
+            }
+        };
+
+        template <typename T, typename Prop, typename R>
+        void ReadProperty(const T &obj, Prop prop, R &result)
+        {
+            throw UnsupportedProperty();
+        }
+    }
+
+    namespace ActionCalls
+    {
+        class UnsupportedFunc : public std::exception
+        {
+        public:
+            virtual const char *what() const throw() 
+            {
+                return "unsupported function!";
+            }
+        };
+
+        template <typename T>
+        void A_Look(
+            T &          obj, 
+            int          flags,
+            double       minseedist,
+            double       maxseedist,
+            double       maxheardist,
+            double       fov,
+            std::string  state)
+        {
+            throw UnsupportedFunc();
+        }
+    }
+}
+
+namespace DecorateDoc
+{
+    namespace Expressions
+    {
+        template <typename T>
+        T RunBinaryOp(T left, T right, BinaryOperator::Add op)
+        {
+            return left + right;
+        }
+
+        template <typename T>
+        T RunBinaryOp(T left, T right, BinaryOperator::Subtract op)
+        {
+            return left - right;
+        }
+
+        template <typename T>
+        T RunBinaryOp(T left, T right, BinaryOperator::Multiply op)
+        {
+            return left * right;
+        }
+
+        template <typename T>
+        T RunBinaryOp(T left, T right, BinaryOperator::Divide op)
+        {
+            return left / right;
+        }
+
+        template <typename T>
+        T RunBinaryOp(T left, T right, BinaryOperator::BitwiseOR op)
+        {
+            return left | right;
+        }
+
+        template <typename T>
+        T RunBinaryOp(T left, T right, BinaryOperator::BitwiseAND op)
+        {
+            return left & right;
+        }
+
+        template <typename T>
+        T RunUnaryOp(T operand, UnaryOperator::Negate op)
+        {
+            return -operand;
+        }
+
+        template <typename T, typename R>
+        void Evaluate(const Random::Expr &random, const T &obj, R &result)
+        {
+            result = RANDFUNC(random.min, random.max);
+        }
+
+        template <typename T, typename R>
+        void Evaluate(const BinaryOperator::Expr &binary, const T &obj, R &result)
+        {
+            R left, right;
+            Evaluate(binary.left, obj, left);
+            Evaluate(binary.right, obj, right);
+            if (binary.id == BinaryOperator::Add().id)
+                result = RunBinaryOp(left, right, BinaryOperator::Add());
+            if (binary.id == BinaryOperator::Subtract().id)
+                result = RunBinaryOp(left, right, BinaryOperator::Subtract());
+            if (binary.id == BinaryOperator::Multiply().id)
+                result = RunBinaryOp(left, right, BinaryOperator::Multiply());
+            if (binary.id == BinaryOperator::Divide().id)
+                result = RunBinaryOp(left, right, BinaryOperator::Divide());
+            if (binary.id == BinaryOperator::BitwiseOR().id)
+                result = RunBinaryOp(left, right, BinaryOperator::BitwiseOR());
+            if (binary.id == BinaryOperator::BitwiseAND().id)
+                result = RunBinaryOp(left, right, BinaryOperator::BitwiseAND());
+            // add more operators here..
+        }
+
+        template <typename T, typename R>
+        void Evaluate(const UnaryOperator::Expr &unary, const T &obj, R &result)
+        {
+            R operand;
+            Evaluate(unary.operand, obj, operand);
+            if (unary.id == UnaryOperator::Negate().id)
+                result = RunUnaryOp(operand, UnaryOperator::Negate());
+            // add more operators here..
+        }
+
+        template <typename T, typename R>
+        void Evaluate(const GetProperty::Expr &getproperty, const T &obj, R &result)
+        {
+            namespace docobjexpr = DecorateObject::Expressions;
+            if (getproperty.id == GetProperty::Health().id)
+                docobjexpr::ReadProperty(obj, GetProperty::Health(), result);
+            // add more properties here..
+        }
+
+        template <typename ValueType, typename T, typename R>
+        void Evaluate(const Value::Expr<ValueType> &value, const T &obj, R &result)
+        {
+            result = value.val;
+        }
+
+        template <typename T, typename R>
+        void Evaluate(const Value::Expr<std::string> &value, const T &obj, R &result)
+        {
+            std::stringstream ss(value.val);
+            ss >> result;
+        }
+
+        template <typename T, typename R>
+        void Evaluate(const Expr &expr, const T &obj, R &result)
+        {
+            if (expr.random)
+                Evaluate(*(expr.random), obj, result);
+            else if (expr.binaryop)
+                Evaluate(*(expr.binaryop), obj, result);
+            else if (expr.unaryop)
+                Evaluate(*(expr.unaryop), obj, result);
+            else if (expr.getproperty)
+                Evaluate(*(expr.getproperty), obj, result);
+            else if (expr.num)
+                Evaluate(*(expr.num), obj, result);
+            else if (expr.dnum)
+                Evaluate(*(expr.dnum), obj, result);
+            else if (expr.string)
+                Evaluate(*(expr.string), obj, result);
+            // add more expressions here..
+        }
+    }
+
+    namespace ActionCalls
+    {
+        namespace ConcreteFuncs
+        {
+            template <typename Result, typename T>
+            Result Evaluate(TypedExprParm<Result> &parm, const T &obj)
+            {
+                Result result;
+                Evaluate(parm.expr, obj, result);
+                return result;
+            }
+
+            template <typename T>
+            void Invoke(T &obj, A_Look func)
+            {
+                DecorateObject::ActionCalls::A_Look(
+                    obj, 
+                    Evaluate(func.flags, obj),
+                    Evaluate(func.minseedist, obj),
+                    Evaluate(func.maxseedist, obj),
+                    Evaluate(func.maxheardist, obj),
+                    Evaluate(func.fov, obj),
+                    Evaluate(func.state, obj)
+                    );
+            }
+        }
+
+        template <typename T, typename ActionCall>
+        void Invoke(Func func, T &obj, ActionCall actionCall)
+        {
+            if (func.id == actionCall.id)
+            {
+                auto concretefunc =
+                    std::dynamic_pointer_cast<typename ActionCall::concrete_type>(func.pimpl);
+                Invoke(obj, *concretefunc);
+            }
+        }
+
+        template <typename T>
+        void Invoke(Func func, T &obj)
+        {
+            if (func.id == NOP().id)
+                return;
+            Invoke(func, obj, A_Look());
+            Invoke(func, obj, A_Chase());
+            Invoke(func, obj, A_FaceTarget());
+            Invoke(func, obj, A_WolfAttack());
+            Invoke(func, obj, A_Scream());
+            Invoke(func, obj, A_Fall());
+            Invoke(func, obj, A_JumpIf());
+        }
+    }
+}
+
+#endif

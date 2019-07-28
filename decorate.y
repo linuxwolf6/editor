@@ -531,6 +531,9 @@ namespace DecorateDoc
 }
 
 #ifdef STANDALONEPARSER
+
+#include "decoratecall.h"
+
 int main(int argc, char **argv)
 {
     yydecoratedebug=1;
