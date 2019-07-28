@@ -532,6 +532,30 @@ namespace DecorateDoc
 
 #ifdef STANDALONEPARSER
 
+class MyObject
+{
+public:
+    int health;
+
+    MyObject() : health(100)
+    {
+    }
+};
+
+namespace DecorateObject
+{
+    namespace Expressions
+    {
+        namespace docprop = DecorateDoc::Expressions::GetProperty;
+
+        template <typename Result>
+        void ReadProperty(const MyObject &obj, docprop::Health prop, Result &result)
+        {
+            result = obj.health;
+        }
+    }
+}
+
 #include "decoratecall.h"
 
 int main(int argc, char **argv)
@@ -543,13 +567,14 @@ int main(int argc, char **argv)
     DecorateDoc::Document doc;
     parse(fp, doc);
 
-    DecorateDoc::RANDFUNC = [](int min, int max) -> int
-    {
-        return (min+max)/2;
-    };
+    //DecorateDoc::RANDFUNC = [](int min, int max) -> int
+    //{
+    //    return (min+max)/2;
+    //};
 
     int res = 0;
-    Evaluate(doc.actors[0].damage, doc.actors[0], res);
+    MyObject obj;
+    Evaluate(doc.actors[0].damage, obj, res);
 
     if (fp != stdin)
         fclose(fp);

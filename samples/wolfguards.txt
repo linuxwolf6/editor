@@ -6,6 +6,7 @@ actor WolfensteinMonster
 	radius 42
 	painchance 256
 	meleerange 42
+	damage (health + 1)
 	//damageresistance "FireDamage", 50
 	//enemyfaction "AlliedForces"
 	//faction "Nazis"
