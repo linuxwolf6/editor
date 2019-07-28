@@ -251,36 +251,246 @@ namespace DecorateDoc
                     parm.expr = expr;
             }
 
-            class A_Look : public actioncalls::BaseFunc
+            template <typename A0>
+            class A_Action_Args1 : public actioncalls::BaseFunc
             {
             public:
-                TypedExprParm<int>          flags;
-                TypedExprParm<double>       minseedist;
-                TypedExprParm<double>       maxseedist;
-                TypedExprParm<double>       maxheardist;
-                TypedExprParm<double>       fov;
-                TypedExprParm<std::string>  state;
+                TypedExprParm<A0>           a0;
 
-                A_Look() :
-                    flags(0),
-                    minseedist(0.0),
-                    maxseedist(0.0),
-                    maxheardist(0.0),
-                    fov(180.0),
-                    state("*")
+                A_Action_Args1(A0 a0_) :
+                    a0(a0_)
                 {
                 }
 
                 void AddArg(const Expr &expr) override
                 {
-                    AssignExprToParm(flags,       expr, (argnum == 0));
-                    AssignExprToParm(minseedist,  expr, (argnum == 1));
-                    AssignExprToParm(minseedist,  expr, (argnum == 2));
-                    AssignExprToParm(maxseedist,  expr, (argnum == 3));
-                    AssignExprToParm(maxheardist, expr, (argnum == 4));
-                    AssignExprToParm(fov,         expr, (argnum == 5));
-                    AssignExprToParm(state,       expr, (argnum == 6));
+                    AssignExprToParm(a0,       expr, (argnum == 0));
                     argnum++;
+                }
+            };
+
+            template <typename A0, typename A1>
+            class A_Action_Args2 : public actioncalls::BaseFunc
+            {
+            public:
+                TypedExprParm<A0>           a0;
+                TypedExprParm<A1>           a1;
+
+                A_Action_Args2(A0 a0_, A1 a1_) :
+                    a0(a0_), a1(a1_)
+                {
+                }
+
+                void AddArg(const Expr &expr) override
+                {
+                    AssignExprToParm(a0,       expr, (argnum == 0));
+                    AssignExprToParm(a1,       expr, (argnum == 1));
+                    argnum++;
+                }
+            };
+
+            template <typename A0, typename A1, typename A2>
+            class A_Action_Args3 : public actioncalls::BaseFunc
+            {
+            public:
+                TypedExprParm<A0>           a0;
+                TypedExprParm<A1>           a1;
+                TypedExprParm<A2>           a2;
+
+                A_Action_Args3(A0 a0_, A1 a1_, A2 a2_) :
+                    a0(a0_), a1(a1_), a2(a2_)
+                {
+                }
+
+                void AddArg(const Expr &expr) override
+                {
+                    AssignExprToParm(a0,       expr, (argnum == 0));
+                    AssignExprToParm(a1,       expr, (argnum == 1));
+                    AssignExprToParm(a2,       expr, (argnum == 2));
+                    argnum++;
+                }
+            };
+
+            template <typename A0, typename A1, typename A2, typename A3>
+            class A_Action_Args4 : public actioncalls::BaseFunc
+            {
+            public:
+                TypedExprParm<A0>           a0;
+                TypedExprParm<A1>           a1;
+                TypedExprParm<A2>           a2;
+                TypedExprParm<A3>           a3;
+
+                A_Action_Args4(A0 a0_, A1 a1_, A2 a2_, A3 a3_) :
+                    a0(a0_), a1(a1_), a2(a2_), a3(a3_)
+                {
+                }
+
+                void AddArg(const Expr &expr) override
+                {
+                    AssignExprToParm(a0,       expr, (argnum == 0));
+                    AssignExprToParm(a1,       expr, (argnum == 1));
+                    AssignExprToParm(a2,       expr, (argnum == 2));
+                    AssignExprToParm(a3,       expr, (argnum == 3));
+                    argnum++;
+                }
+            };
+
+            template <typename A0, typename A1, typename A2, typename A3, typename A4>
+            class A_Action_Args5 : public actioncalls::BaseFunc
+            {
+            public:
+                TypedExprParm<A0>           a0;
+                TypedExprParm<A1>           a1;
+                TypedExprParm<A2>           a2;
+                TypedExprParm<A3>           a3;
+                TypedExprParm<A4>           a4;
+
+                A_Action_Args5(A0 a0_, A1 a1_, A2 a2_, A3 a3_, A4 a4_) :
+                    a0(a0_), a1(a1_), a2(a2_), a3(a3_), a4(a4_)
+                {
+                }
+
+                void AddArg(const Expr &expr) override
+                {
+                    AssignExprToParm(a0,       expr, (argnum == 0));
+                    AssignExprToParm(a1,       expr, (argnum == 1));
+                    AssignExprToParm(a2,       expr, (argnum == 2));
+                    AssignExprToParm(a3,       expr, (argnum == 3));
+                    AssignExprToParm(a4,       expr, (argnum == 4));
+                    argnum++;
+                }
+            };
+
+            template <typename A0, typename A1, typename A2, typename A3, typename A4, typename A5>
+            class A_Action_Args6 : public actioncalls::BaseFunc
+            {
+            public:
+                TypedExprParm<A0>           a0;
+                TypedExprParm<A1>           a1;
+                TypedExprParm<A2>           a2;
+                TypedExprParm<A3>           a3;
+                TypedExprParm<A4>           a4;
+                TypedExprParm<A5>           a5;
+
+                A_Action_Args6(A0 a0_, A1 a1_, A2 a2_, A3 a3_, A4 a4_, A5 a5_) :
+                    a0(a0_), a1(a1_), a2(a2_), a3(a3_), a4(a4_), a5(a5_)
+                {
+                }
+
+                void AddArg(const Expr &expr) override
+                {
+                    AssignExprToParm(a0,       expr, (argnum == 0));
+                    AssignExprToParm(a1,       expr, (argnum == 1));
+                    AssignExprToParm(a2,       expr, (argnum == 2));
+                    AssignExprToParm(a3,       expr, (argnum == 3));
+                    AssignExprToParm(a4,       expr, (argnum == 4));
+                    AssignExprToParm(a5,       expr, (argnum == 5));
+                    argnum++;
+                }
+            };
+
+            template <typename A0, typename A1, typename A2, typename A3, typename A4, typename A5, typename A6>
+            class A_Action_Args7 : public actioncalls::BaseFunc
+            {
+            public:
+                TypedExprParm<A0>           a0;
+                TypedExprParm<A1>           a1;
+                TypedExprParm<A2>           a2;
+                TypedExprParm<A3>           a3;
+                TypedExprParm<A4>           a4;
+                TypedExprParm<A5>           a5;
+                TypedExprParm<A6>           a6;
+
+                A_Action_Args7(A0 a0_, A1 a1_, A2 a2_, A3 a3_, A4 a4_, A5 a5_, A6 a6_) :
+                    a0(a0_), a1(a1_), a2(a2_), a3(a3_), a4(a4_), a5(a5_), a6(a6_)
+                {
+                }
+
+                void AddArg(const Expr &expr) override
+                {
+                    AssignExprToParm(a0,       expr, (argnum == 0));
+                    AssignExprToParm(a1,       expr, (argnum == 1));
+                    AssignExprToParm(a2,       expr, (argnum == 2));
+                    AssignExprToParm(a3,       expr, (argnum == 3));
+                    AssignExprToParm(a4,       expr, (argnum == 4));
+                    AssignExprToParm(a5,       expr, (argnum == 5));
+                    AssignExprToParm(a6,       expr, (argnum == 6));
+                    argnum++;
+                }
+            };
+
+            template <typename A0, typename A1, typename A2, typename A3, typename A4, typename A5, typename A6, typename A7>
+            class A_Action_Args8 : public actioncalls::BaseFunc
+            {
+            public:
+                TypedExprParm<A0>           a0;
+                TypedExprParm<A1>           a1;
+                TypedExprParm<A2>           a2;
+                TypedExprParm<A3>           a3;
+                TypedExprParm<A4>           a4;
+                TypedExprParm<A5>           a5;
+                TypedExprParm<A6>           a6;
+                TypedExprParm<A7>           a7;
+
+                A_Action_Args8(A0 a0_, A1 a1_, A2 a2_, A3 a3_, A4 a4_, A5 a5_, A6 a6_, A7 a7_) :
+                    a0(a0_), a1(a1_), a2(a2_), a3(a3_), a4(a4_), a5(a5_), a6(a6_), a7(a7_)
+                {
+                }
+
+                void AddArg(const Expr &expr) override
+                {
+                    AssignExprToParm(a0,       expr, (argnum == 0));
+                    AssignExprToParm(a1,       expr, (argnum == 1));
+                    AssignExprToParm(a2,       expr, (argnum == 2));
+                    AssignExprToParm(a3,       expr, (argnum == 3));
+                    AssignExprToParm(a4,       expr, (argnum == 4));
+                    AssignExprToParm(a5,       expr, (argnum == 5));
+                    AssignExprToParm(a6,       expr, (argnum == 6));
+                    AssignExprToParm(a7,       expr, (argnum == 7));
+                    argnum++;
+                }
+            };
+
+            template <typename A0, typename A1, typename A2, typename A3, typename A4, typename A5, typename A6, typename A7, typename A8>
+            class A_Action_Args9 : public actioncalls::BaseFunc
+            {
+            public:
+                TypedExprParm<A0>           a0;
+                TypedExprParm<A1>           a1;
+                TypedExprParm<A2>           a2;
+                TypedExprParm<A3>           a3;
+                TypedExprParm<A4>           a4;
+                TypedExprParm<A5>           a5;
+                TypedExprParm<A6>           a6;
+                TypedExprParm<A7>           a7;
+                TypedExprParm<A8>           a8;
+
+                A_Action_Args9(A0 a0_, A1 a1_, A2 a2_, A3 a3_, A4 a4_, A5 a5_, A6 a6_, A7 a7_, A8 a8_) :
+                    a0(a0_), a1(a1_), a2(a2_), a3(a3_), a4(a4_), a5(a5_), a6(a6_), a7(a7_), a8(a8_)
+                {
+                }
+
+                void AddArg(const Expr &expr) override
+                {
+                    AssignExprToParm(a0,       expr, (argnum == 0));
+                    AssignExprToParm(a1,       expr, (argnum == 1));
+                    AssignExprToParm(a2,       expr, (argnum == 2));
+                    AssignExprToParm(a3,       expr, (argnum == 3));
+                    AssignExprToParm(a4,       expr, (argnum == 4));
+                    AssignExprToParm(a5,       expr, (argnum == 5));
+                    AssignExprToParm(a6,       expr, (argnum == 6));
+                    AssignExprToParm(a7,       expr, (argnum == 7));
+                    AssignExprToParm(a8,       expr, (argnum == 8));
+                    argnum++;
+                }
+            };
+
+            using args_IDDDS = A_Action_Args6<int, double, double, double, double, std::string>;
+            class A_Look : public args_IDDDS
+            {
+            public:
+                A_Look() : args_IDDDS(0, 0.0, 0.0, 0.0, 180.0, "*")
+                {
                 }
             };
 

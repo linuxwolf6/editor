@@ -185,12 +185,12 @@ namespace DecorateDoc
             {
                 DecorateObject::A_Look(
                     obj, 
-                    Evaluate(func.flags, obj),
-                    Evaluate(func.minseedist, obj),
-                    Evaluate(func.maxseedist, obj),
-                    Evaluate(func.maxheardist, obj),
-                    Evaluate(func.fov, obj),
-                    Evaluate(func.state, obj)
+                    Evaluate(func.a0, obj),
+                    Evaluate(func.a1, obj),
+                    Evaluate(func.a2, obj),
+                    Evaluate(func.a3, obj),
+                    Evaluate(func.a4, obj),
+                    Evaluate(func.a5, obj)
                     );
             }
         }
