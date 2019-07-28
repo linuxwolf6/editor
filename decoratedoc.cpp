@@ -28,7 +28,9 @@ Actor::Actor() :
     minmissilechance(256 - 200),
     meleerange((44 * FRACUNIT) / 64),
     scaleX(1*FRACUNIT),
-    scaleY(1*FRACUNIT)
+    scaleY(1*FRACUNIT),
+    damage(0),
+    painchance(255)
 {
 }
 

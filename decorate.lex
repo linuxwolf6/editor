@@ -1,10 +1,15 @@
 %{
+#include <map>
+#include <list>
+#include <string>
+#include <string.h>
 #include "decorate.tab.h"
 #define MAX_INCLUDE_DEPTH 10
 static YY_BUFFER_STATE include_stack[MAX_INCLUDE_DEPTH];
 static int include_stack_ptr = 0;
 static char *extractlit(char *p);
 static char *extractstatelabel(char *p);
+static char *extractident(char *p, int len);
 %}
 
 %option always-interactive
@@ -42,11 +47,13 @@ native                                                { return TOK_NATIVE; }
 <frames>stop                                          { return TOK_STOP; }
 <frames>loop                                          { return TOK_LOOP; }
 <frames>NOP                                           { return TOK_NOP; }
+<frames>bright                                        { return TOK_BRIGHT; }
 <actorproperties>states                               { return TOK_STATES; }
 <actorproperties>points                               { return TOK_POINTS; }
 <actorproperties,frames>health                        { return TOK_HEALTH; }
 <actorproperties>height                               { return TOK_HEIGHT; }
 <actorproperties>radius                               { return TOK_RADIUS; }
+<actorproperties>painchance                           { return TOK_PAINCHANCE; }
 <actorproperties>speed                                { return TOK_SPEED; }
 <actorproperties>sighttime                            { return TOK_SIGHTTIME; }
 <actorproperties>dropitem                             { return TOK_DROPITEM; }
@@ -76,7 +83,6 @@ native                                                { return TOK_NATIVE; }
 <actorproperties>CANUSEWALLS                          { return TOK_CANUSEWALLS; }
 <actorproperties>COUNTKILL                            { return TOK_COUNTKILL; }
 <actorproperties>SOLID                                { return TOK_SOLID; }
-<frames>bright                                        { return TOK_BRIGHT; }
 <frames>A_Look                                        { return TOK_ACTIONFN_A_LOOK; }
 <frames>A_Chase                                       { return TOK_ACTIONFN_A_CHASE; }
 <frames>A_FaceTarget                                  { return TOK_ACTIONFN_A_FACETARGET; }
@@ -85,7 +91,7 @@ native                                                { return TOK_NATIVE; }
 <frames>A_Fall                                        { return TOK_ACTIONFN_A_FALL; }
 <frames>A_JumpIf                                      { return TOK_ACTIONFN_A_JUMPIF; }
 <frames>[a-zA-Z_][a-zA-Z_0-9]*[ \t]*:                 { yydecoratelval.ident = extractstatelabel(yytext); return TOK_STATELABEL; }
-[a-zA-Z_][a-zA-Z_0-9]*                                { yydecoratelval.ident = yytext; return TOK_IDENTIFIER; }
+[a-zA-Z_][a-zA-Z_0-9]*                                { yydecoratelval.ident = extractident(yytext, yyleng); return TOK_IDENTIFIER; }
 [,{};=()+\-*/&|:.]                                    { return *yytext; }
 .|\n|\r                                               { /* NO ECHO */ }
 
@@ -142,4 +148,21 @@ static char *extractstatelabel(char *p)
     // add nul
     *p = '\0';
     return start;
+}
+
+typedef std::list<char *> IdentList;
+static IdentList idents;
+static std::map<std::string, IdentList::iterator> identmap;
+
+static char *extractident(char *p, int len)
+{
+    std::string ident(p, len);
+
+    auto it = identmap.find(ident);
+    if (it != identmap.end())
+        return *(it->second);
+
+    char *str = strdup(ident.c_str());
+    identmap[ident] = idents.insert(idents.begin(), str);
+    return str;
 }

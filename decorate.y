@@ -147,6 +147,7 @@ namespace docflags        = DecorateDoc::ActorFlags;
 %token TOK_HEALTH
 %token TOK_HEIGHT
 %token TOK_RADIUS
+%token TOK_PAINCHANCE
 %token TOK_SPEED
 %token TOK_SIGHTTIME
 %token TOK_DROPITEM
@@ -240,6 +241,7 @@ actorprop:            TOK_POINTS TOK_NUM                                      { 
                     | TOK_HEALTH TOK_NUM                                      { DecorateDoc::actor->health = $2; }
                     | TOK_HEIGHT TOK_NUM                                      { DecorateDoc::actor->height = $2; }
                     | TOK_RADIUS fixednum                                     { DecorateDoc::actor->radius = $2/64; }
+                    | TOK_PAINCHANCE TOK_NUM                                  { DecorateDoc::actor->painchance = ($2 > 256 ? 256 : ($2 < 0 ? 0 : $2)); }
                     | TOK_SPEED actorpropspeed
                     | TOK_SIGHTTIME actorpropsighttime
                     | actorpropdropitem  
@@ -351,7 +353,7 @@ actioncall:           TOK_NOP                                                 { 
                     ;
 
 actioncalls:          /* empty */
-                      actioncall                                              {
+                    | actioncall                                              {
                                                                                 using namespace DecorateDoc;
                                                                                 for (auto f : normalframes)
                                                                                 {

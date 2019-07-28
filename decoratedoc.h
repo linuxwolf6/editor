@@ -668,6 +668,7 @@ namespace DecorateDoc
         fixed                scaleX;
         fixed                scaleY;
         Expr                 damage;
+        uint16_t             painchance;
         std::vector<State>   states;
         Flags                flags;
 
