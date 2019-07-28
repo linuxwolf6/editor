@@ -5,47 +5,41 @@
 
 namespace DecorateObject
 {
-    namespace Expressions
+    class UnsupportedProperty : public std::exception
     {
-        class UnsupportedProperty : public std::exception
+    public:
+        virtual const char *what() const throw() 
         {
-        public:
-            virtual const char *what() const throw() 
-            {
-                return "unsupported property!";
-            }
-        };
-
-        template <typename T, typename Prop, typename R>
-        void ReadProperty(const T &obj, Prop prop, R &result)
-        {
-            throw UnsupportedProperty();
+            return "unsupported property!";
         }
+    };
+
+    template <typename T, typename Prop, typename R>
+    void ReadProperty(const T &obj, Prop prop, R &result)
+    {
+        throw UnsupportedProperty();
     }
 
-    namespace ActionCalls
+    class UnsupportedFunc : public std::exception
     {
-        class UnsupportedFunc : public std::exception
+    public:
+        virtual const char *what() const throw() 
         {
-        public:
-            virtual const char *what() const throw() 
-            {
-                return "unsupported function!";
-            }
-        };
-
-        template <typename T>
-        void A_Look(
-            T &          obj, 
-            int          flags,
-            double       minseedist,
-            double       maxseedist,
-            double       maxheardist,
-            double       fov,
-            std::string  state)
-        {
-            throw UnsupportedFunc();
+            return "unsupported function!";
         }
+    };
+
+    template <typename T>
+    void A_Look(
+        T &          obj, 
+        int          flags,
+        double       minseedist,
+        double       maxseedist,
+        double       maxheardist,
+        double       fov,
+        std::string  state)
+    {
+        throw UnsupportedFunc();
     }
 }
 
@@ -135,9 +129,8 @@ namespace DecorateDoc
         template <typename T, typename R>
         void Evaluate(const GetProperty::Expr &getproperty, const T &obj, R &result)
         {
-            namespace docobjexpr = DecorateObject::Expressions;
             if (getproperty.id == GetProperty::Health().id)
-                docobjexpr::ReadProperty(obj, GetProperty::Health(), result);
+                DecorateObject::ReadProperty(obj, GetProperty::Health(), result);
             // add more properties here..
         }
 
@@ -190,7 +183,7 @@ namespace DecorateDoc
             template <typename T>
             void Invoke(T &obj, A_Look func)
             {
-                DecorateObject::ActionCalls::A_Look(
+                DecorateObject::A_Look(
                     obj, 
                     Evaluate(func.flags, obj),
                     Evaluate(func.minseedist, obj),

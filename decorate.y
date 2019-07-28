@@ -544,15 +544,12 @@ public:
 
 namespace DecorateObject
 {
-    namespace Expressions
-    {
-        namespace docprop = DecorateDoc::Expressions::GetProperty;
+    namespace docprop = DecorateDoc::Expressions::GetProperty;
 
-        template <typename Result>
-        void ReadProperty(const MyObject &obj, docprop::Health prop, Result &result)
-        {
-            result = obj.health;
-        }
+    template <typename Result>
+    void ReadProperty(const MyObject &obj, docprop::Health prop, Result &result)
+    {
+        result = obj.health;
     }
 }
 
