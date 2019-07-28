@@ -649,7 +649,8 @@ namespace DecorateDoc
         };
 
         std::string          name;
-        int32_t	             health;
+        std::string          basecls;
+        int32_t              health;
         int                  height;
         fixed                radius;
         int                  points;

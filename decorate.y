@@ -461,6 +461,7 @@ namespace DecorateDoc
             actor = &doc->actors.back();
         }
         actor->name = name;
+        actor->basecls = basecls;
     }
 
     static void preparenewdropitem()
