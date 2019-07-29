@@ -195,8 +195,7 @@ namespace DecorateDoc
         template <typename T>
         void Invoke(T &obj, A_Look func, const std::vector<Expr> &exprs)
         {
-            Invoke6<signature<void(int,double,double,double,double,std::string>>
-                (obj, DecorateObject::A_Look,          exprs);
+            Invoke6<decltype(DecorateObject::A_Look<T>              )>(obj, DecorateObject::A_Look<T>,          exprs);
         }
 
         template <typename T>
