@@ -173,445 +173,100 @@ namespace DecorateDoc
 
     typedef Expressions::Expr Expr;
 
-    class StateKey
+    namespace ActionArgs
     {
-    public:
-        std::string name;
-    };
+        typedef DecorateDoc::RttiID ID;
+
+        struct DNum                  { ID id = ID(0); };
+        struct Num                   { ID id = ID(1); };
+        struct String                { ID id = ID(2); };
+
+        class BaseArg
+        {
+        public:
+            virtual ~BaseArg() { }
+
+            virtual void InitDefault(Expr &expr) = 0;
+        };
+
+        class Arg
+        {
+        public:
+            ID                          id;
+            std::shared_ptr<BaseArg>    pimpl;
+        };
+
+        namespace Concrete
+        {
+            template <typename T>
+            class Value : public BaseArg
+            {
+            public:
+                T val;
+
+                explicit Value(T val_) : val(val_)
+                {
+                }
+
+                void InitDefault(Expr &expr) override
+                {
+                    expr = Expr(val);
+                }
+            };
+
+            typedef Value<double>         DNum;
+            typedef Value<int>            Num;
+            typedef Value<std::string>    String;
+        }
+    }
 
     namespace ActionCalls
     {
         typedef DecorateDoc::RttiID ID;
 
-        class BaseFunc
+        struct NOP                   { ID id = ID(0); };
+        struct A_Look                { ID id = ID(1); };
+        struct A_Chase               { ID id = ID(2); };
+        struct A_FaceTarget          { ID id = ID(3); };
+        struct A_WolfAttack          { ID id = ID(4); };
+        struct A_Scream              { ID id = ID(5); };
+        struct A_Fall                { ID id = ID(6); };
+        struct A_JumpIf              { ID id = ID(7); };
+
+        class FuncCall
         {
-        protected:
-            int argnum = 0;
-
         public:
-            class ArgUnexpected : public std::exception
+            ID                         id;
+            std::vector<Expr>          exprs;
+
+            FuncCall() { }
+
+            explicit FuncCall(ID id_) : id(id_)
             {
-            public:
-                virtual const char *what() const throw() 
+            }
+
+            void InitDefaultArgs(const std::vector<ActionArgs> &args)
+            {
+                while (exprs.size() < args.size())
                 {
-                    return "arg unexpected!";
+                    exprs.push_back(Expr());
+                    args[exprs.size()].InitDefault(exprs.back());
                 }
-            };
-
-            virtual ~BaseFunc() { }
-
-            virtual void AddArg(const Expr &expr)
-            {
-                throw ArgUnexpected();
             }
         };
 
-        class Func
+        class FuncDecl
         {
         public:
-            ID id;
-            std::shared_ptr<BaseFunc> pimpl;
+            ID                         id;
+            std::vector<ActionArgs>    args;
 
-            Func() { }
-
-            explicit Func(ID id_, BaseFunc *baseFunc) :
-                id(id_), pimpl(baseFunc)
+            explicit FuncDecl(ID id_) : id(id_)
             {
-            }
-
-            void AddArg(const Expr &expr)
-            {
-                pimpl->AddArg(expr);
             }
         };
 
-        namespace ConcreteFuncs
-        {
-            namespace actioncalls = DecorateDoc::ActionCalls;
-
-            template <typename T>
-            class TypedExprParm
-            {
-            public:
-                Expr expr;
-
-                TypedExprParm() : expr(T())
-                {
-                }
-
-                explicit TypedExprParm(T x) : expr(x)
-                {
-                }
-            };
-
-            template <typename T>
-            void AssignExprToParm(T &parm, const Expr &expr, bool apply)
-            {
-                if (apply)
-                    parm.expr = expr;
-            }
-
-            template <typename A0>
-            class A_Action_Args1 : public actioncalls::BaseFunc
-            {
-            public:
-                TypedExprParm<A0>           a0;
-
-                A_Action_Args1(A0 a0_) :
-                    a0(a0_)
-                {
-                }
-
-                void AddArg(const Expr &expr) override
-                {
-                    AssignExprToParm(a0,       expr, (argnum == 0));
-                    argnum++;
-                }
-            };
-
-            template <typename A0, typename A1>
-            class A_Action_Args2 : public actioncalls::BaseFunc
-            {
-            public:
-                TypedExprParm<A0>           a0;
-                TypedExprParm<A1>           a1;
-
-                A_Action_Args2(A0 a0_, A1 a1_) :
-                    a0(a0_), a1(a1_)
-                {
-                }
-
-                void AddArg(const Expr &expr) override
-                {
-                    AssignExprToParm(a0,       expr, (argnum == 0));
-                    AssignExprToParm(a1,       expr, (argnum == 1));
-                    argnum++;
-                }
-            };
-
-            template <typename A0, typename A1, typename A2>
-            class A_Action_Args3 : public actioncalls::BaseFunc
-            {
-            public:
-                TypedExprParm<A0>           a0;
-                TypedExprParm<A1>           a1;
-                TypedExprParm<A2>           a2;
-
-                A_Action_Args3(A0 a0_, A1 a1_, A2 a2_) :
-                    a0(a0_), a1(a1_), a2(a2_)
-                {
-                }
-
-                void AddArg(const Expr &expr) override
-                {
-                    AssignExprToParm(a0,       expr, (argnum == 0));
-                    AssignExprToParm(a1,       expr, (argnum == 1));
-                    AssignExprToParm(a2,       expr, (argnum == 2));
-                    argnum++;
-                }
-            };
-
-            template <typename A0, typename A1, typename A2, typename A3>
-            class A_Action_Args4 : public actioncalls::BaseFunc
-            {
-            public:
-                TypedExprParm<A0>           a0;
-                TypedExprParm<A1>           a1;
-                TypedExprParm<A2>           a2;
-                TypedExprParm<A3>           a3;
-
-                A_Action_Args4(A0 a0_, A1 a1_, A2 a2_, A3 a3_) :
-                    a0(a0_), a1(a1_), a2(a2_), a3(a3_)
-                {
-                }
-
-                void AddArg(const Expr &expr) override
-                {
-                    AssignExprToParm(a0,       expr, (argnum == 0));
-                    AssignExprToParm(a1,       expr, (argnum == 1));
-                    AssignExprToParm(a2,       expr, (argnum == 2));
-                    AssignExprToParm(a3,       expr, (argnum == 3));
-                    argnum++;
-                }
-            };
-
-            template <typename A0, typename A1, typename A2, typename A3, typename A4>
-            class A_Action_Args5 : public actioncalls::BaseFunc
-            {
-            public:
-                TypedExprParm<A0>           a0;
-                TypedExprParm<A1>           a1;
-                TypedExprParm<A2>           a2;
-                TypedExprParm<A3>           a3;
-                TypedExprParm<A4>           a4;
-
-                A_Action_Args5(A0 a0_, A1 a1_, A2 a2_, A3 a3_, A4 a4_) :
-                    a0(a0_), a1(a1_), a2(a2_), a3(a3_), a4(a4_)
-                {
-                }
-
-                void AddArg(const Expr &expr) override
-                {
-                    AssignExprToParm(a0,       expr, (argnum == 0));
-                    AssignExprToParm(a1,       expr, (argnum == 1));
-                    AssignExprToParm(a2,       expr, (argnum == 2));
-                    AssignExprToParm(a3,       expr, (argnum == 3));
-                    AssignExprToParm(a4,       expr, (argnum == 4));
-                    argnum++;
-                }
-            };
-
-            template <typename A0, typename A1, typename A2, typename A3, typename A4, typename A5>
-            class A_Action_Args6 : public actioncalls::BaseFunc
-            {
-            public:
-                TypedExprParm<A0>           a0;
-                TypedExprParm<A1>           a1;
-                TypedExprParm<A2>           a2;
-                TypedExprParm<A3>           a3;
-                TypedExprParm<A4>           a4;
-                TypedExprParm<A5>           a5;
-
-                A_Action_Args6(A0 a0_, A1 a1_, A2 a2_, A3 a3_, A4 a4_, A5 a5_) :
-                    a0(a0_), a1(a1_), a2(a2_), a3(a3_), a4(a4_), a5(a5_)
-                {
-                }
-
-                void AddArg(const Expr &expr) override
-                {
-                    AssignExprToParm(a0,       expr, (argnum == 0));
-                    AssignExprToParm(a1,       expr, (argnum == 1));
-                    AssignExprToParm(a2,       expr, (argnum == 2));
-                    AssignExprToParm(a3,       expr, (argnum == 3));
-                    AssignExprToParm(a4,       expr, (argnum == 4));
-                    AssignExprToParm(a5,       expr, (argnum == 5));
-                    argnum++;
-                }
-            };
-
-            template <typename A0, typename A1, typename A2, typename A3, typename A4, typename A5, typename A6>
-            class A_Action_Args7 : public actioncalls::BaseFunc
-            {
-            public:
-                TypedExprParm<A0>           a0;
-                TypedExprParm<A1>           a1;
-                TypedExprParm<A2>           a2;
-                TypedExprParm<A3>           a3;
-                TypedExprParm<A4>           a4;
-                TypedExprParm<A5>           a5;
-                TypedExprParm<A6>           a6;
-
-                A_Action_Args7(A0 a0_, A1 a1_, A2 a2_, A3 a3_, A4 a4_, A5 a5_, A6 a6_) :
-                    a0(a0_), a1(a1_), a2(a2_), a3(a3_), a4(a4_), a5(a5_), a6(a6_)
-                {
-                }
-
-                void AddArg(const Expr &expr) override
-                {
-                    AssignExprToParm(a0,       expr, (argnum == 0));
-                    AssignExprToParm(a1,       expr, (argnum == 1));
-                    AssignExprToParm(a2,       expr, (argnum == 2));
-                    AssignExprToParm(a3,       expr, (argnum == 3));
-                    AssignExprToParm(a4,       expr, (argnum == 4));
-                    AssignExprToParm(a5,       expr, (argnum == 5));
-                    AssignExprToParm(a6,       expr, (argnum == 6));
-                    argnum++;
-                }
-            };
-
-            template <typename A0, typename A1, typename A2, typename A3, typename A4, typename A5, typename A6, typename A7>
-            class A_Action_Args8 : public actioncalls::BaseFunc
-            {
-            public:
-                TypedExprParm<A0>           a0;
-                TypedExprParm<A1>           a1;
-                TypedExprParm<A2>           a2;
-                TypedExprParm<A3>           a3;
-                TypedExprParm<A4>           a4;
-                TypedExprParm<A5>           a5;
-                TypedExprParm<A6>           a6;
-                TypedExprParm<A7>           a7;
-
-                A_Action_Args8(A0 a0_, A1 a1_, A2 a2_, A3 a3_, A4 a4_, A5 a5_, A6 a6_, A7 a7_) :
-                    a0(a0_), a1(a1_), a2(a2_), a3(a3_), a4(a4_), a5(a5_), a6(a6_), a7(a7_)
-                {
-                }
-
-                void AddArg(const Expr &expr) override
-                {
-                    AssignExprToParm(a0,       expr, (argnum == 0));
-                    AssignExprToParm(a1,       expr, (argnum == 1));
-                    AssignExprToParm(a2,       expr, (argnum == 2));
-                    AssignExprToParm(a3,       expr, (argnum == 3));
-                    AssignExprToParm(a4,       expr, (argnum == 4));
-                    AssignExprToParm(a5,       expr, (argnum == 5));
-                    AssignExprToParm(a6,       expr, (argnum == 6));
-                    AssignExprToParm(a7,       expr, (argnum == 7));
-                    argnum++;
-                }
-            };
-
-            template <typename A0, typename A1, typename A2, typename A3, typename A4, typename A5, typename A6, typename A7, typename A8>
-            class A_Action_Args9 : public actioncalls::BaseFunc
-            {
-            public:
-                TypedExprParm<A0>           a0;
-                TypedExprParm<A1>           a1;
-                TypedExprParm<A2>           a2;
-                TypedExprParm<A3>           a3;
-                TypedExprParm<A4>           a4;
-                TypedExprParm<A5>           a5;
-                TypedExprParm<A6>           a6;
-                TypedExprParm<A7>           a7;
-                TypedExprParm<A8>           a8;
-
-                A_Action_Args9(A0 a0_, A1 a1_, A2 a2_, A3 a3_, A4 a4_, A5 a5_, A6 a6_, A7 a7_, A8 a8_) :
-                    a0(a0_), a1(a1_), a2(a2_), a3(a3_), a4(a4_), a5(a5_), a6(a6_), a7(a7_), a8(a8_)
-                {
-                }
-
-                void AddArg(const Expr &expr) override
-                {
-                    AssignExprToParm(a0,       expr, (argnum == 0));
-                    AssignExprToParm(a1,       expr, (argnum == 1));
-                    AssignExprToParm(a2,       expr, (argnum == 2));
-                    AssignExprToParm(a3,       expr, (argnum == 3));
-                    AssignExprToParm(a4,       expr, (argnum == 4));
-                    AssignExprToParm(a5,       expr, (argnum == 5));
-                    AssignExprToParm(a6,       expr, (argnum == 6));
-                    AssignExprToParm(a7,       expr, (argnum == 7));
-                    AssignExprToParm(a8,       expr, (argnum == 8));
-                    argnum++;
-                }
-            };
-
-            using args_IDDDS = A_Action_Args6<int, double, double, double, double, std::string>;
-            class A_Look : public args_IDDDS
-            {
-            public:
-                A_Look() : args_IDDDS(0, 0.0, 0.0, 0.0, 180.0, "*")
-                {
-                }
-            };
-
-            class A_Chase : public actioncalls::BaseFunc
-            {
-            public:
-                TypedExprParm<std::string>  MeleeState;
-                TypedExprParm<std::string>  MissileState;
-                TypedExprParm<int>          flags;
-
-                A_Chase() :
-                    MeleeState("*"),
-                    MissileState("*"),
-                    flags(0)
-                {
-                }
-
-                void AddArg(const Expr &expr) override
-                {
-                    AssignExprToParm(MeleeState,    expr, (argnum == 0));
-                    AssignExprToParm(MissileState,  expr, (argnum == 1));
-                    AssignExprToParm(flags,         expr, (argnum == 2));
-                    argnum++;
-                }
-            };
-
-            class A_FaceTarget : public actioncalls::BaseFunc
-            {
-            public:
-                TypedExprParm<double>       max_turn;
-                TypedExprParm<double>       max_pitch;
-
-                A_FaceTarget() :
-                    max_turn(0),
-                    max_pitch(270)
-                {
-                }
-
-                void AddArg(const Expr &expr) override
-                {
-                    AssignExprToParm(max_turn,    expr, (argnum == 0));
-                    AssignExprToParm(max_pitch,   expr, (argnum == 1));
-                    argnum++;
-                }
-            };
-
-            class A_WolfAttack : public actioncalls::BaseFunc
-            {
-            public:
-                TypedExprParm<int>          flags;
-                TypedExprParm<std::string>  sound;
-                TypedExprParm<fixed>        snipe;
-                TypedExprParm<int>          maxdamage;
-                TypedExprParm<int>          blocksize;
-                TypedExprParm<int>          pointblank;
-                TypedExprParm<int>          longrange;
-                TypedExprParm<double>       runspeed;
-
-                A_WolfAttack() :
-                    flags(0),
-                    sound("*"),
-                    snipe(FRACUNIT),
-                    maxdamage(64),
-                    blocksize(128),
-                    pointblank(2),
-                    longrange(4),
-                    runspeed(160.0)
-                {
-                }
-
-                void AddArg(const Expr &expr) override
-                {
-                    AssignExprToParm(flags,       expr, (argnum == 0));
-                    AssignExprToParm(sound,       expr, (argnum == 1));
-                    AssignExprToParm(snipe,       expr, (argnum == 2));
-                    AssignExprToParm(maxdamage,   expr, (argnum == 3));
-                    AssignExprToParm(blocksize,   expr, (argnum == 4));
-                    AssignExprToParm(pointblank,  expr, (argnum == 5));
-                    AssignExprToParm(longrange,   expr, (argnum == 6));
-                    AssignExprToParm(runspeed,    expr, (argnum == 7));
-                    argnum++;
-                }
-            };
-
-            class A_Scream : public actioncalls::BaseFunc { };
-            class A_Fall : public actioncalls::BaseFunc { };
-
-            class A_JumpIf : public actioncalls::BaseFunc
-            {
-            public:
-                TypedExprParm<bool>          cond;
-                TypedExprParm<int>           frame;
-
-                void AddArg(const Expr &expr) override
-                {
-                    AssignExprToParm(cond,        expr, (argnum == 0));
-                    AssignExprToParm(frame,       expr, (argnum == 1));
-                    argnum++;
-                }
-            };
-        }
-
-        struct NOP                   { ID id = ID(0); typedef int                            concrete_type; };
-        struct A_Look                { ID id = ID(1); typedef ConcreteFuncs::A_Look          concrete_type; };
-        struct A_Chase               { ID id = ID(2); typedef ConcreteFuncs::A_Chase         concrete_type; };
-        struct A_FaceTarget          { ID id = ID(3); typedef ConcreteFuncs::A_FaceTarget    concrete_type; };
-        struct A_WolfAttack          { ID id = ID(4); typedef ConcreteFuncs::A_WolfAttack    concrete_type; };
-        struct A_Scream              { ID id = ID(5); typedef ConcreteFuncs::A_Scream        concrete_type; };
-        struct A_Fall                { ID id = ID(6); typedef ConcreteFuncs::A_Fall          concrete_type; };
-        struct A_JumpIf              { ID id = ID(7); typedef ConcreteFuncs::A_JumpIf        concrete_type; };
-
-        template <typename T>
-        Func Make(T actionCall)
-        {
-            return Func(actionCall.id, new typename T::concrete_type());
-        }
-
-        inline Func Make(NOP actionCall)
-        {
-            return Func(actionCall.id, NULL);
-        }
+        extern std::vector<FuncDecl> funcDecls;
     }
 
     namespace Frames

@@ -148,7 +148,7 @@ namespace DecorateDoc
         }
 
         template <typename T, typename R>
-        void Evaluate(const Expr &expr, const T &obj, R &result)
+        R Evaluate(const Expr &expr, const T &obj, R &result)
         {
             if (expr.random)
                 Evaluate(*(expr.random), obj, result);
@@ -165,59 +165,54 @@ namespace DecorateDoc
             else if (expr.string)
                 Evaluate(*(expr.string), obj, result);
             // add more expressions here..
+            return result;
         }
     }
 
     namespace ActionCalls
     {
-        namespace ConcreteFuncs
+        template <typename T>
+        void Invoke(T &obj, A_Look func, const std::vector<Expr> &exprs)
         {
-            template <typename Result, typename T>
-            Result Evaluate(TypedExprParm<Result> &parm, const T &obj)
-            {
-                Result result;
-                Evaluate(parm.expr, obj, result);
-                return result;
-            }
+            int          flags;
+            double       minseedist;
+            double       maxseedist;
+            double       maxheardist;
+            double       fov;
+            std::string  state;
 
-            template <typename T>
-            void Invoke(T &obj, A_Look func)
-            {
-                DecorateObject::A_Look(
-                    obj, 
-                    Evaluate(func.a0, obj),
-                    Evaluate(func.a1, obj),
-                    Evaluate(func.a2, obj),
-                    Evaluate(func.a3, obj),
-                    Evaluate(func.a4, obj),
-                    Evaluate(func.a5, obj)
-                    );
-            }
+            DecorateObject::A_Look(
+                obj,
+                Evaluate(exprs[0], obj, flags),
+                Evaluate(exprs[1], obj, minseedist),
+                Evaluate(exprs[2], obj, maxseedist),
+                Evaluate(exprs[3], obj, maxheardist),
+                Evaluate(exprs[4], obj, fov),
+                Evaluate(exprs[5], obj, state)
+                );
         }
 
         template <typename T, typename ActionCall>
-        void Invoke(Func func, T &obj, ActionCall actionCall)
+        void Invoke(FuncCall funcCall, T &obj, ActionCall actionCall)
         {
-            if (func.id == actionCall.id)
+            if (funcCall.id == actionCall.id)
             {
-                auto concretefunc =
-                    std::dynamic_pointer_cast<typename ActionCall::concrete_type>(func.pimpl);
-                Invoke(obj, *concretefunc);
+                funcCall.InitDefaultArgs(funcDecls[actionCall.id].args);
+                Invoke(obj, actionCall, funcCall.exprs);
             }
         }
 
         template <typename T>
-        void Invoke(Func func, T &obj)
+        void Invoke(FuncCall funcCall, T &obj)
         {
-            if (func.id == NOP().id)
-                return;
-            Invoke(func, obj, A_Look());
-            Invoke(func, obj, A_Chase());
-            Invoke(func, obj, A_FaceTarget());
-            Invoke(func, obj, A_WolfAttack());
-            Invoke(func, obj, A_Scream());
-            Invoke(func, obj, A_Fall());
-            Invoke(func, obj, A_JumpIf());
+            Invoke(funcCall, obj, NOP());
+            Invoke(funcCall, obj, A_Look());
+            Invoke(funcCall, obj, A_Chase());
+            Invoke(funcCall, obj, A_FaceTarget());
+            Invoke(funcCall, obj, A_WolfAttack());
+            Invoke(funcCall, obj, A_Scream());
+            Invoke(funcCall, obj, A_Fall());
+            Invoke(funcCall, obj, A_JumpIf());
         }
     }
 }
