@@ -181,21 +181,22 @@ namespace DecorateDoc
             using argument_type = std::tuple<Args...>;
         };
 
-        template <typename T, typename ActionCall, typename ActionFunc>
-        void Invoke1(T &obj, ActionCall actionCall, ActionFunc actionFunc, const std::vector<Expr> &exprs)
+        template <typename Args, typename T, typename ActionFunc>
+        void Invoke1(T &obj, ActionFunc actionFunc, const std::vector<Expr> &exprs)
         {
-            std::tuple_element_t<1, signature<ActionFunc>::argument_type> a1;
+            typename Args::argument_type args;
 
             actionFunc(
                 obj,
-                Evaluate(exprs[0], obj, a1),
+                Evaluate(exprs[0], obj, std::get<0>(args))
                 );
         }
 
         template <typename T>
         void Invoke(T &obj, A_Look func, const std::vector<Expr> &exprs)
         {
-            Invoke6(obj, func, DecorateObject::A_Look,          exprs);
+            Invoke6<signature<void(int,double,double,double,double,std::string>>
+                (obj, DecorateObject::A_Look,          exprs);
         }
 
         template <typename T>
