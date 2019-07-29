@@ -171,17 +171,41 @@ namespace DecorateDoc
 
     namespace ActionCalls
     {
+        template<typename S>
+        struct signature;
+
+        template<typename R, typename... Args>
+        struct signature<R(Args...)>
+        {
+            using return_type = R;
+            using argument_type = std::tuple<Args...>;
+        };
+
+        template <typename T, typename ActionCall, typename ActionFunc>
+        void Invoke1(T &obj, ActionCall actionCall, ActionFunc actionFunc, const std::vector<Expr> &exprs)
+        {
+            std::tuple_element_t<1, signature<ActionFunc>::argument_type> a1;
+
+            actionFunc(
+                obj,
+                Evaluate(exprs[0], obj, a1),
+                );
+        }
+
         template <typename T>
         void Invoke(T &obj, A_Look func, const std::vector<Expr> &exprs)
         {
-            int          flags;
-            double       minseedist;
-            double       maxseedist;
-            double       maxheardist;
-            double       fov;
-            std::string  state;
+            Invoke6(obj, func, DecorateObject::A_Look,          exprs);
+        }
 
-            DecorateObject::A_Look(
+        template <typename T>
+        void Invoke(T &obj, A_Chase func, const std::vector<Expr> &exprs)
+        {
+            std::string             melee;
+            std::string             missile;
+            int                     flags;
+
+            DecorateObject::A_Chase(
                 obj,
                 Evaluate(exprs[0], obj, flags),
                 Evaluate(exprs[1], obj, minseedist),
@@ -192,12 +216,21 @@ namespace DecorateDoc
                 );
         }
 
+        inline void InitDefaultArgs(FuncCall &funcCall, const std::vector<ActionArgs> &args)
+        {
+            while (exprs.size() < args.size())
+            {
+                funcCall.exprs.push_back(Expr());
+                args[funcCall.exprs.size()].InitDefault(funcCall.exprs.back());
+            }
+        }
+
         template <typename T, typename ActionCall>
         void Invoke(FuncCall funcCall, T &obj, ActionCall actionCall)
         {
             if (funcCall.id == actionCall.id)
             {
-                funcCall.InitDefaultArgs(funcDecls[actionCall.id].args);
+                InitDefaultArgs(funcCall, funcDecls[actionCall.id].args);
                 Invoke(obj, actionCall, funcCall.exprs);
             }
         }

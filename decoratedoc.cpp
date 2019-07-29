@@ -39,3 +39,11 @@ Inventory::Inventory() :
     maxamount(1)
 {
 }
+
+namespace DecorateDoc
+{
+    namespace ActionCalls
+    {
+        std::vector<FuncDecl> funcDecls;
+    }
+}

@@ -244,15 +244,6 @@ namespace DecorateDoc
             explicit FuncCall(ID id_) : id(id_)
             {
             }
-
-            void InitDefaultArgs(const std::vector<ActionArgs> &args)
-            {
-                while (exprs.size() < args.size())
-                {
-                    exprs.push_back(Expr());
-                    args[exprs.size()].InitDefault(exprs.back());
-                }
-            }
         };
 
         class FuncDecl
