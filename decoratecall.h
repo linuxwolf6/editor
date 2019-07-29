@@ -251,3 +251,53 @@ namespace DecorateDoc
 }
 
 #endif
+
+
+#include <iostream>
+#include <type_traits>
+#include <tuple>
+
+template <std::size_t I, class T>
+using tuple_element_t = typename std::tuple_element<I, T>::type;
+
+template <typename T, typename Args>
+void A_Look(T &obj, Args args)
+{
+	tuple_element_t<0, Args> foo;
+	tuple_element_t<1, Args> bar;
+	std::tie(foo,bar) = args;
+
+	std::cout << obj.foo << " " << foo << " " << bar << std::endl;
+}
+
+template <typename T, typename ActionFunc, typename Args>
+void Invoke1(T &obj, ActionFunc actionFunc, Args args)
+{
+	actionFunc(
+		obj,
+		args
+		);
+}
+
+template <typename T, typename ActionFunc, typename Args>
+void Invoke2(T &obj, ActionFunc actionFunc, Args args)
+{
+	actionFunc(
+		obj, 
+		args
+		);
+}
+
+class Obj
+{
+public:
+	int foo = 1;
+};
+
+int main(int argc, char **argv)
+{
+	Obj obj;
+	using tup = std::tuple<int,double>;
+	Invoke2(obj, A_Look<Obj, tup>, tup());
+	return 0;
+}
