@@ -225,13 +225,13 @@ namespace DecorateDoc
         typedef DecorateDoc::RttiID ID;
 
         struct NOP                   { ID id = ID(0); };
-        struct A_Look                { ID id = ID(1); };
-        struct A_Chase               { ID id = ID(2); };
-        struct A_FaceTarget          { ID id = ID(3); };
-        struct A_WolfAttack          { ID id = ID(4); };
+        struct A_Look                { ID id = ID(1); using args_type = std::tuple<int,double,double,double,double,std::string>; };
+        struct A_Chase               { ID id = ID(2); using args_type = std::tuple<std::string,std::string,int>; };
+        struct A_FaceTarget          { ID id = ID(3); using args_type = std::tuple<double,double>; };
+        struct A_WolfAttack          { ID id = ID(4); using args_type = std::tuple<int,std::string,double,int,int,int,int,double>};
         struct A_Scream              { ID id = ID(5); };
         struct A_Fall                { ID id = ID(6); };
-        struct A_JumpIf              { ID id = ID(7); };
+        struct A_JumpIf              { ID id = ID(7); using args_type = std::tuple<bool,std::string>};
 
         class FuncCall
         {

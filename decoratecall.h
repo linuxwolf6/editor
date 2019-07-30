@@ -40,6 +40,36 @@ namespace DecorateObject
     {
         throw UnsupportedFunc();
     }
+
+    template <typename T, typename Args>
+    void A_FaceTarget(T &obj, Args args)
+    {
+        throw UnsupportedFunc();
+    }
+
+    template <typename T, typename Args>
+    void A_WolfAttack(T &obj, Args args)
+    {
+        throw UnsupportedFunc();
+    }
+
+    template <typename T>
+    void A_Scream(T &obj)
+    {
+        throw UnsupportedFunc();
+    }
+
+    template <typename T>
+    void A_Fall(T &obj)
+    {
+        throw UnsupportedFunc();
+    }
+
+    template <typename T, typename Args>
+    void A_JumpIf(T &obj, Args args)
+    {
+        throw UnsupportedFunc();
+    }
 }
 
 namespace DecorateDoc
@@ -259,17 +289,55 @@ namespace DecorateDoc
         }
 
         template <typename T>
+        void Invoke(T &obj, NOP func, const std::vector<Expr> &exprs)
+        {
+        }
+
+        template <typename T>
         void Invoke(T &obj, A_Look func, const std::vector<Expr> &exprs)
         {
-            using Tup = std::tuple<int,double,double,double,double,std::string>;
-            Invoke(obj, exprs, A_Look<T, Tup>, Tup());
+            using Tup = A_Look::args_type;
+            Invoke(obj, exprs, DecorateObject::A_Look<T, Tup>, Tup());
         }
 
         template <typename T>
         void Invoke(T &obj, A_Chase func, const std::vector<Expr> &exprs)
         {
-            using Tup = std::tuple<std::string,std::string,int>;
-            Invoke(obj, exprs, A_Chase<T, Tup>, Tup());
+            using Tup = A_Chase::args_type;
+            Invoke(obj, exprs, DecorateObject::A_Chase<T, Tup>, Tup());
+        }
+
+        template <typename T>
+        void Invoke(T &obj, A_FaceTarget func, const std::vector<Expr> &exprs)
+        {
+            using Tup = A_FaceTarget::args_type;
+            Invoke(obj, exprs, DecorateObject::A_FaceTarget<T, Tup>, Tup());
+        }
+
+        template <typename T>
+        void Invoke(T &obj, A_WolfAttack func, const std::vector<Expr> &exprs)
+        {
+            using Tup = A_WolfAttack::args_type;
+            Invoke(obj, exprs, DecorateObject::A_WolfAttack<T, Tup>, Tup());
+        }
+
+        template <typename T>
+        void Invoke(T &obj, A_Scream func, const std::vector<Expr> &exprs)
+        {
+            DecorateObject::A_Scream(obj);
+        }
+
+        template <typename T>
+        void Invoke(T &obj, A_Fall func, const std::vector<Expr> &exprs)
+        {
+            DecorateObject::A_Fall(obj);
+        }
+
+        template <typename T>
+        void Invoke(T &obj, A_JumpIf func, const std::vector<Expr> &exprs)
+        {
+            using Tup = A_JumpIf::args_type;
+            Invoke(obj, exprs, DecorateObject::A_JumpIf<T, Tup>, Tup());
         }
 
         inline void InitDefaultArgs(FuncCall &funcCall, const std::vector<ActionArgs> &args)
@@ -294,7 +362,7 @@ namespace DecorateDoc
         template <typename T>
         void Invoke(FuncCall funcCall, T &obj)
         {
-            Invoke(funcCall, obj, NOP());
+            //Invoke(funcCall, obj, NOP());
             Invoke(funcCall, obj, A_Look());
             Invoke(funcCall, obj, A_Chase());
             Invoke(funcCall, obj, A_FaceTarget());
