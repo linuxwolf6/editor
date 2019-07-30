@@ -29,44 +29,8 @@ namespace DecorateObject
         }
     };
 
-    template <typename T, typename Args>
-    void A_Look(T &obj, Args args)
-    {
-        throw UnsupportedFunc();
-    }
-
-    template <typename T, typename Args>
-    void A_Chase(T &obj, Args args)
-    {
-        throw UnsupportedFunc();
-    }
-
-    template <typename T, typename Args>
-    void A_FaceTarget(T &obj, Args args)
-    {
-        throw UnsupportedFunc();
-    }
-
-    template <typename T, typename Args>
-    void A_WolfAttack(T &obj, Args args)
-    {
-        throw UnsupportedFunc();
-    }
-
-    template <typename T>
-    void A_Scream(T &obj)
-    {
-        throw UnsupportedFunc();
-    }
-
-    template <typename T>
-    void A_Fall(T &obj)
-    {
-        throw UnsupportedFunc();
-    }
-
-    template <typename T, typename Args>
-    void A_JumpIf(T &obj, Args args)
+    template <typename ActionCall, typename T, typename Args>
+    void ActionHandler(T &obj, Args args)
     {
         throw UnsupportedFunc();
     }
@@ -288,56 +252,12 @@ namespace DecorateDoc
                 );
         }
 
-        template <typename T>
-        void Invoke(T &obj, NOP func, const std::vector<Expr> &exprs)
+        template <typename T, typename ActionCall>
+        void Invoke(T &obj, ActionCall actionCall, const std::vector<Expr> &exprs)
         {
-        }
-
-        template <typename T>
-        void Invoke(T &obj, A_Look func, const std::vector<Expr> &exprs)
-        {
-            using Tup = A_Look::args_type;
-            Invoke(obj, exprs, DecorateObject::A_Look<T, Tup>, Tup());
-        }
-
-        template <typename T>
-        void Invoke(T &obj, A_Chase func, const std::vector<Expr> &exprs)
-        {
-            using Tup = A_Chase::args_type;
-            Invoke(obj, exprs, DecorateObject::A_Chase<T, Tup>, Tup());
-        }
-
-        template <typename T>
-        void Invoke(T &obj, A_FaceTarget func, const std::vector<Expr> &exprs)
-        {
-            using Tup = A_FaceTarget::args_type;
-            Invoke(obj, exprs, DecorateObject::A_FaceTarget<T, Tup>, Tup());
-        }
-
-        template <typename T>
-        void Invoke(T &obj, A_WolfAttack func, const std::vector<Expr> &exprs)
-        {
-            using Tup = A_WolfAttack::args_type;
-            Invoke(obj, exprs, DecorateObject::A_WolfAttack<T, Tup>, Tup());
-        }
-
-        template <typename T>
-        void Invoke(T &obj, A_Scream func, const std::vector<Expr> &exprs)
-        {
-            DecorateObject::A_Scream(obj);
-        }
-
-        template <typename T>
-        void Invoke(T &obj, A_Fall func, const std::vector<Expr> &exprs)
-        {
-            DecorateObject::A_Fall(obj);
-        }
-
-        template <typename T>
-        void Invoke(T &obj, A_JumpIf func, const std::vector<Expr> &exprs)
-        {
-            using Tup = A_JumpIf::args_type;
-            Invoke(obj, exprs, DecorateObject::A_JumpIf<T, Tup>, Tup());
+            using Tup = typename ActionCall::args_type;
+            auto args = Transform(obj, exprs, Tup());
+            DecorateObject::ActionHandler<ActionCall>(obj, args);
         }
 
         inline void InitDefaultArgs(FuncCall &funcCall, const std::vector<ActionArgs> &args)
@@ -359,17 +279,24 @@ namespace DecorateDoc
             }
         }
 
+        template <typename T, typename ActionCall>
+        void InvokeNoArgs(FuncCall funcCall, T &obj, ActionCall actionCall)
+        {
+            if (funcCall.id == actionCall.id)
+                DecorateObject::ActionHandler<ActionCall>(obj, std::make_tuple());
+        }
+
         template <typename T>
         void Invoke(FuncCall funcCall, T &obj)
         {
-            //Invoke(funcCall, obj, NOP());
-            Invoke(funcCall, obj, A_Look());
-            Invoke(funcCall, obj, A_Chase());
-            Invoke(funcCall, obj, A_FaceTarget());
-            Invoke(funcCall, obj, A_WolfAttack());
-            Invoke(funcCall, obj, A_Scream());
-            Invoke(funcCall, obj, A_Fall());
-            Invoke(funcCall, obj, A_JumpIf());
+            //Invoke        (funcCall, obj, NOP());
+            Invoke        (funcCall, obj, A_Look());
+            Invoke        (funcCall, obj, A_Chase());
+            Invoke        (funcCall, obj, A_FaceTarget());
+            Invoke        (funcCall, obj, A_WolfAttack());
+            InvokeNoArgs  (funcCall, obj, A_Scream());
+            InvokeNoArgs  (funcCall, obj, A_Fall());
+            Invoke        (funcCall, obj, A_JumpIf());
         }
     }
 }
