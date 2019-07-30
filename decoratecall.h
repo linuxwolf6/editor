@@ -29,15 +29,14 @@ namespace DecorateObject
         }
     };
 
-    template <typename T>
-    void A_Look(
-        T &          obj, 
-        int          flags,
-        double       minseedist,
-        double       maxseedist,
-        double       maxheardist,
-        double       fov,
-        std::string  state)
+    template <typename T, typename Args>
+    void A_Look(T &obj, Args args)
+    {
+        throw UnsupportedFunc();
+    }
+
+    template <typename T, typename Args>
+    void A_Chase(T &obj, Args args)
     {
         throw UnsupportedFunc();
     }
@@ -171,49 +170,106 @@ namespace DecorateDoc
 
     namespace ActionCalls
     {
-        template<typename S>
-        struct signature;
-
-        template<typename R, typename... Args>
-        struct signature<R(Args...)>
+        template <typename Value, typename T>
+        std::tuple<Value> Transform(const T &obj, const std::vector<Expr> &exprs, Value value)
         {
-            using return_type = R;
-            using argument_type = std::tuple<Args...>;
-        };
+            return std::make_tuple(exprs.size() > 0 ? Evaluate(exprs[0], obj, value) : value);
+        }
 
-        template <typename Args, typename T, typename ActionFunc>
-        void Invoke1(T &obj, ActionFunc actionFunc, const std::vector<Expr> &exprs)
+        template <typename Value, typename T, typename... Rest>
+        std::tuple<Value, Rest...> Transform(const T &obj, const std::vector<Expr> &exprs, Value value, Rest... rest)
         {
-            typename Args::argument_type args;
+            std::vector<Expr> restexprs;
+            if (exprs.size() > 1)
+                restexprs.insert(restexprs.begin(), exprs.begin() + 1, exprs.end());
+
+            return std::tuple_cat(Transform(obj, exprs, value),
+                Transform(obj, restexprs, rest...));
+        }
+
+        template <typename T, typename A0>
+        std::tuple<A0> Transform(const T &obj, const std::vector<Expr> &exprs, const std::tuple<A0> &args)
+        {
+            return Transform(obj, exprs, std::get<0>(args));
+        }
+
+        template <typename A0, typename A1>
+        std::tuple<A0, A1> Transform(const T &obj, const std::vector<Expr> &exprs, const std::tuple<A0, A1> &args)
+        {
+            return Transform(obj, exprs, std::get<0>(args), std::get<1>(args));
+        }
+
+        template <typename A0, typename A1, typename A2>
+        std::tuple<A0, A1, A2> Transform(const T &obj, const std::vector<Expr> &exprs, const std::tuple<A0, A1, A2> &args)
+        {
+            return Transform(obj, exprs, std::get<0>(args), std::get<1>(args), std::get<2>(args));
+        }
+
+        template <typename A0, typename A1, typename A2, typename A3>
+        std::tuple<A0, A1, A2, A3> Transform(const T &obj, const std::vector<Expr> &exprs, const std::tuple<A0, A1, A2, A3> &args)
+        {
+            return Transform(obj, exprs, std::get<0>(args), std::get<1>(args), std::get<2>(args), std::get<3>(args));
+        }
+
+        template <typename A0, typename A1, typename A2, typename A3, typename A4>
+        std::tuple<A0, A1, A2, A3, A4> Transform(const T &obj, const std::vector<Expr> &exprs, const std::tuple<A0, A1, A2, A3, A4> &args)
+        {
+            return Transform(obj, exprs, std::get<0>(args), std::get<1>(args), std::get<2>(args), std::get<3>(args), std::get<4>(args));
+        }
+
+        template <typename A0, typename A1, typename A2, typename A3, typename A4, typename A5>
+        std::tuple<A0, A1, A2, A3, A4, A5> Transform(const T &obj, const std::vector<Expr> &exprs, const std::tuple<A0, A1, A2, A3, A4, A5> &args)
+        {
+            return Transform(obj, exprs, std::get<0>(args), std::get<1>(args), std::get<2>(args), std::get<3>(args), std::get<4>(args), std::get<5>(args));
+        }
+
+        template <typename A0, typename A1, typename A2, typename A3, typename A4, typename A5, typename A6>
+        std::tuple<A0, A1, A2, A3, A4, A5, A6> Transform(const T &obj, const std::vector<Expr> &exprs, const std::tuple<A0, A1, A2, A3, A4, A5, A6> &args)
+        {
+            return Transform(obj, exprs, std::get<0>(args), std::get<1>(args), std::get<2>(args), std::get<3>(args), std::get<4>(args), std::get<5>(args), std::get<6>(args));
+        }
+
+        template <typename A0, typename A1, typename A2, typename A3, typename A4, typename A5, typename A6, typename A7>
+        std::tuple<A0, A1, A2, A3, A4, A5, A6, A7> Transform(const T &obj, const std::vector<Expr> &exprs, const std::tuple<A0, A1, A2, A3, A4, A5, A6, A7> &args)
+        {
+            return Transform(obj, exprs, std::get<0>(args), std::get<1>(args), std::get<2>(args), std::get<3>(args), std::get<4>(args), std::get<5>(args), std::get<6>(args), std::get<7>(args));
+        }
+
+        template <typename A0, typename A1, typename A2, typename A3, typename A4, typename A5, typename A6, typename A7, typename A8>
+        std::tuple<A0, A1, A2, A3, A4, A5, A6, A7, A8> Transform(const T &obj, const std::vector<Expr> &exprs, const std::tuple<A0, A1, A2, A3, A4, A5, A6, A7, A8> &args)
+        {
+            return Transform(obj, exprs, std::get<0>(args), std::get<1>(args), std::get<2>(args), std::get<3>(args), std::get<4>(args), std::get<5>(args), std::get<6>(args), std::get<7>(args), std::get<8>(args));
+        }
+
+        template <typename A0, typename A1, typename A2, typename A3, typename A4, typename A5, typename A6, typename A7, typename A8, typename A9>
+        std::tuple<A0, A1, A2, A3, A4, A5, A6, A7, A8, A9> Transform(const T &obj, const std::vector<Expr> &exprs, const std::tuple<A0, A1, A2, A3, A4, A5, A6, A7, A8, A9> &args)
+        {
+            return Transform(obj, exprs, std::get<0>(args), std::get<1>(args), std::get<2>(args), std::get<3>(args), std::get<4>(args), std::get<5>(args), std::get<6>(args), std::get<7>(args), std::get<8>(args), std::get<9>(args));
+        }
+
+        template <typename T, typename ActionFunc, typename Args>
+        void Invoke(T &obj, const std::vector<Expr> &exprs, ActionFunc actionFunc, Args args)
+        {
+            args = Transform(obj, exprs, args);
 
             actionFunc(
-                obj,
-                Evaluate(exprs[0], obj, std::get<0>(args))
+                obj, 
+                args
                 );
         }
 
         template <typename T>
         void Invoke(T &obj, A_Look func, const std::vector<Expr> &exprs)
         {
-            Invoke6<decltype(DecorateObject::A_Look<T>              )>(obj, DecorateObject::A_Look<T>,          exprs);
+            using Tup = std::tuple<int,double,double,double,double,std::string>;
+            Invoke(obj, exprs, A_Look<T, Tup>, Tup());
         }
 
         template <typename T>
         void Invoke(T &obj, A_Chase func, const std::vector<Expr> &exprs)
         {
-            std::string             melee;
-            std::string             missile;
-            int                     flags;
-
-            DecorateObject::A_Chase(
-                obj,
-                Evaluate(exprs[0], obj, flags),
-                Evaluate(exprs[1], obj, minseedist),
-                Evaluate(exprs[2], obj, maxseedist),
-                Evaluate(exprs[3], obj, maxheardist),
-                Evaluate(exprs[4], obj, fov),
-                Evaluate(exprs[5], obj, state)
-                );
+            using Tup = std::tuple<std::string,std::string,int>;
+            Invoke(obj, exprs, A_Chase<T, Tup>, Tup());
         }
 
         inline void InitDefaultArgs(FuncCall &funcCall, const std::vector<ActionArgs> &args)
@@ -251,73 +307,3 @@ namespace DecorateDoc
 }
 
 #endif
-
-
-#include <iostream>
-#include <type_traits>
-#include <tuple>
-#include <utility>
-
-template <std::size_t I, class T>
-using tuple_element_t = typename std::tuple_element<I, T>::type;
-
-template <typename T, typename Args>
-void A_Look(T &obj, Args args)
-{
-	int foo;
-	double bar;
-	std::tie(foo,bar) = args;
-    std::cout << obj.foo << " " << foo << " " << bar << std::endl;
-}
-
-template <typename T>
-std::tuple<T> Transform(T t)
-{
-	t = 1;
-	return std::make_tuple(t);
-}
-
-template <typename T, typename... Rest>
-std::tuple<T, Rest...> Transform(T t, Rest... rest)
-{
-	return std::tuple_cat(Transform(t), Transform(rest...));
-}
-
-template <typename A0>
-std::tuple<A0> Transform(const std::tuple<A0> &args)
-{
-	return Transform(std::get<0>(args));
-}
-
-template <typename A0, typename A1>
-std::tuple<A0, A1> Transform(const std::tuple<A0, A1> &args)
-{
-	return Transform(std::get<0>(args), std::get<1>(args));
-}
-
-template <typename T, typename ActionFunc, typename Args>
-void Invoke(T &obj, ActionFunc actionFunc, Args args)
-{
-	args = Transform(args);
-
-	actionFunc(
-		obj, 
-		args
-		);
-}
-
-class Obj
-{
-public:
-	int foo = 1;
-};
-
-int main(int argc, char **argv)
-{
-    Obj obj;
-	{
-		using Tup = std::tuple<int,double>;
-		Invoke(obj, A_Look<Obj, Tup>, Tup());
-	}
-    return 0;
-}
