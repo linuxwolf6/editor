@@ -17,7 +17,7 @@ extern int decorate_startcond;
 typedef std::vector<DecorateDoc::Expr> exprvec_t;
 typedef size_t exprind_t;
 
-typedef std::vector<DecorateDoc::ActionCalls::Func> actioncallvec_t;
+typedef std::vector<DecorateDoc::ActionCalls::FuncCall> actioncallvec_t;
 typedef size_t actioncallind_t;
 
 namespace DecorateDoc
@@ -29,7 +29,7 @@ namespace DecorateDoc
     extern exprvec_t exprs;
     extern State *state;
     extern actioncallvec_t actioncalls;
-    extern ActionCalls::Func *actioncall;
+    extern ActionCalls::FuncCall *actioncall;
     extern std::vector<std::shared_ptr<ConcreteFrames::Normal>> normalframes;
     extern ConcreteFrames::Goto *gotoframe;
     extern char *actorclsname;
@@ -110,7 +110,7 @@ namespace DecorateDoc
     template <typename ActionCall>
     actioncallind_t allocactioncall(ActionCall actionCall)
     {
-        actioncalls.push_back(ActionCalls::Make(actionCall));
+        actioncalls.push_back(ActionCalls::FuncCall(actionCall.id));
         actioncall = &actioncalls.back();
         return actioncalls.size()-1;
     }
@@ -397,7 +397,7 @@ actionargseqne:       actionarg
                     ;
 
 actionarg:            expr                                                    {
-                                                                                DecorateDoc::actioncall->AddArg(DecorateDoc::exprs[$1]);
+                                                                                DecorateDoc::actioncall->exprs.push_back(DecorateDoc::exprs[$1]);
                                                                                 DecorateDoc::exprs.clear();
                                                                               }
                     ;
@@ -433,7 +433,7 @@ namespace DecorateDoc
     exprvec_t exprs;
     State *state;
     actioncallvec_t actioncalls;
-    ActionCalls::Func *actioncall;
+    ActionCalls::FuncCall *actioncall;
     std::vector<std::shared_ptr<ConcreteFrames::Normal>> normalframes;
     ConcreteFrames::Goto *gotoframe;
     char *actorclsname = strdup("Actor");

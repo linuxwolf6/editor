@@ -187,55 +187,55 @@ namespace DecorateDoc
             return Transform(obj, exprs, std::get<0>(args));
         }
 
-        template <typename A0, typename A1>
+        template <typename T, typename A0, typename A1>
         std::tuple<A0, A1> Transform(const T &obj, const std::vector<Expr> &exprs, const std::tuple<A0, A1> &args)
         {
             return Transform(obj, exprs, std::get<0>(args), std::get<1>(args));
         }
 
-        template <typename A0, typename A1, typename A2>
+        template <typename T, typename A0, typename A1, typename A2>
         std::tuple<A0, A1, A2> Transform(const T &obj, const std::vector<Expr> &exprs, const std::tuple<A0, A1, A2> &args)
         {
             return Transform(obj, exprs, std::get<0>(args), std::get<1>(args), std::get<2>(args));
         }
 
-        template <typename A0, typename A1, typename A2, typename A3>
+        template <typename T, typename A0, typename A1, typename A2, typename A3>
         std::tuple<A0, A1, A2, A3> Transform(const T &obj, const std::vector<Expr> &exprs, const std::tuple<A0, A1, A2, A3> &args)
         {
             return Transform(obj, exprs, std::get<0>(args), std::get<1>(args), std::get<2>(args), std::get<3>(args));
         }
 
-        template <typename A0, typename A1, typename A2, typename A3, typename A4>
+        template <typename T, typename A0, typename A1, typename A2, typename A3, typename A4>
         std::tuple<A0, A1, A2, A3, A4> Transform(const T &obj, const std::vector<Expr> &exprs, const std::tuple<A0, A1, A2, A3, A4> &args)
         {
             return Transform(obj, exprs, std::get<0>(args), std::get<1>(args), std::get<2>(args), std::get<3>(args), std::get<4>(args));
         }
 
-        template <typename A0, typename A1, typename A2, typename A3, typename A4, typename A5>
+        template <typename T, typename A0, typename A1, typename A2, typename A3, typename A4, typename A5>
         std::tuple<A0, A1, A2, A3, A4, A5> Transform(const T &obj, const std::vector<Expr> &exprs, const std::tuple<A0, A1, A2, A3, A4, A5> &args)
         {
             return Transform(obj, exprs, std::get<0>(args), std::get<1>(args), std::get<2>(args), std::get<3>(args), std::get<4>(args), std::get<5>(args));
         }
 
-        template <typename A0, typename A1, typename A2, typename A3, typename A4, typename A5, typename A6>
+        template <typename T, typename A0, typename A1, typename A2, typename A3, typename A4, typename A5, typename A6>
         std::tuple<A0, A1, A2, A3, A4, A5, A6> Transform(const T &obj, const std::vector<Expr> &exprs, const std::tuple<A0, A1, A2, A3, A4, A5, A6> &args)
         {
             return Transform(obj, exprs, std::get<0>(args), std::get<1>(args), std::get<2>(args), std::get<3>(args), std::get<4>(args), std::get<5>(args), std::get<6>(args));
         }
 
-        template <typename A0, typename A1, typename A2, typename A3, typename A4, typename A5, typename A6, typename A7>
+        template <typename T, typename A0, typename A1, typename A2, typename A3, typename A4, typename A5, typename A6, typename A7>
         std::tuple<A0, A1, A2, A3, A4, A5, A6, A7> Transform(const T &obj, const std::vector<Expr> &exprs, const std::tuple<A0, A1, A2, A3, A4, A5, A6, A7> &args)
         {
             return Transform(obj, exprs, std::get<0>(args), std::get<1>(args), std::get<2>(args), std::get<3>(args), std::get<4>(args), std::get<5>(args), std::get<6>(args), std::get<7>(args));
         }
 
-        template <typename A0, typename A1, typename A2, typename A3, typename A4, typename A5, typename A6, typename A7, typename A8>
+        template <typename T, typename A0, typename A1, typename A2, typename A3, typename A4, typename A5, typename A6, typename A7, typename A8>
         std::tuple<A0, A1, A2, A3, A4, A5, A6, A7, A8> Transform(const T &obj, const std::vector<Expr> &exprs, const std::tuple<A0, A1, A2, A3, A4, A5, A6, A7, A8> &args)
         {
             return Transform(obj, exprs, std::get<0>(args), std::get<1>(args), std::get<2>(args), std::get<3>(args), std::get<4>(args), std::get<5>(args), std::get<6>(args), std::get<7>(args), std::get<8>(args));
         }
 
-        template <typename A0, typename A1, typename A2, typename A3, typename A4, typename A5, typename A6, typename A7, typename A8, typename A9>
+        template <typename T, typename A0, typename A1, typename A2, typename A3, typename A4, typename A5, typename A6, typename A7, typename A8, typename A9>
         std::tuple<A0, A1, A2, A3, A4, A5, A6, A7, A8, A9> Transform(const T &obj, const std::vector<Expr> &exprs, const std::tuple<A0, A1, A2, A3, A4, A5, A6, A7, A8, A9> &args)
         {
             return Transform(obj, exprs, std::get<0>(args), std::get<1>(args), std::get<2>(args), std::get<3>(args), std::get<4>(args), std::get<5>(args), std::get<6>(args), std::get<7>(args), std::get<8>(args), std::get<9>(args));
@@ -260,7 +260,7 @@ namespace DecorateDoc
             DecorateObject::ActionHandler(actionCall, obj, args);
         }
 
-        inline void InitDefaultArgs(FuncCall &funcCall, const std::vector<ActionArgs> &args)
+        inline void InitDefaultArgs(FuncCall &funcCall, const std::vector<ActionArgs::Arg> &args)
         {
             while (exprs.size() < args.size())
             {
@@ -274,7 +274,7 @@ namespace DecorateDoc
         {
             if (funcCall.id == actionCall.id)
             {
-                InitDefaultArgs(funcCall, funcDecls[actionCall.id].args);
+                InitDefaultArgs(funcCall, funcDecls[actionCall.id.asInt()].args);
                 Invoke(obj, actionCall, funcCall.exprs);
             }
         }

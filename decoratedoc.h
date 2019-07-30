@@ -37,6 +37,11 @@ namespace DecorateDoc
         { 
             return id.x == x;
         }
+
+        int asInt() const
+        {
+            return x;
+        }
     };
 
     class DropItem
@@ -186,7 +191,7 @@ namespace DecorateDoc
         public:
             virtual ~BaseArg() { }
 
-            virtual void InitDefault(Expr &expr) = 0;
+            virtual void InitDefault(Expr &expr) const = 0;
         };
 
         class Arg
@@ -194,6 +199,11 @@ namespace DecorateDoc
         public:
             ID                          id;
             std::shared_ptr<BaseArg>    pimpl;
+
+            void InitDefault(Expr &expr) const
+            {
+                pimpl->InitDefault(expr);
+            }
         };
 
         namespace Concrete
@@ -208,7 +218,7 @@ namespace DecorateDoc
                 {
                 }
 
-                void InitDefault(Expr &expr) override
+                void InitDefault(Expr &expr) const override
                 {
                     expr = Expr(val);
                 }
@@ -228,10 +238,10 @@ namespace DecorateDoc
         struct A_Look                { ID id = ID(1); using args_type = std::tuple<int,double,double,double,double,std::string>; };
         struct A_Chase               { ID id = ID(2); using args_type = std::tuple<std::string,std::string,int>; };
         struct A_FaceTarget          { ID id = ID(3); using args_type = std::tuple<double,double>; };
-        struct A_WolfAttack          { ID id = ID(4); using args_type = std::tuple<int,std::string,double,int,int,int,int,double>};
+        struct A_WolfAttack          { ID id = ID(4); using args_type = std::tuple<int,std::string,double,int,int,int,int,double>; };
         struct A_Scream              { ID id = ID(5); };
         struct A_Fall                { ID id = ID(6); };
-        struct A_JumpIf              { ID id = ID(7); using args_type = std::tuple<bool,std::string>};
+        struct A_JumpIf              { ID id = ID(7); using args_type = std::tuple<bool,std::string>; };
 
         class FuncCall
         {
@@ -249,8 +259,8 @@ namespace DecorateDoc
         class FuncDecl
         {
         public:
-            ID                         id;
-            std::vector<ActionArgs>    args;
+            ID                              id;
+            std::vector<ActionArgs::Arg>    args;
 
             explicit FuncDecl(ID id_) : id(id_)
             {
@@ -333,7 +343,7 @@ namespace DecorateDoc
 
     inline ConcreteFrames::Normal *asNormal(Frame frame)
     {
-        if (frame.id != Frames::Normal().id)
+        if (frame.id == Frames::Normal().id)
             return std::dynamic_pointer_cast<ConcreteFrames::Normal>(frame.pimpl).get();
         return NULL;
     }
