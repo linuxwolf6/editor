@@ -30,7 +30,7 @@ namespace DecorateObject
     };
 
     template <typename ActionCall, typename T, typename Args>
-    void ActionHandler(T &obj, Args args)
+    void ActionHandler(ActionCall func, T &obj, Args args)
     {
         throw UnsupportedFunc();
     }
@@ -257,7 +257,7 @@ namespace DecorateDoc
         {
             using Tup = typename ActionCall::args_type;
             auto args = Transform(obj, exprs, Tup());
-            DecorateObject::ActionHandler<ActionCall>(obj, args);
+            DecorateObject::ActionHandler(actionCall, obj, args);
         }
 
         inline void InitDefaultArgs(FuncCall &funcCall, const std::vector<ActionArgs> &args)
@@ -283,7 +283,7 @@ namespace DecorateDoc
         void InvokeNoArgs(FuncCall funcCall, T &obj, ActionCall actionCall)
         {
             if (funcCall.id == actionCall.id)
-                DecorateObject::ActionHandler<ActionCall>(obj, std::make_tuple());
+                DecorateObject::ActionHandler(actionCall, obj, std::make_tuple());
         }
 
         template <typename T>

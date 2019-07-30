@@ -551,6 +551,19 @@ namespace DecorateObject
     {
         result = obj.health;
     }
+
+    namespace docactioncalls = DecorateDoc::ActionCalls;
+
+    void ActionHandler(docactioncalls::A_Look func, MyObject &obj, docactioncalls::A_Look::args_type args)
+    {
+        int          flags          = std::get<0>(args);
+        double       minseedist     = std::get<1>(args);
+        double       maxseedist     = std::get<2>(args);
+        double       maxheardist    = std::get<3>(args);
+        double       fov            = std::get<4>(args);
+        std::string  state          = std::get<5>(args);
+        std::cout << flags << " " << fov << std::endl;
+    }
 }
 
 #include "decoratecall.h"
@@ -572,6 +585,8 @@ int main(int argc, char **argv)
     int res = 0;
     MyObject obj;
     Evaluate(doc.actors[0].damage, obj, res);
+
+    Invoke(asNormal(doc.actors[1].states[0].frames[0])->thinkfn, obj);
 
     if (fp != stdin)
         fclose(fp);

@@ -310,8 +310,8 @@ namespace DecorateDoc
             std::string           sprite;
             DecorateDoc::Expr     duration;
             FrameFlags            flags;
-            actioncalls::Func     actionfn;
-            actioncalls::Func     thinkfn;
+            actioncalls::FuncCall actionfn;
+            actioncalls::FuncCall thinkfn;
         };
 
         class Loop : public DecorateDoc::BaseFrame
@@ -331,13 +331,19 @@ namespace DecorateDoc
         };
     }
 
+    inline ConcreteFrames::Normal *asNormal(Frame frame)
+    {
+        if (frame.id != Frames::Normal().id)
+            return std::dynamic_pointer_cast<ConcreteFrames::Normal>(frame.pimpl).get();
+        return NULL;
+    }
+
     class State
     {
     public:
         std::string name;
         std::vector<Frame> frames;
     };
-
 
     namespace ActorFlags
     {
