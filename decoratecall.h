@@ -256,6 +256,7 @@ namespace DecorateDoc
 #include <iostream>
 #include <type_traits>
 #include <tuple>
+#include <utility>
 
 template <std::size_t I, class T>
 using tuple_element_t = typename std::tuple_element<I, T>::type;
@@ -263,25 +264,42 @@ using tuple_element_t = typename std::tuple_element<I, T>::type;
 template <typename T, typename Args>
 void A_Look(T &obj, Args args)
 {
-	tuple_element_t<0, Args> foo;
-	tuple_element_t<1, Args> bar;
+	int foo;
+	double bar;
 	std::tie(foo,bar) = args;
+    std::cout << obj.foo << " " << foo << " " << bar << std::endl;
+}
 
-	std::cout << obj.foo << " " << foo << " " << bar << std::endl;
+template <typename T>
+std::tuple<T> Transform(T t)
+{
+	t = 1;
+	return std::make_tuple(t);
+}
+
+template <typename T, typename... Rest>
+std::tuple<T, Rest...> Transform(T t, Rest... rest)
+{
+	return std::tuple_cat(Transform(t), Transform(rest...));
+}
+
+template <typename A0>
+std::tuple<A0> Transform(const std::tuple<A0> &args)
+{
+	return Transform(std::get<0>(args));
+}
+
+template <typename A0, typename A1>
+std::tuple<A0, A1> Transform(const std::tuple<A0, A1> &args)
+{
+	return Transform(std::get<0>(args), std::get<1>(args));
 }
 
 template <typename T, typename ActionFunc, typename Args>
-void Invoke1(T &obj, ActionFunc actionFunc, Args args)
+void Invoke(T &obj, ActionFunc actionFunc, Args args)
 {
-	actionFunc(
-		obj,
-		args
-		);
-}
+	args = Transform(args);
 
-template <typename T, typename ActionFunc, typename Args>
-void Invoke2(T &obj, ActionFunc actionFunc, Args args)
-{
 	actionFunc(
 		obj, 
 		args
@@ -296,8 +314,10 @@ public:
 
 int main(int argc, char **argv)
 {
-	Obj obj;
-	using tup = std::tuple<int,double>;
-	Invoke2(obj, A_Look<Obj, tup>, tup());
-	return 0;
+    Obj obj;
+	{
+		using Tup = std::tuple<int,double>;
+		Invoke(obj, A_Look<Obj, Tup>, Tup());
+	}
+    return 0;
 }
