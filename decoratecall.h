@@ -38,6 +38,91 @@ namespace DecorateObject
 
 namespace DecorateDoc
 {
+    namespace Values
+    {
+        template <typename Left, typename Right>
+        struct Coerced
+        {
+            typedef typename Left result_type;
+        };
+
+        template <>
+        struct Coerced<int, double>
+        {
+            typedef double result_type;
+        };
+
+        template <>
+        struct Coerced<bool, int>
+        {
+            typedef int result_type;
+        };
+
+        template <typename Left>
+        struct Coerced<Left, std::string>
+        {
+            typedef std::string result_type;
+        };
+
+        class CannotCoerce : public std::exception
+        {
+        public:
+            virtual const char *what() const throw() 
+            {
+                return "cannot coerce values!";
+            }
+        };
+
+        template <typename SourceType, typename T>
+        void Coerce(const SourceType &sourceValue, T &x)
+        {
+            throw CannotCoerce();
+        }
+
+        template <typename T>
+        void Coerce<T, T>(T sourceValue, T &x)
+        {
+            x = sourceValue;
+        }
+
+        template <>
+        void Coerce<int, double>(int sourceValue, double &x)
+        {
+            x = sourceValue;
+        }
+
+        template <>
+        void Coerce<double, int>(double sourceValue, int &x)
+        {
+            x = (int)sourceValue;
+        }
+
+        template <>
+        void Coerce<int, bool>(int sourceValue, bool &x)
+        {
+            x = (sourceValue ? true : false);
+        }
+
+        template <>
+        void Coerce<bool, int>(bool sourceValue, int &x)
+        {
+            x = (sourceValue ? 1 : 0);
+        }
+
+        template <typename T>
+        void Coerce<T, std::string>(T sourceValue, std::string &x)
+        {
+            std::stringstream ss;
+            ss << sourceValue;
+            x = ss.str();
+        }
+
+        template <typename T>
+        void Coerce(Value value, T &x)
+        {
+        }
+    }
+
     namespace Expressions
     {
         namespace values = DecorateDoc::Values;
