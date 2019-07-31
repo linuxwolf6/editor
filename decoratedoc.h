@@ -65,17 +65,14 @@ namespace DecorateDoc
         struct String                { ID id = ID(2); };
         struct Bool                  { ID id = ID(3); };
 
+        using tup_t = std::tuple<double, int, std::string, bool>;
+
         class BaseValue
         {
         public:
             virtual ~BaseArg() { }
-        };
 
-        class Value
-        {
-        public:
-            ID                          id;
-            std::shared_ptr<BaseArg>    pimpl;
+            virtual void fillTup(tup_t &tup) const = 0;
         };
 
         namespace Concrete
@@ -89,6 +86,11 @@ namespace DecorateDoc
                 explicit Value(T val_) : val(val_)
                 {
                 }
+
+                void fillTup(tup_t &tup) const override
+                {
+                    std::get<T>(tup) = val;
+                }
             };
 
             typedef Value<double>         DNum;
@@ -96,6 +98,24 @@ namespace DecorateDoc
             typedef Value<std::string>    String;
             typedef Value<bool>           Bool;
         }
+
+        class Value
+        {
+        public:
+            ID                          id;
+            std::shared_ptr<BaseArg>    pimpl;
+
+            void fillTup(tup_t &tup) const
+            {
+                pimpl->fillTup(tup);
+            }
+
+            template <typename T>
+            explicit Value(T val)
+            {
+                // TODO:
+            }
+        };
     }
 
     namespace Expressions

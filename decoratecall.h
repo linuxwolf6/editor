@@ -38,17 +38,9 @@ namespace DecorateObject
 
 namespace DecorateDoc
 {
-    namespace Values
+    namespace Expressions
     {
-        namespace BinaryOperator
-        {
-            struct Add        { };
-            struct Subtract   { };
-            struct Multiply   { };
-            struct Divide     { };
-            struct BitwiseOR  { };
-            struct BitwiseAND { };
-        }
+        namespace values = DecorateDoc::Values;
 
         class UnsupportedOperation : public std::exception
         {
@@ -65,92 +57,68 @@ namespace DecorateDoc
             throw UnsupportedOperation();
         }
 
-        inline const Value operator+(const Value &left, const Value &right)
+        template <typename Op>
+        Value RunBinaryOp(Value left, Value right, Op op)
         {
-            return RunBinaryOp(left, right, BinaryOperator::Add());
         }
 
-        inline const Value operator-(const Value &left, const Value &right)
-        {
-            return RunBinaryOp(left, right, BinaryOperator::Subtract());
-        }
-
-        inline const Value operator*(const Value &left, const Value &right)
-        {
-            return RunBinaryOp(left, right, BinaryOperator::Multiply());
-        }
-
-        inline const Value operator/(const Value &left, const Value &right)
-        {
-            return RunBinaryOp(left, right, BinaryOperator::Divide());
-        }
-
-        inline const Value operator|(const Value &left, const Value &right)
-        {
-            return RunBinaryOp(left, right, BinaryOperator::BitwiseOR());
-        }
-
-        inline const Value operator&(const Value &left, const Value &right)
-        {
-            return RunBinaryOp(left, right, BinaryOperator::BitwiseAND());
-        }
-
-        inline const Value operator-(const Value &operand)
-        {
-            return RunUnaryOp(left, right, UnaryOperator::Negate());
-        }
-    }
-
-    namespace Expressions
-    {
-        namespace values = DecorateDoc::Values;
-
-        template <typename T>
-        T RunBinaryOp(T left, T right, BinaryOperator::Add op)
-        {
-            return left + right;
-        }
-
-        template <typename T>
-        T RunBinaryOp(T left, T right, BinaryOperator::Subtract op)
-        {
-            return left - right;
-        }
-
-        template <typename T>
-        T RunBinaryOp(T left, T right, BinaryOperator::Multiply op)
-        {
-            return left * right;
-        }
-
-        template <typename T>
-        T RunBinaryOp(T left, T right, BinaryOperator::Divide op)
-        {
-            return left / right;
-        }
-
-        template <typename T>
-        T RunBinaryOp(T left, T right, BinaryOperator::BitwiseOR op)
-        {
-            return left | right;
-        }
-
-        template <typename T>
-        T RunBinaryOp(T left, T right, BinaryOperator::BitwiseAND op)
-        {
-            return left & right;
-        }
-
-        template <typename T>
-        T RunUnaryOp(T operand, UnaryOperator::Negate op)
-        {
-            return -operand;
-        }
+        //
+        // R is DecorateDoc::Values::Value
+        //
 
         template <typename T, typename R>
         void Evaluate(const Random::Expr &random, const T &obj, R &result)
         {
             result = RANDFUNC(random.min, random.max);
+        }
+
+        template <int I, int J, typename Op>
+        void BinaryOp(Op op, const values::Value &left, const values::Value &right, values::Value &result)
+        {
+            values::tup_t lefttup;
+            left.fillTup(lefttup);
+
+            values::tup_t righttup;
+            right.fillTup(righttup);
+
+            using left_type = typename std::tuple_element<I, values::tup_t>::type;
+            using right_type = typename std::tuple_element<J, values::tup_t>::type;
+
+            using coerced_type = values::Coerced<left_type, right_type>::result_type;
+
+            coerced_type coerced_left, coerced_right;
+            values::Coerce(left, coerced_left);
+            values::Coerce(right, coerced_right);
+
+            auto resultNative = BinaryOpNative(left, right);
+            return values::Value(resultNative);
+        }
+
+        template <typename Op>
+        void BinaryOpPerm(Op op, const values::Value &left, const values::Value &right, values::Value &result)
+        {
+            using binopfn = std::function<void()>;
+            static const std::map<std::pair<int,int>, binopfn> m = {
+                { { 0,0 }, [&]() { BinaryOp<0,0>(op, left, right, result); } },
+                { { 0,1 }, [&]() { BinaryOp<0,1>(op, left, right, result); } },
+                { { 0,2 }, [&]() { BinaryOp<0,2>(op, left, right, result); } },
+                { { 0,3 }, [&]() { BinaryOp<0,3>(op, left, right, result); } },
+                { { 1,0 }, [&]() { BinaryOp<1,0>(op, left, right, result); } },
+                { { 1,1 }, [&]() { BinaryOp<1,1>(op, left, right, result); } },
+                { { 1,2 }, [&]() { BinaryOp<1,2>(op, left, right, result); } },
+                { { 1,3 }, [&]() { BinaryOp<1,3>(op, left, right, result); } },
+                { { 2,0 }, [&]() { BinaryOp<2,0>(op, left, right, result); } },
+                { { 2,1 }, [&]() { BinaryOp<2,1>(op, left, right, result); } },
+                { { 2,2 }, [&]() { BinaryOp<2,2>(op, left, right, result); } },
+                { { 2,3 }, [&]() { BinaryOp<2,3>(op, left, right, result); } },
+                { { 3,0 }, [&]() { BinaryOp<3,0>(op, left, right, result); } },
+                { { 3,1 }, [&]() { BinaryOp<3,1>(op, left, right, result); } },
+                { { 3,2 }, [&]() { BinaryOp<3,2>(op, left, right, result); } },
+                { { 3,3 }, [&]() { BinaryOp<3,3>(op, left, right, result); } },
+            };
+            auto it = m.find(std::make_pair(left.id.asInt(), right.id.asInt()));
+            if (it != m.end())
+                it->second();
         }
 
         template <typename T, typename R>
@@ -159,8 +127,10 @@ namespace DecorateDoc
             R left, right;
             Evaluate(binary.left, obj, left);
             Evaluate(binary.right, obj, right);
+            BinaryOp(left, right, result);
+
             if (binary.id == BinaryOperator::Add().id)
-                result = RunBinaryOp(left, right, BinaryOperator::Add());
+                BinaryOpPerm(BinaryOperator::Add(), left, right, result);
             if (binary.id == BinaryOperator::Subtract().id)
                 result = RunBinaryOp(left, right, BinaryOperator::Subtract());
             if (binary.id == BinaryOperator::Multiply().id)
@@ -215,8 +185,8 @@ namespace DecorateDoc
             return result;
         }
 
-        template <typename T, typename R>
-        R EvaluatePrim(const Expr &expr, const T &obj, R &result)
+        template <typename T, typename S>
+        S EvaluatePrim(const Expr &expr, const T &obj, S &result)
         {
             values::Value resultValue;
             Evaluate(expr, obj, resultValue);
