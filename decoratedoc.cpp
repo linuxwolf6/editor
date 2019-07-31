@@ -44,6 +44,6 @@ namespace DecorateDoc
 {
     namespace ActionCalls
     {
-        std::vector<FuncDecl> funcDecls;
+        std::map<ID, FuncDecl> funcDecls;
     }
 }

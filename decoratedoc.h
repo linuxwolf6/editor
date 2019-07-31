@@ -38,9 +38,9 @@ namespace DecorateDoc
             return id.x == x;
         }
 
-        int asInt() const
+        bool operator<(const RttiID &id) const
         {
-            return x;
+            return x < id.x;
         }
     };
 
@@ -56,30 +56,56 @@ namespace DecorateDoc
 
     typedef std::vector<DropItem> DropItems;
 
+    namespace Values
+    {
+        typedef DecorateDoc::RttiID ID;
+
+        struct DNum                  { ID id = ID(0); };
+        struct Num                   { ID id = ID(1); };
+        struct String                { ID id = ID(2); };
+        struct Bool                  { ID id = ID(3); };
+
+        class BaseValue
+        {
+        public:
+            virtual ~BaseArg() { }
+        };
+
+        class Value
+        {
+        public:
+            ID                          id;
+            std::shared_ptr<BaseArg>    pimpl;
+        };
+
+        namespace Concrete
+        {
+            template <typename T>
+            class Value : public BaseArg
+            {
+            public:
+                T val;
+
+                explicit Value(T val_) : val(val_)
+                {
+                }
+            };
+
+            typedef Value<double>         DNum;
+            typedef Value<int>            Num;
+            typedef Value<std::string>    String;
+            typedef Value<bool>           Bool;
+        }
+    }
+
     namespace Expressions
     {
+        namespace values = DecorateDoc::Values;
+
         namespace Random { class Expr; }
         namespace BinaryOperator { class Expr; }
         namespace UnaryOperator { class Expr; }
         namespace GetProperty { class Expr; }
-
-        namespace Value
-        {
-            template <typename T>
-            class Expr
-            {
-            public:
-                T              val;
-
-                explicit Expr(T val_) : val(val_)
-                {
-                }
-            };
-        }
-
-        typedef Value::Expr<int>          NumExpr;
-        typedef Value::Expr<double>       DNumExpr;
-        typedef Value::Expr<std::string>  StringExpr;
 
         class Expr
         {
@@ -88,25 +114,13 @@ namespace DecorateDoc
             std::shared_ptr<BinaryOperator::Expr>       binaryop;
             std::shared_ptr<UnaryOperator::Expr>        unaryop;
             std::shared_ptr<GetProperty::Expr>          getproperty;
-            std::shared_ptr<NumExpr>                    num;
-            std::shared_ptr<DNumExpr>                   dnum;
-            std::shared_ptr<StringExpr>                 string;
+            std::shared_ptr<values::Value>              value;
 
             Expr() { }
 
-            explicit Expr(int val)
+            explicit Expr(const values::Value &value_) :
+                value(std::make_shared<values::Value>(value_))
             {
-                num = std::make_shared<NumExpr>(val);
-            }
-
-            explicit Expr(double val)
-            {
-                dnum = std::make_shared<DNumExpr>(val);
-            }
-
-            explicit Expr(std::string val)
-            {
-                string = std::make_shared<StringExpr>(val);
             }
         };
 
@@ -178,58 +192,6 @@ namespace DecorateDoc
 
     typedef Expressions::Expr Expr;
 
-    namespace ActionArgs
-    {
-        typedef DecorateDoc::RttiID ID;
-
-        struct DNum                  { ID id = ID(0); };
-        struct Num                   { ID id = ID(1); };
-        struct String                { ID id = ID(2); };
-
-        class BaseArg
-        {
-        public:
-            virtual ~BaseArg() { }
-
-            virtual void InitDefault(Expr &expr) const = 0;
-        };
-
-        class Arg
-        {
-        public:
-            ID                          id;
-            std::shared_ptr<BaseArg>    pimpl;
-
-            void InitDefault(Expr &expr) const
-            {
-                pimpl->InitDefault(expr);
-            }
-        };
-
-        namespace Concrete
-        {
-            template <typename T>
-            class Value : public BaseArg
-            {
-            public:
-                T val;
-
-                explicit Value(T val_) : val(val_)
-                {
-                }
-
-                void InitDefault(Expr &expr) const override
-                {
-                    expr = Expr(val);
-                }
-            };
-
-            typedef Value<double>         DNum;
-            typedef Value<int>            Num;
-            typedef Value<std::string>    String;
-        }
-    }
-
     namespace ActionCalls
     {
         typedef DecorateDoc::RttiID ID;
@@ -260,14 +222,14 @@ namespace DecorateDoc
         {
         public:
             ID                              id;
-            std::vector<ActionArgs::Arg>    args;
+            std::vector<Values::Value>      args;
 
             explicit FuncDecl(ID id_) : id(id_)
             {
             }
         };
 
-        extern std::vector<FuncDecl> funcDecls;
+        extern std::std::map<ID, FuncDecl> funcDecls;
     }
 
     namespace Frames

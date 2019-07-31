@@ -260,12 +260,11 @@ namespace DecorateDoc
             DecorateObject::ActionHandler(actionCall, obj, args);
         }
 
-        inline void InitDefaultArgs(FuncCall &funcCall, const std::vector<ActionArgs::Arg> &args)
+        inline void InitDefaultArgs(FuncCall &funcCall, const std::vector<Values::Value> &args)
         {
-            while (exprs.size() < args.size())
+            while (funcCall.exprs.size() < args.size())
             {
-                funcCall.exprs.push_back(Expr());
-                args[funcCall.exprs.size()].InitDefault(funcCall.exprs.back());
+                funcCall.exprs.push_back(Expr(args[funcCall.exprs.size()]));
             }
         }
 
@@ -274,7 +273,7 @@ namespace DecorateDoc
         {
             if (funcCall.id == actionCall.id)
             {
-                InitDefaultArgs(funcCall, funcDecls[actionCall.id.asInt()].args);
+                InitDefaultArgs(funcCall, funcDecls[actionCall.id].args);
                 Invoke(obj, actionCall, funcCall.exprs);
             }
         }
