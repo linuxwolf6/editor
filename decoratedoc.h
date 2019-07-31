@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 #include <memory>
+#include <map>
 #include <sstream>
 #include <exception>
 #if !defined(_WIN32)
@@ -70,7 +71,7 @@ namespace DecorateDoc
         class BaseValue
         {
         public:
-            virtual ~BaseArg() { }
+            virtual ~BaseValue() { }
 
             virtual void fillTup(tup_t &tup) const = 0;
         };
@@ -78,7 +79,7 @@ namespace DecorateDoc
         namespace Concrete
         {
             template <typename T>
-            class Value : public BaseArg
+            class Value : public BaseValue
             {
             public:
                 T val;
@@ -103,7 +104,7 @@ namespace DecorateDoc
         {
         public:
             ID                          id;
-            std::shared_ptr<BaseArg>    pimpl;
+            std::shared_ptr<BaseValue>  pimpl;
 
             void fillTup(tup_t &tup) const
             {
@@ -247,7 +248,7 @@ namespace DecorateDoc
             }
         };
 
-        extern std::std::map<ID, FuncDecl> funcDecls;
+        extern std::map<ID, FuncDecl> funcDecls;
     }
 
     namespace Frames

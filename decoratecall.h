@@ -51,17 +51,6 @@ namespace DecorateDoc
             }
         };
 
-        template <typename Result, typename Left, typename Right, typename Op>
-        Result RunBinaryOp(Left left, Right right, Op op)
-        {
-            throw UnsupportedOperation();
-        }
-
-        template <typename Op>
-        Value RunBinaryOp(Value left, Value right, Op op)
-        {
-        }
-
         //
         // R is DecorateDoc::Values::Value
         //
