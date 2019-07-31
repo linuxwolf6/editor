@@ -38,8 +38,61 @@ namespace DecorateObject
 
 namespace DecorateDoc
 {
+    namespace Values
+    {
+        namespace BinaryOperator
+        {
+            struct Add        { };
+            struct Subtract   { };
+            struct Multiply   { };
+            struct Divide     { };
+            struct BitwiseOR  { };
+            struct BitwiseAND { };
+        }
+
+        template <typename Op>
+        Value RunBinaryOp(
+
+        inline const Value operator+(const Value &left, const Value &right)
+        {
+            return RunBinaryOp(left, right, BinaryOperator::Add());
+        }
+
+        inline const Value operator-(const Value &left, const Value &right)
+        {
+            return RunBinaryOp(left, right, BinaryOperator::Subtract());
+        }
+
+        inline const Value operator*(const Value &left, const Value &right)
+        {
+            return RunBinaryOp(left, right, BinaryOperator::Multiply());
+        }
+
+        inline const Value operator/(const Value &left, const Value &right)
+        {
+            return RunBinaryOp(left, right, BinaryOperator::Divide());
+        }
+
+        inline const Value operator|(const Value &left, const Value &right)
+        {
+            return RunBinaryOp(left, right, BinaryOperator::BitwiseOR());
+        }
+
+        inline const Value operator&(const Value &left, const Value &right)
+        {
+            return RunBinaryOp(left, right, BinaryOperator::BitwiseAND());
+        }
+
+        inline const Value operator-(const Value &operand)
+        {
+            return RunUnaryOp(left, right, UnaryOperator::Negate());
+        }
+    }
+
     namespace Expressions
     {
+        namespace values = DecorateDoc::Values;
+
         template <typename T>
         T RunBinaryOp(T left, T right, BinaryOperator::Add op)
         {
@@ -128,16 +181,9 @@ namespace DecorateDoc
         }
 
         template <typename ValueType, typename T, typename R>
-        void Evaluate(const Value::Expr<ValueType> &value, const T &obj, R &result)
+        void Evaluate(const values::Value &value, const T &obj, R &result)
         {
-            result = value.val;
-        }
-
-        template <typename T, typename R>
-        void Evaluate(const Value::Expr<std::string> &value, const T &obj, R &result)
-        {
-            std::stringstream ss(value.val);
-            ss >> result;
+            result = value;
         }
 
         template <typename T, typename R>
@@ -151,13 +197,18 @@ namespace DecorateDoc
                 Evaluate(*(expr.unaryop), obj, result);
             else if (expr.getproperty)
                 Evaluate(*(expr.getproperty), obj, result);
-            else if (expr.num)
-                Evaluate(*(expr.num), obj, result);
-            else if (expr.dnum)
-                Evaluate(*(expr.dnum), obj, result);
-            else if (expr.string)
-                Evaluate(*(expr.string), obj, result);
+            else if (expr.value)
+                Evaluate(*(expr.value), obj, result);
             // add more expressions here..
+            return result;
+        }
+
+        template <typename T, typename R>
+        R EvaluatePrim(const Expr &expr, const T &obj, R &result)
+        {
+            values::Value resultValue;
+            Evaluate(expr, obj, resultValue);
+            resultValue.convertToPrim(result);
             return result;
         }
     }
@@ -167,7 +218,7 @@ namespace DecorateDoc
         template <typename Value, typename T>
         std::tuple<Value> Transform(const T &obj, const std::vector<Expr> &exprs, Value value)
         {
-            return std::make_tuple(exprs.size() > 0 ? Evaluate(exprs[0], obj, value) : value);
+            return std::make_tuple(exprs.size() > 0 ? EvaluatePrim(exprs[0], obj, value) : value);
         }
 
         template <typename Value, typename T, typename... Rest>

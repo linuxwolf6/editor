@@ -151,8 +151,6 @@ namespace DecorateDoc
             struct BitwiseOR  { ID id = ID(4); };
             struct BitwiseAND { ID id = ID(5); };
 
-            //typedef std::tuple<Add, Subtract, Multiply, Divide, BitwiseOR, BitwiseAND> Tuple;
-
             class Expr
             {
             public:
