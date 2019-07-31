@@ -120,6 +120,16 @@ namespace DecorateDoc
         template <typename T>
         void Coerce(Value value, T &x)
         {
+            static const std::map<ID, std::function<void()>> m =
+            {
+                { DNum().id,       [&]() { Coerce(getNativeRef<DNum>(value), x); } },
+                { Num().id,        [&]() { Coerce(getNativeRef<Num>(value), x); } },
+                { String().id,     [&]() { Coerce(getNativeRef<String>(value), x); } },
+                { Bool().id,       [&]() { Coerce(getNativeRef<Bool>(value), x); } },
+            };
+            auto it = m.find(value.id);
+            if (it != m.end())
+                it->second();
         }
     }
 
@@ -164,7 +174,7 @@ namespace DecorateDoc
             values::Coerce(left, coerced_left);
             values::Coerce(right, coerced_right);
 
-            auto resultNative = BinaryOpNative(left, right);
+            auto resultNative = BinaryOpNative(op, coerced_left, coerced_right);
             return values::Value(resultNative);
         }
 

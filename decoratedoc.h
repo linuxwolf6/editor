@@ -61,10 +61,10 @@ namespace DecorateDoc
     {
         typedef DecorateDoc::RttiID ID;
 
-        struct DNum                  { ID id = ID(0); };
-        struct Num                   { ID id = ID(1); };
-        struct String                { ID id = ID(2); };
-        struct Bool                  { ID id = ID(3); };
+        struct DNum                  { ID id = ID(0); using native_type = double; };
+        struct Num                   { ID id = ID(1); using native_type = int; };
+        struct String                { ID id = ID(2); using native_type = std::string; };
+        struct Bool                  { ID id = ID(3); using native_type = bool; };
 
         using tup_t = std::tuple<double, int, std::string, bool>;
 
@@ -117,6 +117,13 @@ namespace DecorateDoc
                 // TODO:
             }
         };
+
+        template <typename VT>
+        typename VT::native_type &getNativeRef(Value value)
+        {
+            return std::dynamic_pointer_cast<
+                Concrete::Value<VT::native_type>>(value.pimpl)->val;
+        }
     }
 
     namespace Expressions
