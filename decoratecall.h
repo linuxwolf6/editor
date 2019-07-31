@@ -50,8 +50,20 @@ namespace DecorateDoc
             struct BitwiseAND { };
         }
 
-        template <typename Op>
-        Value RunBinaryOp(
+        class UnsupportedOperation : public std::exception
+        {
+        public:
+            virtual const char *what() const throw() 
+            {
+                return "unsupported operation!";
+            }
+        };
+
+        template <typename Result, typename Left, typename Right, typename Op>
+        Result RunBinaryOp(Left left, Right right, Op op)
+        {
+            throw UnsupportedOperation();
+        }
 
         inline const Value operator+(const Value &left, const Value &right)
         {
