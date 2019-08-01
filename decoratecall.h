@@ -80,45 +80,40 @@ namespace DecorateDoc
         }
 
         template <typename T>
-        void Coerce<T, T>(T sourceValue, T &x)
+        void Coerce(T sourceValue, T &x)
         {
             x = sourceValue;
         }
 
-        template <>
-        void Coerce<int, double>(int sourceValue, double &x)
+        void Coerce(int sourceValue, double &x)
         {
             x = sourceValue;
         }
 
-        template <>
-        void Coerce<double, int>(double sourceValue, int &x)
+        void Coerce(double sourceValue, int &x)
         {
             x = (int)sourceValue;
         }
 
-        template <>
-        void Coerce<int, bool>(int sourceValue, bool &x)
+        void Coerce(int sourceValue, bool &x)
         {
             x = (sourceValue ? true : false);
         }
 
-        template <>
-        void Coerce<bool, int>(bool sourceValue, int &x)
+        void Coerce(bool sourceValue, int &x)
         {
             x = (sourceValue ? 1 : 0);
         }
 
         template <typename T>
-        void Coerce<T, std::string>(T sourceValue, std::string &x)
+        void Coerce(T sourceValue, std::string &x)
         {
             std::stringstream ss;
             ss << sourceValue;
             x = ss.str();
         }
 
-        template <>
-        void Coerce<bool, std::string>(bool sourceValue, std::string &x)
+        void Coerce(bool sourceValue, std::string &x)
         {
             x = (sourceValue ? "true" : "false");
         }
