@@ -148,6 +148,12 @@ namespace docflags        = DecorateDoc::ActorFlags;
 %token <ident> TOK_STATELABEL
 %token UMINUS
 %token TOK_ACTOR
+%token TOK_NATIVE
+%token TOK_ACTION
+%token TOK_FLOATDECL
+%token TOK_INTEGERDECL
+%token TOK_STRINGDECL
+%token TOK_BOOLDECL
 %token TOK_STATES
 %token TOK_POINTS
 %token TOK_HEALTH
@@ -169,7 +175,6 @@ namespace docflags        = DecorateDoc::ActorFlags;
 %token TOK_YSCALE
 %token TOK_DAMAGE
 %token TOK_RANDOM
-%token TOK_NATIVE
 %token TOK_AMOUNT
 %token TOK_MAXAMOUNT
 %token TOK_INVENTORY
@@ -407,7 +412,8 @@ actionarg:            expr                                                    {
                                                                               }
                     ;
 
-actiondecl:           TOK_ACTION TOK_NATIVE actiondeclfn '(' actiondeclargs ')' ';'
+actiondecl:           TOK_ACTION TOK_NATIVE                                   { decorate_startcond = 2; }
+                      actiondeclfn '(' actiondeclargs ')' ';'                 { decorate_startcond = 0; }
                     ;
 
 actiondeclfn:         TOK_ACTIONFN_A_LOOK                                     { DecorateDoc::allocactiondecl(docactioncalls::A_Look()); }
@@ -432,10 +438,26 @@ actiondeclargseqne:   actiondeclarg
                     | actiondeclargseqne ',' actiondeclarg
                     ;
 
-actiondeclarg:        expr                                                    {
-                                                                                DecorateDoc::actiondecl->exprs.push_back(DecorateDoc::exprs[$1]);
+actiondeclarg:        actiondeclvar '=' expr                                  {
+                                                                                DecorateDoc::actiondecl->exprs.push_back(DecorateDoc::exprs[$3]);
                                                                                 DecorateDoc::exprs.clear();
                                                                               }
+                    | actiondeclvar                                           {
+                                                                                /* no default value for this argument */
+                                                                                /* TODO: enforce argument in action call when no default provided! */
+                                                                                DecorateDoc::actiondecl->exprs.push_back(DecorateDoc::Expr());
+                                                                              }
+                    ;
+
+/* the decl type and identifier are simply thrown away */
+actiondeclvar:        vartype                                                 { decorate_startcond = 3; } /* just accept identifiers */
+                      TOK_IDENTIFIER                                          { decorate_startcond = 2; } /* go back to arguments */
+                    ;
+
+vartype:              TOK_FLOATDECL
+                    | TOK_INTEGERDECL
+                    | TOK_BOOLDECL
+                    | TOK_STRINGDECL
                     ;
 
 expr:                 TOK_RANDOM '(' TOK_NUM ',' TOK_NUM ')'                  { $$ = DecorateDoc::makerandomexpr($3, $5); }

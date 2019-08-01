@@ -262,7 +262,7 @@ namespace DecorateDoc
         {
         public:
             ID                              id;
-            std::vector<Values::Value>      args;
+            std::vector<Expr>               args;
 
             explicit FuncDecl(ID id_) : id(id_)
             {

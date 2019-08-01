@@ -14,13 +14,19 @@ static char *extractident(char *p, int len);
 
 %option always-interactive
 %s actorproperties frames
+%x actionvarident
 
 	int decorate_startcond;
 
 DIGIT        [0-9]
+IDENT        [a-zA-Z_][a-zA-Z_0-9]*
 
 %%
 
+	if (decorate_startcond == 3)
+	{
+		BEGIN(actionvarident);
+	}
 	if (decorate_startcond == 2)
 	{
 		BEGIN(frames);
@@ -39,10 +45,15 @@ DIGIT        [0-9]
 \"(\\.|[^"\\])*\"                                     { yydecoratelval.lit = extractlit(yytext); return TOK_STRING; }
 true                                                  { yydecoratelval.enabled = true; return TOK_BOOL; }
 false                                                 { yydecoratelval.enabled = false; return TOK_BOOL; }
-[/][/].*                                              { /* DO NOTHING */ }
+<*>[/][/].*                                           { /* DO NOTHING */ }
 
 actor                                                 { return TOK_ACTOR; }
 native                                                { return TOK_NATIVE; }
+action                                                { return TOK_ACTION; }
+float                                                 { return TOK_FLOATDECL; }
+int                                                   { return TOK_INTEGERDECL; }
+string                                                { return TOK_STRINGDECL; }
+bool                                                  { return TOK_BOOLDECL; }
 <frames>goto                                          { return TOK_GOTO; }
 <frames>stop                                          { return TOK_STOP; }
 <frames>loop                                          { return TOK_LOOP; }
@@ -90,10 +101,10 @@ native                                                { return TOK_NATIVE; }
 <frames>A_Scream                                      { return TOK_ACTIONFN_A_SCREAM; }
 <frames>A_Fall                                        { return TOK_ACTIONFN_A_FALL; }
 <frames>A_JumpIf                                      { return TOK_ACTIONFN_A_JUMPIF; }
-<frames>[a-zA-Z_][a-zA-Z_0-9]*[ \t]*:                 { yydecoratelval.ident = extractstatelabel(yytext); return TOK_STATELABEL; }
-[a-zA-Z_][a-zA-Z_0-9]*                                { yydecoratelval.ident = extractident(yytext, yyleng); return TOK_IDENTIFIER; }
-[,{};=()+\-*/&|:.]                                    { return *yytext; }
-.|\n|\r                                               { /* NO ECHO */ }
+<frames>{IDENT}[ \t]*:                                { yydecoratelval.ident = extractstatelabel(yytext); return TOK_STATELABEL; }
+<*>{IDENT}                                            { yydecoratelval.ident = extractident(yytext, yyleng); return TOK_IDENTIFIER; }
+<*>[,{};=()+\-*/&|:.]                                 { return *yytext; }
+<*>.|\n|\r                                            { /* NO ECHO */ }
 
 %%
 
