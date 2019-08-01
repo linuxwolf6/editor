@@ -111,10 +111,24 @@ namespace DecorateDoc
                 pimpl->fillTup(tup);
             }
 
-            template <typename T>
-            explicit Value(T val)
+            explicit Value(double val) : id(DNum().id),
+                pimpl(std::make_shared<Concrete::DNum>>(val))
             {
-                // TODO:
+            }
+
+            explicit Value(int val) : id(Num().id),
+                pimpl(std::make_shared<Concrete::Num>>(val))
+            {
+            }
+
+            explicit Value(std::string val) : id(String().id),
+                pimpl(std::make_shared<Concrete::String>>(val))
+            {
+            }
+
+            explicit Value(bool val) : id(Bool().id),
+                pimpl(std::make_shared<Concrete::Bool>>(val))
+            {
             }
         };
 
