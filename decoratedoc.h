@@ -319,6 +319,7 @@ namespace DecorateDoc
         class Normal : public DecorateDoc::BaseFrame
         {
         public:
+            std::string           statelabel;
             std::string           sprite;
             DecorateDoc::Expr     duration;
             FrameFlags            flags;
@@ -349,13 +350,6 @@ namespace DecorateDoc
             return std::dynamic_pointer_cast<ConcreteFrames::Normal>(frame.pimpl).get();
         return NULL;
     }
-
-    class State
-    {
-    public:
-        std::string name;
-        std::vector<Frame> frames;
-    };
 
     namespace ActorFlags
     {
@@ -406,7 +400,7 @@ namespace DecorateDoc
         fixed                scaleY;
         Expr                 damage;
         uint16_t             painchance;
-        std::vector<State>   states;
+        std::vector<Frame>   frames;
         Flags                flags;
 
         Actor();

@@ -27,7 +27,6 @@ namespace DecorateDoc
     extern DropItem *dropitem;
     extern Inventory *inventory;
     extern exprvec_t exprs;
-    extern State *state;
     extern actioncallvec_t actioncalls;
     extern ActionCalls::FuncCall *actioncall;
     extern std::vector<std::shared_ptr<ConcreteFrames::Normal>> normalframes;
@@ -38,11 +37,10 @@ namespace DecorateDoc
     static void preparenewactor(std::string name, std::string basecls);
     static void preparenewdropitem();
     static Inventory *validateinventory();
-    static void preparenewstate();
     static void addframe(Frames::Stop frame);
     static void addframe(Frames::Goto frame);
     static void addframe(Frames::Loop frame);
-    static void addframes(Frames::Normal frame, std::string sprite, std::string letters);
+    static void addframes(Frames::Normal frame, std::string statelabel, std::string sprite, std::string letters);
     static void setmonsterflags();
 
     inline exprind_t allocexpr()
@@ -196,7 +194,7 @@ namespace docflags        = DecorateDoc::ActorFlags;
 %type <exprind>        expr
 %type <actioncallind>  actioncall
 %type <actioncallind>  actioncallfn
-%type <ident>          state
+%type <ident>          statelabel
 %type <ident>          actorbase
 %type <ident>          framesprite
 %type <ident>          frameletters
@@ -234,7 +232,7 @@ actorelemseq:         /* empty */
 
 actorelem:            actorprop
                     | TOK_STATES '{'                                          { decorate_startcond = 2; }
-                      stateseq '}'                                            { decorate_startcond = 1; }
+                      frameseq '}'                                            { decorate_startcond = 1; }
                     ;
 
 actorprop:            TOK_POINTS TOK_NUM                                      { DecorateDoc::actor->points = $2; }
@@ -303,25 +301,18 @@ fixednum:             TOK_DOUBLE                                              { 
                     | TOK_NUM                                                 { $$ = ((int32_t)$1)*DecorateDoc::FRACUNIT; }
                     ;
 
-stateseq:             /* empty */
-                    | stateseq state
-                    ;
-
-state:                TOK_STATELABEL                                          { DecorateDoc::preparenewstate(); DecorateDoc::state->name = $1; }
-                      frameseq
-                    ;
-
 frameseq:             /* empty */
                     | frameseq frame
                     ;
 
-frame:                framesprite frameletters frameduration frameflags       { 
+frame:                statelabel framesprite frameletters frameduration frameflags
+                                                                              { 
                                                                                 using namespace DecorateDoc;
-                                                                                addframes(Frames::Normal(), $1, $2);
+                                                                                addframes(Frames::Normal(), $1, $2, $3);
                                                                                 for (auto f : normalframes)
                                                                                 {
-                                                                                    f->duration = exprs[$3];
-                                                                                    f->flags.mask = $4;
+                                                                                    f->duration = exprs[$4];
+                                                                                    f->flags.mask = $5;
                                                                                 }
                                                                                 exprs.clear();
                                                                               }
@@ -334,6 +325,11 @@ frame:                framesprite frameletters frameduration frameflags       {
                                                                                 gotoframe->statelabel = $2;
                                                                               }
                     ;
+
+statelabel:           /* empty */                                             { $$ = ""; }
+                    | TOK_STATELABEL                                          { $$ = $1; }
+                    ;
+
 
 framesprite:          TOK_IDENTIFIER                                          { $$ = $1; }
                     ;
@@ -431,7 +427,6 @@ namespace DecorateDoc
     DropItem *dropitem;
     Inventory *inventory;
     exprvec_t exprs;
-    State *state;
     actioncallvec_t actioncalls;
     ActionCalls::FuncCall *actioncall;
     std::vector<std::shared_ptr<ConcreteFrames::Normal>> normalframes;
@@ -470,12 +465,6 @@ namespace DecorateDoc
         dropitem = &actor->dropitems.back();
     }
 
-    static void preparenewstate()
-    {
-        actor->states.push_back(State());
-        state = &actor->states.back();
-    }
-
     static Inventory *validateinventory()
     {
         if (!inventory)
@@ -486,32 +475,36 @@ namespace DecorateDoc
     static void addframe(Frames::Stop frame)
     {
         auto f = std::make_shared<ConcreteFrames::Stop>();
-        state->frames.push_back(Frame(frame.id, f));
+        actor->frames.push_back(Frame(frame.id, f));
     }
 
     static void addframe(Frames::Loop frame)
     {
         auto f = std::make_shared<ConcreteFrames::Loop>();
-        state->frames.push_back(Frame(frame.id, f));
+        actor->frames.push_back(Frame(frame.id, f));
     }
 
     static void addframe(Frames::Goto frame)
     {
         auto f = std::make_shared<ConcreteFrames::Goto>();
-        state->frames.push_back(Frame(frame.id, f));
+        actor->frames.push_back(Frame(frame.id, f));
         gotoframe = f.get();
     }
 
-    static void addframes(Frames::Normal frame, std::string sprite, std::string letters)
+    static void addframes(Frames::Normal frame, std::string statelabel, std::string sprite, std::string letters)
     {
         normalframes.clear();
         for (char ch : letters)
         {
             auto f = std::make_shared<ConcreteFrames::Normal>();
             f->sprite = sprite + ch;
+            f->statelabel = statelabel;
             normalframes.push_back(f);
 
-            state->frames.push_back(Frame(Frames::Normal().id, f));
+            actor->frames.push_back(Frame(Frames::Normal().id, f));
+
+            // only the first frame in group gets the state label if there is one
+            statelabel.clear();
         }
     }
 
@@ -586,7 +579,7 @@ int main(int argc, char **argv)
     MyObject obj;
     Evaluate(doc.actors[0].damage, obj, res);
 
-    Invoke(asNormal(doc.actors[1].states[0].frames[0])->thinkfn, obj);
+    Invoke(asNormal(doc.actors[1].frames[0])->thinkfn, obj);
 
     if (fp != stdin)
         fclose(fp);
