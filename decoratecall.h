@@ -117,6 +117,12 @@ namespace DecorateDoc
             x = ss.str();
         }
 
+        template <>
+        void Coerce<bool, std::string>(bool sourceValue, std::string &x)
+        {
+            x = (sourceValue ? "true" : "false");
+        }
+
         template <typename T>
         void Coerce(Value value, T &x)
         {
