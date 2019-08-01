@@ -111,23 +111,25 @@ namespace DecorateDoc
                 pimpl->fillTup(tup);
             }
 
+            Value() { }
+
             explicit Value(double val) : id(DNum().id),
-                pimpl(std::make_shared<Concrete::DNum>>(val))
+                pimpl(std::make_shared<Concrete::DNum>(val))
             {
             }
 
             explicit Value(int val) : id(Num().id),
-                pimpl(std::make_shared<Concrete::Num>>(val))
+                pimpl(std::make_shared<Concrete::Num>(val))
             {
             }
 
             explicit Value(std::string val) : id(String().id),
-                pimpl(std::make_shared<Concrete::String>>(val))
+                pimpl(std::make_shared<Concrete::String>(val))
             {
             }
 
             explicit Value(bool val) : id(Bool().id),
-                pimpl(std::make_shared<Concrete::Bool>>(val))
+                pimpl(std::make_shared<Concrete::Bool>(val))
             {
             }
         };
@@ -136,7 +138,7 @@ namespace DecorateDoc
         typename VT::native_type &getNativeRef(Value value)
         {
             return std::dynamic_pointer_cast<
-                Concrete::Value<VT::native_type>>(value.pimpl)->val;
+                Concrete::Value<typename VT::native_type>>(value.pimpl)->val;
         }
     }
 

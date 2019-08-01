@@ -163,7 +163,7 @@ CCFLAGS += -Wimplicit-int
 CCFLAGS += -Wsequence-point
 
 CXXFLAGS += $(CFLAGS)
-CXXFLAGS += -std=c++11
+CXXFLAGS += -std=c++14
 
 LDFLAGS += $(LDFLAGS_SDL)
 
@@ -292,7 +292,7 @@ endif
 
 %parser: %.yy.cc %.tab.cc
 	@echo '===> LD $@'
-	$(Q)( PARSELANG="$(call getlang,$<,yy.cc)"; $(CXX) -std=c++11 -DSTANDALONEPARSER $(PARSERCFLAGS) $${PARSELANG}.yy.cc $${PARSELANG}.tab.cc $${PARSELANG}doc.cpp -o $${PARSELANG}parser )
+	$(Q)( PARSELANG="$(call getlang,$<,yy.cc)"; $(CXX) -std=c++14 -DSTANDALONEPARSER $(PARSERCFLAGS) $${PARSELANG}.yy.cc $${PARSELANG}.tab.cc $${PARSELANG}doc.cpp -o $${PARSELANG}parser )
 
 cleanparser:
 	$(RM) $(PARSEROBJS) $(PARSERSRCS) $(PARSERSRCHEADERS) $(patsubst %,%parser,$(PARSERLANGS))

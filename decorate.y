@@ -29,6 +29,7 @@ namespace DecorateDoc
     extern exprvec_t exprs;
     extern actioncallvec_t actioncalls;
     extern ActionCalls::FuncCall *actioncall;
+    extern ActionCalls::FuncDecl *actiondecl;
     extern std::vector<std::shared_ptr<ConcreteFrames::Normal>> normalframes;
     extern ConcreteFrames::Goto *gotoframe;
     extern char *actorclsname;
@@ -101,7 +102,7 @@ namespace DecorateDoc
     {
         auto exprind = allocexpr();
         Expr &res = exprs[exprind];
-        res = Expressions::Expr(val);
+        res = Expressions::Expr(Values::Value(val));
         return exprind;
     }
 
@@ -118,7 +119,7 @@ namespace DecorateDoc
     {
         auto &funcDecl = ActionCalls::funcDecls[actionCall.id];
         funcDecl = ActionCalls::FuncDecl(actionCall.id);
-        actiondecl = funcDecl;
+        actiondecl = &funcDecl;
     }
 }
 
@@ -340,7 +341,7 @@ frame:                statelabel framesprite frameletters frameduration framefla
                                                                               }
                     ;
 
-statelabel:           /* empty */                                             { $$ = ""; }
+statelabel:           /* empty */                                             { static char nulstr[2] = "\0"; $$ = nulstr; }
                     | TOK_STATELABEL                                          { $$ = $1; }
                     ;
 
@@ -439,13 +440,13 @@ actiondeclargseqne:   actiondeclarg
                     ;
 
 actiondeclarg:        actiondeclvar '=' expr                                  {
-                                                                                DecorateDoc::actiondecl->exprs.push_back(DecorateDoc::exprs[$3]);
+                                                                                DecorateDoc::actiondecl->args.push_back(DecorateDoc::exprs[$3]);
                                                                                 DecorateDoc::exprs.clear();
                                                                               }
                     | actiondeclvar                                           {
                                                                                 /* no default value for this argument */
                                                                                 /* TODO: enforce argument in action call when no default provided! */
-                                                                                DecorateDoc::actiondecl->exprs.push_back(DecorateDoc::Expr());
+                                                                                DecorateDoc::actiondecl->args.push_back(DecorateDoc::Expr());
                                                                               }
                     ;
 
@@ -491,6 +492,7 @@ namespace DecorateDoc
     exprvec_t exprs;
     actioncallvec_t actioncalls;
     ActionCalls::FuncCall *actioncall;
+    ActionCalls::FuncDecl *actiondecl;
     std::vector<std::shared_ptr<ConcreteFrames::Normal>> normalframes;
     ConcreteFrames::Goto *gotoframe;
     char *actorclsname = strdup("Actor");
@@ -639,7 +641,8 @@ int main(int argc, char **argv)
 
     int res = 0;
     MyObject obj;
-    Evaluate(doc.actors[0].damage, obj, res);
+
+    EvaluatePrim(doc.actors[0].damage, obj, res);
 
     Invoke(asNormal(doc.actors[1].frames[0])->thinkfn, obj);
 

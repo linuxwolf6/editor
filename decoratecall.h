@@ -43,7 +43,7 @@ namespace DecorateDoc
         template <typename Left, typename Right>
         struct Coerced
         {
-            typedef typename Left result_type;
+            typedef Left result_type;
         };
 
         template <>
@@ -154,7 +154,7 @@ namespace DecorateDoc
         template <typename T, typename R>
         void Evaluate(const Random::Expr &random, const T &obj, R &result)
         {
-            result = RANDFUNC(random.min, random.max);
+            result = values::Value(RANDFUNC(random.min, random.max));
         }
 
         template <int I, int J, typename Op>
@@ -169,7 +169,7 @@ namespace DecorateDoc
             using left_type = typename std::tuple_element<I, values::tup_t>::type;
             using right_type = typename std::tuple_element<J, values::tup_t>::type;
 
-            using coerced_type = values::Coerced<left_type, right_type>::result_type;
+            using coerced_type = typename values::Coerced<left_type, right_type>::result_type;
 
             coerced_type coerced_left, coerced_right;
             values::Coerce(left, coerced_left);
@@ -183,25 +183,26 @@ namespace DecorateDoc
         void BinaryOpPerm(Op op, const values::Value &left, const values::Value &right, values::Value &result)
         {
             using binopfn = std::function<void()>;
-            static const std::map<std::pair<int,int>, binopfn> m = {
-                { { 0,0 }, [&]() { BinaryOp<0,0>(op, left, right, result); } },
-                { { 0,1 }, [&]() { BinaryOp<0,1>(op, left, right, result); } },
-                { { 0,2 }, [&]() { BinaryOp<0,2>(op, left, right, result); } },
-                { { 0,3 }, [&]() { BinaryOp<0,3>(op, left, right, result); } },
-                { { 1,0 }, [&]() { BinaryOp<1,0>(op, left, right, result); } },
-                { { 1,1 }, [&]() { BinaryOp<1,1>(op, left, right, result); } },
-                { { 1,2 }, [&]() { BinaryOp<1,2>(op, left, right, result); } },
-                { { 1,3 }, [&]() { BinaryOp<1,3>(op, left, right, result); } },
-                { { 2,0 }, [&]() { BinaryOp<2,0>(op, left, right, result); } },
-                { { 2,1 }, [&]() { BinaryOp<2,1>(op, left, right, result); } },
-                { { 2,2 }, [&]() { BinaryOp<2,2>(op, left, right, result); } },
-                { { 2,3 }, [&]() { BinaryOp<2,3>(op, left, right, result); } },
-                { { 3,0 }, [&]() { BinaryOp<3,0>(op, left, right, result); } },
-                { { 3,1 }, [&]() { BinaryOp<3,1>(op, left, right, result); } },
-                { { 3,2 }, [&]() { BinaryOp<3,2>(op, left, right, result); } },
-                { { 3,3 }, [&]() { BinaryOp<3,3>(op, left, right, result); } },
+            using ID = values::ID;
+            static const std::map<std::pair<ID,ID>, binopfn> m = {
+                { { ID(0),ID(0) }, [&]() { BinaryOp<0,0>(op, left, right, result); } },
+                { { ID(0),ID(1) }, [&]() { BinaryOp<0,1>(op, left, right, result); } },
+                { { ID(0),ID(2) }, [&]() { BinaryOp<0,2>(op, left, right, result); } },
+                { { ID(0),ID(3) }, [&]() { BinaryOp<0,3>(op, left, right, result); } },
+                { { ID(1),ID(0) }, [&]() { BinaryOp<1,0>(op, left, right, result); } },
+                { { ID(1),ID(1) }, [&]() { BinaryOp<1,1>(op, left, right, result); } },
+                { { ID(1),ID(2) }, [&]() { BinaryOp<1,2>(op, left, right, result); } },
+                { { ID(1),ID(3) }, [&]() { BinaryOp<1,3>(op, left, right, result); } },
+                { { ID(2),ID(0) }, [&]() { BinaryOp<2,0>(op, left, right, result); } },
+                { { ID(2),ID(1) }, [&]() { BinaryOp<2,1>(op, left, right, result); } },
+                { { ID(2),ID(2) }, [&]() { BinaryOp<2,2>(op, left, right, result); } },
+                { { ID(2),ID(3) }, [&]() { BinaryOp<2,3>(op, left, right, result); } },
+                { { ID(3),ID(0) }, [&]() { BinaryOp<3,0>(op, left, right, result); } },
+                { { ID(3),ID(1) }, [&]() { BinaryOp<3,1>(op, left, right, result); } },
+                { { ID(3),ID(2) }, [&]() { BinaryOp<3,2>(op, left, right, result); } },
+                { { ID(3),ID(3) }, [&]() { BinaryOp<3,3>(op, left, right, result); } },
             };
-            auto it = m.find(std::make_pair(left.id.asInt(), right.id.asInt()));
+            auto it = m.find(std::make_pair(left.id, right.id));
             if (it != m.end())
                 it->second();
         }
@@ -212,21 +213,19 @@ namespace DecorateDoc
             R left, right;
             Evaluate(binary.left, obj, left);
             Evaluate(binary.right, obj, right);
-            BinaryOp(left, right, result);
 
-            if (binary.id == BinaryOperator::Add().id)
-                BinaryOpPerm(BinaryOperator::Add(), left, right, result);
-            if (binary.id == BinaryOperator::Subtract().id)
-                result = RunBinaryOp(left, right, BinaryOperator::Subtract());
-            if (binary.id == BinaryOperator::Multiply().id)
-                result = RunBinaryOp(left, right, BinaryOperator::Multiply());
-            if (binary.id == BinaryOperator::Divide().id)
-                result = RunBinaryOp(left, right, BinaryOperator::Divide());
-            if (binary.id == BinaryOperator::BitwiseOR().id)
-                result = RunBinaryOp(left, right, BinaryOperator::BitwiseOR());
-            if (binary.id == BinaryOperator::BitwiseAND().id)
-                result = RunBinaryOp(left, right, BinaryOperator::BitwiseAND());
-            // add more operators here..
+            static const std::map<BinaryOperator::ID, std::function<void()>> m =
+            {
+                { BinaryOperator::Add().id,            [&]() { BinaryOpPerm(BinaryOperator::Add(), left, right, result); } },
+                { BinaryOperator::Subtract().id,       [&]() { BinaryOpPerm(BinaryOperator::Subtract(), left, right, result); } },
+                { BinaryOperator::Multiply().id,       [&]() { BinaryOpPerm(BinaryOperator::Multiply(), left, right, result); } },
+                { BinaryOperator::Divide().id,         [&]() { BinaryOpPerm(BinaryOperator::Divide(), left, right, result); } },
+                { BinaryOperator::BitwiseOR().id,      [&]() { BinaryOpPerm(BinaryOperator::BitwiseOR(), left, right, result); } },
+                { BinaryOperator::BitwiseAND().id,     [&]() { BinaryOpPerm(BinaryOperator::BitwiseAND(), left, right, result); } },
+            };
+            auto it = m.find(binary.id);
+            if (it != m.end())
+                it->second();
         }
 
         template <typename T, typename R>
@@ -247,7 +246,7 @@ namespace DecorateDoc
             // add more properties here..
         }
 
-        template <typename ValueType, typename T, typename R>
+        template <typename T, typename R>
         void Evaluate(const values::Value &value, const T &obj, R &result)
         {
             result = value;
@@ -275,7 +274,11 @@ namespace DecorateDoc
         {
             values::Value resultValue;
             Evaluate(expr, obj, resultValue);
-            resultValue.convertToPrim(result);
+
+            values::tup_t tup;
+            resultValue.fillTup(tup);
+
+            result = std::get<S>(tup);
             return result;
         }
     }
