@@ -112,6 +112,14 @@ namespace DecorateDoc
         actioncall = &actioncalls.back();
         return actioncalls.size()-1;
     }
+
+    template <typename ActionCall>
+    void allocactiondecl(ActionCall actionCall)
+    {
+        auto &funcDecl = ActionCalls::funcDecls[actionCall.id];
+        funcDecl = ActionCalls::FuncDecl(actionCall.id);
+        actiondecl = funcDecl;
+    }
 }
 
 namespace docbinaryops    = DecorateDoc::Expressions::BinaryOperator;
@@ -233,6 +241,7 @@ actorelemseq:         /* empty */
 actorelem:            actorprop
                     | TOK_STATES '{'                                          { decorate_startcond = 2; }
                       frameseq '}'                                            { decorate_startcond = 1; }
+                    | actiondecl
                     ;
 
 actorprop:            TOK_POINTS TOK_NUM                                      { DecorateDoc::actor->points = $2; }
@@ -394,6 +403,37 @@ actionargseqne:       actionarg
 
 actionarg:            expr                                                    {
                                                                                 DecorateDoc::actioncall->exprs.push_back(DecorateDoc::exprs[$1]);
+                                                                                DecorateDoc::exprs.clear();
+                                                                              }
+                    ;
+
+actiondecl:           TOK_ACTION TOK_NATIVE actiondeclfn '(' actiondeclargs ')' ';'
+                    ;
+
+actiondeclfn:         TOK_ACTIONFN_A_LOOK                                     { DecorateDoc::allocactiondecl(docactioncalls::A_Look()); }
+                    | TOK_ACTIONFN_A_CHASE                                    { DecorateDoc::allocactiondecl(docactioncalls::A_Chase()); }
+                    | TOK_ACTIONFN_A_FACETARGET                               { DecorateDoc::allocactiondecl(docactioncalls::A_FaceTarget()); }
+                    | TOK_ACTIONFN_A_WOLFATTACK                               { DecorateDoc::allocactiondecl(docactioncalls::A_WolfAttack()); }
+                    | TOK_ACTIONFN_A_SCREAM                                   { DecorateDoc::allocactiondecl(docactioncalls::A_Scream()); }
+                    | TOK_ACTIONFN_A_FALL                                     { DecorateDoc::allocactiondecl(docactioncalls::A_Fall()); }
+                    | TOK_ACTIONFN_A_JUMPIF                                   { DecorateDoc::allocactiondecl(docactioncalls::A_JumpIf()); }
+                    ;
+
+actiondeclargs:       /* empty */
+                    | '(' actiondeclargseq ')'
+                    ;
+
+actiondeclargseq:     /* empty */
+                    | actiondeclarg
+                    | actiondeclargseqne ',' actiondeclarg
+                    ;
+
+actiondeclargseqne:   actiondeclarg
+                    | actiondeclargseqne ',' actiondeclarg
+                    ;
+
+actiondeclarg:        expr                                                    {
+                                                                                DecorateDoc::actiondecl->exprs.push_back(DecorateDoc::exprs[$1]);
                                                                                 DecorateDoc::exprs.clear();
                                                                               }
                     ;
