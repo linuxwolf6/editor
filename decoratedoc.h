@@ -168,6 +168,12 @@ namespace DecorateDoc
             }
         };
 
+        template <typename VT>
+        inline Expr MakeFromNativeVal(VT val)
+        {
+            return Expr(values::Value(val));
+        }
+
         typedef Expr RootExpr;
 
         namespace Random
@@ -234,6 +240,12 @@ namespace DecorateDoc
 
     typedef Expressions::Expr Expr;
 
+    template <typename VT>
+    inline Expr MakeExprFromNativeVal(VT val)
+    {
+        return Expr(Values::Value(val));
+    }
+
     namespace ActionCalls
     {
         typedef DecorateDoc::RttiID ID;
@@ -265,6 +277,10 @@ namespace DecorateDoc
         public:
             ID                              id;
             std::vector<Expr>               args;
+
+            FuncDecl() : id(NOP().id)
+            {
+            }
 
             explicit FuncDecl(ID id_) : id(id_)
             {

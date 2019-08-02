@@ -74,59 +74,33 @@ namespace DecorateDoc
         };
 
         template <typename SourceType, typename T>
-        void Coerce(const SourceType &sourceValue, T &x)
+        void CoerceNative(SourceType sourceValue, T &x)
         {
             throw CannotCoerce();
         }
 
-        template <typename T>
-        void Coerce(T sourceValue, T &x)
-        {
-            x = sourceValue;
-        }
+        void CoerceNative(double sourceValue, double &x);
+        void CoerceNative(int sourceValue, int &x);
+        void CoerceNative(bool sourceValue, bool &x);
+        void CoerceNative(std::string sourceValue, std::string &x);
+        void CoerceNative(int sourceValue, double &x);
+        void CoerceNative(double sourceValue, int &x);
+        void CoerceNative(int sourceValue, bool &x);
+        void CoerceNative(bool sourceValue, int &x);
 
-        void Coerce(int sourceValue, double &x)
-        {
-            x = sourceValue;
-        }
-
-        void Coerce(double sourceValue, int &x)
-        {
-            x = (int)sourceValue;
-        }
-
-        void Coerce(int sourceValue, bool &x)
-        {
-            x = (sourceValue ? true : false);
-        }
-
-        void Coerce(bool sourceValue, int &x)
-        {
-            x = (sourceValue ? 1 : 0);
-        }
-
-        template <typename T>
-        void Coerce(T sourceValue, std::string &x)
-        {
-            std::stringstream ss;
-            ss << sourceValue;
-            x = ss.str();
-        }
-
-        void Coerce(bool sourceValue, std::string &x)
-        {
-            x = (sourceValue ? "true" : "false");
-        }
+        void CoerceNative(double sourceValue, std::string &x);
+        void CoerceNative(int sourceValue, std::string &x);
+        void CoerceNative(bool sourceValue, std::string &x);
 
         template <typename T>
         void Coerce(Value value, T &x)
         {
             static const std::map<ID, std::function<void()>> m =
             {
-                { DNum().id,       [&]() { Coerce(getNativeRef<DNum>(value), x); } },
-                { Num().id,        [&]() { Coerce(getNativeRef<Num>(value), x); } },
-                { String().id,     [&]() { Coerce(getNativeRef<String>(value), x); } },
-                { Bool().id,       [&]() { Coerce(getNativeRef<Bool>(value), x); } },
+                { DNum().id,       [&]() { CoerceNative(getNativeRef<DNum>(value), x); } },
+                { Num().id,        [&]() { CoerceNative(getNativeRef<Num>(value), x); } },
+                { String().id,     [&]() { CoerceNative(getNativeRef<String>(value), x); } },
+                { Bool().id,       [&]() { CoerceNative(getNativeRef<Bool>(value), x); } },
             };
             auto it = m.find(value.id);
             if (it != m.end())
@@ -157,6 +131,98 @@ namespace DecorateDoc
             result = values::Value(RANDFUNC(random.min, random.max));
         }
 
+        template <typename Op, typename NT>
+        NT BinaryOpNative(Op op, const NT &left, const NT &right)
+        {
+            throw UnsupportedOperation();
+        }
+
+        double BinaryOpNative(BinaryOperator::Add op, const double &left, const double &right)
+        {
+            return left + right;
+        }
+
+        int BinaryOpNative(BinaryOperator::Add op, const int &left, const int &right)
+        {
+            return left + right;
+        }
+
+        std::string BinaryOpNative(BinaryOperator::Add op, const std::string &left, const std::string &right)
+        {
+            return left + right;
+        }
+
+        double BinaryOpNative(BinaryOperator::Subtract op, const double &left, const double &right)
+        {
+            return left - right;
+        }
+
+        int BinaryOpNative(BinaryOperator::Subtract op, const int &left, const int &right)
+        {
+            return left - right;
+        }
+
+        double BinaryOpNative(BinaryOperator::Multiply op, const double &left, const double &right)
+        {
+            return left * right;
+        }
+
+        int BinaryOpNative(BinaryOperator::Multiply op, const int &left, const int &right)
+        {
+            return left * right;
+        }
+
+        double BinaryOpNative(BinaryOperator::Divide op, const double &left, const double &right)
+        {
+            return left / right;
+        }
+
+        int BinaryOpNative(BinaryOperator::Divide op, const int &left, const int &right)
+        {
+            return left / right;
+        }
+
+        int BinaryOpNative(BinaryOperator::BitwiseAND op, const int &left, const int &right)
+        {
+            return left & right;
+        }
+
+        bool BinaryOpNative(BinaryOperator::BitwiseAND op, const bool &left, const bool &right)
+        {
+            return left && right;
+        }
+
+        int BinaryOpNative(BinaryOperator::BitwiseOR op, const int &left, const int &right)
+        {
+            return left | right;
+        }
+
+        bool BinaryOpNative(BinaryOperator::BitwiseOR op, const bool &left, const bool &right)
+        {
+            return left || right;
+        }
+
+        template <typename Op, typename NT>
+        NT UnaryOpNative(Op op, const NT &operand)
+        {
+            throw UnsupportedOperation();
+        }
+
+        double UnaryOpNative(UnaryOperator::Negate op, const double &operand)
+        {
+            return -operand;
+        }
+
+        int UnaryOpNative(UnaryOperator::Negate op, const int &operand)
+        {
+            return -operand;
+        }
+
+        bool UnaryOpNative(UnaryOperator::Negate op, const bool &operand)
+        {
+            return !operand;
+        }
+
         template <int I, int J, typename Op>
         void BinaryOp(Op op, const values::Value &left, const values::Value &right, values::Value &result)
         {
@@ -176,7 +242,23 @@ namespace DecorateDoc
             values::Coerce(right, coerced_right);
 
             auto resultNative = BinaryOpNative(op, coerced_left, coerced_right);
-            return values::Value(resultNative);
+            result = values::Value(resultNative);
+        }
+
+        template <int I, typename Op>
+        void UnaryOp(Op op, const values::Value &operand, values::Value &result)
+        {
+            values::tup_t operandtup;
+            operand.fillTup(operandtup);
+
+            using operand_type = typename std::tuple_element<I, values::tup_t>::type;
+            using coerced_type = operand_type;
+
+            coerced_type coerced_operand;
+            values::Coerce(operand, coerced_operand);
+
+            auto resultNative = UnaryOpNative(op, coerced_operand);
+            result = values::Value(resultNative);
         }
 
         template <typename Op>
@@ -207,6 +289,22 @@ namespace DecorateDoc
                 it->second();
         }
 
+        template <typename Op>
+        void UnaryOpPerm(Op op, const values::Value &operand, values::Value &result)
+        {
+            using unopfn = std::function<void()>;
+            using ID = values::ID;
+            static const std::map<ID, unopfn> m = {
+                { ID(0), [&]() { UnaryOp<0>(op, operand, result); } },
+                { ID(1), [&]() { UnaryOp<1>(op, operand, result); } },
+                { ID(2), [&]() { UnaryOp<2>(op, operand, result); } },
+                { ID(3), [&]() { UnaryOp<3>(op, operand, result); } },
+            };
+            auto it = m.find(operand.id);
+            if (it != m.end())
+                it->second();
+        }
+
         template <typename T, typename R>
         void Evaluate(const BinaryOperator::Expr &binary, const T &obj, R &result)
         {
@@ -233,8 +331,14 @@ namespace DecorateDoc
         {
             R operand;
             Evaluate(unary.operand, obj, operand);
-            if (unary.id == UnaryOperator::Negate().id)
-                result = RunUnaryOp(operand, UnaryOperator::Negate());
+
+            static const std::map<UnaryOperator::ID, std::function<void()>> m =
+            {
+                { UnaryOperator::Negate().id,            [&]() { UnaryOpPerm(UnaryOperator::Negate(), operand, result); } },
+            };
+            auto it = m.find(unary.id);
+            if (it != m.end())
+                it->second();
             // add more operators here..
         }
 
