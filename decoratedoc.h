@@ -228,7 +228,7 @@ namespace DecorateDoc
         {
             typedef DecorateDoc::RttiID ID;
 
-            struct Health      { ID id = ID(0); const char *name = "Health"; };
+            struct Health      { ID id = ID(0); const char *name = "Health"; using native_type = int; };
 
             class Expr
             {

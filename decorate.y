@@ -602,12 +602,10 @@ public:
 namespace DecorateObject
 {
     namespace docprop = DecorateDoc::Expressions::GetProperty;
-    namespace docvalues = DecorateDoc::Values;
 
-    template <typename Result>
-    void ReadProperty(const MyObject &obj, docprop::Health prop, Result &result)
+    void ReadProperty(const MyObject &obj, docprop::Health prop, int &result)
     {
-        result = docvalues::Value(obj.health);
+        result = obj.health;
     }
 
     namespace docactioncalls = DecorateDoc::ActionCalls;

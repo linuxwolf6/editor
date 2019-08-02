@@ -342,12 +342,24 @@ namespace DecorateDoc
             // add more operators here..
         }
 
+        template <typename T, typename Prop, typename R>
+        void ReadProperty(const T &obj, Prop prop, R &result)
+        {
+            typename Prop::native_type resultNative;
+            DecorateObject::ReadProperty(obj, prop, resultNative); 
+            result = values::Value(resultNative);
+        }
+
         template <typename T, typename R>
         void Evaluate(const GetProperty::Expr &getproperty, const T &obj, R &result)
         {
-            if (getproperty.id == GetProperty::Health().id)
-                DecorateObject::ReadProperty(obj, GetProperty::Health(), result);
-            // add more properties here..
+            static const std::map<GetProperty::ID, std::function<void()>> m =
+            {
+                { GetProperty::Health().id,            [&]() { ReadProperty(obj, GetProperty::Health(), result); } },
+            };
+            auto it = m.find(getproperty.id);
+            if (it != m.end())
+                it->second();
         }
 
         template <typename T, typename R>
