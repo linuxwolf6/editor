@@ -525,14 +525,20 @@ namespace DecorateDoc
         template <typename T>
         void Invoke(FuncCall funcCall, T &obj)
         {
-            //Invoke        (funcCall, obj, NOP());
-            Invoke        (funcCall, obj, A_Look());
-            Invoke        (funcCall, obj, A_Chase());
-            Invoke        (funcCall, obj, A_FaceTarget());
-            Invoke        (funcCall, obj, A_WolfAttack());
-            InvokeNoArgs  (funcCall, obj, A_Scream());
-            InvokeNoArgs  (funcCall, obj, A_Fall());
-            Invoke        (funcCall, obj, A_JumpIf());
+            static const std::map<ID, std::function<void()>> m =
+            {
+                //{ NOP().id,               [&]() { Invoke        (funcCall, obj, NOP()); } },
+                { A_Look().id,            [&]() { Invoke        (funcCall, obj, A_Look()); } },
+                { A_Chase().id,           [&]() { Invoke        (funcCall, obj, A_Chase()); } },
+                { A_FaceTarget().id,      [&]() { Invoke        (funcCall, obj, A_FaceTarget()); } },
+                { A_WolfAttack().id,      [&]() { Invoke        (funcCall, obj, A_WolfAttack()); } },
+                { A_Scream().id,          [&]() { InvokeNoArgs  (funcCall, obj, A_Scream()); } },
+                { A_Fall().id,            [&]() { InvokeNoArgs  (funcCall, obj, A_Fall()); } },
+                { A_JumpIf().id,          [&]() { Invoke        (funcCall, obj, A_JumpIf()); } },
+            };
+            auto it = m.find(funcCall.id);
+            if (it != m.end())
+                it->second();
         }
     }
 }
