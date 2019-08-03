@@ -290,7 +290,7 @@ endif
 	@echo '===> CXX $<'
 	$(Q)$(CXX) $(CXXFLAGS) -c $< -o $@
 
-%parser: %.yy.cc %.tab.cc
+%parser: %.yy.cc %.tab.cc %call.h
 	@echo '===> LD $@'
 	$(Q)( PARSELANG="$(call getlang,$<,yy.cc)"; $(CXX) -std=c++14 -DSTANDALONEPARSER $(PARSERCFLAGS) $${PARSELANG}.yy.cc $${PARSELANG}.tab.cc $${PARSELANG}doc.cpp -o $${PARSELANG}parser )
 

@@ -29,7 +29,7 @@ Actor::Actor() :
     meleerange((44 * FRACUNIT) / 64),
     scaleX(1*FRACUNIT),
     scaleY(1*FRACUNIT),
-    damage(MakeExprFromNativeVal(0)),
+    damage(Expressions::MakeFromNativeVal(0)),
     painchance(255)
 {
 }

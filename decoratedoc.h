@@ -144,53 +144,29 @@ namespace DecorateDoc
 
     namespace Expressions
     {
-        namespace values = DecorateDoc::Values;
+        typedef DecorateDoc::RttiID ID;
 
-        namespace Random { class Expr; }
-        namespace BinaryOperator { class Expr; }
-        namespace UnaryOperator { class Expr; }
-        namespace GetProperty { class Expr; }
+        class BaseExpr
+        {
+        public:
+            virtual ~BaseExpr() { }
+        };
 
         class Expr
         {
         public:
-            std::shared_ptr<Random::Expr>               random;
-            std::shared_ptr<BinaryOperator::Expr>       binaryop;
-            std::shared_ptr<UnaryOperator::Expr>        unaryop;
-            std::shared_ptr<GetProperty::Expr>          getproperty;
-            std::shared_ptr<values::Value>              value;
+            ID                                  id;
+            std::shared_ptr<BaseExpr>           pimpl;
 
             Expr() { }
 
-            explicit Expr(const values::Value &value_) :
-                value(std::make_shared<values::Value>(value_))
+            explicit Expr(ID id_, std::shared_ptr<BaseExpr> pimpl_) :
+                id(id_), pimpl(pimpl_)
             {
             }
         };
 
-        template <typename VT>
-        inline Expr MakeFromNativeVal(VT val)
-        {
-            return Expr(values::Value(val));
-        }
-
-        typedef Expr RootExpr;
-
-        namespace Random
-        {
-            class Expr
-            {
-            public:
-                int     min;
-                int     max;
-
-                Expr() : min(0), max(0)
-                {
-                }
-            };
-        }
-
-        namespace BinaryOperator
+        namespace BinaryOperators
         {
             typedef DecorateDoc::RttiID ID;
 
@@ -200,51 +176,99 @@ namespace DecorateDoc
             struct Divide     { ID id = ID(3); };
             struct BitwiseOR  { ID id = ID(4); };
             struct BitwiseAND { ID id = ID(5); };
-
-            class Expr
-            {
-            public:
-                RootExpr      left;
-                RootExpr      right;
-                ID            id;
-            };
         }
 
-        namespace UnaryOperator
+        namespace UnaryOperators
         {
             typedef DecorateDoc::RttiID ID;
 
             struct Negate      { ID id = ID(0); };
-
-            class Expr
-            {
-            public:
-                RootExpr       operand;
-                ID             id;
-            };
         }
 
-        namespace GetProperty
+        namespace Properties
         {
             typedef DecorateDoc::RttiID ID;
 
             struct Health      { ID id = ID(0); const char *name = "Health"; using native_type = int; };
+        }
 
-            class Expr
+        namespace Concrete
+        {
+            class Random : public BaseExpr
             {
             public:
-                ID             id;
+                int     min;
+                int     max;
+
+                explicit Random(int min_, int max_) : min(min_), max(max_)
+                {
+                }
             };
+
+            class BinaryOp : public BaseExpr
+            {
+            public:
+                Expr                 left;
+                Expr                 right;
+                BinaryOperators::ID  id;
+
+                explicit BinaryOp(const Expr &left_, const Expr &right_, BinaryOperators::ID id_) :
+                    left(left_), right(right_), id(id_)
+                {
+                }
+            };
+
+            class UnaryOp : public BaseExpr
+            {
+            public:
+                Expr               operand;
+                UnaryOperators::ID id;
+
+                explicit UnaryOp(const Expr &operand_, UnaryOperators::ID id_) :
+                    operand(operand_), id(id_)
+                {
+                }
+            };
+
+            class GetProperty : public BaseExpr
+            {
+            public:
+                Properties::ID     id;
+
+                explicit GetProperty(Properties::ID id_) : id(id_)
+                {
+                }
+            };
+
+            namespace values = DecorateDoc::Values;
+
+            class Constant : public BaseExpr
+            {
+            public:
+                values::Value value;
+
+                explicit Constant(const values::Value &value_) : value(value_)
+                {
+                }
+            };
+        }
+
+        struct Random        { ID id = ID(0); using concrete_type = Concrete::Random; };
+        struct BinaryOp      { ID id = ID(1); using concrete_type = Concrete::BinaryOp; };
+        struct UnaryOp       { ID id = ID(2); using concrete_type = Concrete::UnaryOp; };
+        struct GetProperty   { ID id = ID(3); using concrete_type = Concrete::GetProperty; };
+        struct Constant      { ID id = ID(4); using concrete_type = Concrete::Constant; };
+
+        template <typename VT>
+        inline Expr MakeFromNativeVal(VT val)
+        {
+            namespace values = DecorateDoc::Values;
+            return Expr(Constant().id,
+                std::make_shared<Concrete::Constant>(values::Value(val)));
         }
     }
 
     typedef Expressions::Expr Expr;
-
-    template <typename VT>
-    inline Expr MakeExprFromNativeVal(VT val)
-    {
-        return Expr(Values::Value(val));
-    }
 
     namespace ActionCalls
     {

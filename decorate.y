@@ -54,10 +54,8 @@ namespace DecorateDoc
     {
         auto exprind = allocexpr();
         Expr &res = exprs[exprind];
-        res.random = std::make_shared<Expressions::Random::Expr>();
-        auto &random = *(res.random);
-        random.min = min;
-        random.max = max;
+        res.id = Expressions::Random().id;
+        res.pimpl = std::make_shared<Expressions::Concrete::Random>(min, max);
         return exprind;
     }
 
@@ -66,11 +64,8 @@ namespace DecorateDoc
     {
         auto exprind = allocexpr();
         Expr &res = exprs[exprind];
-        res.binaryop = std::make_shared<Expressions::BinaryOperator::Expr>();
-        auto &binaryop = *(res.binaryop);
-        binaryop.left = exprs[left];
-        binaryop.right = exprs[right];
-        binaryop.id = op.id;
+        res.id = Expressions::BinaryOp().id;
+        res.pimpl = std::make_shared<Expressions::Concrete::BinaryOp>(exprs[left], exprs[right], op.id);
         return exprind;
     }
 
@@ -79,10 +74,8 @@ namespace DecorateDoc
     {
         auto exprind = allocexpr();
         Expr &res = exprs[exprind];
-        res.unaryop = std::make_shared<Expressions::UnaryOperator::Expr>();
-        auto &unaryop = *(res.unaryop);
-        unaryop.operand = exprs[operand];
-        unaryop.id = op.id;
+        res.id = Expressions::UnaryOp().id;
+        res.pimpl = std::make_shared<Expressions::Concrete::UnaryOp>(exprs[operand], op.id);
         return exprind;
     }
 
@@ -91,9 +84,8 @@ namespace DecorateDoc
     {
         auto exprind = allocexpr();
         Expr &res = exprs[exprind];
-        res.getproperty = std::make_shared<Expressions::GetProperty::Expr>();
-        auto &getproperty = *(res.getproperty);
-        getproperty.id = prop.id;
+        res.id = Expressions::GetProperty().id;
+        res.pimpl = std::make_shared<Expressions::Concrete::GetProperty>(prop.id);
         return exprind;
     }
 
@@ -102,7 +94,7 @@ namespace DecorateDoc
     {
         auto exprind = allocexpr();
         Expr &res = exprs[exprind];
-        res = Expressions::Expr(Values::Value(val));
+        res = Expressions::MakeFromNativeVal(val);
         return exprind;
     }
 
@@ -123,9 +115,9 @@ namespace DecorateDoc
     }
 }
 
-namespace docbinaryops    = DecorateDoc::Expressions::BinaryOperator;
-namespace docunaryops     = DecorateDoc::Expressions::UnaryOperator;
-namespace docgetproperty  = DecorateDoc::Expressions::GetProperty;
+namespace docbinaryops    = DecorateDoc::Expressions::BinaryOperators;
+namespace docunaryops     = DecorateDoc::Expressions::UnaryOperators;
+namespace docproperties   = DecorateDoc::Expressions::Properties;
 namespace docactioncalls  = DecorateDoc::ActionCalls;
 namespace docflags        = DecorateDoc::ActorFlags;
 %}
@@ -462,7 +454,7 @@ vartype:              TOK_FLOATDECL
                     ;
 
 expr:                 TOK_RANDOM '(' TOK_NUM ',' TOK_NUM ')'                  { $$ = DecorateDoc::makerandomexpr($3, $5); }
-                    | TOK_HEALTH                                              { $$ = DecorateDoc::makegetpropertyexpr(docgetproperty::Health()); }
+                    | TOK_HEALTH                                              { $$ = DecorateDoc::makegetpropertyexpr(docproperties::Health()); }
                     | TOK_NUM                                                 { $$ = DecorateDoc::makevalueexpr($1); }
                     | TOK_DOUBLE                                              { $$ = DecorateDoc::makevalueexpr($1); }
                     | TOK_STRING                                              { $$ = DecorateDoc::makevalueexpr($1); }
@@ -602,7 +594,7 @@ public:
 
 namespace DecorateObject
 {
-    namespace docprop = DecorateDoc::Expressions::GetProperty;
+    namespace docprop = DecorateDoc::Expressions::Properties;
 
     void ReadProperty(const MyObject &obj, docprop::Health prop, int &result)
     {
