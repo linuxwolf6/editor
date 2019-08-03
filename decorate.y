@@ -224,12 +224,16 @@ elemseq:             /* empty */
 elem:                 actor
                     ;
 
-actor:                TOK_ACTOR TOK_IDENTIFIER actorbase '{'                  { DecorateDoc::preparenewactor($2, $3); decorate_startcond = 1; }
+actor:                TOK_ACTOR TOK_IDENTIFIER actorbase optnative '{'        { DecorateDoc::preparenewactor($2, $3); decorate_startcond = 1; }
                       actorelemseq '}'                                        { decorate_startcond = 0; }
                     ;
 
 actorbase:            /* empty */                                             { $$ = DecorateDoc::actorclsname; }
                     | ':' TOK_IDENTIFIER                                      { $$ = $2; }
+                    ;
+
+optnative:            /* empty */
+                    | TOK_NATIVE
                     ;
 
 actorelemseq:         /* empty */
@@ -406,7 +410,7 @@ actionarg:            expr                                                    {
                     ;
 
 actiondecl:           TOK_ACTION TOK_NATIVE                                   { decorate_startcond = 2; }
-                      actiondeclfn '(' actiondeclargs ')' ';'                 { decorate_startcond = 0; }
+                      actiondeclfn '(' actiondeclargseq ')' ';'               { decorate_startcond = 0; }
                     ;
 
 actiondeclfn:         TOK_ACTIONFN_A_LOOK                                     { DecorateDoc::allocactiondecl(docactioncalls::A_Look()); }
@@ -416,10 +420,6 @@ actiondeclfn:         TOK_ACTIONFN_A_LOOK                                     { 
                     | TOK_ACTIONFN_A_SCREAM                                   { DecorateDoc::allocactiondecl(docactioncalls::A_Scream()); }
                     | TOK_ACTIONFN_A_FALL                                     { DecorateDoc::allocactiondecl(docactioncalls::A_Fall()); }
                     | TOK_ACTIONFN_A_JUMPIF                                   { DecorateDoc::allocactiondecl(docactioncalls::A_JumpIf()); }
-                    ;
-
-actiondeclargs:       /* empty */
-                    | '(' actiondeclargseq ')'
                     ;
 
 actiondeclargseq:     /* empty */
@@ -634,9 +634,9 @@ int main(int argc, char **argv)
     int res = 0;
     MyObject obj;
 
-    EvaluatePrim(doc.actors[0].damage, obj, res);
+    //EvaluatePrim(doc.actors[1].damage, obj, res);
 
-    Invoke(asNormal(doc.actors[1].frames[0])->thinkfn, obj);
+    //Invoke(asNormal(doc.actors[2].frames[0])->thinkfn, obj);
 
     if (fp != stdin)
         fclose(fp);

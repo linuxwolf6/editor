@@ -1,3 +1,21 @@
+actor Actor native
+{
+	action native A_Look(int flags = 0, float minseedist = 0, float maxseedist = 0, float maxheardist = 0, float fov = 180, state frame = "*");
+	action native A_Chase(state melee="*", state ranged="*", int flags = 0);
+	action native A_FaceTarget(float max_turn = 0, float max_pitch = 270);
+	action native A_WolfAttack(int flags = 0, string sound = "*", float snipe = 1.0, int maxdamage = 64, int blocksize = 128, int pointblank = 2, int longrange = 4, float runspeed = 160.0);
+	action native A_Scream();
+	action native A_Fall();
+	action native A_JumpIf(bool expression, state frame);
+
+	states
+	{
+		Spawn:
+			TNT1 A -1
+			stop
+	}
+}
+
 actor WolfensteinMonster
 {
 	missilefrequency 0.08
