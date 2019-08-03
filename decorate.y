@@ -481,6 +481,7 @@ expr:                 TOK_RANDOM '(' TOK_NUM ',' TOK_NUM ')'                  { 
 int yydecorateerror (const char *s)
 {
     fprintf(stderr, "%s\n", s);
+    return 0;
 }
 
 namespace DecorateDoc

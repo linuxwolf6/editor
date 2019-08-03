@@ -149,7 +149,7 @@ RUN_GAME_ARGS ?= $(WINDOWED) $(GAME_RES) $(NOSOUND) \
 CFLAGS += $(CFLAGS_SDL)
 CFLAGS += -I./deps
 
-CFLAGS += -Wall -Werror -Wno-unknown-pragmas
+CFLAGS += -Wall -Werror -Wno-unknown-pragmas -Wno-unused-function
 #CFLAGS += -W
 CFLAGS += -Wpointer-arith
 CFLAGS += -Wreturn-type
@@ -284,11 +284,11 @@ endif
 
 %.yy.o: %.yy.cc
 	@echo '===> CXX $<'
-	$(Q)$(CXX) $(PARSERCFLAGS) -c $< -o $@
+	$(Q)$(CXX) $(CXXFLAGS) -c $< -o $@
 
 %.tab.o: %.tab.cc
 	@echo '===> CXX $<'
-	$(Q)$(CXX) $(PARSERCFLAGS) -c $< -o $@
+	$(Q)$(CXX) $(CXXFLAGS) -c $< -o $@
 
 %parser: %.yy.cc %.tab.cc
 	@echo '===> LD $@'
@@ -314,6 +314,10 @@ endif
 	$(Q)$(CC) $(CCFLAGS) -c $< -o $@
 
 .cpp.o:
+	@echo '===> CXX $<'
+	$(Q)$(CXX) $(CXXFLAGS) -c $< -o $@
+
+%.yy.o: %.yy.cc
 	@echo '===> CXX $<'
 	$(Q)$(CXX) $(CXXFLAGS) -c $< -o $@
 
