@@ -117,7 +117,7 @@ namespace DecorateDoc
     template <typename ArgType>
     void validateargdecl()
     {
-        ActionCalls::validateArgDecl<ArgType>(*actiondecl);
+        ActionCalls::ValidateArgDecl<ArgType>(*actiondecl);
     }
 }
 

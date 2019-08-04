@@ -320,32 +320,94 @@ namespace DecorateDoc
             }
         };
 
-        template <typename ActionCall, int I, typename ArgType>
-        void validateArgDecl()
+        template <typename DeclType, typename ArgType>
+        void ValidateArgDecl(int declargnum, int argnum, ArgType arg)
         {
-            using type = typename std::tuple_element<I, ActionCall::args_type>::type;
-            if (!std::is_same(type, ArgType))
+            if (declargnum == argnum && !std::is_same<DeclType, ArgType>::value)
                 throw ArgDeclMismatch();
         }
 
+        template <typename DeclType, typename ArgType, typename... Rest>
+        void ValidateArgDecl(int declargnum, int argnum, ArgType arg, Rest... rest)
+        {
+            ValidateArgDecl<DeclType>(declargnum, argnum, arg);
+            ValidateArgDecl<DeclType>(declargnum, argnum + 1, rest...);
+        }
+
+        template <typename DeclType, typename A0>
+        void ValidateArgDecl(int declargnum, int argnum, const std::tuple<A0> &args)
+        {
+            ValidateArgDecl<DeclType>(declargnum, argnum, std::get<0>(args));
+        }
+
+        template <typename DeclType, typename A0, typename A1>
+        void ValidateArgDecl(int declargnum, int argnum, const std::tuple<A0, A1> &args)
+        {
+            ValidateArgDecl<DeclType>(declargnum, argnum, std::get<0>(args), std::get<1>(args));
+        }
+
+        template <typename DeclType, typename A0, typename A1, typename A2>
+        void ValidateArgDecl(int declargnum, int argnum, const std::tuple<A0, A1, A2> &args)
+        {
+            ValidateArgDecl<DeclType>(declargnum, argnum, std::get<0>(args), std::get<1>(args), std::get<2>(args));
+        }
+
+        template <typename DeclType, typename A0, typename A1, typename A2, typename A3>
+        void ValidateArgDecl(int declargnum, int argnum, const std::tuple<A0, A1, A2, A3> &args)
+        {
+            ValidateArgDecl<DeclType>(declargnum, argnum, std::get<0>(args), std::get<1>(args), std::get<2>(args), std::get<3>(args));
+        }
+
+        template <typename DeclType, typename A0, typename A1, typename A2, typename A3, typename A4>
+        void ValidateArgDecl(int declargnum, int argnum, const std::tuple<A0, A1, A2, A3, A4> &args)
+        {
+            ValidateArgDecl<DeclType>(declargnum, argnum, std::get<0>(args), std::get<1>(args), std::get<2>(args), std::get<3>(args), std::get<4>(args));
+        }
+
+        template <typename DeclType, typename A0, typename A1, typename A2, typename A3, typename A4, typename A5>
+        void ValidateArgDecl(int declargnum, int argnum, const std::tuple<A0, A1, A2, A3, A4, A5> &args)
+        {
+            ValidateArgDecl<DeclType>(declargnum, argnum, std::get<0>(args), std::get<1>(args), std::get<2>(args), std::get<3>(args), std::get<4>(args), std::get<5>(args));
+        }
+
+        template <typename DeclType, typename A0, typename A1, typename A2, typename A3, typename A4, typename A5, typename A6>
+        void ValidateArgDecl(int declargnum, int argnum, const std::tuple<A0, A1, A2, A3, A4, A5, A6> &args)
+        {
+            ValidateArgDecl<DeclType>(declargnum, argnum, std::get<0>(args), std::get<1>(args), std::get<2>(args), std::get<3>(args), std::get<4>(args), std::get<5>(args), std::get<6>(args));
+        }
+
+        template <typename DeclType, typename A0, typename A1, typename A2, typename A3, typename A4, typename A5, typename A6, typename A7>
+        void ValidateArgDecl(int declargnum, int argnum, const std::tuple<A0, A1, A2, A3, A4, A5, A6, A7> &args)
+        {
+            ValidateArgDecl<DeclType>(declargnum, argnum, std::get<0>(args), std::get<1>(args), std::get<2>(args), std::get<3>(args), std::get<4>(args), std::get<5>(args), std::get<6>(args), std::get<7>(args));
+        }
+
+        template <typename DeclType, typename A0, typename A1, typename A2, typename A3, typename A4, typename A5, typename A6, typename A7, typename A8>
+        void ValidateArgDecl(int declargnum, int argnum, const std::tuple<A0, A1, A2, A3, A4, A5, A6, A7, A8> &args)
+        {
+            ValidateArgDecl<DeclType>(declargnum, argnum, std::get<0>(args), std::get<1>(args), std::get<2>(args), std::get<3>(args), std::get<4>(args), std::get<5>(args), std::get<6>(args), std::get<7>(args), std::get<8>(args));
+        }
+
+        template <typename DeclType, typename A0, typename A1, typename A2, typename A3, typename A4, typename A5, typename A6, typename A7, typename A8, typename A9>
+        void ValidateArgDecl(int declargnum, int argnum, const std::tuple<A0, A1, A2, A3, A4, A5, A6, A7, A8, A9> &args)
+        {
+            ValidateArgDecl<DeclType>(declargnum, argnum, std::get<0>(args), std::get<1>(args), std::get<2>(args), std::get<3>(args), std::get<4>(args), std::get<5>(args), std::get<6>(args), std::get<7>(args), std::get<8>(args), std::get<9>(args));
+        }
+
         template <typename ArgType>
-        void validateArgDecl(const FuncDecl &funcDecl)
+        void ValidateArgDecl(const FuncDecl &funcDecl)
         {
             static const std::map<ID, std::function<void(const FuncDecl &funcDecl)>> m =
             {
-                {
-                    A_Look().id,
-                    [](const FuncDecl &funcDecl) {
-                        typename std::tuple_element<I, A_Look::args_type>::type
-                    }
-                },
-                struct A_Look                { ID id = ID(1); using args_type = std::tuple<int,double,double,double,double,std::string>; };
-                struct A_Chase               { ID id = ID(2); using args_type = std::tuple<std::string,std::string,int>; };
-                struct A_FaceTarget          { ID id = ID(3); using args_type = std::tuple<double,double>; };
-                struct A_WolfAttack          { ID id = ID(4); using args_type = std::tuple<int,std::string,double,int,int,int,int,double>; };
-                struct A_JumpIf              { ID id = ID(7); using args_type = std::tuple<bool,std::string>; };
+                { A_Look().id,          [](const FuncDecl &funcDecl) { ValidateArgDecl<ArgType>(funcDecl.args.size(), 0, A_Look::args_type()); } },
+                { A_Chase().id,         [](const FuncDecl &funcDecl) { ValidateArgDecl<ArgType>(funcDecl.args.size(), 0, A_Chase::args_type()); } },
+                { A_FaceTarget().id,    [](const FuncDecl &funcDecl) { ValidateArgDecl<ArgType>(funcDecl.args.size(), 0, A_FaceTarget::args_type()); } },
+                { A_WolfAttack().id,    [](const FuncDecl &funcDecl) { ValidateArgDecl<ArgType>(funcDecl.args.size(), 0, A_WolfAttack::args_type()); } },
+                { A_JumpIf().id,        [](const FuncDecl &funcDecl) { ValidateArgDecl<ArgType>(funcDecl.args.size(), 0, A_JumpIf::args_type()); } },
             };
-            funcDecl.id
+            auto it = m.find(funcDecl.id);
+            if (it != m.end())
+                it->second(funcDecl);
         }
 
         extern std::map<ID, FuncDecl> funcDecls;
