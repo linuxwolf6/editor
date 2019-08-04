@@ -311,8 +311,42 @@ namespace DecorateDoc
             }
         };
 
+        class ArgDeclMismatch : public std::exception
+        {
+        public:
+            virtual const char *what() const throw() 
+            {
+                return "arg declaration mismatch!";
+            }
+        };
+
+        template <typename ActionCall, int I, typename ArgType>
+        void validateArgDecl()
+        {
+            using type = typename std::tuple_element<I, ActionCall::args_type>::type;
+            if (!std::is_same(type, ArgType))
+                throw ArgDeclMismatch();
+        }
+
         template <typename ArgType>
-        void validateArgDecl
+        void validateArgDecl(const FuncDecl &funcDecl)
+        {
+            static const std::map<ID, std::function<void(const FuncDecl &funcDecl)>> m =
+            {
+                {
+                    A_Look().id,
+                    [](const FuncDecl &funcDecl) {
+                        typename std::tuple_element<I, A_Look::args_type>::type
+                    }
+                },
+                struct A_Look                { ID id = ID(1); using args_type = std::tuple<int,double,double,double,double,std::string>; };
+                struct A_Chase               { ID id = ID(2); using args_type = std::tuple<std::string,std::string,int>; };
+                struct A_FaceTarget          { ID id = ID(3); using args_type = std::tuple<double,double>; };
+                struct A_WolfAttack          { ID id = ID(4); using args_type = std::tuple<int,std::string,double,int,int,int,int,double>; };
+                struct A_JumpIf              { ID id = ID(7); using args_type = std::tuple<bool,std::string>; };
+            };
+            funcDecl.id
+        }
 
         extern std::map<ID, FuncDecl> funcDecls;
     }
