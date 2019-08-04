@@ -205,6 +205,7 @@ namespace docflags        = DecorateDoc::ActorFlags;
 %type <ident>          framesprite
 %type <ident>          frameletters
 %type <exprind>        frameduration
+%type <exprind>        actorpropexpr
 %type <num>            frameflags
 %type <actorflag>      actorflag
 
@@ -264,7 +265,7 @@ actorprop:            TOK_POINTS TOK_NUM                                      { 
                     | TOK_SCALE fixednum                                      { DecorateDoc::actor->scaleX = DecorateDoc::actor->scaleY = $2; }
                     | TOK_XSCALE fixednum                                     { DecorateDoc::actor->scaleX = $2; }
                     | TOK_YSCALE fixednum                                     { DecorateDoc::actor->scaleY = $2; }
-                    | TOK_DAMAGE '(' expr ')'                                 { DecorateDoc::actor->damage = DecorateDoc::exprs[$3]; DecorateDoc::exprs.clear(); }
+                    | TOK_DAMAGE actorpropexpr                                { DecorateDoc::actor->damage = DecorateDoc::exprs[$2]; DecorateDoc::exprs.clear(); }
                     | inventoryprop TOK_AMOUNT TOK_NUM                        { DecorateDoc::inventory->amount = (unsigned)$3; }
                     | inventoryprop TOK_MAXAMOUNT TOK_NUM                     { DecorateDoc::inventory->maxamount = (unsigned)$3; }
                     | TOK_MONSTER                                             { DecorateDoc::setmonsterflags(); }
@@ -467,6 +468,14 @@ expr:                 TOK_RANDOM '(' TOK_NUM ',' TOK_NUM ')'                  { 
                     | '+' expr %prec UMINUS                                   { $$ = $2; }
                     | '-' expr %prec UMINUS                                   { $$ = DecorateDoc::makeunaryopexpr(docunaryops::Negate(), $2); }
                     | '(' expr ')'                                            { $$ = $2; }
+                    ;
+
+actorpropexpr:        '(' expr ')'                                            { $$ = $2; }
+                    | TOK_RANDOM '(' TOK_NUM ',' TOK_NUM ')'                  { $$ = DecorateDoc::makerandomexpr($3, $5); }
+                    | TOK_HEALTH                                              { $$ = DecorateDoc::makegetpropertyexpr(docproperties::Health()); }
+                    | TOK_NUM                                                 { $$ = DecorateDoc::makevalueexpr($1); }
+                    | TOK_DOUBLE                                              { $$ = DecorateDoc::makevalueexpr($1); }
+                    | TOK_STRING                                              { $$ = DecorateDoc::makevalueexpr($1); }
                     ;
 %%
 

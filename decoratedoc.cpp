@@ -16,27 +16,26 @@ DropItem::DropItem() :
 }
 
 Actor::Actor() :
-    health(1000),
-    height(16),
-    radius((20*FRACUNIT)/64),
+    health(0),
+    height(0),
+    radius(0),
     points(0),
-    sighttime(1),
+    sighttime(0),
     sightrandom(0),
     speed(0),
     runspeed(0),
-    missilefrequency(1*FRACUNIT),
-    minmissilechance(256 - 200),
-    meleerange((44 * FRACUNIT) / 64),
-    scaleX(1*FRACUNIT),
-    scaleY(1*FRACUNIT),
-    damage(Expressions::MakeFromNativeVal(0)),
-    painchance(255)
+    missilefrequency(0),
+    minmissilechance(0),
+    meleerange(0),
+    scaleX(0),
+    scaleY(0),
+    painchance(0)
 {
 }
 
 Inventory::Inventory() :
-    amount(1),
-    maxamount(1)
+    amount(0),
+    maxamount(0)
 {
 }
 

@@ -1,5 +1,18 @@
 actor Actor native
 {
+	damage 0
+	radius 20
+	height 16
+	health 1000
+	sighttime 1
+	speed 0
+	points 0
+	minmissilechance 200
+	missilefrequency 1.0
+	meleerange 44
+	scale 1.0
+	projectilepassheight -1
+
 	action native A_Look(int flags = 0, float minseedist = 0, float maxseedist = 0, float maxheardist = 0, float fov = 180, state frame = "*");
 	action native A_Chase(state melee="*", state ranged="*", int flags = 0);
 	action native A_FaceTarget(float max_turn = 0, float max_pitch = 270);
