@@ -311,6 +311,9 @@ namespace DecorateDoc
             }
         };
 
+        template <typename ArgType>
+        void validateArgDecl
+
         extern std::map<ID, FuncDecl> funcDecls;
     }
 

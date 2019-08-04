@@ -113,6 +113,12 @@ namespace DecorateDoc
         funcDecl = ActionCalls::FuncDecl(actionCall.id);
         actiondecl = &funcDecl;
     }
+
+    template <typename ArgType>
+    void validateargtype()
+    {
+        ActionCalls::validateArgDecl<ArgType>(*actiondecl);
+    }
 }
 
 namespace docbinaryops    = DecorateDoc::Expressions::BinaryOperators;
@@ -451,11 +457,11 @@ actiondeclvar:        vartype                                                 { 
                       TOK_IDENTIFIER                                          { decorate_startcond = 2; } /* go back to arguments */
                     ;
 
-vartype:              TOK_FLOATDECL
-                    | TOK_INTEGERDECL
-                    | TOK_BOOLDECL
-                    | TOK_STRINGDECL
-                    | TOK_STATEDECL  
+vartype:              TOK_FLOATDECL                                           { DecorateDoc::validateargtype<double>(); }
+                    | TOK_INTEGERDECL                                         { DecorateDoc::validateargtype<int>(); }
+                    | TOK_BOOLDECL                                            { DecorateDoc::validateargtype<bool>(); }
+                    | TOK_STRINGDECL                                          { DecorateDoc::validateargtype<std::string>(); }
+                    | TOK_STATEDECL                                           { DecorateDoc::validateargtype<std::string>(); }
                     ;
 
 expr:                 TOK_RANDOM '(' TOK_NUM ',' TOK_NUM ')'                  { $$ = DecorateDoc::makerandomexpr($3, $5); }
