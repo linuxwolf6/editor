@@ -146,6 +146,7 @@ namespace docflags        = DecorateDoc::ActorFlags;
 %token TOK_FLOATDECL
 %token TOK_INTEGERDECL
 %token TOK_STRINGDECL
+%token TOK_STATEDECL
 %token TOK_BOOLDECL
 %token TOK_STATES
 %token TOK_POINTS
@@ -167,6 +168,7 @@ namespace docflags        = DecorateDoc::ActorFlags;
 %token TOK_XSCALE
 %token TOK_YSCALE
 %token TOK_DAMAGE
+%token TOK_PROJECTILEPASSHEIGHT
 %token TOK_RANDOM
 %token TOK_AMOUNT
 %token TOK_MAXAMOUNT
@@ -266,6 +268,7 @@ actorprop:            TOK_POINTS TOK_NUM                                      { 
                     | TOK_XSCALE fixednum                                     { DecorateDoc::actor->scaleX = $2; }
                     | TOK_YSCALE fixednum                                     { DecorateDoc::actor->scaleY = $2; }
                     | TOK_DAMAGE actorpropexpr                                { DecorateDoc::actor->damage = DecorateDoc::exprs[$2]; DecorateDoc::exprs.clear(); }
+                    | TOK_PROJECTILEPASSHEIGHT fixednum                       { DecorateDoc::actor->projectilepassheight = $2; }
                     | inventoryprop TOK_AMOUNT TOK_NUM                        { DecorateDoc::inventory->amount = (unsigned)$3; }
                     | inventoryprop TOK_MAXAMOUNT TOK_NUM                     { DecorateDoc::inventory->maxamount = (unsigned)$3; }
                     | TOK_MONSTER                                             { DecorateDoc::setmonsterflags(); }
@@ -411,7 +414,7 @@ actionarg:            expr                                                    {
                     ;
 
 actiondecl:           TOK_ACTION TOK_NATIVE                                   { decorate_startcond = 2; }
-                      actiondeclfn '(' actiondeclargseq ')' ';'               { decorate_startcond = 0; }
+                      actiondeclfn '(' actiondeclargseq ')' ';'               { decorate_startcond = 1; }
                     ;
 
 actiondeclfn:         TOK_ACTIONFN_A_LOOK                                     { DecorateDoc::allocactiondecl(docactioncalls::A_Look()); }
@@ -443,7 +446,7 @@ actiondeclarg:        actiondeclvar '=' expr                                  {
                                                                               }
                     ;
 
-/* the decl type and identifier are simply thrown away */
+/* TODO: validate the action decl types are a match */
 actiondeclvar:        vartype                                                 { decorate_startcond = 3; } /* just accept identifiers */
                       TOK_IDENTIFIER                                          { decorate_startcond = 2; } /* go back to arguments */
                     ;
@@ -452,6 +455,7 @@ vartype:              TOK_FLOATDECL
                     | TOK_INTEGERDECL
                     | TOK_BOOLDECL
                     | TOK_STRINGDECL
+                    | TOK_STATEDECL  
                     ;
 
 expr:                 TOK_RANDOM '(' TOK_NUM ',' TOK_NUM ')'                  { $$ = DecorateDoc::makerandomexpr($3, $5); }

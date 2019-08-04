@@ -441,6 +441,7 @@ namespace DecorateDoc
         fixed                scaleX;
         fixed                scaleY;
         Expr                 damage;
+        fixed                projectilepassheight;
         uint16_t             painchance;
         std::vector<Frame>   frames;
         Flags                flags;

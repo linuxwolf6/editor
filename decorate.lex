@@ -53,6 +53,7 @@ action                                                { return TOK_ACTION; }
 float                                                 { return TOK_FLOATDECL; }
 int                                                   { return TOK_INTEGERDECL; }
 string                                                { return TOK_STRINGDECL; }
+state                                                 { return TOK_STATEDECL; }
 bool                                                  { return TOK_BOOLDECL; }
 <frames>goto                                          { return TOK_GOTO; }
 <frames>stop                                          { return TOK_STOP; }
@@ -79,6 +80,7 @@ bool                                                  { return TOK_BOOLDECL; }
 <actorproperties>xscale                               { return TOK_XSCALE; }
 <actorproperties>yscale                               { return TOK_YSCALE; }
 <actorproperties>damage                               { return TOK_DAMAGE; }
+<actorproperties>projectilepassheight                 { return TOK_PROJECTILEPASSHEIGHT; }
 <actorproperties,frames>random                        { return TOK_RANDOM; }
 <actorproperties>amount                               { return TOK_AMOUNT; }
 <actorproperties>maxamount                            { return TOK_MAXAMOUNT; }

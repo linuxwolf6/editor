@@ -29,6 +29,7 @@ Actor::Actor() :
     meleerange(0),
     scaleX(0),
     scaleY(0),
+    projectilepassheight(0),
     painchance(0)
 {
 }
