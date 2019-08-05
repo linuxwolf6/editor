@@ -409,80 +409,32 @@ namespace DecorateDoc
     namespace ActionCalls
     {
         template <typename Value, typename T>
-        std::tuple<Value> Transform(const T &obj, const std::vector<Expr> &exprs, Value value)
+        std::tuple<Value> TransformVariadic(const T &obj, const std::vector<Expr> &exprs, Value value)
         {
             return std::make_tuple(exprs.size() > 0 ? EvaluatePrim(exprs[0], obj, value) : value);
         }
 
         template <typename Value, typename T, typename... Rest>
-        std::tuple<Value, Rest...> Transform(const T &obj, const std::vector<Expr> &exprs, Value value, Rest... rest)
+        std::tuple<Value, Rest...> TransformVariadic(const T &obj, const std::vector<Expr> &exprs, Value value, Rest... rest)
         {
             std::vector<Expr> restexprs;
             if (exprs.size() > 1)
                 restexprs.insert(restexprs.begin(), exprs.begin() + 1, exprs.end());
 
-            return std::tuple_cat(Transform(obj, exprs, value),
-                Transform(obj, restexprs, rest...));
+            return std::tuple_cat(TransformVariadic(obj, exprs, value),
+                TransformVariadic(obj, restexprs, rest...));
         }
 
-        template <typename T, typename A0>
-        std::tuple<A0> Transform(const T &obj, const std::vector<Expr> &exprs, const std::tuple<A0> &args)
+        template <typename T, class Tuple, size_t... Is>
+        Tuple TransformImpl(const T &obj, const std::vector<Expr> &exprs, Tuple t, std::index_sequence<Is...>)
         {
-            return Transform(obj, exprs, std::get<0>(args));
+            return TransformVariadic(obj, exprs, std::get<Is>(t)...);
         }
 
-        template <typename T, typename A0, typename A1>
-        std::tuple<A0, A1> Transform(const T &obj, const std::vector<Expr> &exprs, const std::tuple<A0, A1> &args)
+        template <typename T, class Tuple>
+        Tuple Transform(const T &obj, const std::vector<Expr> &exprs, Tuple t)
         {
-            return Transform(obj, exprs, std::get<0>(args), std::get<1>(args));
-        }
-
-        template <typename T, typename A0, typename A1, typename A2>
-        std::tuple<A0, A1, A2> Transform(const T &obj, const std::vector<Expr> &exprs, const std::tuple<A0, A1, A2> &args)
-        {
-            return Transform(obj, exprs, std::get<0>(args), std::get<1>(args), std::get<2>(args));
-        }
-
-        template <typename T, typename A0, typename A1, typename A2, typename A3>
-        std::tuple<A0, A1, A2, A3> Transform(const T &obj, const std::vector<Expr> &exprs, const std::tuple<A0, A1, A2, A3> &args)
-        {
-            return Transform(obj, exprs, std::get<0>(args), std::get<1>(args), std::get<2>(args), std::get<3>(args));
-        }
-
-        template <typename T, typename A0, typename A1, typename A2, typename A3, typename A4>
-        std::tuple<A0, A1, A2, A3, A4> Transform(const T &obj, const std::vector<Expr> &exprs, const std::tuple<A0, A1, A2, A3, A4> &args)
-        {
-            return Transform(obj, exprs, std::get<0>(args), std::get<1>(args), std::get<2>(args), std::get<3>(args), std::get<4>(args));
-        }
-
-        template <typename T, typename A0, typename A1, typename A2, typename A3, typename A4, typename A5>
-        std::tuple<A0, A1, A2, A3, A4, A5> Transform(const T &obj, const std::vector<Expr> &exprs, const std::tuple<A0, A1, A2, A3, A4, A5> &args)
-        {
-            return Transform(obj, exprs, std::get<0>(args), std::get<1>(args), std::get<2>(args), std::get<3>(args), std::get<4>(args), std::get<5>(args));
-        }
-
-        template <typename T, typename A0, typename A1, typename A2, typename A3, typename A4, typename A5, typename A6>
-        std::tuple<A0, A1, A2, A3, A4, A5, A6> Transform(const T &obj, const std::vector<Expr> &exprs, const std::tuple<A0, A1, A2, A3, A4, A5, A6> &args)
-        {
-            return Transform(obj, exprs, std::get<0>(args), std::get<1>(args), std::get<2>(args), std::get<3>(args), std::get<4>(args), std::get<5>(args), std::get<6>(args));
-        }
-
-        template <typename T, typename A0, typename A1, typename A2, typename A3, typename A4, typename A5, typename A6, typename A7>
-        std::tuple<A0, A1, A2, A3, A4, A5, A6, A7> Transform(const T &obj, const std::vector<Expr> &exprs, const std::tuple<A0, A1, A2, A3, A4, A5, A6, A7> &args)
-        {
-            return Transform(obj, exprs, std::get<0>(args), std::get<1>(args), std::get<2>(args), std::get<3>(args), std::get<4>(args), std::get<5>(args), std::get<6>(args), std::get<7>(args));
-        }
-
-        template <typename T, typename A0, typename A1, typename A2, typename A3, typename A4, typename A5, typename A6, typename A7, typename A8>
-        std::tuple<A0, A1, A2, A3, A4, A5, A6, A7, A8> Transform(const T &obj, const std::vector<Expr> &exprs, const std::tuple<A0, A1, A2, A3, A4, A5, A6, A7, A8> &args)
-        {
-            return Transform(obj, exprs, std::get<0>(args), std::get<1>(args), std::get<2>(args), std::get<3>(args), std::get<4>(args), std::get<5>(args), std::get<6>(args), std::get<7>(args), std::get<8>(args));
-        }
-
-        template <typename T, typename A0, typename A1, typename A2, typename A3, typename A4, typename A5, typename A6, typename A7, typename A8, typename A9>
-        std::tuple<A0, A1, A2, A3, A4, A5, A6, A7, A8, A9> Transform(const T &obj, const std::vector<Expr> &exprs, const std::tuple<A0, A1, A2, A3, A4, A5, A6, A7, A8, A9> &args)
-        {
-            return Transform(obj, exprs, std::get<0>(args), std::get<1>(args), std::get<2>(args), std::get<3>(args), std::get<4>(args), std::get<5>(args), std::get<6>(args), std::get<7>(args), std::get<8>(args), std::get<9>(args));
+            return TransformImpl(obj, exprs, t, std::make_index_sequence<std::tuple_size<Tuple>::value>{});
         }
 
         template <typename T, typename ActionFunc, typename Args>

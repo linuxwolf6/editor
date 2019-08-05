@@ -653,9 +653,10 @@ int main(int argc, char **argv)
     int res = 0;
     MyObject obj;
 
-    //EvaluatePrim(doc.actors[1].damage, obj, res);
+    EvaluatePrim(doc.actors[1].damage, obj, res);
+    std::cerr << res << std::endl;
 
-    //Invoke(asNormal(doc.actors[2].frames[0])->thinkfn, obj);
+    Invoke(asNormal(doc.actors[2].frames[0])->thinkfn, obj);
 
     if (fp != stdin)
         fclose(fp);
