@@ -321,77 +321,30 @@ namespace DecorateDoc
         };
 
         template <typename DeclType, typename ArgType>
-        void ValidateArgDecl(int declargnum, int argnum, ArgType arg)
+        void ValidateArgDeclVariadic(int declargnum, int argnum, ArgType arg)
         {
             if (declargnum == argnum && !std::is_same<DeclType, ArgType>::value)
                 throw ArgDeclMismatch();
         }
 
         template <typename DeclType, typename ArgType, typename... Rest>
-        void ValidateArgDecl(int declargnum, int argnum, ArgType arg, Rest... rest)
+        void ValidateArgDeclVariadic(int declargnum, int argnum, ArgType arg, Rest... rest)
         {
-            ValidateArgDecl<DeclType>(declargnum, argnum, arg);
-            ValidateArgDecl<DeclType>(declargnum, argnum + 1, rest...);
+            ValidateArgDeclVariadic<DeclType>(declargnum, argnum, arg);
+            ValidateArgDeclVariadic<DeclType>(declargnum, argnum + 1, rest...);
         }
 
-        template <typename DeclType, typename A0>
-        void ValidateArgDecl(int declargnum, int argnum, const std::tuple<A0> &args)
+        template <typename DeclType, class Tuple, size_t... Is>
+        void ValidateArgDeclImpl(int declargnum, int argnum, Tuple t, std::index_sequence<Is...>)
         {
-            ValidateArgDecl<DeclType>(declargnum, argnum, std::get<0>(args));
+            ValidateArgDeclVariadic(declargnum, argnum, std::get<Is>(t)...);
         }
 
-        template <typename DeclType, typename A0, typename A1>
-        void ValidateArgDecl(int declargnum, int argnum, const std::tuple<A0, A1> &args)
+        template <typename DeclType, class Tuple>
+        void ValidateArgDecl(int declargnum, int argnum, Tuple t)
         {
-            ValidateArgDecl<DeclType>(declargnum, argnum, std::get<0>(args), std::get<1>(args));
-        }
-
-        template <typename DeclType, typename A0, typename A1, typename A2>
-        void ValidateArgDecl(int declargnum, int argnum, const std::tuple<A0, A1, A2> &args)
-        {
-            ValidateArgDecl<DeclType>(declargnum, argnum, std::get<0>(args), std::get<1>(args), std::get<2>(args));
-        }
-
-        template <typename DeclType, typename A0, typename A1, typename A2, typename A3>
-        void ValidateArgDecl(int declargnum, int argnum, const std::tuple<A0, A1, A2, A3> &args)
-        {
-            ValidateArgDecl<DeclType>(declargnum, argnum, std::get<0>(args), std::get<1>(args), std::get<2>(args), std::get<3>(args));
-        }
-
-        template <typename DeclType, typename A0, typename A1, typename A2, typename A3, typename A4>
-        void ValidateArgDecl(int declargnum, int argnum, const std::tuple<A0, A1, A2, A3, A4> &args)
-        {
-            ValidateArgDecl<DeclType>(declargnum, argnum, std::get<0>(args), std::get<1>(args), std::get<2>(args), std::get<3>(args), std::get<4>(args));
-        }
-
-        template <typename DeclType, typename A0, typename A1, typename A2, typename A3, typename A4, typename A5>
-        void ValidateArgDecl(int declargnum, int argnum, const std::tuple<A0, A1, A2, A3, A4, A5> &args)
-        {
-            ValidateArgDecl<DeclType>(declargnum, argnum, std::get<0>(args), std::get<1>(args), std::get<2>(args), std::get<3>(args), std::get<4>(args), std::get<5>(args));
-        }
-
-        template <typename DeclType, typename A0, typename A1, typename A2, typename A3, typename A4, typename A5, typename A6>
-        void ValidateArgDecl(int declargnum, int argnum, const std::tuple<A0, A1, A2, A3, A4, A5, A6> &args)
-        {
-            ValidateArgDecl<DeclType>(declargnum, argnum, std::get<0>(args), std::get<1>(args), std::get<2>(args), std::get<3>(args), std::get<4>(args), std::get<5>(args), std::get<6>(args));
-        }
-
-        template <typename DeclType, typename A0, typename A1, typename A2, typename A3, typename A4, typename A5, typename A6, typename A7>
-        void ValidateArgDecl(int declargnum, int argnum, const std::tuple<A0, A1, A2, A3, A4, A5, A6, A7> &args)
-        {
-            ValidateArgDecl<DeclType>(declargnum, argnum, std::get<0>(args), std::get<1>(args), std::get<2>(args), std::get<3>(args), std::get<4>(args), std::get<5>(args), std::get<6>(args), std::get<7>(args));
-        }
-
-        template <typename DeclType, typename A0, typename A1, typename A2, typename A3, typename A4, typename A5, typename A6, typename A7, typename A8>
-        void ValidateArgDecl(int declargnum, int argnum, const std::tuple<A0, A1, A2, A3, A4, A5, A6, A7, A8> &args)
-        {
-            ValidateArgDecl<DeclType>(declargnum, argnum, std::get<0>(args), std::get<1>(args), std::get<2>(args), std::get<3>(args), std::get<4>(args), std::get<5>(args), std::get<6>(args), std::get<7>(args), std::get<8>(args));
-        }
-
-        template <typename DeclType, typename A0, typename A1, typename A2, typename A3, typename A4, typename A5, typename A6, typename A7, typename A8, typename A9>
-        void ValidateArgDecl(int declargnum, int argnum, const std::tuple<A0, A1, A2, A3, A4, A5, A6, A7, A8, A9> &args)
-        {
-            ValidateArgDecl<DeclType>(declargnum, argnum, std::get<0>(args), std::get<1>(args), std::get<2>(args), std::get<3>(args), std::get<4>(args), std::get<5>(args), std::get<6>(args), std::get<7>(args), std::get<8>(args), std::get<9>(args));
+            using N = std::tuple_size<Tuple>::value;
+            ValidateArgDeclImpl(declargnum, argnum, t, std::make_index_sequence<N>{});
         }
 
         template <typename ArgType>
