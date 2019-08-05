@@ -337,14 +337,13 @@ namespace DecorateDoc
         template <typename DeclType, class Tuple, size_t... Is>
         void ValidateArgDeclImpl(int declargnum, int argnum, Tuple t, std::index_sequence<Is...>)
         {
-            ValidateArgDeclVariadic(declargnum, argnum, std::get<Is>(t)...);
+            ValidateArgDeclVariadic<DeclType>(declargnum, argnum, std::get<Is>(t)...);
         }
 
         template <typename DeclType, class Tuple>
         void ValidateArgDecl(int declargnum, int argnum, Tuple t)
         {
-            using N = std::tuple_size<Tuple>::value;
-            ValidateArgDeclImpl(declargnum, argnum, t, std::make_index_sequence<N>{});
+            ValidateArgDeclImpl<DeclType>(declargnum, argnum, t, std::make_index_sequence<std::tuple_size<Tuple>::value>{});
         }
 
         template <typename ArgType>
