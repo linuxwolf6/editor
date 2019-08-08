@@ -458,6 +458,34 @@ namespace DecorateDoc
         static const uint64_t missile         = (uint64_t)1 << 9;
     }
 
+    template <typename T>
+    class ActorProp
+    {
+        std::pair<bool, T> p;
+
+    public:
+        ActorProp() { }
+
+        ActorProp(T x) : p(std::make_pair(true, x))
+        {
+        }
+
+        ActorProp &operator=(T x)
+        {
+            p = std::make_pair(true, x);
+        }
+
+        operator T() const
+        {
+            return p.second;
+        }
+
+        bool isset(void) const
+        {
+            return p.first;
+        }
+    };
+
     class Actor
     {
     public:
@@ -471,42 +499,38 @@ namespace DecorateDoc
             }
         };
 
-        std::string          name;
-        std::string          basecls;
-        int32_t              health;
-        int                  height;
-        fixed                radius;
-        int                  points;
-        uint16_t             sighttime;
-        uint8_t              sightrandom;
-        int32_t              speed;
-        int32_t              runspeed;
-        DropItems            dropitems;
-        std::string          attacksound;
-        std::string          deathsound;
-        std::string          secretdeathsound;
-        std::string          seesound;
-        fixed                missilefrequency;
-        uint16_t             minmissilechance;
-        fixed                meleerange;
-        fixed                scaleX;
-        fixed                scaleY;
-        Expr                 damage;
-        fixed                projectilepassheight;
-        uint16_t             painchance;
-        std::vector<Frame>   frames;
-        Flags                flags;
-
-        Actor();
+        std::string                    name;
+        std::string                    basecls;
+        ActorProp<int32_t>             health;
+        ActorProp<int>                 height;
+        ActorProp<fixed>               radius;
+        ActorProp<int>                 points;
+        ActorProp<uint16_t>            sighttime;
+        ActorProp<uint8_t>             sightrandom;
+        ActorProp<int32_t>             speed;
+        ActorProp<int32_t>             runspeed;
+        ActorProp<DropItems>           dropitems;
+        ActorProp<std::string>         attacksound;
+        ActorProp<std::string>         deathsound;
+        ActorProp<std::string>         secretdeathsound;
+        ActorProp<std::string>         seesound;
+        ActorProp<fixed>               missilefrequency;
+        ActorProp<uint16_t>            minmissilechance;
+        ActorProp<fixed>               meleerange;
+        ActorProp<fixed>               scaleX;
+        ActorProp<fixed>               scaleY;
+        ActorProp<Expr>                damage;
+        ActorProp<fixed>               projectilepassheight;
+        ActorProp<uint16_t>            painchance;
+        std::vector<Frame>             frames;
+        ActorProp<Flags>               flags;
     };
 
     class Inventory : public Actor
     {
     public:
-        unsigned int	amount;
-        unsigned int	maxamount;
-
-        Inventory();
+        ActorProp<unsigned int>  amount;
+        ActorProp<unsigned int>  maxamount;
     };
 
     class Document
@@ -517,6 +541,16 @@ namespace DecorateDoc
     };
 
     void parse(FILE *fp, Document &doc);
+
+    template <typename PropType>
+    void ReconcileActorProperty(PropType cls, PropType &res)
+    {
+        if (cls.isset())
+            res = cls;
+    }
+
+    void ReconcileActorProperties(const Actor       &actor,           Actor &res);
+    void ReconcileActorProperties(const Inventory   &inventory,       Inventory &res);
 }
 
 #endif

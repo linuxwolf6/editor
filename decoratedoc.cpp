@@ -15,31 +15,6 @@ DropItem::DropItem() :
 {
 }
 
-Actor::Actor() :
-    health(0),
-    height(0),
-    radius(0),
-    points(0),
-    sighttime(0),
-    sightrandom(0),
-    speed(0),
-    runspeed(0),
-    missilefrequency(0),
-    minmissilechance(0),
-    meleerange(0),
-    scaleX(0),
-    scaleY(0),
-    projectilepassheight(0),
-    painchance(0)
-{
-}
-
-Inventory::Inventory() :
-    amount(0),
-    maxamount(0)
-{
-}
-
 namespace DecorateDoc
 {
     namespace ActionCalls
@@ -107,5 +82,36 @@ namespace DecorateDoc
         {
             x = (sourceValue ? "true" : "false");
         }
+    }
+
+    void ReconcileActorProperties(const Actor &actor, Actor &res)
+    {
+        ReconcileActorProperty(actor.height,                   res.height);
+        ReconcileActorProperty(actor.radius,                   res.radius);
+        ReconcileActorProperty(actor.points,                   res.points);
+        ReconcileActorProperty(actor.sighttime,                res.sighttime);
+        ReconcileActorProperty(actor.sightrandom,              res.sightrandom);
+        ReconcileActorProperty(actor.speed,                    res.speed);
+        ReconcileActorProperty(actor.runspeed,                 res.runspeed);
+        ReconcileActorProperty(actor.dropitems,                res.dropitems);
+        ReconcileActorProperty(actor.attacksound,              res.attacksound);
+        ReconcileActorProperty(actor.deathsound,               res.deathsound);
+        ReconcileActorProperty(actor.secretdeathsound,         res.secretdeathsound);
+        ReconcileActorProperty(actor.seesound,                 res.seesound);
+        ReconcileActorProperty(actor.missilefrequency,         res.missilefrequency);
+        ReconcileActorProperty(actor.minmissilechance,         res.minmissilechance);
+        ReconcileActorProperty(actor.meleerange,               res.meleerange);
+        ReconcileActorProperty(actor.scaleX,                   res.scaleX);
+        ReconcileActorProperty(actor.scaleY,                   res.scaleY);
+        ReconcileActorProperty(actor.damage,                   res.damage);
+        ReconcileActorProperty(actor.projectilepassheight,     res.projectilepassheight);
+        ReconcileActorProperty(actor.painchance,               res.painchance);
+        ReconcileActorProperty(actor.flags,                    res.flags);
+    }
+
+    void ReconcileActorProperties(const Inventory &inventory, Inventory &res)
+    {
+        ReconcileActorProperty(inventory.amount,               res.amount);
+        ReconcileActorProperty(inventory.maxamount,            res.maxamount);
     }
 }
