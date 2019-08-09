@@ -111,7 +111,7 @@ namespace DecorateDoc
 
     void ReconcileActorProperties(const Inventory &inventory, Inventory &res)
     {
-        Actor &inventoryActor = inventory;
+        const Actor &inventoryActor = inventory;
         Actor &resActor = res;
         ReconcileActorProperties(inventoryActor, resActor);
 

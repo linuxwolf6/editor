@@ -278,9 +278,9 @@ actorprop:            TOK_POINTS TOK_NUM                                      { 
                     | inventoryprop TOK_AMOUNT TOK_NUM                        { DecorateDoc::inventory->amount = (unsigned)$3; }
                     | inventoryprop TOK_MAXAMOUNT TOK_NUM                     { DecorateDoc::inventory->maxamount = (unsigned)$3; }
                     | TOK_MONSTER                                             { DecorateDoc::setmonsterflags(); }
-                    | TOK_PROJECTILE                                          { DecorateDoc::actor->flags.mask |= docflags::missile; }
-                    | '+' actorflag                                           { DecorateDoc::actor->flags.mask |= $2; }
-                    | '-' actorflag                                           { DecorateDoc::actor->flags.mask &= ~($2); }
+                    | TOK_PROJECTILE                                          { DecorateDoc::actor->flags.ref().mask |= docflags::missile; }
+                    | '+' actorflag                                           { DecorateDoc::actor->flags.ref().mask |= $2; }
+                    | '-' actorflag                                           { DecorateDoc::actor->flags.ref().mask &= ~($2); }
                     ;
 
 actorflag:            TOK_ALWAYSFAST                                          { $$ = docflags::alwaysfast; }
@@ -586,7 +586,7 @@ namespace DecorateDoc
 
     static void setmonsterflags()
     {
-        actor->flags.mask |= docflags::ismonster | docflags::shootable | docflags::canusewalls | docflags::countkill | docflags::solid;
+        actor->flags.ref().mask |= docflags::ismonster | docflags::shootable | docflags::canusewalls | docflags::countkill | docflags::solid;
     }
 
     void parse(FILE *fp, Document &out)

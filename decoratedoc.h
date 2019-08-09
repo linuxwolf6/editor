@@ -55,8 +55,6 @@ namespace DecorateDoc
         DropItem();
     };
 
-    typedef std::vector<DropItem> DropItems;
-
     namespace Values
     {
         typedef DecorateDoc::RttiID ID;
@@ -493,17 +491,17 @@ namespace DecorateDoc
     };
 
     template <typename T>
-    class ActorSequenceProp : public ActorProp<T>
+    class ActorSequenceProp : public ActorProp<std::vector<T>>
     {
     public:
-        void push_back(const T::value_type &x)
+        void push_back(const T &x)
         {
-            ref().push_back(x);
+            this->ref().push_back(x);
         }
 
-        T::value_type &back()
+        T &back()
         {
-            return ref().back();
+            return this->ref().back();
         }
     };
 
@@ -530,7 +528,7 @@ namespace DecorateDoc
         ActorProp<uint8_t>             sightrandom;
         ActorProp<int32_t>             speed;
         ActorProp<int32_t>             runspeed;
-        ActorSequenceProp<DropItems>   dropitems;
+        ActorSequenceProp<DropItem>    dropitems;
         ActorProp<std::string>         attacksound;
         ActorProp<std::string>         deathsound;
         ActorProp<std::string>         secretdeathsound;
