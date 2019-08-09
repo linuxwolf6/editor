@@ -5,8 +5,6 @@ ifneq ($(LEGACYENGINE_CROSSCOMPILE),y)
 CFLAGS += -g -O0
 endif
 
-PARSERCFLAGS := $(CFLAGS)
-
 #VERSION_WOLF3D := y
 #VERSION_SPEAR := y
 #VERSION_WOLF3D_SHAREWARE := y
@@ -153,8 +151,12 @@ CFLAGS += -Wall -Werror -Wno-unknown-pragmas -Wno-unused-function
 #CFLAGS += -W
 CFLAGS += -Wpointer-arith
 CFLAGS += -Wreturn-type
-CFLAGS += -Wwrite-strings
+CFLAGS += -Wno-write-strings
 CFLAGS += -Wcast-align
+CFLAGS += -std=c++14
+ifeq ($(USE_STANDALONEPARSER),y)
+CFLAGS += -DSTANDALONEPARSER
+endif
 
 CCFLAGS += $(CFLAGS)
 CCFLAGS += -std=gnu99
@@ -163,7 +165,6 @@ CCFLAGS += -Wimplicit-int
 CCFLAGS += -Wsequence-point
 
 CXXFLAGS += $(CFLAGS)
-CXXFLAGS += -std=c++14
 
 LDFLAGS += $(LDFLAGS_SDL)
 
@@ -243,23 +244,32 @@ endif
 PARSERLANGS = uwmf uwef decorate
 PARSERSRCS = $(foreach lang,$(PARSERLANGS),$(lang).yy.cc $(lang).tab.cc)
 PARSEROBJS = $(foreach lang,$(PARSERLANGS),$(lang).yy.o $(lang).tab.o)
+PARSERDEPS = $(foreach lang,$(PARSERLANGS),$(lang).yy.d $(lang).tab.d)
 PARSERSRCHEADERS = $(foreach lang,$(PARSERLANGS),$(lang).tab.h)
+PARSERS = $(foreach lang,$(PARSERLANGS),$(lang)parser)
 
 getlang = $(patsubst %.$(2),%,$(1))
 
 OBJS += $(PARSEROBJS)
+DEPS += $(PARSERDEPS)
 
 .SUFFIXES:
-.SUFFIXES: .c .cpp .d .o
+.SUFFIXES: .c .cpp .d .o .cc
 
 Q ?= @
 
-all: $(BINARY)
+ifeq ($(USE_STANDALONEPARSER),y)
+TARGETS += $(PARSERS)
+else
+TARGETS += $(BINARY)
+endif
+
+all: $(TARGETS)
 
 ifndef NO_DEPS
 depend: $(DEPS)
 
-ifeq ($(findstring $(MAKECMDGOALS), clean depend Data latest $(patsubst %,%parser,$(PARSERLANGS)) cleanparser),)
+ifeq ($(findstring $(MAKECMDGOALS), clean depend Data latest cleanparser),)
 -include $(DEPS)
 endif
 endif
@@ -290,9 +300,9 @@ endif
 	@echo '===> CXX $<'
 	$(Q)$(CXX) $(CXXFLAGS) -c $< -o $@
 
-%parser: %.yy.cc %.tab.cc %call.h
+%parser: %.yy.o %.tab.o %doc.o
 	@echo '===> LD $@'
-	$(Q)( PARSELANG="$(call getlang,$<,yy.cc)"; $(CXX) -std=c++14 -DSTANDALONEPARSER $(PARSERCFLAGS) $${PARSELANG}.yy.cc $${PARSELANG}.tab.cc $${PARSELANG}doc.cpp -o $${PARSELANG}parser )
+	$(Q)( PARSELANG="$(call getlang,$<,yy.o)"; $(CXX) $(CFLAGS) $${PARSELANG}.yy.o $${PARSELANG}.tab.o $${PARSELANG}doc.o -o $${PARSELANG}parser )
 
 cleanparser:
 	$(RM) $(PARSEROBJS) $(PARSERSRCS) $(PARSERSRCHEADERS) $(patsubst %,%parser,$(PARSERLANGS))
@@ -329,9 +339,17 @@ endif
 	@echo '===> DEP $<'
 	$(Q)$(CXX) $(CXXFLAGS) -MM $< | sed 's#^$(@F:%.d=%.o):#$@ $(@:%.d=%.o):#' > $@
 
+%.yy.d: %.yy.cc
+	@echo '===> DEP $<'
+	$(Q)$(CXX) $(CXXFLAGS) -MM $< | sed 's#^$(@F:%.d=%.o):#$@ $(@:%.d=%.o):#' > $@
+
+%.tab.d: %.tab.cc
+	@echo '===> DEP $<'
+	$(Q)$(CXX) $(CXXFLAGS) -MM $< | sed 's#^$(@F:%.d=%.o):#$@ $(@:%.d=%.o):#' > $@
+
 clean distclean:
 	@echo '===> CLEAN'
-	$(Q)rm -fr $(DEPS) $(OBJS) $(BINARY) $(ICORES) $(PARSERSRCS) $(PARSERSRCHEADERS)
+	$(Q)rm -fr $(DEPS) $(OBJS) $(BINARY) $(ICORES) $(PARSERSRCS) $(PARSERSRCHEADERS) $(patsubst %,%parser,$(PARSERLANGS))
 
 install: $(BINARY)
 	@echo '===> INSTALL'

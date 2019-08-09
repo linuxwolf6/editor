@@ -471,6 +471,7 @@ namespace DecorateDoc
         ActorProp &operator=(T x)
         {
             p = std::make_pair(true, x);
+            return *this;
         }
 
         operator T() const

@@ -172,6 +172,7 @@ floorceilingtoggleprop:         TOK_TEXTUREFLOOR '=' TOK_STRING ';'    { UwefDoc
 int yyuweferror (char *s)
 {
     fprintf(stderr, "%s\n", s);
+    return 0;
 }
 
 namespace UwefDoc
