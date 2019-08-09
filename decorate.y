@@ -622,14 +622,8 @@ namespace DecorateObject
 
     namespace docactioncalls = DecorateDoc::ActionCalls;
 
-    void ActionHandler(docactioncalls::A_Look func, MyObject &obj, docactioncalls::A_Look::args_type args)
+    void ActionHandler(docactioncalls::A_Look func, MyObject &obj, int flags, double minseedist, double maxseedist, double maxheardist, double fov, std::string state)
     {
-        int          flags          = std::get<0>(args);
-        double       minseedist     = std::get<1>(args);
-        double       maxseedist     = std::get<2>(args);
-        double       maxheardist    = std::get<3>(args);
-        double       fov            = std::get<4>(args);
-        std::string  state          = std::get<5>(args);
         std::cout << flags << " " << fov << std::endl;
     }
 }

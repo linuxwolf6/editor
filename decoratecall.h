@@ -29,8 +29,8 @@ namespace DecorateObject
         }
     };
 
-    template <typename ActionCall, typename T, typename Args>
-    void ActionHandler(ActionCall func, T &obj, Args args)
+    template <typename ActionCall, typename T, typename... Args>
+    void ActionHandler(ActionCall func, T &obj, Args... args)
     {
         throw UnsupportedFunc();
     }
@@ -437,15 +437,16 @@ namespace DecorateDoc
             return TransformImpl(obj, exprs, t, std::make_index_sequence<std::tuple_size<Tuple>::value>{});
         }
 
-        template <typename T, typename ActionFunc, typename Args>
-        void Invoke(T &obj, const std::vector<Expr> &exprs, ActionFunc actionFunc, Args args)
+        template <typename ActionCall, typename T, typename Args, size_t... Is>
+        void ActionHandlerImpl(ActionCall func, T &obj, Args args, std::index_sequence<Is...>)
         {
-            args = Transform(obj, exprs, args);
+            DecorateObject::ActionHandler(func, obj, std::get<Is>(args)...);
+        }
 
-            actionFunc(
-                obj, 
-                args
-                );
+        template <typename ActionCall, typename T, typename Args>
+        void ActionHandler(ActionCall func, T &obj, Args args)
+        {
+            ActionHandlerImpl(func, obj, args, std::make_index_sequence<std::tuple_size<Args>::value>{});
         }
 
         template <typename T, typename ActionCall>
@@ -453,7 +454,7 @@ namespace DecorateDoc
         {
             using Tup = typename ActionCall::args_type;
             auto args = Transform(obj, exprs, Tup());
-            DecorateObject::ActionHandler(actionCall, obj, args);
+            ActionHandler(actionCall, obj, args);
         }
 
         inline void InitDefaultArgs(FuncCall &funcCall, const std::vector<Expr> &args)
