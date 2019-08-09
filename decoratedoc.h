@@ -484,6 +484,27 @@ namespace DecorateDoc
         {
             return p.first;
         }
+
+        T &ref()
+        {
+            p.first = true;
+            return p.second;
+        }
+    };
+
+    template <typename T>
+    class ActorSequenceProp : public ActorProp<T>
+    {
+    public:
+        void push_back(const T::value_type &x)
+        {
+            ref().push_back(x);
+        }
+
+        T::value_type &back()
+        {
+            return ref().back();
+        }
     };
 
     class Actor
@@ -509,7 +530,7 @@ namespace DecorateDoc
         ActorProp<uint8_t>             sightrandom;
         ActorProp<int32_t>             speed;
         ActorProp<int32_t>             runspeed;
-        ActorProp<DropItems>           dropitems;
+        ActorSequenceProp<DropItems>   dropitems;
         ActorProp<std::string>         attacksound;
         ActorProp<std::string>         deathsound;
         ActorProp<std::string>         secretdeathsound;
