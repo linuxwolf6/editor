@@ -229,6 +229,7 @@ SRCS += lw_resourcelib.cpp
 SRCS += uwmfdoc.cpp
 SRCS += uwefdoc.cpp
 SRCS += decoratedoc.cpp
+SRCS += decoratecall.cpp
 SRCS += asmcomp.cpp
 SRCS += vieasm.cpp
 ifneq ($(USE_GLFW),)
@@ -299,6 +300,10 @@ endif
 %.tab.o: %.tab.cc
 	@echo '===> CXX $<'
 	$(Q)$(CXX) $(CXXFLAGS) -c $< -o $@
+
+decorateparser: decorate.yy.o decorate.tab.o decoratedoc.o decoratecall.o
+	@echo '===> LD $@'
+	$(Q)( $(CXX) $(CFLAGS) decorate.yy.o decorate.tab.o decoratedoc.o decoratecall.o -o decorateparser )
 
 %parser: %.yy.o %.tab.o %doc.o
 	@echo '===> LD $@'

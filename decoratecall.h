@@ -2,44 +2,18 @@
 #define DECORATECALL_H
 
 #include "decoratedoc.h"
+#include "decorateobj.h"
 
-namespace DecorateObject
+namespace DecorateCall
 {
-    class UnsupportedProperty : public std::exception
-    {
-    public:
-        virtual const char *what() const throw() 
-        {
-            return "unsupported property!";
-        }
-    };
+    using namespace DecorateDoc;
 
-    template <typename T, typename Prop, typename R>
-    void ReadProperty(const T &obj, Prop prop, R &result)
-    {
-        throw UnsupportedProperty();
-    }
+    extern std::function<int(int,int)> RANDFUNC;
 
-    class UnsupportedFunc : public std::exception
-    {
-    public:
-        virtual const char *what() const throw() 
-        {
-            return "unsupported function!";
-        }
-    };
-
-    template <typename ActionCall, typename T, typename... Args>
-    void ActionHandler(ActionCall func, T &obj, Args... args)
-    {
-        throw UnsupportedFunc();
-    }
-}
-
-namespace DecorateDoc
-{
     namespace Values
     {
+        using namespace DecorateDoc::Values;
+
         template <typename Left, typename Right>
         struct Coerced
         {
@@ -110,7 +84,8 @@ namespace DecorateDoc
 
     namespace Expressions
     {
-        namespace values = DecorateDoc::Values;
+        namespace values = DecorateCall::Values;
+        using namespace DecorateDoc::Expressions;
 
         class UnsupportedOperation : public std::exception
         {
@@ -137,67 +112,67 @@ namespace DecorateDoc
             throw UnsupportedOperation();
         }
 
-        double BinaryOpNative(BinaryOperators::Add op, const double &left, const double &right)
+        inline double BinaryOpNative(BinaryOperators::Add op, const double &left, const double &right)
         {
             return left + right;
         }
 
-        int BinaryOpNative(BinaryOperators::Add op, const int &left, const int &right)
+        inline int BinaryOpNative(BinaryOperators::Add op, const int &left, const int &right)
         {
             return left + right;
         }
 
-        std::string BinaryOpNative(BinaryOperators::Add op, const std::string &left, const std::string &right)
+        inline std::string BinaryOpNative(BinaryOperators::Add op, const std::string &left, const std::string &right)
         {
             return left + right;
         }
 
-        double BinaryOpNative(BinaryOperators::Subtract op, const double &left, const double &right)
+        inline double BinaryOpNative(BinaryOperators::Subtract op, const double &left, const double &right)
         {
             return left - right;
         }
 
-        int BinaryOpNative(BinaryOperators::Subtract op, const int &left, const int &right)
+        inline int BinaryOpNative(BinaryOperators::Subtract op, const int &left, const int &right)
         {
             return left - right;
         }
 
-        double BinaryOpNative(BinaryOperators::Multiply op, const double &left, const double &right)
+        inline double BinaryOpNative(BinaryOperators::Multiply op, const double &left, const double &right)
         {
             return left * right;
         }
 
-        int BinaryOpNative(BinaryOperators::Multiply op, const int &left, const int &right)
+        inline int BinaryOpNative(BinaryOperators::Multiply op, const int &left, const int &right)
         {
             return left * right;
         }
 
-        double BinaryOpNative(BinaryOperators::Divide op, const double &left, const double &right)
+        inline double BinaryOpNative(BinaryOperators::Divide op, const double &left, const double &right)
         {
             return left / right;
         }
 
-        int BinaryOpNative(BinaryOperators::Divide op, const int &left, const int &right)
+        inline int BinaryOpNative(BinaryOperators::Divide op, const int &left, const int &right)
         {
             return left / right;
         }
 
-        int BinaryOpNative(BinaryOperators::BitwiseAND op, const int &left, const int &right)
+        inline int BinaryOpNative(BinaryOperators::BitwiseAND op, const int &left, const int &right)
         {
             return left & right;
         }
 
-        bool BinaryOpNative(BinaryOperators::BitwiseAND op, const bool &left, const bool &right)
+        inline bool BinaryOpNative(BinaryOperators::BitwiseAND op, const bool &left, const bool &right)
         {
             return left && right;
         }
 
-        int BinaryOpNative(BinaryOperators::BitwiseOR op, const int &left, const int &right)
+        inline int BinaryOpNative(BinaryOperators::BitwiseOR op, const int &left, const int &right)
         {
             return left | right;
         }
 
-        bool BinaryOpNative(BinaryOperators::BitwiseOR op, const bool &left, const bool &right)
+        inline bool BinaryOpNative(BinaryOperators::BitwiseOR op, const bool &left, const bool &right)
         {
             return left || right;
         }
@@ -208,17 +183,17 @@ namespace DecorateDoc
             throw UnsupportedOperation();
         }
 
-        double UnaryOpNative(UnaryOperators::Negate op, const double &operand)
+        inline double UnaryOpNative(UnaryOperators::Negate op, const double &operand)
         {
             return -operand;
         }
 
-        int UnaryOpNative(UnaryOperators::Negate op, const int &operand)
+        inline int UnaryOpNative(UnaryOperators::Negate op, const int &operand)
         {
             return -operand;
         }
 
-        bool UnaryOpNative(UnaryOperators::Negate op, const bool &operand)
+        inline bool UnaryOpNative(UnaryOperators::Negate op, const bool &operand)
         {
             return !operand;
         }
@@ -306,6 +281,9 @@ namespace DecorateDoc
         }
 
         template <typename T, typename R>
+        R Evaluate(Expr expr, const T &obj, R &result);
+
+        template <typename T, typename R>
         void Evaluate(const Concrete::BinaryOp &binary, const T &obj, R &result)
         {
             R left, right;
@@ -339,7 +317,6 @@ namespace DecorateDoc
             auto it = m.find(unary.id);
             if (it != m.end())
                 it->second(operand, result);
-            // add more operators here..
         }
 
         template <typename T, typename Prop, typename R>
@@ -408,10 +385,13 @@ namespace DecorateDoc
 
     namespace ActionCalls
     {
+        namespace exprns = DecorateCall::Expressions;
+        using namespace DecorateDoc::ActionCalls;
+
         template <typename Value, typename T>
         std::tuple<Value> TransformVariadic(const T &obj, const std::vector<Expr> &exprs, Value value)
         {
-            return std::make_tuple(exprs.size() > 0 ? EvaluatePrim(exprs[0], obj, value) : value);
+            return std::make_tuple(exprs.size() > 0 ? exprns::EvaluatePrim(exprs[0], obj, value) : value);
         }
 
         template <typename Value, typename T, typename... Rest>
@@ -501,6 +481,16 @@ namespace DecorateDoc
                 it->second(funcCall, obj);
         }
     }
+
+    template <typename PropType>
+    void ReconcileActorProperty(PropType cls, PropType &res)
+    {
+        if (cls.isset())
+            res = cls;
+    }
+
+    void ReconcileActorProperties       (const Actor       &actor,           Actor &res);
+    void ReconcileInventoryProperties   (const Inventory   &inventory,       Inventory &res);
 }
 
 #endif

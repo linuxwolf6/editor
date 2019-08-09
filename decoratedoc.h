@@ -19,7 +19,6 @@ namespace DecorateDoc
 
     extern const fixed FRACBITS;
     extern const fixed FRACUNIT;
-    extern std::function<int(int,int)> RANDFUNC;
 
     class RttiID
     {
@@ -561,16 +560,6 @@ namespace DecorateDoc
     };
 
     void parse(FILE *fp, Document &doc);
-
-    template <typename PropType>
-    void ReconcileActorProperty(PropType cls, PropType &res)
-    {
-        if (cls.isset())
-            res = cls;
-    }
-
-    void ReconcileActorProperties(const Actor       &actor,           Actor &res);
-    void ReconcileActorProperties(const Inventory   &inventory,       Inventory &res);
 }
 
 #endif
