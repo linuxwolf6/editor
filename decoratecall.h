@@ -66,6 +66,13 @@ namespace DecorateCall
         void CoerceNative(int sourceValue, std::string &x);
         void CoerceNative(bool sourceValue, std::string &x);
 
+        template <typename VT>
+        typename VT::native_type &getNativeRef(Value value)
+        {
+            return std::dynamic_pointer_cast<
+                Concrete::Value<typename VT::native_type>>(value.pimpl)->val;
+        }
+
         template <typename T>
         void Coerce(Value value, T &x)
         {

@@ -130,13 +130,6 @@ namespace DecorateDoc
             {
             }
         };
-
-        template <typename VT>
-        typename VT::native_type &getNativeRef(Value value)
-        {
-            return std::dynamic_pointer_cast<
-                Concrete::Value<typename VT::native_type>>(value.pimpl)->val;
-        }
     }
 
     namespace Expressions
