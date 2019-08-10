@@ -7,6 +7,7 @@
 #include <string.h>
 #include <set>
 #include "decoratedoc.h"
+#include "decorateval.h"
 int yydecoratelex();
 int yydecorateerror(const char *s);
 void yydecoratepushbuffer(FILE *fp);
@@ -117,7 +118,7 @@ namespace DecorateDoc
     template <typename ArgType>
     void validateargdecl()
     {
-        ActionCalls::ValidateArgDecl<ArgType>(*actiondecl);
+        DecorateValidate::ActionCalls::ValidateArgDecl<ArgType>(*actiondecl);
     }
 }
 
