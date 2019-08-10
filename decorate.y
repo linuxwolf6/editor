@@ -7,7 +7,7 @@
 #include <string.h>
 #include <set>
 #include "decoratedoc.h"
-#include "decorateval.h"
+#include "decorateutil.h"
 int yydecoratelex();
 int yydecorateerror(const char *s);
 void yydecoratepushbuffer(FILE *fp);
@@ -118,7 +118,7 @@ namespace DecorateDoc
     template <typename ArgType>
     void validateargdecl()
     {
-        DecorateValidate::ActionCalls::ValidateArgDecl<ArgType>(*actiondecl);
+        DecorateUtil::ActionCalls::ValidateArgDecl<ArgType>(*actiondecl);
     }
 }
 
@@ -522,18 +522,21 @@ namespace DecorateDoc
         inventory = NULL;
         if (inheritsinventory(basecls))
         {
+            auto baseclspointer = DecorateUtil::LookupClass<Classes::Inventory>(basecls, *doc);
             doc->inventorys.push_back(Inventory());
             inventory = &doc->inventorys.back();
             actor = inventory;
             inventoryclsnames.insert(inventoryclsnames.begin(), name);
+            actor->basecls = baseclspointer;
         }
         else
         {
+            auto baseclspointer = DecorateUtil::LookupClass<Classes::Actor>(basecls, *doc);
             doc->actors.push_back(Actor());
             actor = &doc->actors.back();
+            actor->basecls = baseclspointer;
         }
         actor->name = name;
-        actor->basecls = basecls;
     }
 
     static void preparenewdropitem()
@@ -649,11 +652,14 @@ int main(int argc, char **argv)
     MyObject obj;
 
     namespace callexpr = DecorateCall::Expressions;
-    callexpr::EvaluatePrim(doc.actors[1].damage, obj, res);
+    auto it = doc.actors.begin();
+    it++;
+    callexpr::EvaluatePrim(it->damage, obj, res);
     std::cerr << res << std::endl;
 
+    it++;
     namespace callaction = DecorateCall::ActionCalls;
-    callaction::Invoke(asNormal(doc.actors[2].frames[0])->thinkfn, obj);
+    callaction::Invoke(asNormal(it->frames[0])->thinkfn, obj);
 
     if (fp != stdin)
         fclose(fp);

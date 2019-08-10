@@ -1,9 +1,9 @@
-#ifndef DECORATEVAL_H
-#define DECORATEVAL_H
+#ifndef DECORATEUTIL_H
+#define DECORATEUTIL_H
 
 #include "decoratedoc.h"
 
-namespace DecorateValidate
+namespace DecorateUtil
 {
     using namespace DecorateDoc;
 
@@ -61,6 +61,26 @@ namespace DecorateValidate
             if (it != m.end())
                 it->second(funcDecl);
         }
+    }
+
+    inline const std::list<Actor> &GetClassList(Classes::Actor cls, const Document &doc)
+    {
+        return doc.actors;
+    }
+
+    inline const std::list<Inventory> &GetClassList(Classes::Inventory cls, const Document &doc)
+    {
+        return doc.inventorys;
+    }
+
+    template <typename ClassType>
+    ClassPointer LookupClass(const std::string name, const Document &doc)
+    {
+        const auto &v = GetClassList(ClassType(), doc);
+        auto it = std::find_if(v.begin(), v.end(), [&](const typename ClassType::value_type &cls) -> bool {
+            return cls.name == name;
+        });
+        return it != v.end() ? ClassPointer(ClassType().id, &(*it)) : ClassPointer();
     }
 }
 

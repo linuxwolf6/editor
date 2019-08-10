@@ -7,6 +7,7 @@
 #include <vector>
 #include <memory>
 #include <map>
+#include <list>
 #include <sstream>
 #include <exception>
 #if !defined(_WIN32)
@@ -454,6 +455,33 @@ namespace DecorateDoc
         }
     };
 
+    class Actor;
+    class Inventory;
+
+    namespace Classes
+    {
+        typedef DecorateDoc::RttiID ID;
+
+        struct Actor                 { ID id = ID(0); using value_type = DecorateDoc::Actor; };
+        struct Inventory             { ID id = ID(1); using value_type = DecorateDoc::Inventory; };
+    }
+
+    class ClassPointer
+    {
+    public:
+        Classes::ID      id;
+        const Actor     *actor;
+
+        ClassPointer() : actor(0)
+        {
+        }
+
+        explicit ClassPointer(Classes::ID id_, const Actor *actor_) :
+            id(id_), actor(actor_)
+        {
+        }
+    };
+
     class Actor
     {
     public:
@@ -468,7 +496,7 @@ namespace DecorateDoc
         };
 
         std::string                    name;
-        std::string                    basecls;
+        ClassPointer                   basecls;
         ActorProp<int32_t>             health;
         ActorProp<int>                 height;
         ActorProp<fixed>               radius;
@@ -504,8 +532,8 @@ namespace DecorateDoc
     class Document
     {
     public:
-        std::vector<Actor> actors;
-        std::vector<Inventory> inventorys;
+        std::list<Actor>       actors;
+        std::list<Inventory>   inventorys;
     };
 
     void parse(FILE *fp, Document &doc);
