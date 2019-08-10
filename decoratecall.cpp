@@ -89,6 +89,7 @@ namespace DecorateCall
         ReconcileActorProperty(actor.damage,                   res.damage);
         ReconcileActorProperty(actor.projectilepassheight,     res.projectilepassheight);
         ReconcileActorProperty(actor.painchance,               res.painchance);
+        ReconcileActorProperty(actor.frames,                   res.frames);
         ReconcileActorProperty(actor.flags,                    res.flags);
     }
 

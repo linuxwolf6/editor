@@ -382,10 +382,7 @@ namespace DecorateCall
             values::Value resultValue;
             Evaluate(expr, obj, resultValue);
 
-            values::tup_t tup;
-            resultValue.fillTup(tup);
-
-            result = std::get<S>(tup);
+            values::Coerce(resultValue, result);
             return result;
         }
     }

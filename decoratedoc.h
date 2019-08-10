@@ -484,9 +484,11 @@ namespace DecorateDoc
     };
 
     template <typename T>
-    class ActorSequenceProp : public ActorProp<std::vector<T>>
+    class ActorSeqProp : public ActorProp<std::vector<T>>
     {
     public:
+        using size_type = typename std::vector<T>::size_type;
+
         void push_back(const T &x)
         {
             this->ref().push_back(x);
@@ -495,6 +497,11 @@ namespace DecorateDoc
         T &back()
         {
             return this->ref().back();
+        }
+
+        T &operator[](size_type ind)
+        {
+            return this->ref()[ind];
         }
     };
 
@@ -521,7 +528,7 @@ namespace DecorateDoc
         ActorProp<uint8_t>             sightrandom;
         ActorProp<int32_t>             speed;
         ActorProp<int32_t>             runspeed;
-        ActorSequenceProp<DropItem>    dropitems;
+        ActorSeqProp<DropItem>         dropitems;
         ActorProp<std::string>         attacksound;
         ActorProp<std::string>         deathsound;
         ActorProp<std::string>         secretdeathsound;
@@ -534,7 +541,7 @@ namespace DecorateDoc
         ActorProp<Expr>                damage;
         ActorProp<fixed>               projectilepassheight;
         ActorProp<uint16_t>            painchance;
-        std::vector<Frame>             frames;
+        ActorSeqProp<Frame>            frames;
         ActorProp<Flags>               flags;
     };
 

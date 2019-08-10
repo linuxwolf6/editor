@@ -61,7 +61,7 @@ actor Guard : WolfensteinMonster
 	states
 	{
 		Spawn:
-			GARD A -1 NOP A_Look
+			GARD A -1 NOP A_Look(2,0,0,0,90,"*")
 			stop
 		Path:
 			GARD B 10 NOP A_Chase
