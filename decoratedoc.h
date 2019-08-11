@@ -453,6 +453,11 @@ namespace DecorateDoc
         {
             return this->ref()[ind];
         }
+
+        void clear()
+        {
+            return this->ref().clear();
+        }
     };
 
     class Actor;
@@ -494,6 +499,8 @@ namespace DecorateDoc
             {
             }
         };
+
+        virtual ~Actor() { }
 
         Classes::ID                    classid;
         std::string                    name;

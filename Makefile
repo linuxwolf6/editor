@@ -304,7 +304,7 @@ endif
 
 decorateparser: decorate.yy.o decorate.tab.o decoratedoc.o decoratecall.o decorateutil.o
 	@echo '===> LD $@'
-	$(Q)( $(CXX) $(CFLAGS) decorate.yy.o decorate.tab.o decoratedoc.o decoratecall.o -o decorateparser )
+	$(Q)( $(CXX) $(CFLAGS) decorate.yy.o decorate.tab.o decoratedoc.o decoratecall.o decorateutil.o -o decorateparser )
 
 %parser: %.yy.o %.tab.o %doc.o
 	@echo '===> LD $@'

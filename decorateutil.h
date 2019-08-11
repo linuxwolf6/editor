@@ -114,7 +114,7 @@ namespace DecorateUtil
     namespace PropertyReconciler
     {
         template <typename PropType>
-        void DoActorProperty(PropType cls, PropType &res)
+        void DoActorProperty(const PropType &cls, PropType &res)
         {
             if (cls.isset())
                 res = cls;
@@ -123,6 +123,14 @@ namespace DecorateUtil
         void DoActorProperties              (const Actor       &actor,           Actor &res);
         void DoInventoryProperties          (const Inventory   &inventory,       Inventory &res);
 
+        template <typename ClassType>
+        void DoActor(ClassType classtype,
+            const typename ClassType::value_type &actor,  
+            typename ClassType::value_type &res)
+        {
+            auto var = MakeClassVariant(DoActorProperties, DoInventoryProperties);
+            var.resolve(classtype)(actor, res);
+        }
     }
 }
 

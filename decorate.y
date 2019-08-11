@@ -251,7 +251,7 @@ actorelemseq:         /* empty */
                     ;
 
 actorelem:            actorprop
-                    | TOK_STATES '{'                                          { decorate_startcond = 2; }
+                    | TOK_STATES '{'                                          { decorate_startcond = 2; DecorateDoc::actor->frames.clear(); }
                       frameseq '}'                                            { decorate_startcond = 1; }
                     | actiondecl
                     ;
@@ -529,7 +529,8 @@ namespace DecorateDoc
             auto baseclspointer = DecorateUtil::LookupClass<ClassType>(basecls, *doc);
             auto varactors = DecorateUtil::MakeClassVariant(doc->actors, doc->inventorys);
             auto &actors = varactors.resolve(classtype);
-            actors.push_back(typename ClassType::value_type());
+            using T = typename ClassType::value_type;
+            actors.push_back(T());
             auto varactor = DecorateUtil::MakeClassVariant(actor, inventory);
             actor = varactor.resolve(classtype) = &actors.back();
             auto varactorclsname = DecorateUtil::MakeClassVariant(actorclsnames, inventoryclsnames);
@@ -538,6 +539,15 @@ namespace DecorateDoc
             actor->basecls = baseclspointer;
             actor->classid = ClassType().id;
             actor->name = name;
+
+            // inherit the property values of base class
+            if (baseclspointer.actor)
+            {
+                namespace recon = DecorateUtil::PropertyReconciler;
+                const auto &baseactor = *(dynamic_cast<const T *>(baseclspointer.actor));
+                auto varactorref = DecorateUtil::MakeClassVariant(*actor, *inventory);
+                recon::DoActor(classtype, baseactor, varactorref.resolve(classtype));
+            }
             return true;
         }
         return false;
