@@ -83,6 +83,8 @@ namespace DecorateUtil
         return it != v.end() ? ClassPointer(ClassType().id, &(*it)) : ClassPointer();
     }
 
+    void GetClassChain(const Actor &actor, std::vector<ClassPointer> &clsPointers);
+
     namespace PropertyReconciler
     {
         template <typename PropType>
@@ -94,6 +96,7 @@ namespace DecorateUtil
 
         void DoActorProperties              (const Actor       &actor,           Actor &res);
         void DoInventoryProperties          (const Inventory   &inventory,       Inventory &res);
+
     }
 }
 

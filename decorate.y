@@ -528,6 +528,7 @@ namespace DecorateDoc
             actor = inventory;
             inventoryclsnames.insert(inventoryclsnames.begin(), name);
             actor->basecls = baseclspointer;
+            actor->classid = Classes::Inventory().id;
         }
         else
         {
@@ -535,6 +536,7 @@ namespace DecorateDoc
             doc->actors.push_back(Actor());
             actor = &doc->actors.back();
             actor->basecls = baseclspointer;
+            actor->classid = Classes::Actor().id;
         }
         actor->name = name;
     }

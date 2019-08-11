@@ -495,6 +495,7 @@ namespace DecorateDoc
             }
         };
 
+        Classes::ID                    classid;
         std::string                    name;
         ClassPointer                   basecls;
         ActorProp<int32_t>             health;
