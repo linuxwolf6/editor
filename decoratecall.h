@@ -485,16 +485,6 @@ namespace DecorateCall
                 it->second(funcCall, obj);
         }
     }
-
-    template <typename PropType>
-    void ReconcileActorProperty(PropType cls, PropType &res)
-    {
-        if (cls.isset())
-            res = cls;
-    }
-
-    void ReconcileActorProperties       (const Actor       &actor,           Actor &res);
-    void ReconcileInventoryProperties   (const Inventory   &inventory,       Inventory &res);
 }
 
 #endif

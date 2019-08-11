@@ -66,40 +66,4 @@ namespace DecorateCall
             x = (sourceValue ? "true" : "false");
         }
     }
-
-    void ReconcileActorProperties(const Actor &actor, Actor &res)
-    {
-        ReconcileActorProperty(actor.height,                   res.height);
-        ReconcileActorProperty(actor.radius,                   res.radius);
-        ReconcileActorProperty(actor.points,                   res.points);
-        ReconcileActorProperty(actor.sighttime,                res.sighttime);
-        ReconcileActorProperty(actor.sightrandom,              res.sightrandom);
-        ReconcileActorProperty(actor.speed,                    res.speed);
-        ReconcileActorProperty(actor.runspeed,                 res.runspeed);
-        ReconcileActorProperty(actor.dropitems,                res.dropitems);
-        ReconcileActorProperty(actor.attacksound,              res.attacksound);
-        ReconcileActorProperty(actor.deathsound,               res.deathsound);
-        ReconcileActorProperty(actor.secretdeathsound,         res.secretdeathsound);
-        ReconcileActorProperty(actor.seesound,                 res.seesound);
-        ReconcileActorProperty(actor.missilefrequency,         res.missilefrequency);
-        ReconcileActorProperty(actor.minmissilechance,         res.minmissilechance);
-        ReconcileActorProperty(actor.meleerange,               res.meleerange);
-        ReconcileActorProperty(actor.scaleX,                   res.scaleX);
-        ReconcileActorProperty(actor.scaleY,                   res.scaleY);
-        ReconcileActorProperty(actor.damage,                   res.damage);
-        ReconcileActorProperty(actor.projectilepassheight,     res.projectilepassheight);
-        ReconcileActorProperty(actor.painchance,               res.painchance);
-        ReconcileActorProperty(actor.frames,                   res.frames);
-        ReconcileActorProperty(actor.flags,                    res.flags);
-    }
-
-    void ReconcileInventoryProperties(const Inventory &inventory, Inventory &res)
-    {
-        const Actor &inventoryActor = inventory;
-        Actor &resActor = res;
-        ReconcileActorProperties(inventoryActor, resActor);
-
-        ReconcileActorProperty(inventory.amount,               res.amount);
-        ReconcileActorProperty(inventory.maxamount,            res.maxamount);
-    }
 }

@@ -230,6 +230,7 @@ SRCS += uwmfdoc.cpp
 SRCS += uwefdoc.cpp
 SRCS += decoratedoc.cpp
 SRCS += decoratecall.cpp
+SRCS += decorateutil.cpp
 SRCS += asmcomp.cpp
 SRCS += vieasm.cpp
 ifneq ($(USE_GLFW),)
@@ -301,7 +302,7 @@ endif
 	@echo '===> CXX $<'
 	$(Q)$(CXX) $(CXXFLAGS) -c $< -o $@
 
-decorateparser: decorate.yy.o decorate.tab.o decoratedoc.o decoratecall.o
+decorateparser: decorate.yy.o decorate.tab.o decoratedoc.o decoratecall.o decorateutil.o
 	@echo '===> LD $@'
 	$(Q)( $(CXX) $(CFLAGS) decorate.yy.o decorate.tab.o decoratedoc.o decoratecall.o -o decorateparser )
 

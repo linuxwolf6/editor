@@ -82,6 +82,19 @@ namespace DecorateUtil
         });
         return it != v.end() ? ClassPointer(ClassType().id, &(*it)) : ClassPointer();
     }
+
+    namespace PropertyReconciler
+    {
+        template <typename PropType>
+        void DoActorProperty(PropType cls, PropType &res)
+        {
+            if (cls.isset())
+                res = cls;
+        }
+
+        void DoActorProperties              (const Actor       &actor,           Actor &res);
+        void DoInventoryProperties          (const Inventory   &inventory,       Inventory &res);
+    }
 }
 
 #endif
