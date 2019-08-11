@@ -63,42 +63,6 @@ namespace DecorateUtil
         }
     }
 
-    inline const std::list<Actor> &GetClassList(Classes::Actor cls, const Document &doc)
-    {
-        return doc.actors;
-    }
-
-    inline const std::list<Inventory> &GetClassList(Classes::Inventory cls, const Document &doc)
-    {
-        return doc.inventorys;
-    }
-
-    template <typename ClassType>
-    ClassPointer LookupClass(const std::string name, const Document &doc)
-    {
-        const auto &v = GetClassList(ClassType(), doc);
-        auto it = std::find_if(v.begin(), v.end(), [&](const typename ClassType::value_type &cls) -> bool {
-            return cls.name == name;
-        });
-        return it != v.end() ? ClassPointer(ClassType().id, &(*it)) : ClassPointer();
-    }
-
-    void GetClassChain(const Actor &actor, std::vector<ClassPointer> &clsPointers);
-
-    namespace PropertyReconciler
-    {
-        template <typename PropType>
-        void DoActorProperty(PropType cls, PropType &res)
-        {
-            if (cls.isset())
-                res = cls;
-        }
-
-        void DoActorProperties              (const Actor       &actor,           Actor &res);
-        void DoInventoryProperties          (const Inventory   &inventory,       Inventory &res);
-
-    }
-
 	template <typename T1, typename T2>
 	class ClassVariant
 	{
@@ -127,6 +91,39 @@ namespace DecorateUtil
 	{
 		return ClassVariant<T1,T2>(actor,inventory);
 	}
+
+    template <typename ClassType>
+    const std::list<typename ClassType::value_type> &GetClassList(ClassType classtype, const Document &doc)
+    {
+        auto varactors = DecorateUtil::MakeClassVariant(doc.actors, doc.inventorys);
+        return varactors.resolve(classtype);
+    }
+
+    template <typename ClassType>
+    ClassPointer LookupClass(const std::string name, const Document &doc)
+    {
+        const auto &v = GetClassList(ClassType(), doc);
+        auto it = std::find_if(v.begin(), v.end(), [&](const typename ClassType::value_type &cls) -> bool {
+            return cls.name == name;
+        });
+        return it != v.end() ? ClassPointer(ClassType().id, &(*it)) : ClassPointer();
+    }
+
+    void GetClassChain(const Actor &actor, std::vector<ClassPointer> &clsPointers);
+
+    namespace PropertyReconciler
+    {
+        template <typename PropType>
+        void DoActorProperty(PropType cls, PropType &res)
+        {
+            if (cls.isset())
+                res = cls;
+        }
+
+        void DoActorProperties              (const Actor       &actor,           Actor &res);
+        void DoInventoryProperties          (const Inventory   &inventory,       Inventory &res);
+
+    }
 }
 
 #endif
