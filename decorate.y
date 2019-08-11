@@ -510,35 +510,47 @@ namespace DecorateDoc
     ConcreteFrames::Goto *gotoframe;
     char *actorclsname = strdup("Actor");
     char *inventoryclsname = strdup("Inventory");
-    std::set<std::string> inventoryclsnames { inventoryclsname };
+    std::set<std::string> actorclsnames        { actorclsname };
+    std::set<std::string> inventoryclsnames    { inventoryclsname };
 
-    static bool inheritsinventory(std::string name)
+    template <typename ClassType>
+    bool inheritsactor(ClassType classtype, std::string name)
     {
-        return inventoryclsnames.find(name) != inventoryclsnames.end();
+        auto varactorclsname = DecorateUtil::MakeClassVariant(actorclsnames, inventoryclsnames);
+        const auto &actorclsnames = varactorclsname.resolve(classtype);
+        return actorclsnames.find(name) != actorclsnames.end();
+    }
+
+    template <typename ClassType>
+    bool preparenewactor(ClassType classtype, std::string name, std::string basecls)
+    {
+        if (inheritsactor(classtype, basecls))
+        {
+            auto baseclspointer = DecorateUtil::LookupClass<ClassType>(basecls, *doc);
+            auto varactors = DecorateUtil::MakeClassVariant(doc->actors, doc->inventorys);
+            auto &actors = varactors.resolve(classtype);
+            actors.push_back(typename ClassType::value_type());
+            auto varactor = DecorateUtil::MakeClassVariant(actor, inventory);
+            actor = varactor.resolve(classtype) = &actors.back();
+            auto varactorclsname = DecorateUtil::MakeClassVariant(actorclsnames, inventoryclsnames);
+            auto &actorclsnames = varactorclsname.resolve(classtype);
+            actorclsnames.insert(actorclsnames.begin(), name);
+            actor->basecls = baseclspointer;
+            actor->classid = ClassType().id;
+            actor->name = name;
+            return true;
+        }
+        return false;
     }
 
     static void preparenewactor(std::string name, std::string basecls)
     {
-        inventory = NULL;
-        if (inheritsinventory(basecls))
+        actor = inventory = NULL;
+        if (preparenewactor(Classes::Inventory(), name, basecls) ||
+            preparenewactor(Classes::Actor(), name, basecls))
         {
-            auto baseclspointer = DecorateUtil::LookupClass<Classes::Inventory>(basecls, *doc);
-            doc->inventorys.push_back(Inventory());
-            inventory = &doc->inventorys.back();
-            actor = inventory;
-            inventoryclsnames.insert(inventoryclsnames.begin(), name);
-            actor->basecls = baseclspointer;
-            actor->classid = Classes::Inventory().id;
+            // nothing to do
         }
-        else
-        {
-            auto baseclspointer = DecorateUtil::LookupClass<Classes::Actor>(basecls, *doc);
-            doc->actors.push_back(Actor());
-            actor = &doc->actors.back();
-            actor->basecls = baseclspointer;
-            actor->classid = Classes::Actor().id;
-        }
-        actor->name = name;
     }
 
     static void preparenewdropitem()

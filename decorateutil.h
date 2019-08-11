@@ -98,6 +98,35 @@ namespace DecorateUtil
         void DoInventoryProperties          (const Inventory   &inventory,       Inventory &res);
 
     }
+
+	template <typename T1, typename T2>
+	class ClassVariant
+	{
+	public:
+		T1 &actor;
+		T2 &inventory;
+
+		ClassVariant(T1 &actor_, T2 &inventory_) :
+			actor(actor_), inventory(inventory_)
+		{
+		}
+
+		T1 &resolve(Classes::Actor x)
+		{
+			return actor;
+		}
+
+		T2 &resolve(Classes::Inventory x)
+		{
+			return inventory;
+		}
+	};
+
+	template <typename T1, typename T2>
+	ClassVariant<T1,T2> MakeClassVariant(T1 &actor, T2 &inventory)
+	{
+		return ClassVariant<T1,T2>(actor,inventory);
+	}
 }
 
 #endif
