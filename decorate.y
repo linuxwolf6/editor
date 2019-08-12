@@ -114,6 +114,7 @@ namespace DecorateDoc
     template <typename ActionCall>
     void allocactiondecl(ActionCall actionCall)
     {
+        // TODO: check decl belongs to correct class!
         auto &funcDecl = ActionCalls::funcDecls[actionCall.id];
         funcDecl = ActionCalls::FuncDecl(actionCall.id);
         actiondecl = &funcDecl;
