@@ -131,6 +131,7 @@ namespace docunaryops     = DecorateDoc::Expressions::UnaryOperators;
 namespace docproperties   = DecorateDoc::Expressions::Properties;
 namespace docactioncalls  = DecorateDoc::ActionCalls;
 namespace docflags        = DecorateDoc::ActorFlags;
+namespace docinvflags     = DecorateDoc::InventoryFlags;
 %}
 
 %union {
@@ -184,6 +185,7 @@ namespace docflags        = DecorateDoc::ActorFlags;
 %token TOK_AMOUNT
 %token TOK_MAXAMOUNT
 %token TOK_INVENTORY
+%token TOK_INVENTORYUPPER
 %token TOK_STATELABEL
 %token TOK_BRIGHT
 %token TOK_GOTO
@@ -200,6 +202,9 @@ namespace docflags        = DecorateDoc::ActorFlags;
 %token TOK_CANUSEWALLS
 %token TOK_COUNTKILL
 %token TOK_SOLID
+%token TOK_ALWAYSPICKUP
+%token TOK_AUTOACTIVATE
+%token TOK_INVBAR
 %token TOK_NOP
 %token TOK_ACTIONFN_A_LOOK
 %token TOK_ACTIONFN_A_CHASE
@@ -297,9 +302,15 @@ actorflag:            TOK_ALWAYSFAST                                          { 
                     | TOK_COUNTKILL                                           { $$ = docflags::countkill; }
                     | TOK_SOLID                                               { $$ = docflags::solid; }
                     | TOK_STATUSBAR                                           { $$ = docflags::statusbar; }
+                    | inventorypropupper TOK_ALWAYSPICKUP                     { $$ = docinvflags::alwayspickup; }
+                    | inventorypropupper TOK_AUTOACTIVATE                     { $$ = docinvflags::autoactivate; }
+                    | inventorypropupper TOK_INVBAR                           { $$ = docinvflags::invbar; }
                     ;
 
 inventoryprop:        TOK_INVENTORY '.'                                       { if (!DecorateDoc::validateinventory()) YYABORT; }
+                    ;
+
+inventorypropupper:   TOK_INVENTORYUPPER '.'                                  { if (!DecorateDoc::validateinventory()) YYABORT; }
                     ;
 
 actorpropspeed:       fixednum                                                { DecorateDoc::actor->speed = DecorateDoc::actor->runspeed = $1/128; }

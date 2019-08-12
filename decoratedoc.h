@@ -417,6 +417,13 @@ namespace DecorateDoc
         static const uint64_t missile         = (uint64_t)1 << 9;
     }
 
+    namespace InventoryFlags
+    {
+        static const uint64_t alwayspickup    = (uint64_t)1 << 10;
+        static const uint64_t autoactivate    = (uint64_t)1 << 11;
+        static const uint64_t invbar          = (uint64_t)1 << 12;
+    }
+
     template <typename T>
     class ActorProp
     {

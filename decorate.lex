@@ -85,6 +85,7 @@ bool                                                  { return TOK_BOOLDECL; }
 <actorproperties>amount                               { return TOK_AMOUNT; }
 <actorproperties>maxamount                            { return TOK_MAXAMOUNT; }
 <actorproperties>inventory                            { return TOK_INVENTORY; }
+<actorproperties>INVENTORY                            { return TOK_INVENTORYUPPER; }
 <actorproperties>MONSTER                              { return TOK_MONSTER; }
 <actorproperties>PROJECTILE                           { return TOK_PROJECTILE; }
 <actorproperties>STATUSBAR                            { return TOK_STATUSBAR; }
@@ -96,6 +97,9 @@ bool                                                  { return TOK_BOOLDECL; }
 <actorproperties>CANUSEWALLS                          { return TOK_CANUSEWALLS; }
 <actorproperties>COUNTKILL                            { return TOK_COUNTKILL; }
 <actorproperties>SOLID                                { return TOK_SOLID; }
+<actorproperties>ALWAYSPICKUP                         { return TOK_ALWAYSPICKUP; }
+<actorproperties>AUTOACTIVATE                         { return TOK_AUTOACTIVATE; }
+<actorproperties>INVBAR                               { return TOK_INVBAR; }
 <frames>A_Look                                        { return TOK_ACTIONFN_A_LOOK; }
 <frames>A_Chase                                       { return TOK_ACTIONFN_A_CHASE; }
 <frames>A_FaceTarget                                  { return TOK_ACTIONFN_A_FACETARGET; }
