@@ -61,6 +61,15 @@ namespace DecorateUtil
             if (it != m.end())
                 it->second(funcDecl);
         }
+
+        class UnexpectedClass : public std::exception
+        {
+        public:
+            virtual const char *what() const throw() 
+            {
+                return "unexpected class!";
+            }
+        };
     }
 
 	template <typename T1, typename T2>

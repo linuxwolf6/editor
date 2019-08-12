@@ -261,18 +261,37 @@ namespace DecorateDoc
 
     typedef Expressions::Expr Expr;
 
+    class Actor;
+    class Inventory;
+
+    namespace Classes
+    {
+        typedef DecorateDoc::RttiID ID;
+
+        struct Actor                 { ID id = ID(0); using value_type = DecorateDoc::Actor; };
+        struct Inventory             { ID id = ID(1); using value_type = DecorateDoc::Inventory; };
+    }
+
     namespace ActionCalls
     {
         typedef DecorateDoc::RttiID ID;
 
-        struct NOP                   { ID id = ID(0); };
-        struct A_Look                { ID id = ID(1); using args_type = std::tuple<int,double,double,double,double,std::string>; };
-        struct A_Chase               { ID id = ID(2); using args_type = std::tuple<std::string,std::string,int>; };
-        struct A_FaceTarget          { ID id = ID(3); using args_type = std::tuple<double,double>; };
-        struct A_WolfAttack          { ID id = ID(4); using args_type = std::tuple<int,std::string,double,int,int,int,int,double>; };
-        struct A_Scream              { ID id = ID(5); };
-        struct A_Fall                { ID id = ID(6); };
-        struct A_JumpIf              { ID id = ID(7); using args_type = std::tuple<bool,std::string>; };
+        template <int N, class ClassType, typename Args>
+        struct Base
+        {
+            ID            id              = ID(N);
+            using         class_type      = ClassType;
+            using         args_type       = Args;
+        };
+
+        struct NOP               : public Base<0,   Classes::Actor,         int> { };
+        struct A_Look            : public Base<1,   Classes::Actor,         std::tuple<int,double,double,double,double,std::string>> { };
+        struct A_Chase           : public Base<2,   Classes::Actor,         std::tuple<std::string,std::string,int>> { };
+        struct A_FaceTarget      : public Base<3,   Classes::Actor,         std::tuple<double,double>> { };
+        struct A_WolfAttack      : public Base<4,   Classes::Actor,         std::tuple<int,std::string,double,int,int,int,int,double>> { };
+        struct A_Scream          : public Base<5,   Classes::Actor,         int> { };
+        struct A_Fall            : public Base<6,   Classes::Actor,         int> { };
+        struct A_JumpIf          : public Base<7,   Classes::Actor,         std::tuple<bool,std::string>> { };
 
         class FuncCall
         {
@@ -459,17 +478,6 @@ namespace DecorateDoc
             return this->ref().clear();
         }
     };
-
-    class Actor;
-    class Inventory;
-
-    namespace Classes
-    {
-        typedef DecorateDoc::RttiID ID;
-
-        struct Actor                 { ID id = ID(0); using value_type = DecorateDoc::Actor; };
-        struct Inventory             { ID id = ID(1); using value_type = DecorateDoc::Inventory; };
-    }
 
     class ClassPointer
     {

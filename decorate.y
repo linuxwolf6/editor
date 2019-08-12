@@ -99,9 +99,13 @@ namespace DecorateDoc
         return exprind;
     }
 
+    template <typename ClassType>
+    void checkinheritsactor(ClassType classtype, std::string name);
+
     template <typename ActionCall>
     actioncallind_t allocactioncall(ActionCall actionCall)
     {
+        checkinheritsactor(typename ActionCall::class_type(), actor->name);
         actioncalls.push_back(ActionCalls::FuncCall(actionCall.id));
         actioncall = &actioncalls.back();
         return actioncalls.size()-1;
@@ -519,6 +523,15 @@ namespace DecorateDoc
         auto varactorclsname = DecorateUtil::MakeClassVariant(actorclsnames, inventoryclsnames);
         const auto &actorclsnames = varactorclsname.resolve(classtype);
         return actorclsnames.find(name) != actorclsnames.end();
+    }
+
+    template <typename ClassType>
+    void checkinheritsactor(ClassType classtype, std::string name)
+    {
+        if (!inheritsactor(classtype, name))
+        {
+            throw DecorateUtil::ActionCalls::UnexpectedClass();
+        }
     }
 
     template <typename ClassType>
