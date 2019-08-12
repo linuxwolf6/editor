@@ -260,7 +260,7 @@ actorelemseq:         /* empty */
                     | actorelemseq actorelem
                     ;
 
-actorelem:            actorprop
+actorelem:            actorprop                                                                         /* TODO: do not clear but add to and replace */
                     | TOK_STATES '{'                                          { decorate_startcond = 2; DecorateDoc::actor->frames.clear(); }
                       frameseq '}'                                            { decorate_startcond = 1; }
                     | actiondecl
