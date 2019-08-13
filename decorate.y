@@ -577,7 +577,8 @@ namespace DecorateDoc
     bool preparenewactor(ClassType classtype, std::string name, std::string basecls, bool native)
     {
         using ParentClassType = Classes::Parent<ClassType>;
-        if ((native && name == classtype.name && basecls == ParentClassType().name) || inheritsactor(classtype, basecls))
+        if ((native && name == classtype.name && basecls == ParentClassType().name) ||
+            (!native && inheritsactor(classtype, basecls)))
         {
             auto baseclspointer = DecorateUtil::LookupClass<ClassType>(basecls, *doc);
             auto varactors = DecorateUtil::MakeClassVariant(doc->actors, doc->inventorys, doc->weapons);
