@@ -96,3 +96,23 @@ actor Guard : WolfensteinMonster
 			stop
 	}
 }
+
+actor Inventory native
+{
+	inventory.amount 1
+	inventory.maxamount 1
+
+	states
+	{
+		Hide:
+			TNT1 A -1
+			stop
+	}
+}
+
+actor Weapon : Inventory native
+{
+	weapon.yadjust 0
+
+	action native A_CustomPunch(int damage, bool norandom=false, int flags=0, string pufftype="", float range=0, float lifesteal=0);
+}

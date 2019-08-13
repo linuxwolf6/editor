@@ -104,7 +104,7 @@ namespace DecorateUtil
 	template <typename T1, typename T2, typename T3>
 	ClassVariant<T1,T2,T3> MakeClassVariant(T1 &actor, T2 &inventory, T3 &weapon)
 	{
-		return ClassVariant<T1,T2>(actor,inventory,weapon);
+		return ClassVariant<T1,T2,T3>(actor,inventory,weapon);
 	}
 
     template <typename ClassType>

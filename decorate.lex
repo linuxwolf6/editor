@@ -103,6 +103,11 @@ bool                                                  { return TOK_BOOLDECL; }
 <actorproperties>ALWAYSPICKUP                         { return TOK_ALWAYSPICKUP; }
 <actorproperties>AUTOACTIVATE                         { return TOK_AUTOACTIVATE; }
 <actorproperties>INVBAR                               { return TOK_INVBAR; }
+<actorproperties>ALWAYSGRIN                           { return TOK_ALWAYSGRIN; }
+<actorproperties>DONTBOB                              { return TOK_DONTBOB; }
+<actorproperties>NOALERT                              { return TOK_NOALERT; }
+<actorproperties>NOAUTOFIRE                           { return TOK_NOAUTOFIRE; }
+<actorproperties>NOGRIN                               { return TOK_NOGRIN; }
 <frames>A_Look                                        { return TOK_ACTIONFN_A_LOOK; }
 <frames>A_Chase                                       { return TOK_ACTIONFN_A_CHASE; }
 <frames>A_FaceTarget                                  { return TOK_ACTIONFN_A_FACETARGET; }

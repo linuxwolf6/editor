@@ -215,6 +215,11 @@ namespace docweapflags    = DecorateDoc::WeaponFlags;
 %token TOK_ALWAYSPICKUP
 %token TOK_AUTOACTIVATE
 %token TOK_INVBAR
+%token TOK_ALWAYSGRIN
+%token TOK_DONTBOB
+%token TOK_NOALERT
+%token TOK_NOAUTOFIRE
+%token TOK_NOGRIN
 %token TOK_NOP
 %token TOK_ACTIONFN_A_LOOK
 %token TOK_ACTIONFN_A_CHASE
@@ -687,28 +692,23 @@ namespace DecorateDoc
 
 #ifdef STANDALONEPARSER
 
-class MyObject
+class AWeapon : public DecorateDoc::Weapon
 {
 public:
-    int health;
-
-    MyObject() : health(100)
-    {
-    }
 };
 
 namespace DecorateObject
 {
     namespace docprop = DecorateDoc::Expressions::Properties;
 
-    void ReadProperty(const MyObject &obj, docprop::Health prop, int &result)
+    void ReadProperty(const AWeapon &weapon, docprop::Health prop, int32_t &result)
     {
-        result = obj.health;
+        result = weapon.health;
     }
 
     namespace docactioncalls = DecorateDoc::ActionCalls;
 
-    void ActionHandler(docactioncalls::A_Look func, MyObject &obj, int flags, double minseedist, double maxseedist, double maxheardist, double fov, std::string state)
+    void ActionHandler(docactioncalls::A_Look func, AWeapon &weapon, int flags, double minseedist, double maxseedist, double maxheardist, double fov, std::string state)
     {
         std::cout << flags << " " << fov << std::endl;
     }
@@ -731,17 +731,17 @@ int main(int argc, char **argv)
     //};
 
     int res = 0;
-    MyObject obj;
+    AWeapon weapon;
 
     namespace callexpr = DecorateCall::Expressions;
     auto it = doc.actors.begin();
     it++;
-    callexpr::EvaluatePrim(it->damage, obj, res);
+    callexpr::EvaluatePrim(it->damage, weapon, res);
     std::cerr << res << std::endl;
 
     it++;
     namespace callaction = DecorateCall::ActionCalls;
-    callaction::Invoke(asNormal(it->frames[0])->thinkfn, obj);
+    callaction::Invoke(asNormal(it->frames[0])->thinkfn, weapon);
 
     if (fp != stdin)
         fclose(fp);
