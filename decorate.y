@@ -37,8 +37,6 @@ namespace DecorateDoc
     extern ConcreteFrames::Goto *gotoframe;
 
     extern char *actorclsname;
-    extern char *inventoryclsname;
-    extern char *weaponclsname;
 
     static void preparenewactor(std::string name, std::string basecls, bool native);
     static void preparenewdropitem();
@@ -554,11 +552,9 @@ namespace DecorateDoc
     std::vector<std::shared_ptr<ConcreteFrames::Normal>> normalframes;
     ConcreteFrames::Goto *gotoframe;
     char *actorclsname = strdup("Actor");
-    char *inventoryclsname = strdup("Inventory");
-    char *weaponclsname = strdup("Weapon");
-    std::set<std::string> actorclsnames        { actorclsname };
-    std::set<std::string> inventoryclsnames    { inventoryclsname };
-    std::set<std::string> weaponclsnames       { weaponclsname };
+    std::set<std::string> actorclsnames        { Classes::Actor().name };
+    std::set<std::string> inventoryclsnames    { Classes::Inventory().name };
+    std::set<std::string> weaponclsnames       { Classes::Weapon().name };
 
     template <typename ClassType>
     bool inheritsactor(ClassType classtype, std::string name)
@@ -580,7 +576,7 @@ namespace DecorateDoc
     template <typename ClassType>
     bool preparenewactor(ClassType classtype, std::string name, std::string basecls, bool native)
     {
-        if (inheritsactor(classtype, basecls))
+        if ((native && name == classtype.name) || inheritsactor(classtype, basecls))
         {
             auto baseclspointer = DecorateUtil::LookupClass<ClassType>(basecls, *doc);
             auto varactors = DecorateUtil::MakeClassVariant(doc->actors, doc->inventorys, doc->weapons);
