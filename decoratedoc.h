@@ -263,6 +263,7 @@ namespace DecorateDoc
 
     class Actor;
     class Inventory;
+    class Weapon;
 
     namespace Classes
     {
@@ -270,6 +271,7 @@ namespace DecorateDoc
 
         struct Actor                 { ID id = ID(0); using value_type = DecorateDoc::Actor; };
         struct Inventory             { ID id = ID(1); using value_type = DecorateDoc::Inventory; };
+        struct Weapon                { ID id = ID(2); using value_type = DecorateDoc::Weapon; };
     }
 
     namespace ActionCalls
@@ -424,6 +426,15 @@ namespace DecorateDoc
         static const uint64_t invbar          = (uint64_t)1 << 12;
     }
 
+    namespace WeaponFlags
+    {
+        static const uint64_t alwaysgrin      = (uint64_t)1 << 13;
+        static const uint64_t dontbob         = (uint64_t)1 << 14;
+        static const uint64_t noalert         = (uint64_t)1 << 15;
+        static const uint64_t noautofire      = (uint64_t)1 << 16;
+        static const uint64_t nogrin          = (uint64_t)1 << 17;
+    }
+
     template <typename T>
     class ActorProp
     {
@@ -552,11 +563,18 @@ namespace DecorateDoc
         ActorProp<unsigned int>  maxamount;
     };
 
+    class Weapon : public Inventory
+    {
+    public:
+        ActorProp<fixed>               yadjust;
+    };
+
     class Document
     {
     public:
         std::list<Actor>       actors;
         std::list<Inventory>   inventorys;
+        std::list<Weapon>      weapons;
     };
 
     void parse(FILE *fp, Document &doc);

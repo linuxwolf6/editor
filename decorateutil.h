@@ -72,15 +72,16 @@ namespace DecorateUtil
         };
     }
 
-	template <typename T1, typename T2>
+	template <typename T1, typename T2, typename T3>
 	class ClassVariant
 	{
 	public:
 		T1 &actor;
 		T2 &inventory;
+		T3 &weapon;
 
-		ClassVariant(T1 &actor_, T2 &inventory_) :
-			actor(actor_), inventory(inventory_)
+		ClassVariant(T1 &actor_, T2 &inventory_, T3 &weapon_) :
+			actor(actor_), inventory(inventory_), weapon(weapon_)
 		{
 		}
 
@@ -93,18 +94,23 @@ namespace DecorateUtil
 		{
 			return inventory;
 		}
+
+		T3 &resolve(Classes::Weapon x)
+		{
+			return weapon;
+		}
 	};
 
-	template <typename T1, typename T2>
-	ClassVariant<T1,T2> MakeClassVariant(T1 &actor, T2 &inventory)
+	template <typename T1, typename T2, typename T3>
+	ClassVariant<T1,T2,T3> MakeClassVariant(T1 &actor, T2 &inventory, T3 &weapon)
 	{
-		return ClassVariant<T1,T2>(actor,inventory);
+		return ClassVariant<T1,T2>(actor,inventory,weapon);
 	}
 
     template <typename ClassType>
     const std::list<typename ClassType::value_type> &GetClassList(ClassType classtype, const Document &doc)
     {
-        auto varactors = DecorateUtil::MakeClassVariant(doc.actors, doc.inventorys);
+        auto varactors = DecorateUtil::MakeClassVariant(doc.actors, doc.inventorys, doc.weapons);
         return varactors.resolve(classtype);
     }
 
@@ -131,13 +137,14 @@ namespace DecorateUtil
 
         void DoActorProperties              (const Actor       &actor,           Actor &res);
         void DoInventoryProperties          (const Inventory   &inventory,       Inventory &res);
+        void DoWeaponProperties             (const Weapon      &weapon,          Weapon &res);
 
         template <typename ClassType>
         void DoActor(ClassType classtype,
             const typename ClassType::value_type &actor,  
             typename ClassType::value_type &res)
         {
-            auto var = MakeClassVariant(DoActorProperties, DoInventoryProperties);
+            auto var = MakeClassVariant(DoActorProperties, DoInventoryProperties, DoWeaponProperties);
             var.resolve(classtype)(actor, res);
         }
     }

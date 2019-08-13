@@ -23,22 +23,27 @@ typedef size_t actioncallind_t;
 
 namespace DecorateDoc
 {
+    extern Actor *      actor;
+    extern Inventory *  inventory;
+    extern Weapon *     weapon;
+
     extern Document *doc;
-    extern Actor *actor;
     extern DropItem *dropitem;
-    extern Inventory *inventory;
     extern exprvec_t exprs;
     extern actioncallvec_t actioncalls;
     extern ActionCalls::FuncCall *actioncall;
     extern ActionCalls::FuncDecl *actiondecl;
     extern std::vector<std::shared_ptr<ConcreteFrames::Normal>> normalframes;
     extern ConcreteFrames::Goto *gotoframe;
+
     extern char *actorclsname;
     extern char *inventoryclsname;
+    extern char *weaponclsname;
 
     static void preparenewactor(std::string name, std::string basecls);
     static void preparenewdropitem();
-    static Inventory *validateinventory();
+    static Inventory *   validateinventory();
+    static Weapon *      validateweapon();
     static void addframe(Frames::Stop frame);
     static void addframe(Frames::Goto frame);
     static void addframe(Frames::Loop frame);
@@ -133,6 +138,7 @@ namespace docproperties   = DecorateDoc::Expressions::Properties;
 namespace docactioncalls  = DecorateDoc::ActionCalls;
 namespace docflags        = DecorateDoc::ActorFlags;
 namespace docinvflags     = DecorateDoc::InventoryFlags;
+namespace docweapflags    = DecorateDoc::WeaponFlags;
 %}
 
 %union {
@@ -187,6 +193,8 @@ namespace docinvflags     = DecorateDoc::InventoryFlags;
 %token TOK_MAXAMOUNT
 %token TOK_INVENTORY
 %token TOK_INVENTORYUPPER
+%token TOK_WEAPON
+%token TOK_WEAPONUPPER
 %token TOK_STATELABEL
 %token TOK_BRIGHT
 %token TOK_GOTO
@@ -288,6 +296,7 @@ actorprop:            TOK_POINTS TOK_NUM                                      { 
                     | TOK_PROJECTILEPASSHEIGHT fixednum                       { DecorateDoc::actor->projectilepassheight = $2; }
                     | inventoryprop TOK_AMOUNT TOK_NUM                        { DecorateDoc::inventory->amount = (unsigned)$3; }
                     | inventoryprop TOK_MAXAMOUNT TOK_NUM                     { DecorateDoc::inventory->maxamount = (unsigned)$3; }
+                    | weaponprop TOK_YADJUST fixednum                         { DecorateDoc::weapon->yadjust = $3; }
                     | TOK_MONSTER                                             { DecorateDoc::setmonsterflags(); }
                     | TOK_PROJECTILE                                          { DecorateDoc::actor->flags.ref().mask |= docflags::missile; }
                     | '+' actorflag                                           { DecorateDoc::actor->flags.ref().mask |= $2; }
@@ -306,12 +315,23 @@ actorflag:            TOK_ALWAYSFAST                                          { 
                     | inventorypropupper TOK_ALWAYSPICKUP                     { $$ = docinvflags::alwayspickup; }
                     | inventorypropupper TOK_AUTOACTIVATE                     { $$ = docinvflags::autoactivate; }
                     | inventorypropupper TOK_INVBAR                           { $$ = docinvflags::invbar; }
+                    | weaponpropupper TOK_ALWAYSGRIN                          { $$ = docweapflags::alwaysgrin; }
+                    | weaponpropupper TOK_DONTBOB                             { $$ = docweapflags::dontbob; }
+                    | weaponpropupper TOK_NOALERT                             { $$ = docweapflags::noalert; }
+                    | weaponpropupper TOK_NOAUTOFIRE                          { $$ = docweapflags::noautofire; }
+                    | weaponpropupper TOK_NOGRIN                              { $$ = docweapflags::nogrin; }
                     ;
 
 inventoryprop:        TOK_INVENTORY '.'                                       { if (!DecorateDoc::validateinventory()) YYABORT; }
                     ;
 
 inventorypropupper:   TOK_INVENTORYUPPER '.'                                  { if (!DecorateDoc::validateinventory()) YYABORT; }
+                    ;
+
+weaponprop:           TOK_WEAPON '.'                                          { if (!DecorateDoc::validateweapon()) YYABORT; }
+                    ;
+
+weaponpropupper:      TOK_WEAPONUPPER '.'                                     { if (!DecorateDoc::validateweapon()) YYABORT; }
                     ;
 
 actorpropspeed:       fixednum                                                { DecorateDoc::actor->speed = DecorateDoc::actor->runspeed = $1/128; }
@@ -514,10 +534,12 @@ int yydecorateerror (const char *s)
 
 namespace DecorateDoc
 {
+    Actor *       actor;
+    Inventory *   inventory;
+    Weapon *      weapon;
+
     Document *doc;
-    Actor *actor;
     DropItem *dropitem;
-    Inventory *inventory;
     exprvec_t exprs;
     actioncallvec_t actioncalls;
     ActionCalls::FuncCall *actioncall;
@@ -526,13 +548,15 @@ namespace DecorateDoc
     ConcreteFrames::Goto *gotoframe;
     char *actorclsname = strdup("Actor");
     char *inventoryclsname = strdup("Inventory");
+    char *weaponclsname = strdup("Weapon");
     std::set<std::string> actorclsnames        { actorclsname };
     std::set<std::string> inventoryclsnames    { inventoryclsname };
+    std::set<std::string> weaponclsnames       { weaponclsname };
 
     template <typename ClassType>
     bool inheritsactor(ClassType classtype, std::string name)
     {
-        auto varactorclsname = DecorateUtil::MakeClassVariant(actorclsnames, inventoryclsnames);
+        auto varactorclsname = DecorateUtil::MakeClassVariant(actorclsnames, inventoryclsnames, weaponclsnames);
         const auto &actorclsnames = varactorclsname.resolve(classtype);
         return actorclsnames.find(name) != actorclsnames.end();
     }
@@ -552,13 +576,13 @@ namespace DecorateDoc
         if (inheritsactor(classtype, basecls))
         {
             auto baseclspointer = DecorateUtil::LookupClass<ClassType>(basecls, *doc);
-            auto varactors = DecorateUtil::MakeClassVariant(doc->actors, doc->inventorys);
+            auto varactors = DecorateUtil::MakeClassVariant(doc->actors, doc->inventorys, doc->weapons);
             auto &actors = varactors.resolve(classtype);
             using T = typename ClassType::value_type;
             actors.push_back(T());
-            auto varactor = DecorateUtil::MakeClassVariant(actor, inventory);
+            auto varactor = DecorateUtil::MakeClassVariant(actor, inventory, weapon);
             actor = varactor.resolve(classtype) = &actors.back();
-            auto varactorclsname = DecorateUtil::MakeClassVariant(actorclsnames, inventoryclsnames);
+            auto varactorclsname = DecorateUtil::MakeClassVariant(actorclsnames, inventoryclsnames, weaponclsnames);
             auto &actorclsnames = varactorclsname.resolve(classtype);
             actorclsnames.insert(actorclsnames.begin(), name);
             actor->basecls = baseclspointer;
@@ -570,7 +594,7 @@ namespace DecorateDoc
             {
                 namespace recon = DecorateUtil::PropertyReconciler;
                 const auto &baseactor = *(dynamic_cast<const T *>(baseclspointer.actor));
-                auto varactorref = DecorateUtil::MakeClassVariant(*actor, *inventory);
+                auto varactorref = DecorateUtil::MakeClassVariant(*actor, *inventory, *weapon);
                 recon::DoActor(classtype, baseactor, varactorref.resolve(classtype));
             }
             return true;
@@ -580,8 +604,9 @@ namespace DecorateDoc
 
     static void preparenewactor(std::string name, std::string basecls)
     {
-        actor = inventory = NULL;
-        if (preparenewactor(Classes::Inventory(), name, basecls) ||
+        actor = inventory = weapon = NULL;
+        if (preparenewactor(Classes::Weapon(), name, basecls) ||
+            preparenewactor(Classes::Inventory(), name, basecls) ||
             preparenewactor(Classes::Actor(), name, basecls))
         {
             // nothing to do
@@ -599,6 +624,13 @@ namespace DecorateDoc
         if (!inventory)
             yydecorateerror("cannot validate inventory");
         return inventory;
+    }
+
+    static Weapon *validateweapon()
+    {
+        if (!weapon)
+            yydecorateerror("cannot validate weapon");
+        return weapon;
     }
 
     static void addframe(Frames::Stop frame)

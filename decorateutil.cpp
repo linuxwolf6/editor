@@ -53,5 +53,14 @@ namespace DecorateUtil
             DoActorProperty(inventory.amount,               res.amount);
             DoActorProperty(inventory.maxamount,            res.maxamount);
         }
+
+        void DoWeaponProperties(const Weapon &weapon, Weapon &res)
+        {
+            const Inventory &weaponInventory = weapon;
+            Inventory &resInventory = res;
+            DoInventoryProperties(weaponInventory, resInventory);
+
+            DoActorProperty(weapon.yadjust,                 res.yadjust);
+        }
     }
 }
