@@ -269,9 +269,9 @@ namespace DecorateDoc
     {
         typedef DecorateDoc::RttiID ID;
 
-        struct Actor                 { ID id = ID(0); using value_type = DecorateDoc::Actor; };
-        struct Inventory             { ID id = ID(1); using value_type = DecorateDoc::Inventory; };
-        struct Weapon                { ID id = ID(2); using value_type = DecorateDoc::Weapon; };
+        struct Actor                 { ID id = ID(0);    using value_type = DecorateDoc::Actor;      const char *name = "Actor"; };
+        struct Inventory             { ID id = ID(1);    using value_type = DecorateDoc::Inventory;  const char *name = "Inventory"; };
+        struct Weapon                { ID id = ID(2);    using value_type = DecorateDoc::Weapon;     const char *name = "Weapon"; };
     }
 
     namespace ActionCalls

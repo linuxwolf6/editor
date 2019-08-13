@@ -40,7 +40,7 @@ namespace DecorateDoc
     extern char *inventoryclsname;
     extern char *weaponclsname;
 
-    static void preparenewactor(std::string name, std::string basecls);
+    static void preparenewactor(std::string name, std::string basecls, bool native);
     static void preparenewdropitem();
     static Inventory *   validateinventory();
     static Weapon *      validateweapon();
@@ -241,6 +241,7 @@ namespace docweapflags    = DecorateDoc::WeaponFlags;
 %type <exprind>        actorpropexpr
 %type <num>            frameflags
 %type <actorflag>      actorflag
+%type <enabled>        optnative
 
 %left '+' '-'
 %left '*' '/'
@@ -258,7 +259,7 @@ elemseq:             /* empty */
 elem:                 actor
                     ;
 
-actor:                TOK_ACTOR TOK_IDENTIFIER actorbase optnative '{'        { DecorateDoc::preparenewactor($2, $3); decorate_startcond = 1; }
+actor:                TOK_ACTOR TOK_IDENTIFIER actorbase optnative '{'        { DecorateDoc::preparenewactor($2, $3, $4); decorate_startcond = 1; }
                       actorelemseq '}'                                        { decorate_startcond = 0; }
                     ;
 
@@ -266,8 +267,8 @@ actorbase:            /* empty */                                             { 
                     | ':' TOK_IDENTIFIER                                      { $$ = $2; }
                     ;
 
-optnative:            /* empty */
-                    | TOK_NATIVE
+optnative:            /* empty */                                             { $$ = false; }
+                    | TOK_NATIVE                                              { $$ = true; }
                     ;
 
 actorelemseq:         /* empty */
@@ -577,7 +578,7 @@ namespace DecorateDoc
     }
 
     template <typename ClassType>
-    bool preparenewactor(ClassType classtype, std::string name, std::string basecls)
+    bool preparenewactor(ClassType classtype, std::string name, std::string basecls, bool native)
     {
         if (inheritsactor(classtype, basecls))
         {
@@ -608,12 +609,12 @@ namespace DecorateDoc
         return false;
     }
 
-    static void preparenewactor(std::string name, std::string basecls)
+    static void preparenewactor(std::string name, std::string basecls, bool native)
     {
         actor = inventory = weapon = NULL;
-        if (preparenewactor(Classes::Weapon(), name, basecls) ||
-            preparenewactor(Classes::Inventory(), name, basecls) ||
-            preparenewactor(Classes::Actor(), name, basecls))
+        if (preparenewactor(Classes::Weapon(), name, basecls, native) ||
+            preparenewactor(Classes::Inventory(), name, basecls, native) ||
+            preparenewactor(Classes::Actor(), name, basecls, native))
         {
             // nothing to do
         }
