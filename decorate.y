@@ -580,7 +580,9 @@ namespace DecorateDoc
         if ((native && name == classtype.name && basecls == ParentClassType().name) ||
             (!native && inheritsactor(classtype, basecls)))
         {
-            auto baseclspointer = DecorateUtil::LookupClass<ClassType>(basecls, *doc);
+            auto baseclspointer = (native ?
+                DecorateUtil::LookupClass<ParentClassType>(basecls, *doc) :
+                DecorateUtil::LookupClass<ClassType>(basecls, *doc));
             auto varactors = DecorateUtil::MakeClassVariant(doc->actors, doc->inventorys, doc->weapons);
             auto &actors = varactors.resolve(classtype);
             using T = typename ClassType::value_type;
