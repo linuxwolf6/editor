@@ -191,6 +191,7 @@ namespace docweapflags    = DecorateDoc::WeaponFlags;
 %token TOK_RANDOM
 %token TOK_AMOUNT
 %token TOK_MAXAMOUNT
+%token TOK_YADJUST
 %token TOK_INVENTORY
 %token TOK_INVENTORYUPPER
 %token TOK_WEAPON

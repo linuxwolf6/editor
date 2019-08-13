@@ -84,6 +84,7 @@ bool                                                  { return TOK_BOOLDECL; }
 <actorproperties,frames>random                        { return TOK_RANDOM; }
 <actorproperties>amount                               { return TOK_AMOUNT; }
 <actorproperties>maxamount                            { return TOK_MAXAMOUNT; }
+<actorproperties>yadjust                              { return TOK_YADJUST; }
 <actorproperties>inventory                            { return TOK_INVENTORY; }
 <actorproperties>INVENTORY                            { return TOK_INVENTORYUPPER; }
 <actorproperties>weapon                               { return TOK_WEAPON; }
