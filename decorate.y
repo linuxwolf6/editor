@@ -653,7 +653,7 @@ namespace DecorateDoc
         template <typename ClassType>
         bool preparenewactorsingle(ClassType classtype, std::string name, std::string basecls)
         {
-            using ParentClassType = utilclasses::Parent<ClassType>;
+            using ParentClassType = typename ClassType::parent_type;
             if (name == classtype.name)
             {
                 if (basecls != ParentClassType().name)

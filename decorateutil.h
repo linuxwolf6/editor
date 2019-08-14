@@ -183,32 +183,6 @@ namespace DecorateUtil
         using NativePreparationTuple = std::tuple<docclasses::Actor, docclasses::Inventory, docclasses::Weapon>;
         using NonNativePreparationTuple = std::tuple<docclasses::Weapon, docclasses::Inventory, docclasses::Actor>;
         using Names = DecorateUtil::ActorClsNames<docclasses::Actor, docclasses::Inventory, docclasses::Weapon>;
-
-        template <typename ClassType>
-        struct ClassInfo
-        {
-        };
-
-        template <>
-        struct ClassInfo<docclasses::Actor>
-        {
-            using parent_type = docclasses::Actor;
-        };
-
-        template <>
-        struct ClassInfo<docclasses::Inventory>
-        {
-            using parent_type = docclasses::Actor;
-        };
-
-        template <>
-        struct ClassInfo<docclasses::Weapon>
-        {
-            using parent_type = docclasses::Inventory;
-        };
-
-        template <typename ClassType>
-        using Parent = typename ClassInfo<ClassType>::parent_type;
     }
 }
 
