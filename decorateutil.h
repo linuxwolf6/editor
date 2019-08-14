@@ -137,12 +137,51 @@ namespace DecorateUtil
         }
     }
 
+    template <typename... Ti>
+    struct ActorClsNames
+    {
+        using Names = std::set<std::string>;
+        using Tuple = std::tuple<std::pair<Ti, Names>...>;
+        Tuple tup;
+
+        template <typename T>
+        void initNamesVariadic(T &x)
+        {
+            x.second.insert(x.second.begin(), x.first.name);
+        }
+
+        template <typename T, typename... Rest>
+        void initNamesVariadic(T &x, Rest &... rest)
+        {
+            initNamesVariadic(x);
+            initNamesVariadic(rest...);
+        }
+
+        template <typename Args, size_t... Is>
+        void initNamesImpl(Args &args, std::index_sequence<Is...>)
+        {
+            initNamesVariadic(std::get<Is>(args)...);
+        }
+
+        ActorClsNames()
+        {
+            initNamesImpl(tup, std::make_index_sequence<std::tuple_size<Tuple>::value>{});
+        }
+
+        template <typename T>
+        Names &resolve(T classtype)
+        {
+            return std::get<T::tuplei>(tup).second;
+        }
+    };
+
     namespace Classes
     {
         using namespace DecorateDoc::Classes;
 
         using NativePreparationTuple = std::tuple<Actor, Inventory, Weapon>;
         using NonNativePreparationTuple = std::tuple<Weapon, Inventory, Actor>;
+        using Names = DecorateDoc::ActorClsNames<Actor, Inventory, Weapon>;
 
         template <typename ClassType>
         struct ClassInfo

@@ -567,16 +567,13 @@ namespace DecorateDoc
     std::vector<std::shared_ptr<ConcreteFrames::Normal>> normalframes;
     ConcreteFrames::Goto *gotoframe;
     char *actorclsname = strdup("Actor");
-    std::set<std::string> actorclsnames        { Classes::Actor().name };
-    std::set<std::string> inventoryclsnames    { Classes::Inventory().name };
-    std::set<std::string> weaponclsnames       { Classes::Weapon().name };
+    utilclasses::Names actorclsnames;
 
     template <typename ClassType>
     bool inheritsactor(ClassType classtype, std::string name)
     {
-        auto varactorclsname = DecorateUtil::MakeClassVariant(actorclsnames, inventoryclsnames, weaponclsnames);
-        const auto &actorclsnames = varactorclsname.resolve(classtype);
-        return actorclsnames.find(name) != actorclsnames.end();
+        const auto &names = actorclsnames.resolve(classtype);
+        return names.find(name) != names.end();
     }
 
     template <typename ClassType>
@@ -601,9 +598,8 @@ namespace DecorateDoc
                 actors.push_back(T());
                 auto varactor = DecorateUtil::MakeClassVariant(actor, inventory, weapon);
                 actor = varactor.resolve(classtype) = &actors.back();
-                auto varactorclsname = DecorateUtil::MakeClassVariant(actorclsnames, inventoryclsnames, weaponclsnames);
-                auto &actorclsnames = varactorclsname.resolve(classtype);
-                actorclsnames.insert(actorclsnames.begin(), name);
+                auto &names = actorclsnames.resolve(classtype);
+                names.insert(names.begin(), name);
                 actor->basecls = baseclspointer;
                 actor->classid = ClassType().id;
                 actor->name = name;
@@ -668,9 +664,8 @@ namespace DecorateDoc
                 actors.push_back(T());
                 auto varactor = DecorateUtil::MakeClassVariant(actor, inventory, weapon);
                 actor = varactor.resolve(classtype) = &actors.back();
-                auto varactorclsname = DecorateUtil::MakeClassVariant(actorclsnames, inventoryclsnames, weaponclsnames);
-                auto &actorclsnames = varactorclsname.resolve(classtype);
-                actorclsnames.insert(actorclsnames.begin(), name);
+                auto &names = actorclsnames.resolve(classtype);
+                names.insert(names.begin(), name);
                 actor->basecls = baseclspointer;
                 actor->classid = ClassType().id;
                 actor->name = name;
