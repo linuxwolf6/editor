@@ -40,13 +40,27 @@ namespace DecorateDoc
 
     static void preparenewactor(std::string name, std::string basecls, bool native);
     static void preparenewdropitem();
-    static Inventory *   validateinventory();
-    static Weapon *      validateweapon();
     static void addframe(Frames::Stop frame);
     static void addframe(Frames::Goto frame);
     static void addframe(Frames::Loop frame);
     static void addframes(Frames::Normal frame, std::string statelabel, std::string sprite, std::string letters);
     static void setmonsterflags();
+
+    template <typename ClassType>
+    typename ClassType::value_type *validateactor(ClassType classtype)
+    {
+        auto varactor = DecorateUtil::MakeClassVariant(actor, inventory, weapon);
+        auto actor = varactor.resolve(classtype);
+        if (!actor)
+        {
+            std::stringstream ss;
+            ss << "cannot validate " << classtype.name;
+            const std::string err = ss.str();
+            yydecorateerror(err.c_str());
+            return NULL;
+        }
+        return actor;
+    }
 
     inline exprind_t allocexpr()
     {
@@ -328,16 +342,16 @@ actorflag:            TOK_ALWAYSFAST                                          { 
                     | weaponpropupper TOK_NOGRIN                              { $$ = docweapflags::nogrin; }
                     ;
 
-inventoryprop:        TOK_INVENTORY '.'                                       { if (!DecorateDoc::validateinventory()) YYABORT; }
+inventoryprop:        TOK_INVENTORY '.'                                       { if (!DecorateDoc::validateactor(Classes::Inventory())) YYABORT; }
                     ;
 
-inventorypropupper:   TOK_INVENTORYUPPER '.'                                  { if (!DecorateDoc::validateinventory()) YYABORT; }
+inventorypropupper:   TOK_INVENTORYUPPER '.'                                  { if (!DecorateDoc::validateactor(Classes::Inventory())) YYABORT; }
                     ;
 
-weaponprop:           TOK_WEAPON '.'                                          { if (!DecorateDoc::validateweapon()) YYABORT; }
+weaponprop:           TOK_WEAPON '.'                                          { if (!DecorateDoc::validateactor(Classes::Weapon())) YYABORT; }
                     ;
 
-weaponpropupper:      TOK_WEAPONUPPER '.'                                     { if (!DecorateDoc::validateweapon()) YYABORT; }
+weaponpropupper:      TOK_WEAPONUPPER '.'                                     { if (!DecorateDoc::validateactor(Classes::Weapon())) YYABORT; }
                     ;
 
 actorpropspeed:       fixednum                                                { DecorateDoc::actor->speed = DecorateDoc::actor->runspeed = $1/128; }
@@ -574,126 +588,132 @@ namespace DecorateDoc
         }
     }
 
-    template <typename ClassType>
-    bool preparenewactorsingle(ClassType classtype, std::string name, std::string basecls)
+    namespace NonNativePrep
     {
-        if (inheritsactor(classtype, basecls))
+        template <typename ClassType>
+        bool preparenewactorsingle(ClassType classtype, std::string name, std::string basecls)
         {
-            auto baseclspointer = DecorateUtil::LookupClass<ClassType>(basecls, *doc);
-            auto &actors = doc.actors.resolve(classtype);
-            using T = typename ClassType::value_type;
-            actors.push_back(T());
-            auto varactor = DecorateUtil::MakeClassVariant(actor, inventory, weapon);
-            actor = varactor.resolve(classtype) = &actors.back();
-            auto varactorclsname = DecorateUtil::MakeClassVariant(actorclsnames, inventoryclsnames, weaponclsnames);
-            auto &actorclsnames = varactorclsname.resolve(classtype);
-            actorclsnames.insert(actorclsnames.begin(), name);
-            actor->basecls = baseclspointer;
-            actor->classid = ClassType().id;
-            actor->name = name;
-
-            // inherit the property values of base class
-            if (baseclspointer.actor)
+            if (inheritsactor(classtype, basecls))
             {
-                namespace recon = DecorateUtil::PropertyReconciler;
-                const auto &baseactor = *(dynamic_cast<const T *>(baseclspointer.actor));
-                auto varactorref = DecorateUtil::MakeClassVariant(*actor, *inventory, *weapon);
-                recon::DoActor(classtype, baseactor, varactorref.resolve(classtype));
+                auto baseclspointer = DecorateUtil::LookupClass<ClassType>(basecls, *doc);
+                auto &actors = doc.actors.resolve(classtype);
+                using T = typename ClassType::value_type;
+                actors.push_back(T());
+                auto varactor = DecorateUtil::MakeClassVariant(actor, inventory, weapon);
+                actor = varactor.resolve(classtype) = &actors.back();
+                auto varactorclsname = DecorateUtil::MakeClassVariant(actorclsnames, inventoryclsnames, weaponclsnames);
+                auto &actorclsnames = varactorclsname.resolve(classtype);
+                actorclsnames.insert(actorclsnames.begin(), name);
+                actor->basecls = baseclspointer;
+                actor->classid = ClassType().id;
+                actor->name = name;
+
+                // inherit the property values of base class
+                if (baseclspointer.actor)
+                {
+                    namespace recon = DecorateUtil::PropertyReconciler;
+                    const auto &baseactor = *(dynamic_cast<const T *>(baseclspointer.actor));
+                    auto varactorref = DecorateUtil::MakeClassVariant(*actor, *inventory, *weapon);
+                    recon::DoActor(classtype, baseactor, varactorref.resolve(classtype));
+                }
+                return true;
             }
-            return true;
+            return false;
         }
-        return false;
-    }
 
-    template <typename ClassType>
-    bool preparenewactorvariadic(std::string name, std::string basecls, ClassType classtype)
-    {
-        return preparenewactorsingle(classtype, name, basecls);
-    }
-
-    template <typename ClassType, typename... ClassTypei>
-    bool preparenewactorvariadic(std::string name, std::string basecls, ClassType classtype, ClassTypei... classtyperest)
-    {
-        if (preparenewactorsingle(name, basecls, classtype))
-            return true;
-        return preparenewactorvariadic(name, basecls, classtyperest...);
-    }
-
-    template <typename Args, size_t... Is>
-    bool preparenewactorimpl(std::string name, std::string basecls, Args args, std::index_sequence<Is...>)
-    {
-        return preparenewactorvariadic(name, basecls, tup, std::get<Is>(args)...);
-    }
-
-    template <typename Args>
-    bool preparenewactor(std::string name, std::string basecls, Args args)
-    {
-        preparenewactorimpl(name, basecls, args, std::make_index_sequence<std::tuple_size<Args>::value>());
-    }
-
-    template <typename ClassType>
-    bool preparenewactornative(ClassType classtype, std::string name, std::string basecls)
-    {
-        using ParentClassType = utilclasses::Parent<ClassType>;
-        if (name == classtype.name)
+        template <typename ClassType>
+        bool preparenewactorvariadic(std::string name, std::string basecls, ClassType classtype)
         {
-            if (basecls != ParentClassType().name)
-            {
-                // TODO: throw exception!
-                return false;
-            }
-
-            auto baseclspointer = DecorateUtil::LookupClass<ParentClassType>(basecls, *doc);
-            auto &actors = doc.actors.resolve(classtype);
-            using T = typename ClassType::value_type;
-            actors.push_back(T());
-            auto varactor = DecorateUtil::MakeClassVariant(actor, inventory, weapon);
-            actor = varactor.resolve(classtype) = &actors.back();
-            auto varactorclsname = DecorateUtil::MakeClassVariant(actorclsnames, inventoryclsnames, weaponclsnames);
-            auto &actorclsnames = varactorclsname.resolve(classtype);
-            actorclsnames.insert(actorclsnames.begin(), name);
-            actor->basecls = baseclspointer;
-            actor->classid = ClassType().id;
-            actor->name = name;
-
-            // inherit the property values of base class
-            if (baseclspointer.actor)
-            {
-                namespace recon = DecorateUtil::PropertyReconciler;
-                using T = typename ParentClassType::value_type;
-                const auto &baseactor = *(dynamic_cast<const T *>(baseclspointer.actor));
-                auto varactorref = DecorateUtil::MakeClassVariant(*actor, *inventory, *weapon);
-                recon::DoActor(classtype, baseactor, varactorref.resolve(classtype));
-            }
-            return true;
+            return preparenewactorsingle(classtype, name, basecls);
         }
-        return false;
+
+        template <typename ClassType, typename... ClassTypei>
+        bool preparenewactorvariadic(std::string name, std::string basecls, ClassType classtype, ClassTypei... classtyperest)
+        {
+            if (preparenewactorsingle(name, basecls, classtype))
+                return true;
+            return preparenewactorvariadic(name, basecls, classtyperest...);
+        }
+
+        template <typename Args, size_t... Is>
+        bool preparenewactorimpl(std::string name, std::string basecls, Args args, std::index_sequence<Is...>)
+        {
+            return preparenewactorvariadic(name, basecls, tup, std::get<Is>(args)...);
+        }
+
+        template <typename Args>
+        bool preparenewactor(std::string name, std::string basecls, Args args)
+        {
+            preparenewactorimpl(name, basecls, args, std::make_index_sequence<std::tuple_size<Args>::value>());
+        }
     }
 
-    template <typename ClassType>
-    bool preparenewactivenativevariadic(std::string name, std::string basecls, ClassType classtype)
+    namespace NativePrep
     {
-        return preparenewactivenativesingle(classtype, name, basecls);
-    }
+        template <typename ClassType>
+        bool preparenewactorsingle(ClassType classtype, std::string name, std::string basecls)
+        {
+            using ParentClassType = utilclasses::Parent<ClassType>;
+            if (name == classtype.name)
+            {
+                if (basecls != ParentClassType().name)
+                {
+                    // TODO: throw exception!
+                    return false;
+                }
 
-    template <typename ClassType, typename... ClassTypei>
-    bool preparenewactivenativevariadic(std::string name, std::string basecls, ClassType classtype, ClassTypei... classtyperest)
-    {
-        if (preparenewactivenativesingle(name, basecls, classtype))
-            return true;
-        return preparenewactivenativevariadic(name, basecls, classtyperest...);
-    }
+                auto baseclspointer = DecorateUtil::LookupClass<ParentClassType>(basecls, *doc);
+                auto &actors = doc.actors.resolve(classtype);
+                using T = typename ClassType::value_type;
+                actors.push_back(T());
+                auto varactor = DecorateUtil::MakeClassVariant(actor, inventory, weapon);
+                actor = varactor.resolve(classtype) = &actors.back();
+                auto varactorclsname = DecorateUtil::MakeClassVariant(actorclsnames, inventoryclsnames, weaponclsnames);
+                auto &actorclsnames = varactorclsname.resolve(classtype);
+                actorclsnames.insert(actorclsnames.begin(), name);
+                actor->basecls = baseclspointer;
+                actor->classid = ClassType().id;
+                actor->name = name;
 
-    template <typename Args, size_t... Is>
-    bool preparenewactivenativeimpl(std::string name, std::string basecls, Args args, std::index_sequence<Is...>)
-    {
-        return preparenewactivenativevariadic(name, basecls, tup, std::get<Is>(args)...);
-    }
+                // inherit the property values of base class
+                if (baseclspointer.actor)
+                {
+                    namespace recon = DecorateUtil::PropertyReconciler;
+                    using T = typename ParentClassType::value_type;
+                    const auto &baseactor = *(dynamic_cast<const T *>(baseclspointer.actor));
+                    auto varactorref = DecorateUtil::MakeClassVariant(*actor, *inventory, *weapon);
+                    recon::DoActor(classtype, baseactor, varactorref.resolve(classtype));
+                }
+                return true;
+            }
+            return false;
+        }
 
-    template <typename Args>
-    bool preparenewactivenative(std::string name, std::string basecls, Args args)
-    {
-        preparenewactivenativeimpl(name, basecls, args, std::make_index_sequence<std::tuple_size<Args>::value>());
+        template <typename ClassType>
+        bool preparenewactorvariadic(std::string name, std::string basecls, ClassType classtype)
+        {
+            return preparenewactorsingle(classtype, name, basecls);
+        }
+
+        template <typename ClassType, typename... ClassTypei>
+        bool preparenewactorvariadic(std::string name, std::string basecls, ClassType classtype, ClassTypei... classtyperest)
+        {
+            if (preparenewactorsingle(name, basecls, classtype))
+                return true;
+            return preparenewactorvariadic(name, basecls, classtyperest...);
+        }
+
+        template <typename Args, size_t... Is>
+        bool preparenewactorimpl(std::string name, std::string basecls, Args args, std::index_sequence<Is...>)
+        {
+            return preparenewactorvariadic(name, basecls, tup, std::get<Is>(args)...);
+        }
+
+        template <typename Args>
+        bool preparenewactor(std::string name, std::string basecls, Args args)
+        {
+            preparenewactorimpl(name, basecls, args, std::make_index_sequence<std::tuple_size<Args>::value>());
+        }
     }
 
     static void preparenewactor(std::string name, std::string basecls, bool native)
@@ -701,11 +721,11 @@ namespace DecorateDoc
         actor = inventory = weapon = NULL;
         if (native)
         {
-            preparenewactornative(name, basecls, utilclasses::NativePreparationTuple());
+            NativePrep::preparenewactor(name, basecls, utilclasses::NativePreparationTuple());
         }
         else
         {
-            preparenewactor(name, basecls, utilclasses::NonNativePreparationTuple());
+            NonNativePrep::preparenewactor(name, basecls, utilclasses::NonNativePreparationTuple());
         }
     }
 
@@ -713,20 +733,6 @@ namespace DecorateDoc
     {
         actor->dropitems.push_back(DropItem());
         dropitem = &actor->dropitems.back();
-    }
-
-    static Inventory *validateinventory()
-    {
-        if (!inventory)
-            yydecorateerror("cannot validate inventory");
-        return inventory;
-    }
-
-    static Weapon *validateweapon()
-    {
-        if (!weapon)
-            yydecorateerror("cannot validate weapon");
-        return weapon;
     }
 
     static void addframe(Frames::Stop frame)
