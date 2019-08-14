@@ -277,6 +277,19 @@ namespace DecorateDoc
         }
     };
 
+    template <typename... Ti>
+    struct ActorClsNames
+    {
+        using Names = std::set<std::string>;
+        std::tuple<std::pair<Ti, Names>...> tup;
+
+        template <typename T>
+        Names &resolve(T classtype)
+        {
+            return std::get<T::tuplei>(tup).second;
+        }
+    };
+
     namespace Classes
     {
         typedef DecorateDoc::RttiID ID;
@@ -286,6 +299,7 @@ namespace DecorateDoc
         struct Weapon                { ID id = ID(2);    using value_type = DecorateDoc::Weapon;     const char *name = "Weapon";     enum { tuplei = 2 }; };
 
         using ActorList = DecorateDoc::ActorList<Actor, Inventory, Weapon>;
+        using Names = DecorateDoc::ActorClsNames<Actor, Inventory, Weapon>;
     }
 
     namespace ActionCalls
