@@ -136,6 +136,41 @@ namespace DecorateUtil
             var.resolve(classtype)(actor, res);
         }
     }
+
+    namespace Classes
+    {
+        using namespace DecorateDoc::Classes;
+
+        using NativePreparationTuple = std::tuple<Actor, Inventory, Weapon>;
+        using NonNativePreparationTuple = std::tuple<Weapon, Inventory, Actor>;
+
+        template <typename ClassType>
+        struct ClassInfo
+        {
+            using parent_type = void;
+        };
+
+        template <>
+        struct ClassInfo<Actor>
+        {
+            using parent_type = Actor;
+        };
+
+        template <>
+        struct ClassInfo<Inventory>
+        {
+            using parent_type = Actor;
+        };
+
+        template <>
+        struct ClassInfo<Weapon>
+        {
+            using parent_type = Inventory;
+        };
+
+        template <typename ClassType>
+        using Parent = typename ClassInfo<ClassType>::parent_type;
+    }
 }
 
 #endif

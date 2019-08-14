@@ -286,33 +286,6 @@ namespace DecorateDoc
         struct Weapon                { ID id = ID(2);    using value_type = DecorateDoc::Weapon;     const char *name = "Weapon";     enum { tuplei = 2 }; };
 
         using ActorList = DecorateDoc::ActorList<Actor, Inventory, Weapon>;
-
-        template <typename ClassType>
-        struct ClassInfo
-        {
-            using parent_type = void;
-        };
-
-        template <>
-        struct ClassInfo<Actor>
-        {
-            using parent_type = Actor;
-        };
-
-        template <>
-        struct ClassInfo<Inventory>
-        {
-            using parent_type = Actor;
-        };
-
-        template <>
-        struct ClassInfo<Weapon>
-        {
-            using parent_type = Inventory;
-        };
-
-        template <typename ClassType>
-        using Parent = typename ClassInfo<ClassType>::parent_type;
     }
 
     namespace ActionCalls

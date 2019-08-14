@@ -137,6 +137,7 @@ namespace docactioncalls  = DecorateDoc::ActionCalls;
 namespace docflags        = DecorateDoc::ActorFlags;
 namespace docinvflags     = DecorateDoc::InventoryFlags;
 namespace docweapflags    = DecorateDoc::WeaponFlags;
+namespace utilclasses     = DecorateUtil::Classes;
 %}
 
 %union {
@@ -574,7 +575,7 @@ namespace DecorateDoc
     }
 
     template <typename ClassType>
-    bool preparenewactor(ClassType classtype, std::string name, std::string basecls)
+    bool preparenewactorsingle(ClassType classtype, std::string name, std::string basecls)
     {
         if (inheritsactor(classtype, basecls))
         {
@@ -605,11 +606,43 @@ namespace DecorateDoc
     }
 
     template <typename ClassType>
+    bool preparenewactorvariadic(std::string name, std::string basecls, ClassType classtype)
+    {
+        return preparenewactorsingle(classtype, name, basecls);
+    }
+
+    template <typename ClassType, typename... ClassTypei>
+    bool preparenewactorvariadic(std::string name, std::string basecls, ClassType classtype, ClassTypei... classtyperest)
+    {
+        if (preparenewactorsingle(name, basecls, classtype))
+            return true;
+        return preparenewactorvariadic(name, basecls, classtyperest...);
+    }
+
+    template <typename Args, size_t... Is>
+    bool preparenewactorimpl(std::string name, std::string basecls, Args args, std::index_sequence<Is...>)
+    {
+        return preparenewactorvariadic(name, basecls, tup, std::get<Is>(args)...);
+    }
+
+    template <typename Args>
+    bool preparenewactor(std::string name, std::string basecls, Args args)
+    {
+        preparenewactorimpl(name, basecls, args, std::make_index_sequence<std::tuple_size<Args>::value>());
+    }
+
+    template <typename ClassType>
     bool preparenewactornative(ClassType classtype, std::string name, std::string basecls)
     {
-        using ParentClassType = Classes::Parent<ClassType>;
-        if (name == classtype.name && basecls == ParentClassType().name)
+        using ParentClassType = utilclasses::Parent<ClassType>;
+        if (name == classtype.name)
         {
+            if (basecls != ParentClassType().name)
+            {
+                // TODO: throw exception!
+                return false;
+            }
+
             auto baseclspointer = DecorateUtil::LookupClass<ParentClassType>(basecls, *doc);
             auto &actors = doc.actors.resolve(classtype);
             using T = typename ClassType::value_type;
@@ -627,6 +660,7 @@ namespace DecorateDoc
             if (baseclspointer.actor)
             {
                 namespace recon = DecorateUtil::PropertyReconciler;
+                using T = typename ParentClassType::value_type;
                 const auto &baseactor = *(dynamic_cast<const T *>(baseclspointer.actor));
                 auto varactorref = DecorateUtil::MakeClassVariant(*actor, *inventory, *weapon);
                 recon::DoActor(classtype, baseactor, varactorref.resolve(classtype));
@@ -636,20 +670,42 @@ namespace DecorateDoc
         return false;
     }
 
+    template <typename ClassType>
+    bool preparenewactivenativevariadic(std::string name, std::string basecls, ClassType classtype)
+    {
+        return preparenewactivenativesingle(classtype, name, basecls);
+    }
+
+    template <typename ClassType, typename... ClassTypei>
+    bool preparenewactivenativevariadic(std::string name, std::string basecls, ClassType classtype, ClassTypei... classtyperest)
+    {
+        if (preparenewactivenativesingle(name, basecls, classtype))
+            return true;
+        return preparenewactivenativevariadic(name, basecls, classtyperest...);
+    }
+
+    template <typename Args, size_t... Is>
+    bool preparenewactivenativeimpl(std::string name, std::string basecls, Args args, std::index_sequence<Is...>)
+    {
+        return preparenewactivenativevariadic(name, basecls, tup, std::get<Is>(args)...);
+    }
+
+    template <typename Args>
+    bool preparenewactivenative(std::string name, std::string basecls, Args args)
+    {
+        preparenewactivenativeimpl(name, basecls, args, std::make_index_sequence<std::tuple_size<Args>::value>());
+    }
+
     static void preparenewactor(std::string name, std::string basecls, bool native)
     {
         actor = inventory = weapon = NULL;
         if (native)
         {
+            preparenewactornative(name, basecls, utilclasses::NativePreparationTuple());
         }
         else
         {
-            if (preparenewactor(Classes::Weapon(), name, basecls, native) ||
-                preparenewactor(Classes::Inventory(), name, basecls, native) ||
-                preparenewactor(Classes::Actor(), name, basecls, native))
-            {
-                // nothing to do
-            }
+            preparenewactor(name, basecls, utilclasses::NonNativePreparationTuple());
         }
     }
 
