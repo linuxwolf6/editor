@@ -72,46 +72,34 @@ namespace DecorateUtil
         };
     }
 
-	template <typename T1, typename T2, typename T3>
-	class ClassVariant
-	{
-	public:
-		T1 &actor;
-		T2 &inventory;
-		T3 &weapon;
+    template <typename... Ti>
+    class ClassVariant
+    {
+    public:
+        using Tup = std::tuple<Ti&...>;
+        Tup tup;
 
-		ClassVariant(T1 &actor_, T2 &inventory_, T3 &weapon_) :
-			actor(actor_), inventory(inventory_), weapon(weapon_)
-		{
-		}
+        ClassVariant(Ti&... t) : tup(t...)
+        {
+        }
 
-		T1 &resolve(Classes::Actor x)
-		{
-			return actor;
-		}
+        template <typename ClassType>
+        typename std::tuple_element<ClassType::tuplei, Tup>::type &resolve(ClassType x)
+        {
+            return std::get<ClassType::tuplei>(tup);
+        }
+    };
 
-		T2 &resolve(Classes::Inventory x)
-		{
-			return inventory;
-		}
-
-		T3 &resolve(Classes::Weapon x)
-		{
-			return weapon;
-		}
-	};
-
-	template <typename T1, typename T2, typename T3>
-	ClassVariant<T1,T2,T3> MakeClassVariant(T1 &actor, T2 &inventory, T3 &weapon)
-	{
-		return ClassVariant<T1,T2,T3>(actor,inventory,weapon);
-	}
+    template <typename... Ti>
+    ClassVariant<Ti...> MakeClassVariant(Ti&... t)
+    {
+        return ClassVariant<Ti...>(t...);
+    }
 
     template <typename ClassType>
     const std::list<typename ClassType::value_type> &GetClassList(ClassType classtype, const Document &doc)
     {
-        auto varactors = DecorateUtil::MakeClassVariant(doc.actors, doc.inventorys, doc.weapons);
-        return varactors.resolve(classtype);
+        return doc.actors.resolve(classtype);
     }
 
     template <typename ClassType>

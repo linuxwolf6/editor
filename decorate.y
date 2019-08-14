@@ -574,17 +574,44 @@ namespace DecorateDoc
     }
 
     template <typename ClassType>
-    bool preparenewactor(ClassType classtype, std::string name, std::string basecls, bool native)
+    bool preparenewactor(ClassType classtype, std::string name, std::string basecls)
+    {
+        if (inheritsactor(classtype, basecls))
+        {
+            auto baseclspointer = DecorateUtil::LookupClass<ClassType>(basecls, *doc);
+            auto &actors = doc.actors.resolve(classtype);
+            using T = typename ClassType::value_type;
+            actors.push_back(T());
+            auto varactor = DecorateUtil::MakeClassVariant(actor, inventory, weapon);
+            actor = varactor.resolve(classtype) = &actors.back();
+            auto varactorclsname = DecorateUtil::MakeClassVariant(actorclsnames, inventoryclsnames, weaponclsnames);
+            auto &actorclsnames = varactorclsname.resolve(classtype);
+            actorclsnames.insert(actorclsnames.begin(), name);
+            actor->basecls = baseclspointer;
+            actor->classid = ClassType().id;
+            actor->name = name;
+
+            // inherit the property values of base class
+            if (baseclspointer.actor)
+            {
+                namespace recon = DecorateUtil::PropertyReconciler;
+                const auto &baseactor = *(dynamic_cast<const T *>(baseclspointer.actor));
+                auto varactorref = DecorateUtil::MakeClassVariant(*actor, *inventory, *weapon);
+                recon::DoActor(classtype, baseactor, varactorref.resolve(classtype));
+            }
+            return true;
+        }
+        return false;
+    }
+
+    template <typename ClassType>
+    bool preparenewactornative(ClassType classtype, std::string name, std::string basecls)
     {
         using ParentClassType = Classes::Parent<ClassType>;
-        if ((native && name == classtype.name && basecls == ParentClassType().name) ||
-            (!native && inheritsactor(classtype, basecls)))
+        if (name == classtype.name && basecls == ParentClassType().name)
         {
-            auto baseclspointer = (native ?
-                DecorateUtil::LookupClass<ParentClassType>(basecls, *doc) :
-                DecorateUtil::LookupClass<ClassType>(basecls, *doc));
-            auto varactors = DecorateUtil::MakeClassVariant(doc->actors, doc->inventorys, doc->weapons);
-            auto &actors = varactors.resolve(classtype);
+            auto baseclspointer = DecorateUtil::LookupClass<ParentClassType>(basecls, *doc);
+            auto &actors = doc.actors.resolve(classtype);
             using T = typename ClassType::value_type;
             actors.push_back(T());
             auto varactor = DecorateUtil::MakeClassVariant(actor, inventory, weapon);
@@ -612,11 +639,17 @@ namespace DecorateDoc
     static void preparenewactor(std::string name, std::string basecls, bool native)
     {
         actor = inventory = weapon = NULL;
-        if (preparenewactor(Classes::Weapon(), name, basecls, native) ||
-            preparenewactor(Classes::Inventory(), name, basecls, native) ||
-            preparenewactor(Classes::Actor(), name, basecls, native))
+        if (native)
         {
-            // nothing to do
+        }
+        else
+        {
+            if (preparenewactor(Classes::Weapon(), name, basecls, native) ||
+                preparenewactor(Classes::Inventory(), name, basecls, native) ||
+                preparenewactor(Classes::Actor(), name, basecls, native))
+            {
+                // nothing to do
+            }
         }
     }
 
