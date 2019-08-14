@@ -21,6 +21,10 @@ typedef size_t exprind_t;
 typedef std::vector<DecorateDoc::ActionCalls::FuncCall> actioncallvec_t;
 typedef size_t actioncallind_t;
 
+DecorateDoc::Classes::Actor      actorcls;
+DecorateDoc::Classes::Inventory  inventorycls;
+DecorateDoc::Classes::Weapon     weaponcls;
+
 namespace DecorateDoc
 {
     extern Actor *      actor;
@@ -342,16 +346,16 @@ actorflag:            TOK_ALWAYSFAST                                          { 
                     | weaponpropupper TOK_NOGRIN                              { $$ = docweapflags::nogrin; }
                     ;
 
-inventoryprop:        TOK_INVENTORY '.'                                       { if (!DecorateDoc::validateactor(Classes::Inventory())) YYABORT; }
+inventoryprop:        TOK_INVENTORY '.'                                       { if (!DecorateDoc::validateactor(inventorycls)) YYABORT; }
                     ;
 
-inventorypropupper:   TOK_INVENTORYUPPER '.'                                  { if (!DecorateDoc::validateactor(Classes::Inventory())) YYABORT; }
+inventorypropupper:   TOK_INVENTORYUPPER '.'                                  { if (!DecorateDoc::validateactor(inventorycls)) YYABORT; }
                     ;
 
-weaponprop:           TOK_WEAPON '.'                                          { if (!DecorateDoc::validateactor(Classes::Weapon())) YYABORT; }
+weaponprop:           TOK_WEAPON '.'                                          { if (!DecorateDoc::validateactor(weaponcls)) YYABORT; }
                     ;
 
-weaponpropupper:      TOK_WEAPONUPPER '.'                                     { if (!DecorateDoc::validateactor(Classes::Weapon())) YYABORT; }
+weaponpropupper:      TOK_WEAPONUPPER '.'                                     { if (!DecorateDoc::validateactor(weaponcls)) YYABORT; }
                     ;
 
 actorpropspeed:       fixednum                                                { DecorateDoc::actor->speed = DecorateDoc::actor->runspeed = $1/128; }
@@ -593,7 +597,7 @@ namespace DecorateDoc
             if (inheritsactor(classtype, basecls))
             {
                 auto baseclspointer = DecorateUtil::LookupClass<ClassType>(basecls, *doc);
-                auto &actors = doc.actors.resolve(classtype);
+                auto &actors = doc->actors.resolve(classtype);
                 using T = typename ClassType::value_type;
                 actors.push_back(T());
                 auto varactor = DecorateUtil::MakeClassVariant(actor, inventory, weapon);
@@ -626,7 +630,7 @@ namespace DecorateDoc
         template <typename ClassType, typename... ClassTypei>
         bool preparenewactorvariadic(std::string name, std::string basecls, ClassType classtype, ClassTypei... classtyperest)
         {
-            if (preparenewactorsingle(name, basecls, classtype))
+            if (preparenewactorsingle(classtype, name, basecls))
                 return true;
             return preparenewactorvariadic(name, basecls, classtyperest...);
         }
@@ -634,13 +638,13 @@ namespace DecorateDoc
         template <typename Args, size_t... Is>
         bool preparenewactorimpl(std::string name, std::string basecls, Args args, std::index_sequence<Is...>)
         {
-            return preparenewactorvariadic(name, basecls, tup, std::get<Is>(args)...);
+            return preparenewactorvariadic(name, basecls, std::get<Is>(args)...);
         }
 
         template <typename Args>
         bool preparenewactor(std::string name, std::string basecls, Args args)
         {
-            preparenewactorimpl(name, basecls, args, std::make_index_sequence<std::tuple_size<Args>::value>());
+            return preparenewactorimpl(name, basecls, args, std::make_index_sequence<std::tuple_size<Args>::value>());
         }
     }
 
@@ -659,7 +663,7 @@ namespace DecorateDoc
                 }
 
                 auto baseclspointer = DecorateUtil::LookupClass<ParentClassType>(basecls, *doc);
-                auto &actors = doc.actors.resolve(classtype);
+                auto &actors = doc->actors.resolve(classtype);
                 using T = typename ClassType::value_type;
                 actors.push_back(T());
                 auto varactor = DecorateUtil::MakeClassVariant(actor, inventory, weapon);
@@ -676,8 +680,7 @@ namespace DecorateDoc
                     namespace recon = DecorateUtil::PropertyReconciler;
                     using T = typename ParentClassType::value_type;
                     const auto &baseactor = *(dynamic_cast<const T *>(baseclspointer.actor));
-                    auto varactorref = DecorateUtil::MakeClassVariant(*actor, *inventory, *weapon);
-                    recon::DoActor(classtype, baseactor, varactorref.resolve(classtype));
+                    recon::DoActor(ParentClassType(), baseactor, *(varactor.resolve(classtype)));
                 }
                 return true;
             }
@@ -693,7 +696,7 @@ namespace DecorateDoc
         template <typename ClassType, typename... ClassTypei>
         bool preparenewactorvariadic(std::string name, std::string basecls, ClassType classtype, ClassTypei... classtyperest)
         {
-            if (preparenewactorsingle(name, basecls, classtype))
+            if (preparenewactorsingle(classtype, name, basecls))
                 return true;
             return preparenewactorvariadic(name, basecls, classtyperest...);
         }
@@ -701,13 +704,13 @@ namespace DecorateDoc
         template <typename Args, size_t... Is>
         bool preparenewactorimpl(std::string name, std::string basecls, Args args, std::index_sequence<Is...>)
         {
-            return preparenewactorvariadic(name, basecls, tup, std::get<Is>(args)...);
+            return preparenewactorvariadic(name, basecls, std::get<Is>(args)...);
         }
 
         template <typename Args>
         bool preparenewactor(std::string name, std::string basecls, Args args)
         {
-            preparenewactorimpl(name, basecls, args, std::make_index_sequence<std::tuple_size<Args>::value>());
+            return preparenewactorimpl(name, basecls, args, std::make_index_sequence<std::tuple_size<Args>::value>());
         }
     }
 
@@ -825,7 +828,7 @@ int main(int argc, char **argv)
     AWeapon weapon;
 
     namespace callexpr = DecorateCall::Expressions;
-    auto it = doc.actors.begin();
+    auto it = doc.actors.resolve(actorcls).begin();
     it++;
     callexpr::EvaluatePrim(it->damage, weapon, res);
     std::cerr << res << std::endl;

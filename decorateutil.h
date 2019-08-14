@@ -1,6 +1,7 @@
 #ifndef DECORATEUTIL_H
 #define DECORATEUTIL_H
 
+#include <set>
 #include "decoratedoc.h"
 
 namespace DecorateUtil
@@ -177,34 +178,33 @@ namespace DecorateUtil
 
     namespace Classes
     {
-        using namespace DecorateDoc::Classes;
+        namespace docclasses = DecorateDoc::Classes;
 
-        using NativePreparationTuple = std::tuple<Actor, Inventory, Weapon>;
-        using NonNativePreparationTuple = std::tuple<Weapon, Inventory, Actor>;
-        using Names = DecorateDoc::ActorClsNames<Actor, Inventory, Weapon>;
+        using NativePreparationTuple = std::tuple<docclasses::Actor, docclasses::Inventory, docclasses::Weapon>;
+        using NonNativePreparationTuple = std::tuple<docclasses::Weapon, docclasses::Inventory, docclasses::Actor>;
+        using Names = DecorateUtil::ActorClsNames<docclasses::Actor, docclasses::Inventory, docclasses::Weapon>;
 
         template <typename ClassType>
         struct ClassInfo
         {
-            using parent_type = void;
         };
 
         template <>
-        struct ClassInfo<Actor>
+        struct ClassInfo<docclasses::Actor>
         {
-            using parent_type = Actor;
+            using parent_type = docclasses::Actor;
         };
 
         template <>
-        struct ClassInfo<Inventory>
+        struct ClassInfo<docclasses::Inventory>
         {
-            using parent_type = Actor;
+            using parent_type = docclasses::Actor;
         };
 
         template <>
-        struct ClassInfo<Weapon>
+        struct ClassInfo<docclasses::Weapon>
         {
-            using parent_type = Inventory;
+            using parent_type = docclasses::Inventory;
         };
 
         template <typename ClassType>

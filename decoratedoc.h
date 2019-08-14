@@ -1,6 +1,7 @@
 #ifndef DECORATEDOC_H
 #define DECORATEDOC_H
 
+#include <tuple>
 #include <algorithm>
 #include <functional>
 #include <string>
@@ -273,7 +274,13 @@ namespace DecorateDoc
         template <typename T>
         std::list<typename T::value_type> &resolve(T classtype)
         {
-            return std::get<T>(tup);
+            return std::get<std::list<typename T::value_type>>(tup);
+        }
+
+        template <typename T>
+        const std::list<typename T::value_type> &resolve(T classtype) const
+        {
+            return std::get<std::list<typename T::value_type>>(tup);
         }
     };
 
