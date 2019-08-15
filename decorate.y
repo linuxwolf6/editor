@@ -53,7 +53,7 @@ namespace DecorateDoc
     template <typename ClassType>
     typename ClassType::value_type *validateactor(ClassType classtype)
     {
-        auto varactor = DecorateUtil::MakeClassVariant(actor, inventory, weapon);
+        auto varactor = DecorateUtil::MakeClassVariant(weapon, inventory, actor);
         auto actor = varactor.resolve(classtype);
         if (!actor)
         {
@@ -600,7 +600,7 @@ namespace DecorateDoc
                 auto &actors = doc->actors.resolve(classtype);
                 using T = typename ClassType::value_type;
                 actors.push_back(T());
-                auto varactor = DecorateUtil::MakeClassVariant(actor, inventory, weapon);
+                auto varactor = DecorateUtil::MakeClassVariant(weapon, inventory, actor);
                 actor = varactor.resolve(classtype) = &actors.back();
                 auto &names = actorclsnames.resolve(classtype);
                 names.insert(names.begin(), name);
@@ -613,7 +613,7 @@ namespace DecorateDoc
                 {
                     namespace recon = DecorateUtil::PropertyReconciler;
                     const auto &baseactor = *(dynamic_cast<const T *>(baseclspointer.actor));
-                    auto varactorref = DecorateUtil::MakeClassVariant(*actor, *inventory, *weapon);
+                    auto varactorref = DecorateUtil::MakeClassVariant(*weapon, *inventory, *actor);
                     recon::DoActor(classtype, baseactor, varactorref.resolve(classtype));
                 }
                 return true;
@@ -666,7 +666,7 @@ namespace DecorateDoc
                 auto &actors = doc->actors.resolve(classtype);
                 using T = typename ClassType::value_type;
                 actors.push_back(T());
-                auto varactor = DecorateUtil::MakeClassVariant(actor, inventory, weapon);
+                auto varactor = DecorateUtil::MakeClassVariant(weapon, inventory, actor);
                 actor = varactor.resolve(classtype) = &actors.back();
                 auto &names = actorclsnames.resolve(classtype);
                 names.insert(names.begin(), name);

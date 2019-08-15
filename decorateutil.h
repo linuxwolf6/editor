@@ -133,13 +133,13 @@ namespace DecorateUtil
             const typename ClassType::value_type &actor,  
             typename ClassType::value_type &res)
         {
-            auto var = MakeClassVariant(DoActorProperties, DoInventoryProperties, DoWeaponProperties);
+            auto var = MakeClassVariant(DoWeaponProperties, DoInventoryProperties, DoActorProperties);
             var.resolve(classtype)(actor, res);
         }
     }
 
     template <typename... Ti>
-    struct ActorClsNames
+    struct ActorClsNamesVariadic
     {
         using Names = std::set<std::string>;
         using Tuple = std::tuple<std::pair<Ti, Names>...>;
@@ -164,7 +164,7 @@ namespace DecorateUtil
             initNamesVariadic(std::get<Is>(args)...);
         }
 
-        ActorClsNames()
+        ActorClsNamesVariadic()
         {
             initNamesImpl(tup, std::make_index_sequence<std::tuple_size<Tuple>::value>{});
         }
@@ -176,13 +176,16 @@ namespace DecorateUtil
         }
     };
 
+    template <typename Tuple, size_t... Is>
+    using ActorClsNamesImpl = ActorClsNamesVariadic<tuple_element_t<Is, Tuple>...>;
+
     namespace Classes
     {
         namespace docclasses = DecorateDoc::Classes;
 
-        using NativePreparationTuple = std::tuple<docclasses::Actor, docclasses::Inventory, docclasses::Weapon>;
-        using NonNativePreparationTuple = std::tuple<docclasses::Weapon, docclasses::Inventory, docclasses::Actor>;
-        using Names = DecorateUtil::ActorClsNames<docclasses::Actor, docclasses::Inventory, docclasses::Weapon>;
+        using NativePreparationTuple = docclasses::Tuple;
+        using NonNativePreparationTuple = docclasses::Tuple;
+        using Names = DecorateUtil::ActorClsNamesImpl<docclasses::Tuple, 0, 1, 2>;
     }
 }
 

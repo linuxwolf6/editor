@@ -14,6 +14,7 @@
 #if !defined(_WIN32)
 #include <stdint.h>
 #endif
+#include "variadicutil.h"
 
 namespace DecorateDoc
 {
@@ -267,7 +268,7 @@ namespace DecorateDoc
     class Weapon;
 
     template <typename... Ti>
-    struct ActorList
+    struct ActorListVariadic
     {
         std::tuple<std::list<typename Ti::value_type>...> tup;
 
@@ -284,15 +285,19 @@ namespace DecorateDoc
         }
     };
 
+    template <typename Tuple, size_t... Is>
+    using ActorListImpl = ActorListVariadic<tuple_element_t<Is, Tuple>...>;
+
     namespace Classes
     {
         typedef DecorateDoc::RttiID ID;
 
-        struct Actor                 { ID id = ID(0);    using value_type = DecorateDoc::Actor;      const char *name = "Actor";      enum { tuplei = 0 };  using parent_type = Actor; };
+        struct Actor                 { ID id = ID(2);    using value_type = DecorateDoc::Actor;      const char *name = "Actor";      enum { tuplei = 2 };  using parent_type = Actor; };
         struct Inventory             { ID id = ID(1);    using value_type = DecorateDoc::Inventory;  const char *name = "Inventory";  enum { tuplei = 1 };  using parent_type = Actor; };
-        struct Weapon                { ID id = ID(2);    using value_type = DecorateDoc::Weapon;     const char *name = "Weapon";     enum { tuplei = 2 };  using parent_type = Inventory; };
+        struct Weapon                { ID id = ID(0);    using value_type = DecorateDoc::Weapon;     const char *name = "Weapon";     enum { tuplei = 0 };  using parent_type = Inventory; };
 
-        using ActorList = DecorateDoc::ActorList<Actor, Inventory, Weapon>;
+        using Tuple = std::tuple<Weapon, Inventory, Actor>;
+        using ActorList = DecorateDoc::ActorListImpl<Tuple, 0, 1, 2>;
     }
 
     namespace ActionCalls
