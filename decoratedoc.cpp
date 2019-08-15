@@ -23,6 +23,14 @@ namespace DecorateDoc
 
     namespace PropertyReconciler
     {
+        template <typename ActorClass>
+        void DoParentProperties(const ActorClass &actor, ActorClass &res)
+        {
+            using ClassType = typename ActorClassInfo<ActorClass>::class_type;
+            using ParentClassType = typename ClassType::parent_type;
+            ParentClassType().reconcile_properties(actor, res);
+        }
+
         void DoActorProperties(const Actor &actor, Actor &res)
         {
             DoActorProperty(actor.height,                   res.height);
@@ -51,9 +59,7 @@ namespace DecorateDoc
 
         void DoInventoryProperties(const Inventory &inventory, Inventory &res)
         {
-            const Actor &inventoryActor = inventory;
-            Actor &resActor = res;
-            DoActorProperties(inventoryActor, resActor);
+            DoParentProperties(inventory, res);
 
             DoActorProperty(inventory.amount,               res.amount);
             DoActorProperty(inventory.maxamount,            res.maxamount);
@@ -61,9 +67,7 @@ namespace DecorateDoc
 
         void DoWeaponProperties(const Weapon &weapon, Weapon &res)
         {
-            const Inventory &weaponInventory = weapon;
-            Inventory &resInventory = res;
-            DoInventoryProperties(weaponInventory, resInventory);
+            DoParentProperties(weapon, res);
 
             DoActorProperty(weapon.yadjust,                 res.yadjust);
         }

@@ -314,6 +314,29 @@ namespace DecorateDoc
         using ActorList = DecorateDoc::ActorListImpl<Tuple, 0, 1, 2>;
     }
 
+    template <typename ActorClass>
+    struct ActorClassInfo
+    {
+    };
+
+    template <>
+    struct ActorClassInfo<Actor>
+    {
+        using class_type = Classes::Actor;
+    };
+
+    template <>
+    struct ActorClassInfo<Inventory>
+    {
+        using class_type = Classes::Inventory;
+    };
+
+    template <>
+    struct ActorClassInfo<Weapon>
+    {
+        using class_type = Classes::Weapon;
+    };
+
     namespace ActionCalls
     {
         typedef DecorateDoc::RttiID ID;
