@@ -163,6 +163,12 @@ namespace DecorateUtil
         using NativePreparationTuple = docclasses::Tuple;
         using NonNativePreparationTuple = docclasses::Tuple;
         using Names = DecorateUtil::ActorClsNamesImpl<docclasses::Tuple, 0, 1, 2>;
+
+        template <size_t I>
+        using ValueOf = typename tuple_element_t<I, docclasses::Tuple>::value_type;
+
+        using ValuePointerVariant = DecorateUtil::ClassVariant<ValueOf<0> *,
+            ValueOf<1> *, ValueOf<2> *>;
     }
 }
 

@@ -30,6 +30,7 @@ namespace DecorateDoc
     extern Actor *      actor;
     extern Inventory *  inventory;
     extern Weapon *     weapon;
+    extern DecorateUtil::Classes::ValuePointerVariant varactor;
 
     extern Document *doc;
     extern DropItem *dropitem;
@@ -53,7 +54,6 @@ namespace DecorateDoc
     template <typename ClassType>
     typename ClassType::value_type *validateactor(ClassType classtype)
     {
-        auto varactor = DecorateUtil::MakeClassVariant(weapon, inventory, actor);
         auto actor = varactor.resolve(classtype);
         if (!actor)
         {
@@ -561,6 +561,7 @@ namespace DecorateDoc
     Actor *       actor;
     Inventory *   inventory;
     Weapon *      weapon;
+    DecorateUtil::Classes::ValuePointerVariant varactor(weapon, inventory, actor);
 
     Document *doc;
     DropItem *dropitem;
@@ -600,7 +601,6 @@ namespace DecorateDoc
                 auto &actors = doc->actors.resolve(classtype);
                 using T = typename ClassType::value_type;
                 actors.push_back(T());
-                auto varactor = DecorateUtil::MakeClassVariant(weapon, inventory, actor);
                 actor = varactor.resolve(classtype) = &actors.back();
                 auto &names = actorclsnames.resolve(classtype);
                 names.insert(names.begin(), name);
@@ -666,7 +666,6 @@ namespace DecorateDoc
                 auto &actors = doc->actors.resolve(classtype);
                 using T = typename ClassType::value_type;
                 actors.push_back(T());
-                auto varactor = DecorateUtil::MakeClassVariant(weapon, inventory, actor);
                 actor = varactor.resolve(classtype) = &actors.back();
                 auto &names = actorclsnames.resolve(classtype);
                 names.insert(names.begin(), name);
