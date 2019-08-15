@@ -194,6 +194,27 @@ namespace DecorateUtil
         using ValuePointerVariant = DecorateUtil::ClassVariant<ValueOf<0> *,
             ValueOf<1> *, ValueOf<2> *>;
     }
+
+    class CannotFindActor : public std::exception
+    {
+    public:
+        virtual const char *what() const throw() 
+        {
+            return "cannot find actor!";
+        }
+    };
+
+    template <typename ClassType>
+    const typename ClassType::value_type &GetActorByName(ClassType classtype, const std::string &name, const DecorateDoc::Document &doc)
+    {
+        const auto &li = doc.actors.resolve(classtype);
+        auto it = std::find_if(li.begin(), li.end(), [&](const typename ClassType::value_type &x) -> bool {
+            return (x.name == name);
+        });
+        if (it == li.end())
+            throw CannotFindActor();
+        return *it;
+    }
 }
 
 #endif
