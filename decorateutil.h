@@ -89,6 +89,30 @@ namespace DecorateUtil
         {
             return std::get<ClassType::tuplei>(tup);
         }
+
+        template <typename T>
+        void reset(T &t)
+        {
+            t = T();
+        }
+
+        template <typename T, typename... Rest>
+        void reset(T &t, Rest&... rest)
+        {
+            reset(t);
+            reset(rest...);
+        }
+
+        template <typename Args, size_t... Is>
+        void resetImpl(Args &args, std::index_sequence<Is...>)
+        {
+            return reset(std::get<Is>(args)...);
+        }
+
+        void reset()
+        {
+            resetImpl(tup, std::make_index_sequence<std::tuple_size<Tup>::value>{});
+        }
     };
 
     template <typename... Ti>

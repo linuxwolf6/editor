@@ -27,9 +27,9 @@ DecorateDoc::Classes::Weapon     weaponcls;
 
 namespace DecorateDoc
 {
-    extern Actor *      actor;
-    extern Inventory *  inventory;
-    extern Weapon *     weapon;
+    extern Actor       *actor;
+    extern Inventory   *inventory;
+    extern Weapon      *weapon;
     extern DecorateUtil::Classes::ValuePointerVariant varactor;
 
     extern Document *doc;
@@ -558,9 +558,9 @@ int yydecorateerror (const char *s)
 
 namespace DecorateDoc
 {
-    Actor *       actor;
-    Inventory *   inventory;
-    Weapon *      weapon;
+    Actor        *actor;
+    Inventory    *inventory;
+    Weapon       *weapon;
     DecorateUtil::Classes::ValuePointerVariant varactor(weapon, inventory, actor);
 
     Document *doc;
@@ -613,8 +613,7 @@ namespace DecorateDoc
                 {
                     namespace recon = DecorateUtil::PropertyReconciler;
                     const auto &baseactor = *(dynamic_cast<const T *>(baseclspointer.actor));
-                    auto varactorref = DecorateUtil::MakeClassVariant(*weapon, *inventory, *actor);
-                    classtype.reconcile_properties(baseactor, varactorref.resolve(classtype));
+                    classtype.reconcile_properties(baseactor, *varactor.resolve(classtype));
                 }
                 return true;
             }
@@ -715,7 +714,7 @@ namespace DecorateDoc
 
     static void preparenewactor(std::string name, std::string basecls, bool native)
     {
-        actor = inventory = weapon = NULL;
+        varactor.reset();
         if (native)
         {
             NativePrep::preparenewactor(name, basecls, utilclasses::NativePreparationTuple());
