@@ -267,6 +267,20 @@ namespace DecorateDoc
     class Inventory;
     class Weapon;
 
+    namespace PropertyReconciler
+    {
+        template <typename PropType>
+        void DoActorProperty(const PropType &cls, PropType &res)
+        {
+            if (cls.isset())
+                res = cls;
+        }
+
+        void DoActorProperties              (const Actor       &actor,           Actor &res);
+        void DoInventoryProperties          (const Inventory   &inventory,       Inventory &res);
+        void DoWeaponProperties             (const Weapon      &weapon,          Weapon &res);
+    }
+
     template <typename... Ti>
     struct ActorListVariadic
     {
@@ -292,9 +306,9 @@ namespace DecorateDoc
     {
         typedef DecorateDoc::RttiID ID;
 
-        struct Actor                 { ID id = ID(2);    using value_type = DecorateDoc::Actor;      const char *name = "Actor";      enum { tuplei = 2 };  using parent_type = Actor; };
-        struct Inventory             { ID id = ID(1);    using value_type = DecorateDoc::Inventory;  const char *name = "Inventory";  enum { tuplei = 1 };  using parent_type = Actor; };
-        struct Weapon                { ID id = ID(0);    using value_type = DecorateDoc::Weapon;     const char *name = "Weapon";     enum { tuplei = 0 };  using parent_type = Inventory; };
+        struct Actor                 { ID id = ID(2);    using value_type = DecorateDoc::Actor;      const char *name = "Actor";      enum { tuplei = 2 };  using parent_type = Actor;       void (*reconcile_properties)(const DecorateDoc::Actor &,        DecorateDoc::Actor &)      = DecorateDoc::PropertyReconciler::DoActorProperties;       };
+        struct Inventory             { ID id = ID(1);    using value_type = DecorateDoc::Inventory;  const char *name = "Inventory";  enum { tuplei = 1 };  using parent_type = Actor;       void (*reconcile_properties)(const DecorateDoc::Inventory &,    DecorateDoc::Inventory &)  = DecorateDoc::PropertyReconciler::DoInventoryProperties;   };
+        struct Weapon                { ID id = ID(0);    using value_type = DecorateDoc::Weapon;     const char *name = "Weapon";     enum { tuplei = 0 };  using parent_type = Inventory;   void (*reconcile_properties)(const DecorateDoc::Weapon &,       DecorateDoc::Weapon &)     = DecorateDoc::PropertyReconciler::DoWeaponProperties;      };
 
         using Tuple = std::tuple<Weapon, Inventory, Actor>;
         using ActorList = DecorateDoc::ActorListImpl<Tuple, 0, 1, 2>;

@@ -115,29 +115,6 @@ namespace DecorateUtil
 
     void GetClassChain(const Actor &actor, std::vector<ClassPointer> &clsPointers);
 
-    namespace PropertyReconciler
-    {
-        template <typename PropType>
-        void DoActorProperty(const PropType &cls, PropType &res)
-        {
-            if (cls.isset())
-                res = cls;
-        }
-
-        void DoActorProperties              (const Actor       &actor,           Actor &res);
-        void DoInventoryProperties          (const Inventory   &inventory,       Inventory &res);
-        void DoWeaponProperties             (const Weapon      &weapon,          Weapon &res);
-
-        template <typename ClassType>
-        void DoActor(ClassType classtype,
-            const typename ClassType::value_type &actor,  
-            typename ClassType::value_type &res)
-        {
-            auto var = MakeClassVariant(DoWeaponProperties, DoInventoryProperties, DoActorProperties);
-            var.resolve(classtype)(actor, res);
-        }
-    }
-
     template <typename... Ti>
     struct ActorClsNamesVariadic
     {

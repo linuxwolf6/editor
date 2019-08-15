@@ -614,7 +614,7 @@ namespace DecorateDoc
                     namespace recon = DecorateUtil::PropertyReconciler;
                     const auto &baseactor = *(dynamic_cast<const T *>(baseclspointer.actor));
                     auto varactorref = DecorateUtil::MakeClassVariant(*weapon, *inventory, *actor);
-                    recon::DoActor(classtype, baseactor, varactorref.resolve(classtype));
+                    classtype.reconcile_properties(baseactor, varactorref.resolve(classtype));
                 }
                 return true;
             }
@@ -680,7 +680,7 @@ namespace DecorateDoc
                     namespace recon = DecorateUtil::PropertyReconciler;
                     using T = typename ParentClassType::value_type;
                     const auto &baseactor = *(dynamic_cast<const T *>(baseclspointer.actor));
-                    recon::DoActor(ParentClassType(), baseactor, *(varactor.resolve(classtype)));
+                    ParentClassType().reconcile_properties(baseactor, *(varactor.resolve(classtype)));
                 }
                 return true;
             }
