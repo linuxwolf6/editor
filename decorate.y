@@ -835,6 +835,9 @@ int main(int argc, char **argv)
     namespace callaction = DecorateCall::ActionCalls;
     callaction::Invoke(asNormal(it->frames[0])->thinkfn, weapon);
 
+    auto p = DecorateUtil::GetActorByName("Guard", doc);
+    std::cerr << "actor name = " << p.actor->name << std::endl;
+
     if (fp != stdin)
         fclose(fp);
     return 0;

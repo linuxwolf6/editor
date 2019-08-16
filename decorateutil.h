@@ -128,7 +128,7 @@ namespace DecorateUtil
     }
 
     template <typename ClassType>
-    ClassPointer LookupClass(const std::string name, const Document &doc)
+    ClassPointer LookupClass(const std::string &name, const Document &doc)
     {
         const auto &v = GetClassList(ClassType(), doc);
         auto it = std::find_if(v.begin(), v.end(), [&](const typename ClassType::value_type &cls) -> bool {
@@ -195,25 +195,31 @@ namespace DecorateUtil
             ValueOf<1> *, ValueOf<2> *>;
     }
 
-    class CannotFindActor : public std::exception
-    {
-    public:
-        virtual const char *what() const throw() 
-        {
-            return "cannot find actor!";
-        }
-    };
-
     template <typename ClassType>
-    const typename ClassType::value_type &GetActorByName(ClassType classtype, const std::string &name, const DecorateDoc::Document &doc)
+    ClassPointer GetActorByNameVariadic(const std::string &name, const Document &doc, ClassType classtype)
     {
-        const auto &li = doc.actors.resolve(classtype);
-        auto it = std::find_if(li.begin(), li.end(), [&](const typename ClassType::value_type &x) -> bool {
-            return (x.name == name);
-        });
-        if (it == li.end())
-            throw CannotFindActor();
-        return *it;
+        return LookupClass<ClassType>(name, doc);
+    }
+
+    template <typename ClassType, typename... ClassTypei>
+    ClassPointer GetActorByNameVariadic(const std::string &name, const Document &doc, ClassType classtype, ClassTypei... rest)
+    {
+        auto p = GetActorByNameVariadic(name, doc, classtype);
+        if (!p.actor)
+            p = GetActorByNameVariadic(name, doc, rest...);
+        return p;
+    }
+
+    template <typename ClassTuple, size_t... Is>
+    ClassPointer GetActorByNameImpl(const std::string &name, const Document &doc, ClassTuple classtuple, std::index_sequence<Is...>)
+    {
+        return GetActorByNameVariadic(name, doc, std::get<Is>(classtuple)...);
+    }
+
+    inline ClassPointer GetActorByName(const std::string &name, const Document &doc)
+    {
+        using Tuple = DecorateDoc::Classes::Tuple;
+        return GetActorByNameImpl(name, doc, Tuple(), std::make_index_sequence<std::tuple_size<Tuple>::value>{});
     }
 }
 
