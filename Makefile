@@ -9,6 +9,8 @@ endif
 #VERSION_SPEAR := y
 #VERSION_WOLF3D_SHAREWARE := y
 
+USE_METAGAME ?= bwzk
+
 ifeq ($(LEGACYENGINE_CROSSCOMPILE),y)
 BINARY    ?= wolf3d.exe
 else
