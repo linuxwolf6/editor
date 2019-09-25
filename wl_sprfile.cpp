@@ -10,9 +10,8 @@ namespace SprFile
     void loadCustom(void)
     {
         std::stringstream ss;
-#ifdef USE_METAGAME
-        ss << METADIR << USE_METAGAME << "/" << "sprfile.xml" << ";";
-#endif
+        if (param_metagame.size())
+            ss << METADIR << param_metagame << "/" << "sprfile.xml" << ";";
         ss << METADIR << "sprfile.xml" << ":" << GAMEPAKDIR "ee.pak";
 
         lwlib::Stream stream(ss.str().c_str(), lwlib::StreamDirection::in,
@@ -22,10 +21,10 @@ namespace SprFile
             stream & m;
         }
 
-#ifdef USE_METAGAME
+        if (param_metagame.size())
         {
             std::stringstream ss;
-            ss << METADIR << "sprfile." << USE_METAGAME << ".xml" << ":" << GAMEPAKDIR "ee.pak";
+            ss << METADIR << "sprfile." << param_metagame << ".xml" << ":" << GAMEPAKDIR "ee.pak";
 
             lwlib::Stream stream(ss.str().c_str(), lwlib::StreamDirection::in,
                 lwlib::StreamFormat::text);
@@ -36,6 +35,5 @@ namespace SprFile
                 m.insert(m2.begin(), m2.end());
             }
         }
-#endif
     }
 }

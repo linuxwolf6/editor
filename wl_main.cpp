@@ -118,6 +118,7 @@ boolean param_goodtimes = false;
 boolean param_ignorenumchunks = true;
 boolean param_editmode = true;
 boolean param_gl = false;
+std::string param_metagame;
 
 ED_t    ed;
 
@@ -2057,6 +2058,15 @@ void CheckParameters(int argc, char *argv[])
 			param_editmode = true;
 		else IFARG("--gl")
 			param_gl = true;
+        else IFARG("--metagame")
+        {
+            if(++i >= argc)
+            {
+                printf("The metagame option is missing the game argument!\n");
+                hasError = true;
+            }
+            else param_metagame = argv[i];
+        }
         else hasError = true;
     }
     if(hasError || showHelp)

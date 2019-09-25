@@ -881,6 +881,7 @@ extern  boolean  param_ignorenumchunks;
 extern  boolean  param_editmode;
 extern  boolean  param_gl;
 extern  boolean  param_nosound;
+extern  std::string param_metagame;
 
 extern  ED_t     ed;
 extern  pakfile  *mainpak;

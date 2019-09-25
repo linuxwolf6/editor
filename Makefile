@@ -9,8 +9,6 @@ endif
 #VERSION_SPEAR := y
 #VERSION_WOLF3D_SHAREWARE := y
 
-USE_METAGAME ?= bwzk
-
 ifeq ($(LEGACYENGINE_CROSSCOMPILE),y)
 BINARY    ?= wolf3d.exe
 else
@@ -68,6 +66,7 @@ SKILL         ?= --hard
 NOSOUND       ?= --nosound
 #ENABLEGL      ?= --gl
 #IGNORENUMCHUNKS ?= --ignorenumchunks
+#METAGAME      ?= --metagame bwzk
 
 VERSION       = V1.00
 EXENAME       = Legacy
@@ -144,7 +143,7 @@ CFLAGS += -DSDL_TRUE_COLOR
 CFLAGS += -DUSE_SDL
 
 RUN_GAME_ARGS ?= $(WINDOWED) $(GAME_RES) $(NOSOUND) \
-	$(RES) $(TEDLEVEL) $(ENABLEGL) $(IGNORENUMCHUNKS)
+	$(RES) $(TEDLEVEL) $(ENABLEGL) $(IGNORENUMCHUNKS) $(METAGAME)
 #VALGRIND      := valgrind -v #--tool=massif
 
 CFLAGS += $(CFLAGS_SDL)
@@ -156,10 +155,6 @@ CFLAGS += -Wpointer-arith
 CFLAGS += -Wreturn-type
 CFLAGS += -Wwrite-strings
 CFLAGS += -Wcast-align
-
-ifneq ($(USE_METAGAME),)
-CFLAGS += -DUSE_METAGAME="\"$(USE_METAGAME)\""
-endif
 
 CCFLAGS += $(CFLAGS)
 CCFLAGS += -std=gnu99

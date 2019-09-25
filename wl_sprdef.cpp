@@ -57,9 +57,8 @@ namespace SprDef
     void loadCustom(void)
     {
         std::stringstream ss;
-#ifdef USE_METAGAME
-        ss << METADIR << USE_METAGAME << "/" << "sprdef.xml" << ";";
-#endif
+        if (param_metagame.size())
+            ss << METADIR << param_metagame << "/" << "sprdef.xml" << ";";
         ss << METADIR << "sprdef.xml" << ":" << GAMEPAKDIR "ee.pak";
 
         typedef std::vector<std::string> Vec;
