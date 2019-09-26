@@ -343,7 +343,6 @@ do { \
 
 enum Spr
 {
-    SPR_DEMO,
     SPR_ALL,
 };
 

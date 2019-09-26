@@ -7,7 +7,6 @@ namespace SprDef
 {
     static const std::string strs[SPR_ALL] =
     {
-        "SPR_DEMO",
     };
 
     static std::vector<std::string> strsVec;

@@ -448,7 +448,7 @@ uint16_t *PM_GetSprite(int shapenum)
     {
         int page = PMSpriteStart + shapenum;
         if(page < 0 || page >= ChunksInFile)
-            return PM_GetSprite(SPR_DEMO);
+            return PM_GetSprite(0);
     }
     // correct alignment is enforced by PM_Startup()
     return (uint16_t *) (void *) PM_GetPage(PMSpriteStart + shapenum);
