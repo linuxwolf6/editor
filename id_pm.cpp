@@ -385,8 +385,10 @@ static t_compshape *PM_GetSpriteFromBMP(enum Spr shapenum)
     typedef std::pair<bool, t_compshape *> BmpShape;
     static std::vector<BmpShape> PMShapesFromBMP;
 
-    if (PMShapesFromBMP.size() != SprDef::count())
+    if (PMShapesFromBMP.size() < SprDef::count())
         PMShapesFromBMP.resize(SprDef::count());
+    if (PMShapesFromBMP.size() < shapenum+1)
+        PMShapesFromBMP.resize(shapenum+1);
 
     SDL_Surface *surf;
     lwlib_String_t path;
@@ -400,6 +402,10 @@ static t_compshape *PM_GetSpriteFromBMP(enum Spr shapenum)
         if (m.find(shapenum) != m.end())
         {
             lwlib_VaString(path, "sprites/%s", m[shapenum].c_str());
+        }
+        else if (shapenum >= SprDef::count())
+        {
+            lwlib_VaString(path, "sprites/%d.bmp", shapenum);
         }
         else
         {
