@@ -34,7 +34,8 @@ static int GetParallaxStartTexture()
 void DrawParallax(byte *vbuf, unsigned vbufPitch)
 {
     int startpage = GetParallaxStartTexture();
-    int midangle = Mecha_GetViewingFineAngle();
+    //int midangle = player->angle * (FINEANGLES / ANGLES);
+    int midangle = player->fineangle;
     int skyheight = viewheight >> 1;
     int curtex = -1;
     byte *skytex;
