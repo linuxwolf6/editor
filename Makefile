@@ -149,7 +149,7 @@ RUN_GAME_ARGS ?= $(WINDOWED) $(GAME_RES) $(NOSOUND) \
 CFLAGS += $(CFLAGS_SDL)
 CFLAGS += -I./deps
 
-CFLAGS += -Wall -Werror -Wno-unknown-pragmas
+CFLAGS += -Wall -Wno-unknown-pragmas -Wno-bool-operation -Wno-misleading-indentation -Wno-format-truncation -Wno-class-memaccess -Wno-sign-compare -Wno-write-strings -Wno-return-type
 #CFLAGS += -W
 CFLAGS += -Wpointer-arith
 CFLAGS += -Wreturn-type
