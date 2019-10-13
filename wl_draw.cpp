@@ -57,10 +57,10 @@ fixed   viewx,viewy;                    // the focal point
 short   viewangle;
 fixed   viewsin,viewcos;
 
-void    TransformActor (objtype *ob);
+UwmfMap uwmfmap;
+
 void    BuildTables (void);
 void    ClearScreen (void);
-int     CalcRotate (objtype *ob);
 void    DrawScaleds (void);
 void    CalcTics (void);
 void    ThreeDRefresh (void);
@@ -92,7 +92,6 @@ short   xtilestep,ytilestep;
 int32_t    xintercept,yintercept;
 word    xstep,ystep;
 word    xspot,yspot;
-int     texdelta;
 
 word horizwall[MAXWALLTILES],vertwall[MAXWALLTILES];
 
@@ -127,7 +126,8 @@ word horizwall[MAXWALLTILES],vertwall[MAXWALLTILES];
 //
 // transform actor
 //
-void TransformActor (objtype *ob)
+template <typename Obj>
+void TransformActor (Obj *ob)
 {
     fixed gx,gy,gxt,gyt,nx,ny;
 
@@ -426,30 +426,26 @@ byte *DefaultPatchSource(void)
 
 void HitVertWall (void)
 {
+#ifndef USE_UWMFMAP
     int patchpic;
     int wallpic;
+#endif
     int texture;
-    //int doornum;
     int doortile;
-    //int doorpage;
-    int animatedtilehit;
-    int animatedpatchhit;
-    //doorobj_t doorobj;
 
-    texture = ((yintercept+texdelta)>>TEXTUREFROMFIXEDSHIFT)&TEXTUREMASK;
+    texture = (yintercept>>TEXTUREFROMFIXEDSHIFT)&TEXTUREMASK;
     if (xtilestep == -1)
     {
         texture = TEXTUREMASK-texture;
         xintercept += TILEGLOBAL;
     }
-    else
-    {
-        if (ED_TileIsTruckTile(ed, tilehit))
-            texture = TEXTUREMASK-texture;
-    }
 
     ytile = (short)(yintercept>>TILESHIFT);
+#ifdef USE_UWMFMAP
+    doortile = tilemaptm[(xtile-xtilestep)*mapheighttm+ytile];
+#else
     doortile = tilemap[xtile-xtilestep][ytile];
+#endif
 
     if (lastside==1 && lastintercept==xtile && lasttilehit==tilehit && 
         lastpatchhit==patchhit && lastdoortile == doortile)
@@ -483,9 +479,9 @@ void HitVertWall (void)
     postx = pixx;
     postwidth = 1;
 
-    animatedtilehit = ED_AnimateWallTile(ed, tilehit);
-    animatedpatchhit = ED_AnimateWallTile(ed, patchhit);
-
+#ifdef USE_UWMFMAP
+    postsource = uwmfmap.tiletexpages[xtilestep < 0 ? 0 : 3][tilehit] + texture;
+#else
     if (doortile & 0x80)
     {
         //doornum = doortile & 0x7f;
@@ -495,14 +491,14 @@ void HitVertWall (void)
         //wallpic = DOORPAGE_ABSOLUTE(doorpage) + dr_orient_vert;
         wallpic = DOORWALL+3;
 
-        animatedpatchhit = 0;
+        patchhit = 0;
     }
     else
-        wallpic = vertwall[animatedtilehit];
+        wallpic = vertwall[tilehit];
 
-    if (animatedpatchhit != 0)
+    if (patchhit != 0)
     {
-        patchpic = vertwall[animatedpatchhit];
+        patchpic = vertwall[patchhit];
         patchsource = PM_GetTexture(patchpic) + texture;
         patchglow = ED_PatchPicIsGlow(patchpic);
     }
@@ -513,6 +509,7 @@ void HitVertWall (void)
     }
 
     postsource = PM_GetTexture(wallpic) + texture;
+#endif
 }
 
 
@@ -529,27 +526,26 @@ void HitVertWall (void)
 
 void HitHorizWall (void)
 {
+#ifndef USE_UWMFMAP
     int patchpic;
     int wallpic;
+#endif
     int texture;
     //int doornum;
     int doortile;
     //doorobj_t doorobj;
     //int doorpage;
-    int animatedtilehit;
-    int animatedpatchhit;
 
-    texture = ((xintercept+texdelta)>>TEXTUREFROMFIXEDSHIFT)&TEXTUREMASK;
+    texture = (xintercept>>TEXTUREFROMFIXEDSHIFT)&TEXTUREMASK;
     if (ytilestep == -1)
         yintercept += TILEGLOBAL;
-    else
-    {
-        if (!ED_TileIsTruckTile(ed, tilehit))
-            texture = TEXTUREMASK-texture;
-    }
 
     xtile = (short)(xintercept>>TILESHIFT);
+#ifdef USE_UWMFMAP
+    doortile = tilemaptm[xtile*mapheighttm+(ytile-ytilestep)];
+#else
     doortile = tilemap[xtile][ytile-ytilestep];
+#endif
 
     if(lastside==0 && lastintercept==ytile && lasttilehit==tilehit && 
         lastpatchhit==patchhit && lastdoortile==doortile)
@@ -583,9 +579,9 @@ void HitHorizWall (void)
     postx = pixx;
     postwidth = 1;
 
-    animatedtilehit = ED_AnimateWallTile(ed, tilehit);
-    animatedpatchhit = ED_AnimateWallTile(ed, patchhit);
-
+#ifdef USE_UWMFMAP
+    postsource = uwmfmap.tiletexpages[ytilestep < 0 ? 2 : 1][tilehit] + texture;
+#else
     if (doortile & 0x80)
     {
         //doornum = doortile & 0x7f;
@@ -595,14 +591,14 @@ void HitHorizWall (void)
         //wallpic = DOORPAGE_ABSOLUTE(doorpage) + dr_orient_horz;
         wallpic = DOORWALL+2;
 
-        animatedpatchhit = 0;
+        patchhit = 0;
     }
     else
-        wallpic = horizwall[animatedtilehit];
+        wallpic = horizwall[tilehit];
 
     if (animatedpatchhit != 0)
     {
-        patchpic = horizwall[animatedpatchhit];
+        patchpic = horizwall[patchhit];
         patchsource = PM_GetTexture(patchpic) + texture;
         patchglow = ED_PatchPicIsGlow(patchpic);
     }
@@ -613,6 +609,7 @@ void HitHorizWall (void)
     }
 
     postsource = PM_GetTexture(wallpic) + texture;
+#endif
 }
 
 //==========================================================================
@@ -628,13 +625,15 @@ void HitHorizWall (void)
 void HitHorizDoor (void)
 {
     int patchpic;
-    int doorpage;
     int doornum;
     int texture;
+#ifndef USE_UWMFMAP
     doorobj_t doorobj;
+    int doorpage;
+#endif
 
-    doornum = tilehit&0x7f;
-    texture = ((xintercept-doorposition[doornum])>>TEXTUREFROMFIXEDSHIFT)&TEXTUREMASK;
+    doornum = tilehit&DOORTILEMASK;
+    texture = (xintercept>>TEXTUREFROMFIXEDSHIFT)&TEXTUREMASK;
 
     if(lasttilehit==tilehit && lastpatchhit==patchhit)
     {
@@ -664,6 +663,9 @@ void HitHorizDoor (void)
     postx = pixx;
     postwidth = 1;
 
+#ifdef USE_UWMFMAP
+    postsource = uwmfmap.tiletexpages[ytilestep < 0 ? 2 : 1][doornum] + texture;
+#else
     doorobj = doorobjlist[doornum];
     if (doorobj.lock < dr_max)
     {
@@ -688,6 +690,7 @@ void HitHorizDoor (void)
     }
 
     postsource = PM_GetTexture(doorpage) + texture;
+#endif
 
     if (patchhit != 0)
     {
@@ -715,13 +718,15 @@ void HitHorizDoor (void)
 void HitVertDoor (void)
 {
     int patchpic;
-    int doorpage;
     int doornum;
     int texture;
+#ifndef USE_UWMFMAP
+    int doorpage;
     doorobj_t doorobj;
+#endif
 
-    doornum = tilehit&0x7f;
-    texture = ((yintercept-doorposition[doornum])>>TEXTUREFROMFIXEDSHIFT)&TEXTUREMASK;
+    doornum = tilehit&DOORTILEMASK;
+    texture = (yintercept>>TEXTUREFROMFIXEDSHIFT)&TEXTUREMASK;
 
     if(lasttilehit==tilehit)
     {
@@ -751,6 +756,9 @@ void HitVertDoor (void)
     postx = pixx;
     postwidth = 1;
 
+#ifdef USE_UWMFMAP
+    postsource = uwmfmap.tiletexpages[xtilestep < 0 ? 0 : 3][doornum] + texture;
+#else
     doorobj = doorobjlist[doornum];
     if (doorobj.lock < dr_max)
     {
@@ -775,6 +783,7 @@ void HitVertDoor (void)
     }
 
     postsource = PM_GetTexture(doorpage) + texture;
+#endif
 
     if (patchhit != 0)
     {
@@ -857,7 +866,8 @@ void VGAClearScreen (void)
 =====================
 */
 
-int CalcRotate (objtype *ob)
+template <typename Obj>
+int CalcRotate (Obj *ob)
 {
     int angle, viewangle;
 
@@ -912,7 +922,11 @@ void ScaleShape (int xcenter, int shapenum, unsigned height,
         curshades = shadetable[ShadeGlow::off][GetShade(height)];
 #endif
 
+#ifdef USE_UWMFMAP
+    shape = (t_compshape *) uwmfmap.GetShapeTex((unsigned)shapenum);
+#else
     shape = (t_compshape *) PM_GetSprite(shapenum);
+#endif
 
     scale=height>>3;                 // low three bits are fractional
     if(!scale) return;   // too close or far away
@@ -1082,15 +1096,25 @@ void SimpleScaleShape (int xcenter, int shapenum, unsigned height)
 
 boolean CheckVisTile (short tilex, short tiley)
 {
-    byte     *tilespot,*visspot;
+#ifdef USE_UWMFMAP
+    word     *tilespot;
+#else
+    byte     *tilespot;
+#endif
+    byte     *visspot;
     unsigned spotloc;
 
-    if (tilex<0 || tiley<0 || tilex>(MAPSIZE-1) || tiley>(MAPSIZE-1))
+    if (tilex<0 || tiley<0 || tilex>(mapwidthtm-1) || tiley>(mapheighttm-1))
         return false;
 
-    spotloc = (tilex<<mapshift)+tiley;   // optimize: keep in struct?
+    spotloc = (tilex*mapheighttm)+tiley;   // optimize: keep in struct?
+#ifdef USE_UWMFMAP
+    visspot = spotvistm+spotloc;
+    tilespot = tilemaptm+spotloc;
+#else
     visspot = &spotvis[0][0]+spotloc;
     tilespot = &tilemap[0][0]+spotloc;
+#endif
 
     //
     // could be in any of the nine surrounding tiles
@@ -1242,6 +1266,40 @@ void DrawScaleds (void)
         else
             obj->flags &= ~FL_VISABLE;
     }
+
+#ifdef USE_UWMFMAP
+//
+// place active objects from the uwmfmap
+//
+    for (auto &elem : objlisttm)
+    {
+        auto *obj = &elem;
+
+        if ((visptr->shapenum = obj->state->shapenum)==0)
+            continue;                                               // no shape
+
+        if (CheckVisTile(obj->tilex,obj->tiley))
+        {
+            TransformActor (obj);
+            if (!obj->viewheight)
+                continue;                                               // too close or far away
+
+            visptr->viewx = obj->viewx;
+            visptr->viewheight = obj->viewheight;
+            if (obj->state->rotate)
+                visptr->shapenum += CalcRotate (obj);
+
+            if (visptr < &vislist[MAXVISABLE-1])    // don't let it overflow
+            {
+                visptr->flags = 0;
+                visptr->heightoff = 0;
+                visptr->tilex = (short) obj->tilex;
+                visptr->tiley = (short) obj->tiley;
+                visptr++;
+            }
+        }
+    }
+#endif
 
 //
 // draw from back to front
@@ -1496,7 +1554,6 @@ void AsmRefresh()
 {
     int32_t xstep,ystep;
     longword xpartial,ypartial;
-    boolean playerInPushwallBackTile = tilemap[focaltx][focalty] == 64;
 
     for(pixx=0;pixx<viewwidth;pixx++)
     {
@@ -1541,81 +1598,43 @@ void AsmRefresh()
         }
         yintercept=FixedMul(ystep,xpartial)+viewy;
         xtile=focaltx+xtilestep;
-        xspot=(word)((xtile<<mapshift)+((uint32_t)yintercept>>16));
+        xspot=(word)((xtile*mapheighttm)+((uint32_t)yintercept>>16));
         xintercept=FixedMul(xstep,ypartial)+viewx;
         ytile=focalty+ytilestep;
-        yspot=(word)((((uint32_t)xintercept>>16)<<mapshift)+ytile);
-        texdelta=0;
-
-        // Special treatment when player is in back tile of pushwall
-        if(playerInPushwallBackTile)
-        {
-            if(    (pwalldir == di_east && xtilestep ==  1)
-                || (pwalldir == di_west && xtilestep == -1))
-            {
-                int32_t yintbuf = yintercept - ((ystep * (64 - pwallpos)) >> 6);
-                if((yintbuf >> 16) == focalty)   // ray hits pushwall back?
-                {
-                    if(pwalldir == di_east)
-                        xintercept = (focaltx << TILESHIFT) + (pwallpos << 10);
-                    else
-                        xintercept = (focaltx << TILESHIFT) - TILEGLOBAL + ((64 - pwallpos) << 10);
-                    yintercept = yintbuf;
-                    ytile = (short) (yintercept >> TILESHIFT);
-                    tilehit = pwalltile;
-                    patchhit = pwallpatch;
-                    HitVertWall();
-                    continue;
-                }
-            }
-            else if((pwalldir == di_south && ytilestep ==  1)
-                ||  (pwalldir == di_north && ytilestep == -1))
-            {
-                int32_t xintbuf = xintercept - ((xstep * (64 - pwallpos)) >> 6);
-                if((xintbuf >> 16) == focaltx)   // ray hits pushwall back?
-                {
-                    xintercept = xintbuf;
-                    if(pwalldir == di_south)
-                        yintercept = (focalty << TILESHIFT) + (pwallpos << 10);
-                    else
-                        yintercept = (focalty << TILESHIFT) - TILEGLOBAL + ((64 - pwallpos) << 10);
-                    xtile = (short) (xintercept >> TILESHIFT);
-                    tilehit = pwalltile;
-                    HitHorizWall();
-                    continue;
-                }
-            }
-        }
+        yspot=(word)((((uint32_t)xintercept>>16)*mapheighttm)+ytile);
 
         do
         {
             if(ytilestep==-1 && (yintercept>>16)<=ytile) goto horizentry;
             if(ytilestep==1 && (yintercept>>16)>=ytile) goto horizentry;
 vertentry:
-            if((uint32_t)yintercept>mapheight*65536-1 || (word)xtile>=mapwidth)
+            if((uint32_t)yintercept>mapheighttm*65536-1 || (word)xtile>=mapwidthtm)
             {
                 if(xtile<0) xintercept=0, xtile=0;
-                else if(xtile>=mapwidth) xintercept=mapwidth<<TILESHIFT, xtile=mapwidth-1;
+                else if(xtile>=mapwidthtm) xintercept=mapwidthtm<<TILESHIFT, xtile=mapwidthtm-1;
                 else xtile=(short) (xintercept >> TILESHIFT);
                 if(yintercept<0) yintercept=0, ytile=0;
-                else if(yintercept>=(mapheight<<TILESHIFT)) yintercept=mapheight<<TILESHIFT, ytile=mapheight-1;
+                else if(yintercept>=(mapheighttm<<TILESHIFT)) yintercept=mapheighttm<<TILESHIFT, ytile=mapheighttm-1;
                 yspot=0xffff;
                 tilehit=0;
                 patchhit=0;
                 HitHorizBorder();
                 break;
             }
-            if(xspot>=maparea) break;
+            if(xspot>=mapareatm) break;
+#ifdef USE_UWMFMAP
+            tilehit=uwmfmap.tilemap[xspot];
+            patchhit=0;
+#else
             tilehit=((byte *)tilemap)[xspot];
             patchhit=((byte *)wallpatch)[xspot];
+#endif
             if(tilehit)
             {
-                if(tilehit&0x80)
+                if(tilehit&DOORTILEENB)
                 {
                     int32_t yintbuf=yintercept+(ystep>>1);
                     if((yintbuf>>16)!=(yintercept>>16))
-                        goto passvert;
-                    if((word)yintbuf<doorposition[tilehit&0x7f])
                         goto passvert;
                     yintercept=yintbuf;
                     xintercept=(xtile<<TILESHIFT)|0x8000;
@@ -1624,131 +1643,9 @@ vertentry:
                 }
                 else
                 {
-                    if(tilehit==64)
-                    {
-                        if(pwalldir==di_west || pwalldir==di_east)
-                        {
-	                        int32_t yintbuf;
-                            int pwallposnorm;
-                            int pwallposinv;
-                            if(pwalldir==di_west)
-                            {
-                                pwallposnorm = 64-pwallpos;
-                                pwallposinv = pwallpos;
-                            }
-                            else
-                            {
-                                pwallposnorm = pwallpos;
-                                pwallposinv = 64-pwallpos;
-                            }
-                            if((pwalldir == di_east && xtile==pwallx && 
-                                ((uint32_t)yintercept>>16)==pwally) || 
-                                (pwalldir == di_west && !(xtile==pwallx && 
-                                ((uint32_t)yintercept>>16)==pwally)))
-                            {
-                                yintbuf=yintercept+((ystep*pwallposnorm)>>6);
-                                if((yintbuf>>16)!=(yintercept>>16))
-                                    goto passvert;
-
-                                xintercept=(xtile<<TILESHIFT)+TILEGLOBAL-(pwallposinv<<10);
-                                yintercept=yintbuf;
-                                ytile = (short) (yintercept >> TILESHIFT);
-                                tilehit=pwalltile;
-                                patchhit=pwallpatch;
-                                HitVertWall();
-                            }
-                            else
-                            {
-                                yintbuf=yintercept+((ystep*pwallposinv)>>6);
-                                if((yintbuf>>16)!=(yintercept>>16))
-                                    goto passvert;
-
-                                xintercept=(xtile<<TILESHIFT)-(pwallposinv<<10);
-                                yintercept=yintbuf;
-                                ytile = (short) (yintercept >> TILESHIFT);
-                                tilehit=pwalltile;
-                                patchhit=pwallpatch;
-                                HitVertWall();
-                            }
-                        }
-                        else
-                        {
-                            int pwallposi = pwallpos;
-                            if(pwalldir==di_north) pwallposi = 64-pwallpos;
-                            if((pwalldir==di_south && 
-                                (word)yintercept<(pwallposi<<10)) || 
-                                (pwalldir==di_north && 
-                                (word)yintercept>(pwallposi<<10)))
-                            {
-                                if(((uint32_t)yintercept>>16)==pwally && xtile==pwallx)
-                                {
-                                    if((pwalldir==di_south && 
-                                        (int32_t)((word)yintercept)+
-                                        ystep<(pwallposi<<10)) || 
-                                        (pwalldir==di_north && 
-                                        (int32_t)((word)yintercept)+
-                                        ystep>(pwallposi<<10)))
-                                        goto passvert;
-
-                                    if(pwalldir==di_south)
-                                        yintercept=(yintercept&0xffff0000)+(pwallposi<<10);
-                                    else
-                                        yintercept=(yintercept&0xffff0000)-TILEGLOBAL+(pwallposi<<10);
-                                    xintercept=xintercept-((xstep*(64-pwallpos))>>6);
-                                    xtile = (short) (xintercept >> TILESHIFT);
-                                    tilehit=pwalltile;
-                                    HitHorizWall();
-                                }
-                                else
-                                {
-                                    texdelta = -(pwallposi<<10);
-                                    xintercept=xtile<<TILESHIFT;
-                                    ytile = (short) (yintercept >> TILESHIFT);
-                                    tilehit=pwalltile;
-                                    patchhit=pwallpatch;
-                                    HitVertWall();
-                                }
-                            }
-                            else
-                            {
-                                if(((uint32_t)yintercept>>16)==pwally && xtile==pwallx)
-                                {
-                                    texdelta = -(pwallposi<<10);
-                                    xintercept=xtile<<TILESHIFT;
-                                    ytile = (short) (yintercept >> TILESHIFT);
-                                    tilehit=pwalltile;
-                                    patchhit=pwallpatch;
-                                    HitVertWall();
-                                }
-                                else
-                                {
-                                    if((pwalldir==di_south && 
-                                        (int32_t)((word)yintercept)+
-                                        ystep>(pwallposi<<10)) || 
-                                        (pwalldir==di_north && 
-                                        (int32_t)((word)yintercept)+
-                                        ystep<(pwallposi<<10)))
-                                        goto passvert;
-
-                                    if(pwalldir==di_south)
-                                        yintercept=(yintercept&0xffff0000)-((64-pwallpos)<<10);
-                                    else
-                                        yintercept=(yintercept&0xffff0000)+((64-pwallpos)<<10);
-                                    xintercept=xintercept-((xstep*pwallpos)>>6);
-                                    xtile = (short) (xintercept >> TILESHIFT);
-                                    tilehit=pwalltile;
-                                    patchhit=pwallpatch;
-                                    HitHorizWall();
-                                }
-                            }
-                        }
-                    }
-                    else
-                    {
-                        xintercept=xtile<<TILESHIFT;
-                        ytile = (short) (yintercept >> TILESHIFT);
-                        HitVertWall();
-                    }
+                    xintercept=xtile<<TILESHIFT;
+                    ytile = (short) (yintercept >> TILESHIFT);
+                    HitVertWall();
                 }
                 break;
             }
@@ -1756,10 +1653,14 @@ passvert:
 #ifdef USE_SHADING
             shadex=xtile;
 #endif
+#ifdef USE_UWMFMAP
+            *(spotvistm+xspot)=1;
+#else
             *((byte *)spotvis+xspot)=1;
+#endif
             xtile+=xtilestep;
             yintercept+=ystep;
-            xspot=(word)((xtile<<mapshift)+((uint32_t)yintercept>>16));
+            xspot=(word)((xtile*mapheighttm)+((uint32_t)yintercept>>16));
         }
         while(1);
         continue;
@@ -1769,30 +1670,33 @@ passvert:
             if(xtilestep==-1 && (xintercept>>16)<=xtile) goto vertentry;
             if(xtilestep==1 && (xintercept>>16)>=xtile) goto vertentry;
 horizentry:
-            if((uint32_t)xintercept>mapwidth*65536-1 || (word)ytile>=mapheight)
+            if((uint32_t)xintercept>mapwidthtm*65536-1 || (word)ytile>=mapheighttm)
             {
                 if(ytile<0) yintercept=0, ytile=0;
-                else if(ytile>=mapheight) yintercept=mapheight<<TILESHIFT, ytile=mapheight-1;
+                else if(ytile>=mapheighttm) yintercept=mapheighttm<<TILESHIFT, ytile=mapheighttm-1;
                 else ytile=(short) (yintercept >> TILESHIFT);
                 if(xintercept<0) xintercept=0, xtile=0;
-                else if(xintercept>=(mapwidth<<TILESHIFT)) xintercept=mapwidth<<TILESHIFT, xtile=mapwidth-1;
+                else if(xintercept>=(mapwidthtm<<TILESHIFT)) xintercept=mapwidthtm<<TILESHIFT, xtile=mapwidthtm-1;
                 xspot=0xffff;
                 tilehit=0;
                 patchhit=0;
                 HitVertBorder();
                 break;
             }
-            if(yspot>=maparea) break;
+            if(yspot>=mapareatm) break;
+#ifdef USE_UWMFMAP
+            tilehit=uwmfmap.tilemap[yspot];
+            patchhit=0;
+#else
             tilehit=((byte *)tilemap)[yspot];
             patchhit=((byte *)wallpatch)[yspot];
+#endif
             if(tilehit)
             {
-                if(tilehit&0x80)
+                if(tilehit&DOORTILEENB)
                 {
                     int32_t xintbuf=xintercept+(xstep>>1);
                     if((xintbuf>>16)!=(xintercept>>16))
-                        goto passhoriz;
-                    if((word)xintbuf<doorposition[tilehit&0x7f])
                         goto passhoriz;
                     xintercept=xintbuf;
                     yintercept=(ytile<<TILESHIFT)+0x8000;
@@ -1801,132 +1705,9 @@ horizentry:
                 }
                 else
                 {
-                    if(tilehit==64)
-                    {
-                        if(pwalldir==di_north || pwalldir==di_south)
-                        {
-                            int32_t xintbuf;
-                            int pwallposnorm;
-                            int pwallposinv;
-                            if(pwalldir==di_north)
-                            {
-                                pwallposnorm = 64-pwallpos;
-                                pwallposinv = pwallpos;
-                            }
-                            else
-                            {
-                                pwallposnorm = pwallpos;
-                                pwallposinv = 64-pwallpos;
-                            }
-                            if((pwalldir == di_south && ytile==pwally && 
-                                ((uint32_t)xintercept>>16)==pwallx) || 
-                                (pwalldir == di_north && !(ytile==pwally && 
-                                ((uint32_t)xintercept>>16)==pwallx)))
-                            {
-                                xintbuf=xintercept+((xstep*pwallposnorm)>>6);
-                                if((xintbuf>>16)!=(xintercept>>16))
-                                    goto passhoriz;
-
-                                yintercept=(ytile<<TILESHIFT)+TILEGLOBAL-(pwallposinv<<10);
-                                xintercept=xintbuf;
-                                xtile = (short) (xintercept >> TILESHIFT);
-                                tilehit=pwalltile;
-                                patchhit=pwallpatch;
-                                HitHorizWall();
-                            }
-                            else
-                            {
-                                xintbuf=xintercept+((xstep*pwallposinv)>>6);
-                                if((xintbuf>>16)!=(xintercept>>16))
-                                    goto passhoriz;
-
-                                yintercept=(ytile<<TILESHIFT)-(pwallposinv<<10);
-                                xintercept=xintbuf;
-                                xtile = (short) (xintercept >> TILESHIFT);
-                                tilehit=pwalltile;
-                                patchhit=pwallpatch;
-                                HitHorizWall();
-                            }
-                        }
-                        else
-                        {
-                            int pwallposi = pwallpos;
-                            if(pwalldir==di_west) pwallposi = 64-pwallpos;
-                            if((pwalldir==di_east && 
-                                (word)xintercept<(pwallposi<<10)) || 
-                                (pwalldir==di_west && 
-                                (word)xintercept>(pwallposi<<10)))
-                            {
-                                if(((uint32_t)xintercept>>16)==pwallx && ytile==pwally)
-                                {
-                                    if((pwalldir==di_east && 
-                                        (int32_t)((word)xintercept)+
-                                        xstep<(pwallposi<<10)) || 
-                                        (pwalldir==di_west && 
-                                        (int32_t)((word)xintercept)+
-                                        xstep>(pwallposi<<10)))
-                                        goto passhoriz;
-
-                                    if(pwalldir==di_east)
-                                        xintercept=(xintercept&0xffff0000)+(pwallposi<<10);
-                                    else
-                                        xintercept=(xintercept&0xffff0000)-TILEGLOBAL+(pwallposi<<10);
-                                    yintercept=yintercept-((ystep*(64-pwallpos))>>6);
-                                    ytile = (short) (yintercept >> TILESHIFT);
-                                    tilehit=pwalltile;
-                                    patchhit=pwallpatch;
-                                    HitVertWall();
-                                }
-                                else
-                                {
-                                    texdelta = -(pwallposi<<10);
-                                    yintercept=ytile<<TILESHIFT;
-                                    xtile = (short) (xintercept >> TILESHIFT);
-                                    tilehit=pwalltile;
-                                    patchhit=pwallpatch;
-                                    HitHorizWall();
-                                }
-                            }
-                            else
-                            {
-                                if(((uint32_t)xintercept>>16)==pwallx && ytile==pwally)
-                                {
-                                    texdelta = -(pwallposi<<10);
-                                    yintercept=ytile<<TILESHIFT;
-                                    xtile = (short) (xintercept >> TILESHIFT);
-                                    tilehit=pwalltile;
-                                    patchhit=pwallpatch;
-                                    HitHorizWall();
-                                }
-                                else
-                                {
-                                    if((pwalldir==di_east && 
-                                        (int32_t)((word)xintercept)+
-                                        xstep>(pwallposi<<10)) || 
-                                        (pwalldir==di_west && 
-                                        (int32_t)((word)xintercept)+
-                                        xstep<(pwallposi<<10)))
-                                        goto passhoriz;
-
-                                    if(pwalldir==di_east)
-                                        xintercept=(xintercept&0xffff0000)-((64-pwallpos)<<10);
-                                    else
-                                        xintercept=(xintercept&0xffff0000)+((64-pwallpos)<<10);
-                                    yintercept=yintercept-((ystep*pwallpos)>>6);
-                                    ytile = (short) (yintercept >> TILESHIFT);
-                                    tilehit=pwalltile;
-                                    patchhit=pwallpatch;
-                                    HitVertWall();
-                                }
-                            }
-                        }
-                    }
-                    else
-                    {
-                        yintercept=ytile<<TILESHIFT;
-                        xtile = (short) (xintercept >> TILESHIFT);
-                        HitHorizWall();
-                    }
+                    yintercept=ytile<<TILESHIFT;
+                    xtile = (short) (xintercept >> TILESHIFT);
+                    HitHorizWall();
                 }
                 break;
             }
@@ -1934,10 +1715,14 @@ passhoriz:
 #ifdef USE_SHADING
             shadey=ytile;
 #endif
+#ifdef USE_UWMFMAP
+            *(spotvistm+yspot)=1;
+#else
             *((byte *)spotvis+yspot)=1;
+#endif
             ytile+=ytilestep;
             xintercept+=xstep;
-            yspot=(word)((((uint32_t)xintercept>>16)<<mapshift)+ytile);
+            yspot=(word)((((uint32_t)xintercept>>16)*mapheighttm)+ytile);
         }
         while(1);
     }
@@ -2013,10 +1798,19 @@ void    ThreeDRefresh (void)
 //
 // clear out the traced array
 //
+#ifdef USE_UWMFMAP
+    memset(spotvistm,0,mapareatm);
+#else
     memset(spotvis,0,maparea);
+#endif
 
     // Detect all sprites over player fix
+
+#ifdef USE_UWMFMAP
+    spotvistm[Player_CamGetTileX()*mapheighttm+Player_CamGetTileY()] = 1;
+#else
     spotvis[Player_CamGetTileX()][Player_CamGetTileY()] = 1;
+#endif
 
     vbuf = VL_LockSurface(screenBuffer);
     vbuf+=screenofs;
@@ -2034,8 +1828,8 @@ void    ThreeDRefresh (void)
 #endif
 
 #if defined(USE_FEATUREFLAGS) && defined(USE_PARALLAX)
-    if(GetFeatureFlags() & FF_PARALLAXSKY)
-        DrawParallax(vbuf, vbufPitch);
+//    if(GetFeatureFlags() & FF_PARALLAXSKY)
+//        DrawParallax(vbuf, vbufPitch);
 #endif
 #if defined(USE_FEATUREFLAGS) && defined(USE_CLOUDSKY)
     if(GetFeatureFlags() & FF_CLOUDSKY)

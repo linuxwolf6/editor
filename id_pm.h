@@ -61,4 +61,6 @@ void PM_ShapeToImage(int shapenum, byte *image, byte bg);
 
 void PM_RenderText(const std::string &s, uint8_t *data, int yoff);
 
+word *PM_BuildSprite(SDL_Surface *surf);
+
 #endif

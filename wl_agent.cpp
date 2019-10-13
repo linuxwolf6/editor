@@ -2033,6 +2033,13 @@ bool TryMove (objtype *ob, TryMoveInfo_t *tryMoveInfo)
     {
         for (x=xl;x<=xh;x++)
         {
+            if (x < 0 || x >= mapwidthtm)
+                return false;
+            if (y < 0 || y >= mapheighttm)
+                return false;
+            if (x >= mapwidth || y >= mapheight)
+                continue;
+
             if 
                 (
                     MAPSPOT(x,y,1) == MG42TILE || 
@@ -2105,17 +2112,20 @@ bool TryMove (objtype *ob, TryMoveInfo_t *tryMoveInfo)
     //
     if (yl>0)
         yl--;
-    if (yh<MAPSIZE-1)
+    if (yh<mapheighttm-1)
         yh++;
     if (xl>0)
         xl--;
-    if (xh<MAPSIZE-1)
+    if (xh<mapwidthtm-1)
         xh++;
 
     for (y=yl;y<=yh;y++)
     {
         for (x=xl;x<=xh;x++)
         {
+            if (x >= mapwidth || y >= mapheight)
+                continue;
+
             check = actorat[x][y];
             if (ISPOINTER(check) && check != player && (check->flags & FL_BLOCK) )
             {

@@ -71,10 +71,10 @@ Thing::Thing() :
     angle(0),
     ambush(false),
     patrol(false),
-    skill1(false),
-    skill2(false),
-    skill3(false),
-    skill4(false),
+    skill1(true),
+    skill2(true),
+    skill3(true),
+    skill4(true),
     comment()
 {
 }

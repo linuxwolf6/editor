@@ -3044,14 +3044,35 @@ false                            mouseEnabled
 0                                mouseButton 0:Left
 0                                mouseEvent 0:Down
                              [actorGridZoomOut]
+                             [toggle3DView]
+"v"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [toggle3DView]
+                             [toggle3DViewCaptureInput]
+"ctrl-v"                         key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [toggle3DViewCaptureInput]
                          [commandSet]
 false                    showGrid
 0                        tileMode 0:east
 0                        yankMode 0:Tile
                          [sidePane]
 true                         active
-20                           percentWidth
+10                           percentWidth
                          [sidePane]
+                         [view3D]
+false                        activeDisplay
+false                        captureInput
+0.000000                     scale
+                         [view3D]
                      [uwmfTool]
                      [mapTool]
 0                        mapIndex
@@ -3698,3 +3719,13 @@ false                    enableDoorThemes
                      [tileInfo]
 27                   lrPack
 "sod"                gameExt
+                     [commandSet]
+                         [quit]
+"esc"                        key
+false                        go
+1                            event 1:Pressed
+false                        mouseEnabled
+0                            mouseButton 0:Left
+0                            mouseEvent 0:Down
+                         [quit]
+                     [commandSet]

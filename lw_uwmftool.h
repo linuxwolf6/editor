@@ -92,6 +92,9 @@ namespace UwmfToolLib
 		lwlib::Command *tileModeWest;
 		lwlib::Command *actorGridZoomIn;
 		lwlib::Command *actorGridZoomOut;
+		lwlib::Command *toggle3DView;
+		lwlib::Command *toggle3DViewCaptureInput;
+		lwlib::Command *quit;
 		lwlib::CommandPtrVec_t all;
 	};
 
@@ -193,6 +196,42 @@ namespace UwmfToolLib
 	typedef std::pair<UwmfDoc::Thing, bool> ThingEdit;
 	typedef std::pair<UwmfDoc::Trigger, bool> TriggerEdit;
 
+	class View3D
+	{
+	public:
+		bool activeDisplay;
+		bool captureInput;
+		double scale;
+
+		View3D() :
+			activeDisplay(false),
+			captureInput(false),
+			scale(0.5)
+		{
+		}
+	};
+
+	class ActiveView3DWindow
+	{
+	public:
+		SDL_Surface *renderSurf;
+		bool activeDisplay;
+		double scale;
+		lwlib::Point2f playerPos;
+		int32_t playerFineAngle;
+		std::vector<uint16_t> tilemapvec;
+		std::vector<uint8_t> spotvisvec;
+		std::vector<uint16_t> flatmapvec;
+		std::vector<uint8_t *> flattexpages[2];
+		unsigned numflattexpages;
+		std::vector<uint8_t *> tiletexpages[4];
+		unsigned numtiletexpages;
+
+		ActiveView3DWindow() : renderSurf(0), activeDisplay(false), scale(0), playerFineAngle(0), numflattexpages(0), numtiletexpages(0)
+		{
+		}
+	};
+
 	class UwmfToolData
 	{
 	public:
@@ -229,12 +268,13 @@ namespace UwmfToolLib
 		TileEdit<UwmfDoc::Tile> tileEdit;
 		TileEdit<UwmfDoc::Sector> sectorEdit;
 		TileEdit<UwmfDoc::Zone> zoneEdit;
-		int tagEdit;
+		MapSpot spotEdit;
 		UwmfDoc::GlobalProperties globPropEdit;
 		ThingEdit thingEdit;
 		TriggerEdit triggerEdit;
 		std::map<std::string, UwefDoc::Actor> uwefActorMap;
 		SidePane sidePane;
+		View3D view3D;
 
 		explicit UwmfToolData(
 			UwefDoc::Document *uwefDoc,
@@ -246,6 +286,7 @@ namespace UwmfToolLib
 	{
 		UwmfToolData priv;
 		MapToolDisp disp;
+		ActiveView3DWindow activeView3DWindow;
 
 		bool curTileInMap(Map &map);
 
@@ -259,7 +300,9 @@ namespace UwmfToolLib
 
 		bool pathForTexture(std::string name, std::string &path);
 
-		lwlib::Img_t getTexture(const std::string &name);
+		lwlib::Img_t getTexture(const std::string &name, ResourceLib::TexFormat::e texFormat = ResourceLib::TexFormat::TrueColor);
+
+		lwlib::Img_t getPalettizedTexture(const std::string &name);
 
 		lwlib::Img_t getTileTexture(Map &map, int x, int y, int plane);
 
@@ -304,11 +347,35 @@ namespace UwmfToolLib
 
 		void drawSidePane();
 
+		void view3D_AddToEdit(lwlib::Edit *edit);
+
 		void commandSet_AddToEdit(lwlib::Edit *edit);
 
 		lwlib::Point2i mainWindowDims();
 
 		lwlib::Box2i sidePaneBounds();
+
+		void prepare3DView(void);
+
+		void drawView3D(lwlib::Gl *gl);
+
+		void updateView3D();
+
+		bool view3DHasFocus() const;
+
+		void ignoreScansView3D(std::vector<SDLKey> &v) const;
+
+		void ignoreMButtonsView3D(std::vector<lwlib::Mouse_Button::e> &v) const;
+
+		void populateViewMap();
+
+		uint8_t *getVertTileTex(unsigned tileind, short xtilestep);
+
+		uint8_t *getHorizTileTex(unsigned tileind, short ytilestep);
+
+		uint8_t *getFlatTex(unsigned sectorind, bool ceil);
+
+		uint8_t *getShapeTex(unsigned shapenum);
 
 	public:
 		UwmfTool(
@@ -319,7 +386,8 @@ namespace UwmfToolLib
 			lwlib::Font *font,
 			UwefPickerLib::Picker *picker,
 			UwefDoc::Document *uwefDoc,
-			ResourceLib::ResourceMgr *resourceMgr
+			ResourceLib::ResourceMgr *resourceMgr,
+			lwlib::Command *quitCommand
 			);
 
 		virtual ~UwmfTool();

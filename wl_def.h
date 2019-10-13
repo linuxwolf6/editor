@@ -98,6 +98,7 @@ void Quit(const char *errorStr, ...);
 #pragma pack(0)
 #include "wl_ed.h"
 #include "lw_vec.h"
+#include "wl_uwmfmap.h"
 #pragma pack(1)
 
 #ifdef SPEAR
@@ -286,6 +287,26 @@ do { \
 
 #define mapheight       MAPSIZE
 #define mapwidth        MAPSIZE
+
+#define tilemaptm       uwmfmap.tilemap
+#define spotvistm       uwmfmap.spotvis
+#define flatmaptm       uwmfmap.flatmap
+#define objlisttm       uwmfmap.objlist
+
+#ifdef USE_UWMFMAP
+#define mapheighttm     uwmfmap.height
+#define mapwidthtm      uwmfmap.width
+
+#define DOORTILEENB     0x8000
+#define DOORTILEMASK    0x7fff
+#else
+#define mapheighttm     MAPSIZE
+#define mapwidthtm      MAPSIZE
+
+#define DOORTILEENB     0x80
+#define DOORTILEMASK    0x7f
+#endif
+#define mapareatm       (mapwidthtm*mapheighttm)
 
 #ifdef USE_BIGMAPS
 #define nativemapshift  7
@@ -1763,12 +1784,14 @@ const lwlib::Ray3f OB_GetViewRay(objtype *ob);
 
 void OB_KillActorAlert(objtype *ob);
 
-static inline fixed OB_GetX(objtype *ob)
+template <typename Obj>
+fixed OB_GetX(Obj *ob)
 {
     return ob->x;
 }
 
-static inline fixed OB_GetY(objtype *ob)
+template <typename Obj>
+fixed OB_GetY(Obj *ob)
 {
     return ob->y;
 }

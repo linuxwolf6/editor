@@ -24,7 +24,7 @@
 using namespace lwlib;
 using namespace ResourceLib;
 
-ResourceInfoMan::ResourceInfoMan(const UwefDoc::Document &uwefDoc)
+ResourceInfoMan::ResourceInfoMan(const UwefDoc::Document &uwefDoc) : runningResId(0)
 {
 	addNativeToIndex(uwefDoc.nativeSprites, Record::sprite);
 	addNativeToIndex(uwefDoc.nativeTextures, Record::texture);
@@ -39,10 +39,13 @@ void ResourceInfoMan::addNativeToIndex(const std::vector<std::string> &names, Re
 	typedef std::vector<std::string> Vec;
 	for (Vec::const_iterator it = names.begin(); it != names.end(); ++it)
 	{
+		const auto resId = ++runningResId;
+		resIdToNameMap[resId] = *it;
 		Record &rec = m[*it];
 		rec.nativeInd = nativeInd++;
 		rec.type = type;
 		rec.path.clear();
+		rec.resId = resId;
 	}
 }
 
@@ -51,10 +54,13 @@ void ResourceInfoMan::addExtToIndex(std::string path, const std::vector<std::str
 	typedef std::vector<std::string> Vec;
 	for (Vec::const_iterator it = names.begin(); it != names.end(); ++it)
 	{
+		const auto resId = ++runningResId;
+		resIdToNameMap[resId] = *it;
 		Record &rec = m[*it];
 		rec.path = path + *it;
 		rec.type = type;
 		rec.nativeInd = -1;
+		rec.resId = resId;
 	}
 }
 
@@ -72,7 +78,7 @@ ResourceMgr::ResourceMgr(ResourceInfoMan *infoman_) : infoman(infoman_)
 {
 }
 
-Img_t ResourceMgr::getTexture(const std::string &name)
+Img_t ResourceMgr::getTexture(const std::string &name, TexFormat::e texFormat)
 {
 	lwlib::Img_t img = NULL;
 	ResourceInfoMan::Record resourceInfo;
@@ -89,9 +95,11 @@ Img_t ResourceMgr::getTexture(const std::string &name)
 		return std::make_tuple(getCpt(0), getCpt(1), getCpt(2));
 	};
 
+	const auto key = std::make_pair(name, texFormat);
+
 	if (name.length() > 0 && name[0] == '#')
 	{
-		if (m.find(name) == m.end())
+		if (m.find(key) == m.end())
 		{
 			const auto col = toCol(name);
 
@@ -102,16 +110,32 @@ Img_t ResourceMgr::getTexture(const std::string &name)
 			img = new lwlib::Img();
 			img->fromSource(buf, 1, 1, 3, 3, true, NULL);
 
-			m[name] = img;
+			if (isPalettized(texFormat))
+			{
+				img->palettize(gamepal, false, 0xff);
+
+				// palette img of constant colour is probably a floor/ceil texture
+				// ..so make it big
+				const int fulltexbytes = TEXTURESIZE*TEXTURESIZE;
+				unsigned char *buf = (unsigned char *)lwlib_Calloc(fulltexbytes);
+				memset(buf, img->getData()[0], fulltexbytes);
+				lwlib::Img_t imgdim64 = new lwlib::Img();
+				imgdim64->fromSource(buf, TEXTURESIZE, TEXTURESIZE, 1, TEXTURESIZE, true, NULL);
+
+				delete img;
+				img = imgdim64;
+			}
+
+			m[key] = img;
 		}
 		else
 		{
-			img = m[name];
+			img = m[key];
 		}
 	}
 	else if (infoman->get(name, resourceInfo))
 	{
-		if (m.find(name) == m.end())
+		if (m.find(key) == m.end())
 		{
 			if (resourceInfo.nativeInd == -1 && !resourceInfo.path.empty())
 			{
@@ -124,7 +148,8 @@ Img_t ResourceMgr::getTexture(const std::string &name)
 						img = new lwlib::Img();
 						img->fromSource((lwlib_Byte_t *)surf->pixels, surf->w, surf->h, 1,
 							surf->pitch, false, gamepal);
-						img->expandPalette(true);
+						if (isTrueColor(texFormat))
+							img->expandPalette(true);
 					}
 					SDL_FreeSurface(surf);
 				}
@@ -152,16 +177,18 @@ Img_t ResourceMgr::getTexture(const std::string &name)
 
 				if (img != NULL)
 				{
-					img->transpose();
-					img->expandPalette(true);
+					if (!isNoTranspose(texFormat))
+						img->transpose();
+					if (isTrueColor(texFormat))
+						img->expandPalette(true);
 				}
 			}
 
-			m[name] = img;
+			m[key] = img;
 		}
 		else
 		{
-			img = m[name];
+			img = m[key];
 		}
 	}
 

@@ -8,6 +8,7 @@
 #include <string>
 #include "lw_glfw.h"
 #include "lw.h"
+#include "lw_command.h"
 #include "lw_uwmftool.h"
 #include "wl_def.h"
 #include "wl_shade.h"
@@ -171,6 +172,12 @@ typedef struct ED_SDLApp_s
 	bool keyboardFocus;
 } ED_SDLApp_t;
 
+typedef struct ED_CommandSet_s
+{
+	lwlib::Command *quit;
+	lwlib::CommandPtrVec_t all;
+} ED_CommandSet_t;
+
 typedef struct ED_Priv_s
 {
 	lwlib::Gl *gl;
@@ -225,6 +232,7 @@ typedef struct ED_Priv_s
 	int lrPack;
 	ED_AmbientSettings_t ambientSettings;
 	lwlib_String_t gameExt;
+	ED_CommandSet_t commandSet;
 	UwefPickerLib::Picker *uwefPicker;
 	UwefDoc::Document *uwefDoc;
 	ResourceLib::ResourceInfoMan *resourceInfoMan;
@@ -453,6 +461,14 @@ static void ED_TileInfo_AddToEdit(ED_TileInfo_t *tileInfo,
 		&tileInfo->enableDoorThemes);
 }
 
+static void ED_CommandSet_AddToEdit(ED_t ed, lwlib::Edit *edit)
+{
+	lwlib_GetPrivAssert(ED_Priv_t, ed);
+
+	lwlib_Edit_AddGroup(edit, "quit",
+		priv->commandSet.quit->addToEdit(edit));
+}
+
 static void ED_AddToEdit(ED_t ed, lwlib::Edit *edit)
 {
 	int i;
@@ -490,6 +506,8 @@ static void ED_AddToEdit(ED_t ed, lwlib::Edit *edit)
 		ED_TileInfo_AddToEdit(&priv->tileInfo, edit));
 	edit->addItem_int("lrPack", &priv->lrPack);
 	edit->addItem_string("gameExt", priv->gameExt, sizeof(priv->gameExt));
+	lwlib_Edit_AddGroup(edit, "commandSet",
+		ED_CommandSet_AddToEdit(ed, edit));
 }
 
 static void ED_RefreshEditItems(ED_t ed)
@@ -561,6 +579,9 @@ static void ED_UpdateFrame(ED_t ed)
 
 	ED_UpdateEdit(ed, priv->edit);
 
+	vec_repeat(priv->commandSet.all, lwlib::CommandPtr_t,
+		x->processEvents(priv->keys, priv->mouse));
+
 	for (i = 0; (size_t)i < vec_size(priv->toolPtrs); i++)
 	{
 		tool = vec_at(priv->toolPtrs, i);
@@ -591,13 +612,13 @@ static void ED_UpdateFrame(ED_t ed)
 		}
 	}
 
-	if (lwlib_Keys_CheckEvent(priv->keys, "esc", lwlib_Keys_Event(Pressed)))
+	priv->mouse->pollState();
+	priv->mouse->updateFrame();
+
+	if (priv->commandSet.quit->pending())
 	{
 		priv->quit = true;
 	}
-
-	priv->mouse->pollState();
-	priv->mouse->updateFrame();
 
 	if (priv->mapTool->pickerPending())
 	{
@@ -693,6 +714,10 @@ ED_t ED_New(void)
 			ED_PickerDelegateGetDoorTile);
 	}
 
+	priv->commandSet.quit = new lwlib::Command();
+	vec_push(priv->commandSet.all, lwlib::CommandPtr_t,
+		priv->commandSet.quit);
+
 	{
 		FILE *fp = fopen(ED_GAMEDESC_UWEF, "r");
 		if (fp != NULL)
@@ -748,7 +773,8 @@ ED_t ED_New(void)
 		priv->font,
 		priv->uwefPicker,
 		priv->uwefDoc,
-		priv->resourceMgr
+		priv->resourceMgr,
+		priv->commandSet.quit
 		);
 
 	// create generic vector of tools

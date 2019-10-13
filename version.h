@@ -36,7 +36,7 @@
 //#define USE_FEATUREFLAGS    // Enables the level feature flags (see bottom of wl_def.h)
 //#define USE_SHADING         // Enables shading support (see wl_shade.cpp)
 #define USE_DIR3DSPR        // Enables directional 3d sprites (see wl_dir3dspr.cpp)
-//#define USE_FLOORCEILINGTEX // Enables floor and ceiling textures stored in the third mapplane (see wl_floorceiling.cpp)
+#define USE_FLOORCEILINGTEX // Enables floor and ceiling textures stored in the third mapplane (see wl_floorceiling.cpp)
 //#define USE_HIRES           // Enables high resolution textures/sprites (128x128)
 //#define USE_PARALLAX 16     // Enables parallax sky with 16 textures per sky (see wl_parallax.cpp)
 //#define USE_CLOUDSKY        // Enables cloud sky support (see wl_cloudsky.cpp)
@@ -48,7 +48,7 @@
 #define USE_SOUNDDIR        // Enables separate directories for sounds and music
 #define AUTOINTER           // Enables BrotherTank's intermission text (see wl_text.cpp)
 #define MAPNAME             // Enables map names being displayed on the "GET PSYCHED!" screen
-#define USE_WALLPATCHES     // Enables wall patches support
+//#define USE_WALLPATCHES     // Enables wall patches support
 #define WEAPONBOBBLE        // Weapon bobbing feature
 //#define USE_ELEVATORS       // Elevator support
 //#define USE_BIGMAPS         // Enables 128x128 maps
@@ -63,5 +63,6 @@
 //#define USE_LIVES
 
 //#define LOADGAME_CONFIRMATION
+#define USE_UWMFMAP
 
 #endif

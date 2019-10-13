@@ -342,9 +342,14 @@ bool UwmfTool::mapSpotIsSolid(Map &map, int x, int y, int plane)
 	return tileInMap(map, x, y, plane) && getMapSpot(map, x, y, plane).tileind != -1;
 }
 
-Img_t UwmfTool::getTexture(const std::string &name)
+Img_t UwmfTool::getTexture(const std::string &name, ResourceLib::TexFormat::e texFormat)
 {
-	return priv.resourceMgr->getTexture(name);
+	return priv.resourceMgr->getTexture(name, texFormat);
+}
+
+Img_t UwmfTool::getPalettizedTexture(const std::string &name)
+{
+	return priv.resourceMgr->getPalettizedTexture(name);
 }
 
 TileSides::Resolver UwmfTool::getTileSideToDraw(Map &map, int x, int y, int plane)
@@ -420,6 +425,7 @@ namespace UwmfToolLib
 		class Tile { };
 		class Sector { };
 		class Zone { };
+		class Tag { };
 	}
 
 	template <typename T>
@@ -484,6 +490,41 @@ namespace UwmfToolLib
 		}
 	};
 
+	template <typename T1, typename T2, typename T3, typename T4>
+	class SpotContentVariant4
+	{
+	public:
+		T1 &tile;
+		T2 &sector;
+		T3 &zone;
+		T4 &tag;
+
+		SpotContentVariant4(T1 &tile_, T2 &sector_, T3 &zone_, T4 &tag_) :
+			tile(tile_), sector(sector_), zone(zone_), tag(tag_)
+		{
+		}
+
+		T1 &resolve(SpotContentTypes::Tile x)
+		{
+			return tile;
+		}
+
+		T2 &resolve(SpotContentTypes::Sector x)
+		{
+			return sector;
+		}
+
+		T3 &resolve(SpotContentTypes::Zone x)
+		{
+			return zone;
+		}
+
+		T4 &resolve(SpotContentTypes::Tag x)
+		{
+			return tag;
+		}
+	};
+
 	template <typename T1, typename T2, typename T3>
 	SpotContentVariant3<T1,T2,T3> MakeSpotContentVariant3(T1 &tile, T2 &sector, T3 &zone)
 	{
@@ -491,6 +532,12 @@ namespace UwmfToolLib
 	}
 
 	typedef SpotContentVariant3<UwmfDoc::Tile, UwmfDoc::Sector, UwmfDoc::Zone> UwmfContent;
+
+	template <typename T1, typename T2, typename T3, typename T4>
+	SpotContentVariant4<T1,T2,T3,T4> MakeSpotContentVariant4(T1 &tile, T2 &sector, T3 &zone, T4 &tag)
+	{
+		return SpotContentVariant4<T1,T2,T3,T4>(tile,sector,zone,tag);
+	}
 
 	template <typename T>
 	void addPropertyToEdit(const char *itemName, UwmfDoc::OptionalProperty<T> &prop, lwlib::Edit *edit)
@@ -687,7 +734,7 @@ void UwmfTool::map_UpdateEdit(lwlib::Edit *edit)
 		priv.sectorUseCounts[priv.mapIndex], edit, "sector");
 	tileEdit_UpdateEdit(SpotContentTypes::Zone(), priv.zoneEdit, map, curTilePos,
 		priv.zoneUseCounts[priv.mapIndex], edit, "zone");
-	edit->addItem_int("tag", &priv.tagEdit);
+	edit->addItem_int("spot.tag", &priv.spotEdit.tag);
 	
 	thingEdit_UpdateEdit(priv.thingEdit, edit, "thing");
 	triggerEdit_UpdateEdit(priv.triggerEdit, edit, "trigger");
@@ -1099,6 +1146,12 @@ void UwmfTool::panMotion()
 
 	glDims = mainWindowDims();
 
+	if (view3DHasFocus())
+	{
+		priv.pan.v[0] = -priv.tilePos.v[0] * priv.grid + (glDims.v[0]/2);
+		priv.pan.v[1] = -priv.tilePos.v[1] * priv.grid + (glDims.v[1]/2);
+	}
+
 	for (i = 0; i < 2; i++)
 	{
 		if (lwlib_C(priv.tilePos, i) * priv.grid < 
@@ -1168,6 +1221,14 @@ void UwmfTool::copyPlanes(Map &dst, int dx, int dy,
 {
 	int x, y;
 
+	if ((unsigned)priv.plane >= src.planemaps.size())
+		return;
+	if ((unsigned)priv.plane >= dst.planemaps.size())
+		return;
+
+	auto &srcplane = src.planemaps[priv.plane];
+	auto &dstplane = dst.planemaps[priv.plane];
+
 	for (x = 0; x < w; x++)
 	{
 		for (y = 0; y < h; y++)
@@ -1177,7 +1238,7 @@ void UwmfTool::copyPlanes(Map &dst, int dx, int dy,
 			if ((unsigned)(sy+y) >= (unsigned)src.globProp.height)
 				continue;
 			const int srctileind = src.globProp.width * (sy + y) + (sx + x);
-			if ((unsigned)srctileind >= src.planemaps.size())
+			if ((unsigned)srctileind >= srcplane.spots.size())
 				continue;
 
 			if ((unsigned)(dx+x) >= (unsigned)dst.globProp.width)
@@ -1185,10 +1246,10 @@ void UwmfTool::copyPlanes(Map &dst, int dx, int dy,
 			if ((unsigned)(dy+y) >= (unsigned)dst.globProp.height)
 				continue;
 			const int dsttileind = dst.globProp.width * (dy + y) + (dx + x);
-			if ((unsigned)dsttileind >= dst.planemaps.size())
+			if ((unsigned)dsttileind >= dstplane.spots.size())
 				continue;
 
-			dst.planemaps[dsttileind] = src.planemaps[srctileind];
+			dstplane.spots[dsttileind] = srcplane.spots[srctileind];
 		}
 	}
 }
@@ -1497,7 +1558,7 @@ void UwmfTool::insertPicked()
 		if ((unsigned)spot.tileind < map.tiles.size())
 		{
 			UwmfDoc::Tile tile = map.tiles[spot.tileind];
-			auto side = getCurTileSideToDraw(map);
+			auto side = TileSides::Resolver(priv.tileMode);//getCurTileSideToDraw(map);
 			AccessTexture(tile, side) = name;
 
 			addNewTile(SpotContentTypes::Tile(), map,
@@ -1524,7 +1585,7 @@ void UwmfTool::insertPicked()
 		UwmfDoc::Thing thing;
 		thing.type = name;
 		vec2_get(pos, thing.x, thing.y);
-		thing.z = (double)priv.plane + 0.5;
+		thing.z = (double)priv.plane;
 		thing.angle = 0;
 		thing.skill1 = true;
 		thing.skill2 = true;
@@ -2639,6 +2700,17 @@ void UwmfTool::commandSet_AddToEdit(Edit *edit)
 		priv.commandSet.actorGridZoomIn->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "actorGridZoomOut",
 		priv.commandSet.actorGridZoomOut->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "toggle3DView",
+		priv.commandSet.toggle3DView->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "toggle3DViewCaptureInput",
+		priv.commandSet.toggle3DViewCaptureInput->addToEdit(edit));
+}
+
+void UwmfTool::view3D_AddToEdit(Edit *edit)
+{
+	edit->addItem_bool("activeDisplay", &priv.view3D.activeDisplay);
+	edit->addItem_bool("captureInput", &priv.view3D.captureInput);
+	edit->addItem_double("scale", &priv.view3D.scale);
 }
 
 lwlib::Point2i UwmfTool::mainWindowDims(void)
@@ -2652,15 +2724,24 @@ lwlib::Point2i UwmfTool::mainWindowDims(void)
 		glDims.v[0] -= (glDims.v[0] * perc) / 100;
 	}
 
+	if (activeView3DWindow.activeDisplay)
+		glDims.v[0] -= activeView3DWindow.renderSurf->w;
+
 	return glDims;
 }
 
 lwlib::Box2i UwmfTool::sidePaneBounds(void)
 {
-	auto mwDims = mainWindowDims();
-	auto spDims = vec2i(priv.gl->getDims().v[0] - mwDims.v[0],
-		mwDims.v[1]);
-	auto spOrigin = vec2i(mwDims.v[0], 0);
+	Point2i spDims = priv.gl->getDims();
+	if (priv.sidePane.active)
+	{
+		const int perc = lwlib::clip(priv.sidePane.percentWidth, 10, 50);
+		spDims.v[0] = (spDims.v[0] * perc) / 100;
+	}
+	else
+		spDims.v[0] = 0;
+
+	auto spOrigin = priv.gl->getDims() - vec2i(spDims.v[0], 0);
 	return box2i(spOrigin, spOrigin + spDims);
 }
 
@@ -2689,8 +2770,7 @@ UwmfToolData::UwmfToolData(
 	showGrid(false),
 	uwefDoc(uwefDoc_),
 	resourceMgr(resourceMgr_),
-	tileMode(TileMode::east),
-	tagEdit(0)
+	tileMode(TileMode::east)
 {
 	lwlib_Zero(keys);
 
@@ -2706,7 +2786,8 @@ UwmfTool::UwmfTool(
 	Font *font,
 	UwefPickerLib::Picker *picker,
 	UwefDoc::Document *uwefDoc,
-	ResourceLib::ResourceMgr *resourceMgr
+	ResourceLib::ResourceMgr *resourceMgr,
+	lwlib::Command *quitCommand
 	) :
 	priv(uwefDoc, resourceMgr)
 {
@@ -2716,6 +2797,8 @@ UwmfTool::UwmfTool(
 	priv.edit = edit;
 	priv.font = font;
 	priv.picker = picker;
+
+	priv.commandSet.quit = quitCommand;
 
 	priv.commandSet.yankTile = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
@@ -2837,6 +2920,12 @@ UwmfTool::UwmfTool(
 	priv.commandSet.actorGridZoomOut = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.actorGridZoomOut);
+	priv.commandSet.toggle3DView = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.toggle3DView);
+	priv.commandSet.toggle3DViewCaptureInput = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.toggle3DViewCaptureInput);
 }
 
 UwmfTool::~UwmfTool()
@@ -2864,6 +2953,7 @@ void UwmfTool::addToEdit(Edit *edit)
 	edit->addItem_enum("yankMode", (int *)&priv.yank.mode,
 		YankMode::strs, NULL, YankMode::Max);
 	lwlib_Edit_AddGroup(edit, "sidePane", priv.sidePane.addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "view3D", view3D_AddToEdit(edit));
 }
 
 void UwmfTool::updateEdit(Edit *edit)
@@ -2872,6 +2962,102 @@ void UwmfTool::updateEdit(Edit *edit)
 	map_UpdateEdit(edit);
 	edit->navigateBack();
 }
+
+void UwmfTool::prepare3DView()
+{
+	if (activeView3DWindow.renderSurf!=NULL)
+	{
+		SDL_FreeSurface(activeView3DWindow.renderSurf);
+		activeView3DWindow.renderSurf=0;
+	}
+	if (screenBuffer!=NULL)
+	{
+		SDL_FreeSurface(screenBuffer);
+		screenBuffer=0;
+	}
+
+	auto widthNoSp = [&]() -> int
+	{
+		Point2i glDims;
+		glDims = priv.gl->getDims();
+		return glDims.v[0] - box_span(sidePaneBounds()).v[0];
+	};
+
+	if (priv.view3D.scale>0.1 && (int)(priv.view3D.scale*widthNoSp())>=320 && priv.view3D.scale < 0.75)
+	{
+		SetViewSize((int)(widthNoSp()*priv.view3D.scale), (int)(screenHeight*priv.view3D.scale));
+	}
+	else
+	{
+		// w = h*4/3
+		// h = w*3/4
+		const int w = (widthNoSp()/2);
+		const int h = w * 3 / 4;
+		SetViewSize(w, h);
+	}
+	viewscreenx = viewscreeny = screenofs = 0;
+
+	activeView3DWindow.renderSurf=VL_CreateScreenSurfaceRGBA (viewwidth, viewheight);
+
+	screenBuffer = SDL_CreateRGBSurface(SDL_SWSURFACE, viewwidth,
+		viewheight, 8, 0, 0, 0, 0);
+	if(!screenBuffer)
+	{
+		printf("Unable to create screen buffer surface: %s\n", SDL_GetError());
+		exit(1);
+	}
+	SDL_SetColors(screenBuffer, gamepal, 0, 256);
+
+	bufferPitch = screenBuffer->pitch;
+
+	curSurface = screenBuffer;
+	curPitch = bufferPitch;
+}
+
+void UwmfTool::updateView3D()
+{
+	PollControls ();
+	ControlMovement (player);
+
+	player->tilex = (short)(OB_GetX(player) >> TILESHIFT);
+	player->tiley = (short)(OB_GetY(player) >> TILESHIFT);
+
+	priv.tilePos.v[0]=player->tilex;
+	priv.tilePos.v[1]=player->tiley;
+	priv.tileMove.v[0]=fixedpt_toconst(player->x&(TILEGLOBAL-1));
+	priv.tileMove.v[1]=fixedpt_toconst(player->y&(TILEGLOBAL-1));
+
+	activeView3DWindow.playerPos=vec2f(fixedpt_toconst(player->x), fixedpt_toconst(player->y));
+	activeView3DWindow.playerFineAngle=player->fineangle;
+}
+
+bool UwmfTool::view3DHasFocus() const
+{
+	return (activeView3DWindow.activeDisplay && priv.view3D.captureInput);
+}
+
+void UwmfTool::ignoreScansView3D(std::vector<SDLKey> &v) const
+{
+	int i;
+	for (i=0; i < NUMBUTTONS; i++)
+	{
+		if (buttonscan[i][0] != sc_None)
+			v.push_back((SDLKey)buttonscan[i][0]);
+		if (buttonscan[i][1] != sc_None)
+			v.push_back((SDLKey)buttonscan[i][1]);
+	}
+}
+
+void UwmfTool::ignoreMButtonsView3D(std::vector<Mouse_Button::e> &v) const
+{
+	if (buttonmouse[0] != bt_nobutton)
+		v.push_back(Mouse_Button::Left);
+	if (buttonmouse[1] != bt_nobutton)
+		v.push_back(Mouse_Button::Right);
+	if (buttonmouse[2] != bt_nobutton)
+		v.push_back(Mouse_Button::Middle);
+}
+
 
 void UwmfTool::updateFrame()
 {
@@ -2893,11 +3079,26 @@ void UwmfTool::updateFrame()
 
 	if (!priv.edit->isActive())
 	{
+		std::vector<SDLKey> ignoreScans;
+		std::vector<Mouse_Button::e> ignoreMButtons;
+		if (view3DHasFocus())
+		{
+			ignoreScansView3D(ignoreScans);
+			lwlib_Keys_SetIgnoreScans(priv.keys, &ignoreScans);
+
+			ignoreMButtonsView3D(ignoreMButtons);
+			priv.mouse->setIgnoreMButtons(&ignoreMButtons);
+		}
+
 		vec_repeat(priv.commandSet.all, CommandPtr_t,
 			x->processEvents(priv.keys, priv.mouse));
+
+		lwlib_Keys_SetIgnoreScans(priv.keys, NULL);
+		priv.mouse->setIgnoreMButtons(NULL);
 	}
 
-	tilePosMotion();
+	if (!view3DHasFocus())
+		tilePosMotion();
 	panMotion();
 	tileManip();
 
@@ -3077,6 +3278,310 @@ void UwmfTool::updateFrame()
 	{
 		priv.tileMode = TileMode::west;
 	}
+
+	if (priv.commandSet.toggle3DView->pending() ||
+		(priv.view3D.activeDisplay && priv.commandSet.quit->pending()))
+	{
+		priv.view3D.activeDisplay=!priv.view3D.activeDisplay;
+		priv.view3D.captureInput=false;
+	}
+
+	if (priv.commandSet.toggle3DViewCaptureInput->pending() ||
+		(priv.view3D.activeDisplay && priv.commandSet.quit->pending()))
+	{
+		priv.view3D.activeDisplay=!priv.view3D.activeDisplay;
+		priv.view3D.captureInput=(priv.view3D.activeDisplay?true:false);
+	}
+
+	if (view3DHasFocus() && !priv.edit->isActive())
+		updateView3D();
+
+	if (priv.view3D.activeDisplay != activeView3DWindow.activeDisplay ||
+		priv.view3D.scale != activeView3DWindow.scale)
+	{
+		// update player position only when activating 3d view
+		if (priv.view3D.activeDisplay != activeView3DWindow.activeDisplay &&
+			priv.view3D.activeDisplay)
+		{
+			int i;
+			Point2f pos;
+			for (i = 0; i < 2; i++)
+			{
+				lwlib_C(pos, i) = (lwlib_C(priv.tilePos, i) +
+					lwlib_C(priv.tileMove, i));
+			}
+			activeView3DWindow.playerPos = pos;
+
+			anglefrac = 0;
+			memset (buttonstate, 0, sizeof (buttonstate));
+		}
+
+		activeView3DWindow.activeDisplay = priv.view3D.activeDisplay;
+		activeView3DWindow.scale = priv.view3D.scale;
+		prepare3DView();
+	}
+}
+
+void UwmfTool::populateViewMap()
+{
+	Map &map = getMap(priv.mapIndex);
+
+	if (map.globProp.width != uwmfmap.width || map.globProp.height != uwmfmap.height)
+	{
+		uwmfmap.width = map.globProp.width;
+		uwmfmap.height = map.globProp.height;
+
+		activeView3DWindow.tilemapvec.clear();
+		activeView3DWindow.tilemapvec.resize(uwmfmap.width*uwmfmap.height);
+
+		activeView3DWindow.spotvisvec.clear();
+		activeView3DWindow.spotvisvec.resize(uwmfmap.width*uwmfmap.height);
+
+		activeView3DWindow.flatmapvec.clear();
+		activeView3DWindow.flatmapvec.resize(uwmfmap.width*uwmfmap.height);
+
+		uwmfmap.tilemap = &activeView3DWindow.tilemapvec[0];
+		uwmfmap.spotvis = &activeView3DWindow.spotvisvec[0];
+		uwmfmap.flatmap = &activeView3DWindow.flatmapvec[0];
+	}
+
+	activeView3DWindow.flattexpages[0].clear();
+	activeView3DWindow.flattexpages[1].clear();
+
+	int x, y;
+	Point2i p1, p2;
+
+	memset(tilemaptm,0,mapareatm*sizeof(word));
+	memset(flatmaptm,0,mapareatm*sizeof(word));
+
+	if (map.tiles.size() + 1 != activeView3DWindow.numtiletexpages)
+	{
+		activeView3DWindow.numtiletexpages = map.tiles.size() + 1;
+
+		const unsigned numpages = activeView3DWindow.numtiletexpages;
+		auto &ttp = activeView3DWindow.tiletexpages;
+		for (auto &tp : ttp)
+		{
+			tp.resize(numpages);
+			tp[0] = PM_GetTexture(0);
+		}
+	}
+
+	if (map.sectors.size() + 1 != activeView3DWindow.numflattexpages)
+	{
+		activeView3DWindow.numflattexpages = map.sectors.size() + 1;
+
+		const unsigned numpages = activeView3DWindow.numflattexpages;
+		auto &ftp = activeView3DWindow.flattexpages;
+		for (auto &tp : ftp)
+		{
+			tp.resize(numpages);
+			tp[0] = PM_GetTexture(0);
+		}
+	}
+
+	p1 = vec2i(0, 0);
+	p2 = vec2i(map.globProp.width, map.globProp.height);
+	for (y = lwlib_Y(p1); y < lwlib_Y(p2); y++)
+	{
+		for (x = lwlib_X(p1); x < lwlib_X(p2); x++)
+		{
+			MapSpot spot = getMapSpot(map, x, y, priv.plane);
+
+			if ((unsigned)spot.tileind < map.tiles.size() &&
+				(unsigned)spot.tileind < 0x7fff)
+			{
+				const auto &tile = map.tiles[spot.tileind];
+				const bool isdoor = (tile.offsetVertical || tile.offsetHorizontal);
+				tilemaptm[x*mapheighttm+y] = (spot.tileind + 1) | (isdoor ? 0x8000 : 0);
+
+				auto &ttp = activeView3DWindow.tiletexpages;
+				ttp[0][spot.tileind + 1] = getVertTileTex(spot.tileind, -1);
+				ttp[1][spot.tileind + 1] = getHorizTileTex(spot.tileind, 1);
+				ttp[2][spot.tileind + 1] = getHorizTileTex(spot.tileind, -1);
+				ttp[3][spot.tileind + 1] = getVertTileTex(spot.tileind, 1);
+			}
+
+			if ((unsigned)spot.sectorind < map.sectors.size() &&
+				(unsigned)spot.sectorind < 0x7fff)
+			{
+				flatmaptm[x*mapheighttm+y] = (spot.sectorind + 1);
+
+				auto &ftp = activeView3DWindow.flattexpages;
+				ftp[0][spot.sectorind + 1] = getFlatTex(spot.sectorind, false);
+				ftp[1][spot.sectorind + 1] = getFlatTex(spot.sectorind, true);
+			}
+		}
+	}
+
+	uwmfmap.tiletexpages[0] = &activeView3DWindow.tiletexpages[0][0];
+	uwmfmap.tiletexpages[1] = &activeView3DWindow.tiletexpages[1][0];
+	uwmfmap.tiletexpages[2] = &activeView3DWindow.tiletexpages[2][0];
+	uwmfmap.tiletexpages[3] = &activeView3DWindow.tiletexpages[3][0];
+
+	uwmfmap.flattexpages[0] = &activeView3DWindow.flattexpages[0][0];
+	uwmfmap.flattexpages[1] = &activeView3DWindow.flattexpages[1][0];
+
+	objlisttm.clear();
+	objlisttm.reserve(map.things.size());
+
+	auto addThing = [&](const UwmfDoc::Thing &thing) {
+		// thing.x, thing.y, thing.angle
+		UwmfMap::Object obj;
+		obj.x = fixedpt_rconst(thing.x);
+		obj.y = fixedpt_rconst(thing.y);
+		obj.tilex = (obj.x >> TILESHIFT);
+		obj.tiley = (obj.y >> TILESHIFT);
+		obj.dir = nodir;
+		obj.angle = thing.angle;
+		obj.fineangle = obj.angle * FINEANGLES / ANGLES;
+
+		if (priv.uwefActorMap.find(thing.type) != priv.uwefActorMap.end())
+		{
+			const auto &actor = priv.uwefActorMap[thing.type];
+			const std::string texname = (thing.patrol ?
+				actor.patrolSprite : actor.standSprite);
+
+			ResourceLib::ResourceInfoMan::Record resourceInfo;
+			if (priv.resourceMgr->getInfoman()->get(texname, resourceInfo))
+			{
+				obj.state->shapenum = resourceInfo.resId;
+				if (actor.rotations > 1)
+					obj.state->rotate = 1;
+				objlisttm.push_back(obj);
+			}
+		}
+	};
+	std::for_each(map.things.begin(), map.things.end(), addThing);
+
+	using namespace std::placeholders;
+	uwmfmap.GetShapeTex = std::bind(&UwmfTool::getShapeTex, this, _1);
+}
+
+byte *UwmfTool::getVertTileTex(unsigned tileind, short xtilestep)
+{
+	Img_t img;
+	lwlib_Zero(img);
+
+	Map &map = getMap(priv.mapIndex);
+
+	auto side = TileSides::Resolver(xtilestep < 0 ? TileMode::east : TileMode::west);
+
+	namespace tf = ResourceLib::TexFormat;
+	auto texFormat = tf::Palettized | tf::NoTranspose;
+
+	UwmfDoc::Tile tile = map.tiles[tileind];
+	img = getTexture(AccessTexture(tile, side), texFormat);
+	if (!img)
+		img = getTexture("NOTILE", texFormat);
+
+	return img ? img->getData() : PM_GetTexture(0);
+}
+
+byte *UwmfTool::getHorizTileTex(unsigned tileind, short ytilestep)
+{
+	Img_t img;
+	lwlib_Zero(img);
+
+	Map &map = getMap(priv.mapIndex);
+
+	auto side = TileSides::Resolver(ytilestep < 0 ? TileMode::south : TileMode::north);
+
+	namespace tf = ResourceLib::TexFormat;
+	auto texFormat = tf::Palettized | tf::NoTranspose;
+
+	UwmfDoc::Tile tile = map.tiles[tileind];
+	img = getTexture(AccessTexture(tile, side), texFormat);
+	if (!img)
+		img = getTexture("NOTILE", texFormat);
+
+	return img ? img->getData() : PM_GetTexture(0);
+}
+
+byte *UwmfTool::getFlatTex(unsigned sectorind, bool ceil)
+{
+	Img_t img;
+	lwlib_Zero(img);
+
+	Map &map = getMap(priv.mapIndex);
+
+	auto side = SectorSides::Resolver(ceil, !ceil);
+
+	UwmfDoc::Sector sector = map.sectors[sectorind];
+	img = getPalettizedTexture(AccessTexture(sector, side));
+	if (!img)
+		img = getPalettizedTexture("NOSECTOR");
+
+	return img ? img->getData() : PM_GetTexture(0);
+}
+
+byte *UwmfTool::getShapeTex(unsigned shapenum)
+{
+	Img_t img;
+	lwlib_Zero(img);
+
+	{
+		const auto &m = priv.resourceMgr->shapeM;
+		auto it = m.find(shapenum);
+		if (it != m.end())
+			return it->second;
+	}
+
+	const auto &m = priv.resourceMgr->getInfoman()->resIdToNameMap;
+	const auto texname = (m.find(shapenum) != m.end()) ? m.find(shapenum)->second : "NOSHAPE";
+
+	img = getPalettizedTexture(texname);
+	if (!img)
+		img = getPalettizedTexture("NOSHAPE");
+
+	SDL_Surface *surf = SDL_CreateRGBSurfaceFrom(img->getData(),
+		img->getWidth(), img->getHeight(), img->getBpp()*8, img->getPitch(), 0, 0, 0, 0);
+	SDL_SetColors(surf, gamepal, 0, 256);
+
+	byte *shapetex = (byte *)PM_BuildSprite(surf);
+	priv.resourceMgr->shapeM[shapenum] = shapetex;
+
+	SDL_FreeSurface(surf);
+
+	return shapetex;
+}
+
+void UwmfTool::drawView3D(Gl *gl)
+{
+	populateViewMap();
+
+	InitActorList ();
+	InitDoorList ();
+	InitStaticList ();
+
+	SpawnPlayer (0, 0, 0);
+
+	player->x=fixedpt_rconst(activeView3DWindow.playerPos.v[0]);
+	player->y=fixedpt_rconst(activeView3DWindow.playerPos.v[1]);
+	player->tilex=(player->x>>TILESHIFT);
+	player->tiley=(player->y>>TILESHIFT);
+	player->fineangle = (int)activeView3DWindow.playerFineAngle;
+	player->angle = player->fineangle * ANGLES / FINEANGLES;
+
+	// show hands in capture input mode
+	invisiblemode=(priv.view3D.captureInput?0:1);
+
+	ThreeDRefresh ();
+
+	SDL_BlitSurface(screenBuffer, NULL, activeView3DWindow.renderSurf, NULL);
+	//SDL_UpdateRect(activeView3DWindow.renderSurf, 0, 0, 0, 0);
+
+	auto widthNoSp = [&]() -> int
+	{
+		Point2i glDims;
+		glDims = priv.gl->getDims();
+		return glDims.v[0] - box_span(sidePaneBounds()).v[0];
+	};
+
+	gl->transferSurfPixels (activeView3DWindow.renderSurf,widthNoSp()-viewwidth,(screenHeight-viewheight)/2);
+	//glRasterPos2i(screenWidth-viewwidth,(screenHeight-viewheight)/2);
+	//glPixelZoom(1.0,-1.0);
+	//glDrawPixels(activeView3DWindow.renderSurf->w, activeView3DWindow.renderSurf->h, GL_RGBA, GL_UNSIGNED_BYTE, (GLbyte*)activeView3DWindow.renderSurf->pixels);
 }
 
 void UwmfTool::draw(Gl *gl)
@@ -3157,9 +3662,12 @@ void UwmfTool::draw(Gl *gl)
 
 	gl->popMatrix();
 
-	drawTileInfo();
-
 	priv.gl->disableScissor();
+
+	if (activeView3DWindow.activeDisplay)
+		drawView3D(gl);
+
+	drawTileInfo();
 
 	drawSidePane();
 }
@@ -3226,14 +3734,18 @@ namespace UwmfToolLib
 		}
 	}
 
-	void handleTagEdit(int &tagEdit, Map &map, UwmfDoc::Planemap::Spot &curSpot,
+	template <typename SpotContentType>
+	void handleSpotEdit(SpotContentType contentType,
+		MapSpot &spotEdit, Map &map, MapSpot &curSpot,
 		lwlib::Point2i curTilePos, int curPlane, bool editActive)
 	{
-		auto &te = tagEdit;
+		auto spotEditContent = MakeSpotContentVariant4(spotEdit.tileind, spotEdit.sectorind, spotEdit.zoneind, spotEdit.tag);
+		auto &te = spotEditContent.resolve(contentType);
 
 		if (editActive)
 		{
-			te = curSpot.tag;
+			auto curSpotContent = MakeSpotContentVariant4(curSpot.tileind, curSpot.sectorind, curSpot.zoneind, curSpot.tag);
+			te = curSpotContent.resolve(contentType);
 		}
 		else if (!editActive)
 		{
@@ -3245,7 +3757,8 @@ namespace UwmfToolLib
 			if (tileInMap(map, x, y, plane))
 			{
 				MapSpot &spot = getMapSpot(map, x, y, plane);
-				spot.tag = te;
+				auto spotContent = MakeSpotContentVariant4(spot.tileind, spot.sectorind, spot.zoneind, spot.tag);
+				spotContent.resolve(contentType) = te;
 			}
 		}
 	}
@@ -3336,8 +3849,8 @@ void UwmfTool::handleEditActivation(lwlib::Edit *edit)
 		handleTileEdit(SpotContentTypes::Zone(), priv.zoneEdit, map, spot,
 			priv.tilePos, priv.plane,
 			priv.zoneUseCounts[priv.mapIndex], edit->isActive());
-		handleTagEdit(priv.tagEdit, map, spot, priv.tilePos, priv.plane,
-			edit->isActive());
+		handleSpotEdit(SpotContentTypes::Tag(), priv.spotEdit, map, spot,
+			priv.tilePos, priv.plane, edit->isActive());
 	}
 
 	//
@@ -3474,7 +3987,7 @@ void UwmfTool::entered()
 			t.type = name;
 			t.x = 0.5;
 			t.y = 0.5;
-			t.z = 0.5;
+			t.z = 0.0;
 			priv.yank.things = things;
 		}
 	}

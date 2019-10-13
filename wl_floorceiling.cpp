@@ -2,31 +2,18 @@
 
 #ifdef USE_FLOORCEILINGTEX
 
+#include <limits.h>
 #include "wl_def.h"
 #include "wl_shade.h"
 #include "fixedptc.h"
 
-static inline byte GetFlatMapTile(int curx, int cury, fixed gu, fixed gv, int ceil)
+static inline unsigned GetFlatMapTile(int curx, int cury, int ceil)
 {
+#ifdef USE_UWMFMAP
+    return uwmfmap.flatmap[curx*mapheighttm+cury];
+#else
     return (flatmap[curx][cury] >> (ceil ? 8 : 0)) & 0xff;
-}
-
-//
-// WSJ: apply any animation if used
-//
-unsigned GetFlatTexture (unsigned texnum)
-{
-    unsigned flattex = texnum;
-
-    switch (texnum)
-    {
-        case 185:
-        case 221:
-            flattex+=(gamestate.TimeCount/10)%3;
-            break;
-    }
-
-    return flattex;
+#endif
 }
 
 // Textured Floor and Ceiling by DarkOne
@@ -39,13 +26,14 @@ void DrawFloorAndCeiling(byte *vbuf, unsigned vbufPitch, int min_wallheight)
     fixed tex_step;                            // global step per one screen pixel
     fixed gu, gv, du, dv;                      // global texture coordinates
     int u, v;                                  // local texture coordinates
-    byte *tex;
-    byte *toptex;
+    byte *tex = NULL;
     int yd;
     int y;
     int offset;
     int bot, offsetadd;
+#ifdef USE_SHADING
     byte *curshades;
+#endif
 
     int halfheight = viewheight >> 1;
     int y0 = min_wallheight >> 3;              // starting y value
@@ -60,6 +48,7 @@ void DrawFloorAndCeiling(byte *vbuf, unsigned vbufPitch, int min_wallheight)
     for (i = 0; i < 2; i++)
     {
         bot = 1 - i * 2;
+        unsigned int oldmapx = INT_MAX, oldmapy = INT_MAX;
         for(
             // init
             y = WallMidY(y0, bot), 
@@ -80,58 +69,48 @@ void DrawFloorAndCeiling(byte *vbuf, unsigned vbufPitch, int min_wallheight)
             gu -= (viewwidth >> 1) * du;
             gv -= (viewwidth >> 1) * dv; // starting point (leftmost)
 
+#ifdef USE_SHADING
             curshades = shadetable[ShadeGlow::off][GetShade(InvWallMidY(y, bot) << 3)];
+#endif
             for(x = 0, offsetadd = offset; x < viewwidth; 
                 x++, offsetadd++)
             {
                 yd = wallheight[x] >> 3;
                 if(y >= WallMidY(yd, bot))
                 {
-                    const int curx = (gu >> TILESHIFT) & (MAPSIZE - 1);
-                    const int cury = (-(gv >> TILESHIFT) - 1) & (MAPSIZE - 1);
+                    unsigned int curx = (gu >> TILESHIFT);
+                    unsigned int cury = (-(gv >> TILESHIFT) - 1);
 
-                    unsigned curtex = GetFlatMapTile(curx, cury, gu, gv, i);
-                    if(curtex)
+                    if(curx != oldmapx || cury != oldmapy)
                     {
-                        curtex = GetFlatTexture(curtex);
-                        tex = PM_GetTexture(curtex);
+                        unsigned curtex = GetFlatMapTile(oldmapx%mapwidthtm, oldmapy%mapheighttm, i);
+                        if(curtex)
+                        {
+#ifdef USE_UWMFMAP
+                            tex = uwmfmap.flattexpages[i][curtex];
+#else
+                            tex = PM_GetTexture(curtex);
+#endif
+                        }
+                        else
+                            tex = NULL;
+                    }
 
+                    if (tex)
+                    {
                         u = (gu >> (TILESHIFT - TEXTURESHIFT)) & 
                             (TEXTURESIZE - 1);
                         v = (gv >> (TILESHIFT - TEXTURESHIFT)) & 
                             (TEXTURESIZE - 1);
                         unsigned texoffs = (u << TEXTURESHIFT) + 
                             (TEXTURESIZE - 1) - v;
+#ifdef USE_SHADING
                         if (tex[texoffs] != 0xff)
-                        {
-                            if (i == 0 && lightningtics)
-                            {
-                                unsigned curtoptex = GetFlatMapTile(curx, 
-                                    cury, gu, gv, 1);
-                                if (curtoptex)
-                                {
-                                    curtoptex = GetFlatTexture(curtoptex);
-                                    toptex = PM_GetTexture(curtoptex);
-                                    if (toptex[texoffs] == 0xff)
-                                    {
-                                        vbuf[offsetadd] = tex[texoffs];
-                                    }
-                                    else
-                                    {
-                                        vbuf[offsetadd] = 
-                                            curshades[tex[texoffs]];
-                                    }
-                                }
-                                else
-                                {
-                                    vbuf[offsetadd] = tex[texoffs];
-                                }
-                            }
-                            else
-                            {
-                                vbuf[offsetadd] = curshades[tex[texoffs]];
-                            }
-                        }
+                            vbuf[offsetadd] = curshades[tex[texoffs]];
+#else
+                        if (tex[texoffs] != 0xff)
+                            vbuf[offsetadd] = tex[texoffs];
+#endif
                     }
                 }
                 gu += du;

@@ -2146,9 +2146,17 @@ void MapTool::prepare3DView()
 	}
 
 	if (priv.view3D.scale>0.1 && (int)(priv.view3D.scale*screenWidth)>=320 && priv.view3D.scale < 0.75)
+	{
 		SetViewSize((int)(screenWidth*priv.view3D.scale), (int)(screenHeight*priv.view3D.scale));
+	}
 	else
-		SetViewSize(screenWidth/2, screenHeight);
+	{
+		// w = h*4/3
+		// h = w*3/4
+		const int w = (screenWidth/2);
+		const int h = w * 3 / 4;
+		SetViewSize(w, h);
+	}
 	viewscreenx = viewscreeny = screenofs = 0;
 
 	activeView3DWindow.renderSurf=VL_CreateScreenSurfaceRGBA (viewwidth, viewheight);
