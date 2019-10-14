@@ -1284,6 +1284,12 @@ namespace lwlib
 		return vec_sub(a.p[1], a.p[0]);
 	}
 
+	template <typename T, int N>
+	const PointPair<double, N> vec_double(const PointPair<T, N> &a)
+	{
+		return vec_pair<double, N>(vec_double(a.p[0]), vec_double(a.p[1]));
+	}
+
 	static inline Edge3f edge3f_reverse(Edge3f a)
 	{
 		return vec_pair_reverse(a);

@@ -111,6 +111,7 @@ namespace UwmfToolLib
 		Map map;
 		std::vector<UwmfDoc::Thing> things;
 		UwmfDoc::Trigger trigger;
+		std::vector<UwmfDoc::Trigger> triggers;
 
 		Yank() :
 			mode(YankMode::Tile),
@@ -255,6 +256,7 @@ namespace UwmfToolLib
 		Yank yank;
 		double tileCursorSize;
 		bool ceilingMode;
+		bool fillZone;
 		CommandSet commandSet;
 		bool pickerPending;
 		Map drawCache;
@@ -297,6 +299,11 @@ namespace UwmfToolLib
 		Map &getMap(int mapIndex);
 
 		bool mapSpotIsSolid(Map &map, int x, int y, int plane);
+
+		lwlib::Point3i curTilePos()
+		{
+			return lwlib::vec3i(priv.tilePos.v[0], priv.tilePos.v[1], priv.plane);
+		}
 
 		bool pathForTexture(std::string name, std::string &path);
 

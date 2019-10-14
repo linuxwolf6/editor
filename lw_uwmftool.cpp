@@ -326,7 +326,6 @@ MapSpot &UwmfTool::curMapSpot(Map &map)
 
 bool UwmfTool::mapSpotIsSolid(Map &map, const UwmfDoc::Planemap::Spot &spot)
 {
-	// TODO: consider door tiles?
 	return (unsigned)spot.tileind < map.tiles.size();
 }
 
@@ -339,7 +338,7 @@ Map &UwmfTool::getMap(int mapIndex)
 
 bool UwmfTool::mapSpotIsSolid(Map &map, int x, int y, int plane)
 {
-	return tileInMap(map, x, y, plane) && getMapSpot(map, x, y, plane).tileind != -1;
+	return tileInMap(map, x, y, plane) && mapSpotIsSolid(map, getMapSpot(map, x, y, plane));
 }
 
 Img_t UwmfTool::getTexture(const std::string &name, ResourceLib::TexFormat::e texFormat)
@@ -354,6 +353,11 @@ Img_t UwmfTool::getPalettizedTexture(const std::string &name)
 
 TileSides::Resolver UwmfTool::getTileSideToDraw(Map &map, int x, int y, int plane)
 {
+	if (x == priv.tilePos.v[0] && y == priv.tilePos.v[1] && plane == priv.plane)
+	{
+		return TileSides::Resolver(priv.tileMode);
+	}
+
 	MapSpot spot = getMapSpot(map, x, y, plane);
 	UwmfDoc::Tile tile = map.tiles[spot.tileind];
 
@@ -1278,6 +1282,39 @@ void UwmfTool::yankTile()
 		yank->map = map;
 		copyPlanes(yank->map, 0, 0, map, lwlib_X(pos), 
 			lwlib_Y(pos), lwlib_X(span) + 1, lwlib_Y(span) + 1);
+
+		// copy things
+		auto box = vec_double(yank->tileBox);
+		std::vector<UwmfDoc::Thing> things;
+		std::copy_if(map.things.begin(), map.things.end(),
+			std::back_inserter(things),
+			[&](const UwmfDoc::Thing &t) -> bool {
+				return box_test(box, lwlib::vec2f(t.x, t.y)) &&
+					t.z >= priv.plane && t.z < priv.plane + 1;
+			});
+		for (auto &t : things)
+		{
+			const auto tpos = lwlib::vec2f(t.x, t.y) - box.p[0];
+			vec2_get(tpos, t.x, t.y);
+			t.z -= (double)priv.plane;
+		}
+		yank->things = things;
+
+		// copy triggers
+		std::vector<UwmfDoc::Trigger> triggers;
+		std::copy_if(map.triggers.begin(), map.triggers.end(),
+			std::back_inserter(triggers),
+			[&](const UwmfDoc::Trigger &t) -> bool {
+				return box_test(box, lwlib::vec2f(t.x + 0.5, t.y + 0.5)) &&
+					t.z == priv.plane;
+			});
+		for (auto &t : triggers)
+		{
+			const auto tpos = lwlib::vec2i(t.x, t.y) - pos;
+			vec2_get(tpos, t.x, t.y);
+			t.z -= priv.plane;
+		}
+		yank->triggers = triggers;
 	}
 	else if (yank->mode == YankMode::Thing)
 	{
@@ -1540,6 +1577,40 @@ namespace UwmfToolLib
 				thing.comment == t.comment;
 		}
 	};
+
+	class SameTriggerProperties
+	{
+		UwmfDoc::Trigger trigger;
+
+	public:
+		explicit SameTriggerProperties(UwmfDoc::Trigger trigger_) : trigger(trigger_)
+		{
+		}
+
+		bool operator()(const UwmfDoc::Trigger &t) const
+		{
+			return
+				trigger.x == t.x &&
+				trigger.y == t.y &&
+				trigger.z == t.z &&
+				trigger.action == t.action &&
+				trigger.arg0 == t.arg0 &&
+				trigger.arg1 == t.arg1 &&
+				trigger.arg2 == t.arg2 &&
+				trigger.arg3 == t.arg3 &&
+				trigger.arg4 == t.arg4 &&
+				trigger.activateEast == t.activateEast &&
+				trigger.activateNorth == t.activateNorth &&
+				trigger.activateSouth == t.activateSouth &&
+				trigger.activateWest == t.activateWest &&
+				trigger.playerCross == t.playerCross &&
+				trigger.playerUse == t.playerUse &&
+				trigger.monsterUse == t.monsterUse &&
+				trigger.repeatable == t.repeatable &&
+				trigger.secret == t.secret &&
+				trigger.comment == t.comment;
+		}
+	};
 }
 
 void UwmfTool::insertPicked()
@@ -1558,7 +1629,7 @@ void UwmfTool::insertPicked()
 		if ((unsigned)spot.tileind < map.tiles.size())
 		{
 			UwmfDoc::Tile tile = map.tiles[spot.tileind];
-			auto side = TileSides::Resolver(priv.tileMode);//getCurTileSideToDraw(map);
+			auto side = getCurTileSideToDraw(map);
 			AccessTexture(tile, side) = name;
 
 			addNewTile(SpotContentTypes::Tile(), map,
@@ -1620,6 +1691,34 @@ void UwmfTool::pasteTileBox()
 
 	copyPlanes(map, lwlib_X(pos), lwlib_Y(pos), yank->map, 
 		0, 0, lwlib_X(span) + 1, lwlib_Y(span) + 1);
+	
+	// paste things
+	for (auto thing : priv.yank.things)
+	{
+		auto thingPos = vec_double(pos) + lwlib::vec2f(thing.x, thing.y);
+		vec2_get(thingPos, thing.x, thing.y);
+		thing.z += (double)priv.plane;
+
+		auto it = std::find_if(map.things.begin(), map.things.end(), SameThingProperties(thing));
+		if (it == map.things.end())
+		{
+			map.things.push_back(thing);
+		}
+	}
+
+	// paste triggers
+	for (auto trigger : priv.yank.triggers)
+	{
+		auto triggerPos = pos + lwlib::vec2i(trigger.x, trigger.y);
+		vec2_get(triggerPos, trigger.x, trigger.y);
+		trigger.z += priv.plane;
+
+		auto it = std::find_if(map.triggers.begin(), map.triggers.end(), SameTriggerProperties(trigger));
+		if (it == map.triggers.end())
+		{
+			map.triggers.push_back(trigger);
+		}
+	}
 }
 
 namespace UwmfToolLib
@@ -2280,6 +2379,24 @@ void UwmfTool::drawTiles()
 
 		copyPlanes(map, lwlib_X(pos), lwlib_Y(pos), 
 			yank->map, 0, 0, lwlib_X(span) + 1, lwlib_Y(span) + 1);
+
+		// paste things into cache
+		for (auto thing : yank->things)
+		{
+			auto thingPos = vec_double(pos) + lwlib::vec2f(thing.x, thing.y);
+			vec2_get(thingPos, thing.x, thing.y);
+			thing.z += (double)priv.plane;
+			map.things.push_back(thing);
+		}
+
+		// paste triggers into cache
+		for (auto trigger : yank->triggers)
+		{
+			auto triggerPos = pos + lwlib::vec2i(trigger.x, trigger.y);
+			vec2_get(triggerPos, trigger.x, trigger.y);
+			trigger.z += priv.plane;
+			map.triggers.push_back(trigger);
+		}
 	}
 
 	gl = priv.gl;
@@ -2766,6 +2883,7 @@ UwmfToolData::UwmfToolData(
 	actorGridTiles(1),
 	tileCursorSize(0.0),
 	ceilingMode(false),
+	fillZone(false),
 	pickerPending(false),
 	showGrid(false),
 	uwefDoc(uwefDoc_),
@@ -2945,6 +3063,7 @@ void UwmfTool::addToEdit(Edit *edit)
 	edit->addItem_int("actorGridTiles", &priv.actorGridTiles);
 	edit->addItem_double("tileCursorSize", &priv.tileCursorSize);
 	edit->addItem_bool("ceilingMode", &priv.ceilingMode);
+	edit->addItem_bool("fillZone", &priv.fillZone);
 	lwlib_Edit_AddGroup(edit, "commandSet",
 		commandSet_AddToEdit(edit));
 	edit->addItem_bool("showGrid", &priv.showGrid);
@@ -3058,6 +3177,56 @@ void UwmfTool::ignoreMButtonsView3D(std::vector<Mouse_Button::e> &v) const
 		v.push_back(Mouse_Button::Middle);
 }
 
+namespace UwmfToolLib
+{
+	template <typename SpotContentType>
+	void fillZone(SpotContentType contentType, Map &map, UseCountVec &zoneUseCounts, MapSpot curSpot, lwlib::Point3i curTilePos, MapSpot yankSpot)
+	{
+		// fill current zone with copied zone
+
+		int from, to;
+
+		std::function<void(const lwlib::Point3i &pos)> replaceZones;
+		replaceZones = [&](const lwlib::Point3i &pos)
+		{
+			if (tileInMap(map, pos))
+			{
+				auto &spot = getMapSpot(map, pos);
+				auto varzoneind = MakeSpotContentVariant(spot.tileind, spot.sectorind, spot.zoneind);
+				auto &spotzoneind = varzoneind.resolve(contentType);
+				if (spotzoneind == from)
+				{
+					spotzoneind = to;
+					replaceZones(pos + lwlib::vec3i(-1, 0, 0));
+					replaceZones(pos + lwlib::vec3i(1, 0, 0));
+					replaceZones(pos + lwlib::vec3i(0, -1, 0));
+					replaceZones(pos + lwlib::vec3i(0, 1, 0));
+					replaceZones(pos + lwlib::vec3i(0, 0, -1));
+					replaceZones(pos + lwlib::vec3i(0, 0, 1));
+				}
+			}
+		};
+
+		auto varcurspotzoneind = MakeSpotContentVariant(curSpot.tileind, curSpot.sectorind, curSpot.zoneind);
+		const int curspotzoneind = varcurspotzoneind.resolve(contentType);
+
+		auto varzones = MakeSpotContentVariant3(map.tiles, map.sectors, map.zones);
+		auto &zones = varzones.resolve(contentType);
+
+		auto varyankspotzoneind = MakeSpotContentVariant(yankSpot.tileind, yankSpot.sectorind, yankSpot.zoneind);
+		const int yankspotzoneind = varyankspotzoneind.resolve(contentType);
+
+		if ((unsigned)curspotzoneind < zones.size() &&
+			curspotzoneind != yankspotzoneind)
+		{
+			from = curspotzoneind;
+			to = yankspotzoneind;
+			replaceZones(curTilePos);
+
+			resetTileUseCount(SpotContentTypes::Zone(), map, zoneUseCounts);
+		}
+	}
+}
 
 void UwmfTool::updateFrame()
 {
@@ -3075,6 +3244,20 @@ void UwmfTool::updateFrame()
 	{
 		priv.saveMaps = false;
 		saveMaps();
+	}
+
+	if (priv.fillZone)
+	{
+		priv.fillZone = false;
+
+		Map &map = getMap(priv.mapIndex);
+
+		if (priv.yank.mode == YankMode::Tile)
+			fillZone(SpotContentTypes::Tile(), map, priv.tileUseCounts[priv.mapIndex], curMapSpot(map), curTilePos(), priv.yank.spot);
+		else if (priv.yank.mode == YankMode::Sector)
+			fillZone(SpotContentTypes::Sector(), map, priv.sectorUseCounts[priv.mapIndex], curMapSpot(map), curTilePos(), priv.yank.spot);
+		else if (priv.yank.mode == YankMode::Zone)
+			fillZone(SpotContentTypes::Zone(), map, priv.zoneUseCounts[priv.mapIndex], curMapSpot(map), curTilePos(), priv.yank.spot);
 	}
 
 	if (!priv.edit->isActive())

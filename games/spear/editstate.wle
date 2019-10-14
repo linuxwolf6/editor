@@ -2723,6 +2723,7 @@ true                         patrol
 1                        actorGridTiles
 0.200000                 tileCursorSize
 false                    ceilingMode
+false                    fillZone
                          [commandSet]
                              [yankTile]
 "c"                              key
