@@ -2063,6 +2063,10 @@ void UwmfTool::tileManip()
 	{
 		forceAddTile();
 	}
+	if (priv.commandSet.fillZone->pending())
+	{
+		priv.fillZone = true;
+	}
 }
 
 namespace UwmfToolLib
@@ -2822,6 +2826,8 @@ void UwmfTool::commandSet_AddToEdit(Edit *edit)
 		priv.commandSet.pasteTile->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "forceAddTile",
 		priv.commandSet.forceAddTile->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "fillZone",
+		priv.commandSet.fillZone->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "zoomIn",
 		priv.commandSet.zoomIn->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "zoomOut",
@@ -3008,6 +3014,9 @@ UwmfTool::UwmfTool(
 	priv.commandSet.forceAddTile = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.forceAddTile);
+	priv.commandSet.fillZone = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.fillZone);
 	priv.commandSet.zoomIn = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.zoomIn);

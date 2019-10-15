@@ -55,6 +55,7 @@ namespace UwmfToolLib
 		lwlib::Command *yankTile;
 		lwlib::Command *pasteTile;
 		lwlib::Command *forceAddTile;
+		lwlib::Command *fillZone;
 		lwlib::Command *zoomIn;
 		lwlib::Command *zoomOut;
 		lwlib::Command *toggleCeilingMode;
