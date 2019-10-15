@@ -54,6 +54,7 @@ namespace UwmfToolLib
 	public:
 		lwlib::Command *yankTile;
 		lwlib::Command *pasteTile;
+		lwlib::Command *forceAddTile;
 		lwlib::Command *zoomIn;
 		lwlib::Command *zoomOut;
 		lwlib::Command *toggleCeilingMode;
@@ -339,6 +340,8 @@ namespace UwmfToolLib
 		void pasteTileBox();
 
 		void pasteTile();
+
+		void forceAddTile();
 
 		void removeTile();
 

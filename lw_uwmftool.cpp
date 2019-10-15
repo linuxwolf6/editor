@@ -426,10 +426,22 @@ namespace UwmfToolLib
 {
 	namespace SpotContentTypes
 	{
-		class Tile { };
-		class Sector { };
-		class Zone { };
-		class Tag { };
+		struct Tile
+		{
+			using uwmftype = UwmfDoc::Tile;
+			const YankMode::e yankMode = YankMode::Tile;
+		};
+		struct Sector
+		{
+			using uwmftype = UwmfDoc::Sector;
+			const YankMode::e yankMode = YankMode::Sector;
+		};
+		struct Zone
+		{
+			using uwmftype = UwmfDoc::Zone;
+			const YankMode::e yankMode = YankMode::Zone;
+		};
+		struct Tag        { };
 	}
 
 	template <typename T>
@@ -1872,6 +1884,69 @@ void UwmfTool::pasteTile()
 	}
 }
 
+namespace UwmfToolLib
+{
+	template <typename SpotContentType>
+	void handleTileForceAdd(SpotContentType contentType,
+		Map &map, UwmfDoc::Planemap::Spot &curSpot,
+		lwlib::Point2i curTilePos, int curPlane,
+		UseCountVec &tileUseCounts, YankMode::e yankMode)
+	{
+		if (yankMode != SpotContentType().yankMode)
+			return;
+
+		auto tile = typename SpotContentType::uwmftype();
+
+		auto content = MakeSpotContentVariant3(map.tiles, map.sectors, map.zones);
+		auto &tiles = content.resolve(contentType);
+
+		{
+			auto &spot = curSpot;
+			auto spotcontentind = MakeSpotContentVariant3(spot.tileind, spot.sectorind, spot.zoneind);
+			auto &spottileind = spotcontentind.resolve(contentType);
+
+			if ((unsigned)spottileind < tiles.size())
+			{
+				tile = tiles[spottileind];
+			}
+		}
+
+		{
+			int x, y;
+			vec2_get(curTilePos, x, y);
+
+			if (tileInMap(map, x, y, curPlane))
+			{
+				MapSpot &spot = getMapSpot(map, x, y, curPlane);
+				auto spotcontentind = MakeSpotContentVariant3(spot.tileind, spot.sectorind, spot.zoneind);
+				auto &spottileind = spotcontentind.resolve(contentType);
+
+				addNewTile(contentType, map, tile, spottileind, tileUseCounts,
+					AddTileFlags::forceAdd);
+			}
+		}
+	}
+}
+
+void UwmfTool::forceAddTile()
+{
+	Map &map = getMap(priv.mapIndex);
+
+	if (curTileInMap(map))
+	{
+		auto spot = curMapSpot(map);
+		handleTileForceAdd(SpotContentTypes::Tile(), map, spot,
+			priv.tilePos, priv.plane,
+			priv.tileUseCounts[priv.mapIndex], priv.yank.mode);
+		handleTileForceAdd(SpotContentTypes::Sector(), map, spot,
+			priv.tilePos, priv.plane,
+			priv.sectorUseCounts[priv.mapIndex], priv.yank.mode);
+		handleTileForceAdd(SpotContentTypes::Zone(), map, spot,
+			priv.tilePos, priv.plane,
+			priv.zoneUseCounts[priv.mapIndex], priv.yank.mode);
+	}
+}
+
 void UwmfTool::removeTile()
 {
 	Map &map = getMap(priv.mapIndex);
@@ -1983,6 +2058,10 @@ void UwmfTool::tileManip()
 	}
 	if (priv.commandSet.ambush->pending())
 	{
+	}
+	if (priv.commandSet.forceAddTile->pending())
+	{
+		forceAddTile();
 	}
 }
 
@@ -2741,6 +2820,8 @@ void UwmfTool::commandSet_AddToEdit(Edit *edit)
 		priv.commandSet.yankTile->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "pasteTile",
 		priv.commandSet.pasteTile->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "forceAddTile",
+		priv.commandSet.forceAddTile->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "zoomIn",
 		priv.commandSet.zoomIn->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "zoomOut",
@@ -2924,6 +3005,9 @@ UwmfTool::UwmfTool(
 	priv.commandSet.pasteTile = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.pasteTile);
+	priv.commandSet.forceAddTile = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.forceAddTile);
 	priv.commandSet.zoomIn = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.zoomIn);
