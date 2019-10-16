@@ -2036,6 +2036,62 @@ void UwmfTool::removeTile()
 	}
 }
 
+void UwmfTool::modifyCurThings(std::function<void(UwmfDoc::Thing &)> fn)
+{
+	Map &map = getMap(priv.mapIndex);
+
+	const double actorgridtiles = (double)priv.actorGridTiles;
+	const auto tileMoveAdj = ((vec_double(vec_floorint(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
+	const auto pos = (vec_double(priv.tilePos) + tileMoveAdj) - ((1.0 / actorgridtiles) * 0.5);
+	const auto box = vec_pair(pos, pos + (1.0 / actorgridtiles));
+
+	std::for_each(map.things.begin(), map.things.end(),
+		[&](UwmfDoc::Thing &t) {
+			if (box_test(box, lwlib::vec2f(t.x, t.y)) &&
+				t.z >= priv.plane && t.z < priv.plane + 1)
+			{
+				fn(t);
+			}
+		});
+}
+
+void UwmfTool::nextDir()
+{
+	auto fn = [](UwmfDoc::Thing &t) {
+		t.angle = (t.angle + 45) % 360;
+	};
+	modifyCurThings(fn);
+}
+
+void UwmfTool::nextSkill()
+{
+	auto fn = [](UwmfDoc::Thing &t) {
+		bool *flags[4] = { &t.skill1, &t.skill2, &t.skill3, &t.skill4 };
+
+		int i;
+		for (i = 0; i < 4; ++i)
+		{
+			if (*flags[i])
+				break;
+		}
+
+		if (i != 4)
+		{
+			*flags[i] = false;
+			if (i == 0)
+				*flags[1] = false;
+			if (i == 3)
+				i = 4;
+		}
+		if (i == 4)
+		{
+			for (i = 0; i < 4; ++i)
+				*flags[i] = true;
+		}
+	};
+	modifyCurThings(fn);
+}
+
 void UwmfTool::tileManip()
 {
 	Map &map = getMap(priv.mapIndex);
@@ -2066,6 +2122,14 @@ void UwmfTool::tileManip()
 	if (priv.commandSet.fillZone->pending())
 	{
 		priv.fillZone = true;
+	}
+	if (priv.commandSet.fillZoneWalls->pending())
+	{
+		fillZoneWalls();
+	}
+	if (priv.commandSet.fillZoneSectors->pending())
+	{
+		fillZoneSectors();
 	}
 }
 
@@ -2687,6 +2751,43 @@ void UwmfTool::drawTiles()
 		const int x = (int)((thing.x * grid - (grid/2))+0.5);
 		const int y = (int)((thing.y * grid - (grid/2))+0.5);
 		img->drawScaled(gl, x, y, grid, grid, true);
+
+		// draw arrow on actor to indicate angle and skill
+		auto uwefActorIt = priv.uwefActorMap.find(thing.type);
+		if (uwefActorIt != priv.uwefActorMap.end() && uwefActorIt->second.rotations > 1)
+		{
+			auto getThingSkill = [](const UwmfDoc::Thing &t) -> int
+			{
+				if (t.skill1)
+					return 0;
+				if (t.skill2)
+					return 1;
+				if (t.skill3)
+					return 2;
+				if (t.skill4)
+					return 3;
+				return 0;
+			};
+
+			Point4b col = vec4b(0, 0xff, 0, 0xc0);
+			const int skill = getThingSkill(thing);
+			if (skill > 0 && skill < 4)
+			{
+				Point4b skillCols[4] =
+				{
+					vec4b(0, 0xff, 0, 0xc0), // baby
+					vec4b(0, 0xff, 0, 0xc0), // easy
+					vec4b(0xff, 0xa5, 0, 0xc0), // normal
+					vec4b(0xff, 0, 0, 0xc0), // hard
+				};
+				col = skillCols[skill];
+			}
+
+			gl->drawBoxArrow(x + (grid / 2), 
+				y + (grid / 2),
+				grid / 4, grid / 8, grid / 4, 
+				col, thing.angle / 90.0);
+		}
 	}
 
 	//
@@ -2828,6 +2929,10 @@ void UwmfTool::commandSet_AddToEdit(Edit *edit)
 		priv.commandSet.forceAddTile->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "fillZone",
 		priv.commandSet.fillZone->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "fillZoneWalls",
+		priv.commandSet.fillZoneWalls->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "fillZoneSectors",
+		priv.commandSet.fillZoneSectors->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "zoomIn",
 		priv.commandSet.zoomIn->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "zoomOut",
@@ -3017,6 +3122,12 @@ UwmfTool::UwmfTool(
 	priv.commandSet.fillZone = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.fillZone);
+	priv.commandSet.fillZoneWalls = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.fillZoneWalls);
+	priv.commandSet.fillZoneSectors = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.fillZoneSectors);
 	priv.commandSet.zoomIn = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.zoomIn);
@@ -3321,6 +3432,155 @@ namespace UwmfToolLib
 	}
 }
 
+void UwmfTool::fillZoneWalls()
+{
+	Map &map = getMap(priv.mapIndex);
+
+	int fromZone;
+	int fromTile, toTile;
+
+	auto replaceWall = [&](const lwlib::Point3i &pos)
+	{
+		if (tileInMap(map, pos))
+		{
+			auto &spot = getMapSpot(map, pos);
+			if (spot.tileind == fromTile)
+			{
+				spot.tileind = toTile;
+			}
+		}
+	};
+
+	using Pos3 = std::tuple<int, int, int>;
+	std::map<Pos3, bool> visited;
+
+	std::function<void(const lwlib::Point3i &pos)> visitZones;
+	visitZones = [&](const lwlib::Point3i &pos)
+	{
+		auto tpos = std::make_tuple(pos.v[0], pos.v[1], pos.v[2]);
+		if (tileInMap(map, pos) && visited.find(tpos) == visited.end())
+		{
+			visited[tpos] = true;
+
+			const auto &spot = getMapSpot(map, pos);
+			if (spot.zoneind == fromZone)
+			{
+				visitZones(pos + lwlib::vec3i(-1, 0, 0));
+				visitZones(pos + lwlib::vec3i(1, 0, 0));
+				visitZones(pos + lwlib::vec3i(0, -1, 0));
+				visitZones(pos + lwlib::vec3i(0, 1, 0));
+				visitZones(pos + lwlib::vec3i(0, 0, -1));
+				visitZones(pos + lwlib::vec3i(0, 0, 1));
+
+				replaceWall(pos + lwlib::vec3i(1, 0, 0));
+				replaceWall(pos + lwlib::vec3i(1, 1, 0));
+				replaceWall(pos + lwlib::vec3i(0, 1, 0));
+				replaceWall(pos + lwlib::vec3i(-1, 1, 0));
+				replaceWall(pos + lwlib::vec3i(-1, 0, 0));
+				replaceWall(pos + lwlib::vec3i(-1, -1, 0));
+				replaceWall(pos + lwlib::vec3i(0, -1, 0));
+				replaceWall(pos + lwlib::vec3i(1, -1, 0));
+			}
+		}
+	};
+
+	const auto &curSpot = curMapSpot(map);
+
+	if ((unsigned)curSpot.zoneind < map.zones.size())
+	{
+		fromZone = curSpot.zoneind;
+
+		for (auto mode : TileMode::all)
+		{
+			auto side = TileSides::Resolver(mode);
+			auto wallPos = curTilePos();
+			PosOffset(side, wallPos.v[0], wallPos.v[1]);
+
+			const auto &wallSpot = getMapSpot(map, wallPos);
+
+			if ((unsigned)wallSpot.tileind < map.tiles.size())
+			{
+				fromTile = wallSpot.tileind;
+				toTile = priv.yank.spot.tileind;
+
+				visitZones(curTilePos());
+
+				resetTileUseCount(SpotContentTypes::Tile(), map,
+					priv.tileUseCounts[priv.mapIndex]);
+				break;
+			}
+		}
+	}
+}
+
+void UwmfTool::fillZoneSectors()
+{
+	Map &map = getMap(priv.mapIndex);
+
+	int fromZone;
+	int fromSector, toSector;
+
+	auto replaceSector = [&](const lwlib::Point3i &pos)
+	{
+		if (tileInMap(map, pos))
+		{
+			auto &spot = getMapSpot(map, pos);
+			if (spot.sectorind == fromSector)
+			{
+				spot.sectorind = toSector;
+			}
+		}
+	};
+
+	using Pos3 = std::tuple<int, int, int>;
+	std::map<Pos3, bool> visited;
+
+	std::function<void(const lwlib::Point3i &pos)> visitZones;
+	visitZones = [&](const lwlib::Point3i &pos)
+	{
+		auto tpos = std::make_tuple(pos.v[0], pos.v[1], pos.v[2]);
+		if (tileInMap(map, pos) && visited.find(tpos) == visited.end())
+		{
+			visited[tpos] = true;
+
+			const auto &spot = getMapSpot(map, pos);
+			if (spot.zoneind == fromZone)
+			{
+				visitZones(pos + lwlib::vec3i(-1, 0, 0));
+				visitZones(pos + lwlib::vec3i(1, 0, 0));
+				visitZones(pos + lwlib::vec3i(0, -1, 0));
+				visitZones(pos + lwlib::vec3i(0, 1, 0));
+				visitZones(pos + lwlib::vec3i(0, 0, -1));
+				visitZones(pos + lwlib::vec3i(0, 0, 1));
+
+				replaceSector(pos + lwlib::vec3i(1, 0, 0));
+				replaceSector(pos + lwlib::vec3i(1, 1, 0));
+				replaceSector(pos + lwlib::vec3i(0, 1, 0));
+				replaceSector(pos + lwlib::vec3i(-1, 1, 0));
+				replaceSector(pos + lwlib::vec3i(-1, 0, 0));
+				replaceSector(pos + lwlib::vec3i(-1, -1, 0));
+				replaceSector(pos + lwlib::vec3i(0, -1, 0));
+				replaceSector(pos + lwlib::vec3i(1, -1, 0));
+			}
+		}
+	};
+
+	const auto &curSpot = curMapSpot(map);
+
+	if ((unsigned)curSpot.zoneind < map.zones.size() && (unsigned)curSpot.sectorind < map.sectors.size())
+	{
+		fromZone = curSpot.zoneind;
+
+		fromSector = curSpot.sectorind;
+		toSector = priv.yank.spot.sectorind;
+
+		visitZones(curTilePos());
+
+		resetTileUseCount(SpotContentTypes::Sector(), map,
+			priv.sectorUseCounts[priv.mapIndex]);
+	}
+}
+
 void UwmfTool::updateFrame()
 {
 	Yank *yank;
@@ -3413,10 +3673,12 @@ void UwmfTool::updateFrame()
 
 	if (priv.commandSet.nextDir->pending())
 	{
+		nextDir();
 	}
 
 	if (priv.commandSet.nextSkill->pending())
 	{
+		nextSkill();
 	}
 
 	if (priv.commandSet.clearMap->pending())

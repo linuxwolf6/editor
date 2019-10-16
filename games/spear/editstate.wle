@@ -2750,13 +2750,29 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [forceAddTile]
                              [fillZone]
-"shift-l"                        key
+"shift-z"                        key
 false                            go
 1                                event 1:Pressed
 false                            mouseEnabled
 0                                mouseButton 0:Left
 0                                mouseEvent 0:Down
                              [fillZone]
+                             [fillZoneWalls]
+"shift-w"                        key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [fillZoneWalls]
+                             [fillZoneSectors]
+"shift-s"                        key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [fillZoneSectors]
                              [zoomIn]
 "="                              key
 false                            go

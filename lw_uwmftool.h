@@ -18,6 +18,7 @@
 #ifndef LWLIB_UWMFTOOL_H
 #define LWLIB_UWMFTOOL_H
 
+#include <functional>
 #include <map>
 #include "lw_edit.h"
 #include "lw_tool.h"
@@ -56,6 +57,8 @@ namespace UwmfToolLib
 		lwlib::Command *pasteTile;
 		lwlib::Command *forceAddTile;
 		lwlib::Command *fillZone;
+		lwlib::Command *fillZoneWalls;
+		lwlib::Command *fillZoneSectors;
 		lwlib::Command *zoomIn;
 		lwlib::Command *zoomOut;
 		lwlib::Command *toggleCeilingMode;
@@ -346,6 +349,12 @@ namespace UwmfToolLib
 
 		void removeTile();
 
+		void modifyCurThings(std::function<void(UwmfDoc::Thing &)> fn);
+
+		void nextDir();
+
+		void nextSkill();
+
 		void tileManip();
 
 		void drawTileInfo();
@@ -387,6 +396,10 @@ namespace UwmfToolLib
 		uint8_t *getFlatTex(unsigned sectorind, bool ceil);
 
 		uint8_t *getShapeTex(unsigned shapenum);
+
+		void fillZoneWalls();
+
+		void fillZoneSectors();
 
 	public:
 		UwmfTool(
