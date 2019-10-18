@@ -465,7 +465,7 @@ actor
 
 actor
 {
-	name = "GatlingGunUpgrade";
+	name = "GatlingGun";
 	standSprite = "CGUNA0";
 }
 

@@ -1368,7 +1368,13 @@ void UwmfTool::yankTile()
 		yank->trigger = ((unsigned)triggerInd < triggers.size()) ? triggers[triggerInd] : UwmfDoc::Trigger();
 	}
 	else
+	{
 		priv.yank.spot = curMapSpot(map);
+
+		// allow copying texture while in picker mode
+		if (yank->mode == YankMode::Picker)
+			copyTexture();
+	}
 }
 
 namespace UwmfToolLib
@@ -1623,6 +1629,29 @@ namespace UwmfToolLib
 				trigger.comment == t.comment;
 		}
 	};
+}
+
+void UwmfTool::copyTexture()
+{
+	Map &map = getMap(priv.mapIndex);
+	const MapSpot &spot = curMapSpot(map);
+
+	if ((unsigned)spot.tileind < map.tiles.size())
+	{
+		UwmfDoc::Tile tile = map.tiles[spot.tileind];
+		auto side = getCurTileSideToDraw(map);
+		auto texname = AccessTexture(tile, side);
+		
+		priv.picker->setObjType(UwefPickerLib::ObjType::Texture, texname);
+	}
+	else if ((unsigned)spot.sectorind < map.sectors.size())
+	{
+		UwmfDoc::Sector sector = map.sectors[spot.sectorind];
+		auto side = SectorSides::Resolver(priv.ceilingMode, !priv.ceilingMode);
+		auto texname = AccessTexture(sector, side);
+
+		priv.picker->setObjType(UwefPickerLib::ObjType::Texture, texname);
+	}
 }
 
 void UwmfTool::insertPicked()
@@ -2114,6 +2143,7 @@ void UwmfTool::tileManip()
 	}
 	if (priv.commandSet.ambush->pending())
 	{
+		modifyCurThings([](UwmfDoc::Thing &t) { t.ambush = !t.ambush; });
 	}
 	if (priv.commandSet.forceAddTile->pending())
 	{
@@ -2121,15 +2151,14 @@ void UwmfTool::tileManip()
 	}
 	if (priv.commandSet.fillZone->pending())
 	{
-		priv.fillZone = true;
-	}
-	if (priv.commandSet.fillZoneWalls->pending())
-	{
-		fillZoneWalls();
-	}
-	if (priv.commandSet.fillZoneSectors->pending())
-	{
-		fillZoneSectors();
+		std::map<YankMode::e, std::function<void(void)>> m = {
+			{ YankMode::Zone, [&]() { fillZone(); } },
+			{ YankMode::Tile, [&]() { fillZoneWalls(); } },
+			{ YankMode::Sector, [&]() { fillZoneSectors(); } },
+		};
+		auto it = m.find(priv.yank.mode);
+		if (it != m.end())
+			it->second();
 	}
 }
 
@@ -2692,8 +2721,7 @@ void UwmfTool::drawTiles()
 
 			if ((unsigned)spot.tileind < map.tiles.size())
 			{
-				if (ShowWireframe(SpotContentTypes::Tile(), priv.yank.mode) &&
-					!ShowHighlighted(SpotContentTypes::Sector(), priv.yank.mode))
+				if (ShowWireframe(SpotContentTypes::Tile(), priv.yank.mode))
 				{
 					auto blendCol = vec_uc(vec_int(colWhite) * 5 / 8);
 					blendCol.v[3] = 128;
@@ -2929,10 +2957,6 @@ void UwmfTool::commandSet_AddToEdit(Edit *edit)
 		priv.commandSet.forceAddTile->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "fillZone",
 		priv.commandSet.fillZone->addToEdit(edit));
-	lwlib_Edit_AddGroup(edit, "fillZoneWalls",
-		priv.commandSet.fillZoneWalls->addToEdit(edit));
-	lwlib_Edit_AddGroup(edit, "fillZoneSectors",
-		priv.commandSet.fillZoneSectors->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "zoomIn",
 		priv.commandSet.zoomIn->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "zoomOut",
@@ -3075,7 +3099,6 @@ UwmfToolData::UwmfToolData(
 	actorGridTiles(1),
 	tileCursorSize(0.0),
 	ceilingMode(false),
-	fillZone(false),
 	pickerPending(false),
 	showGrid(false),
 	uwefDoc(uwefDoc_),
@@ -3122,12 +3145,6 @@ UwmfTool::UwmfTool(
 	priv.commandSet.fillZone = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.fillZone);
-	priv.commandSet.fillZoneWalls = new Command();
-	vec_push(priv.commandSet.all, CommandPtr_t,
-		priv.commandSet.fillZoneWalls);
-	priv.commandSet.fillZoneSectors = new Command();
-	vec_push(priv.commandSet.all, CommandPtr_t,
-		priv.commandSet.fillZoneSectors);
 	priv.commandSet.zoomIn = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.zoomIn);
@@ -3267,7 +3284,6 @@ void UwmfTool::addToEdit(Edit *edit)
 	edit->addItem_int("actorGridTiles", &priv.actorGridTiles);
 	edit->addItem_double("tileCursorSize", &priv.tileCursorSize);
 	edit->addItem_bool("ceilingMode", &priv.ceilingMode);
-	edit->addItem_bool("fillZone", &priv.fillZone);
 	lwlib_Edit_AddGroup(edit, "commandSet",
 		commandSet_AddToEdit(edit));
 	edit->addItem_bool("showGrid", &priv.showGrid);
@@ -3432,6 +3448,43 @@ namespace UwmfToolLib
 	}
 }
 
+/**
+ *
+ * fillZone
+ *
+ * This function will replace a zone with the yanked zone. The user is expected
+ * to follow this procedure:
+ *
+ *   1. copy a zone
+ *   2. move the tile cursor inside another zone
+ *   3. issue the command
+ *
+ * If this is done correctly, the tiles inside that zone will be updated.
+ *
+ */
+void UwmfTool::fillZone()
+{
+	Map &map = getMap(priv.mapIndex);
+
+	UwmfToolLib::fillZone(SpotContentTypes::Zone(), map, priv.zoneUseCounts[priv.mapIndex], curMapSpot(map), curTilePos(), priv.yank.spot);
+}
+
+/**
+ *
+ * fillZoneWalls
+ *
+ * This function will replace tiles bounding a zone with the yanked tile. The
+ * user is expected to follow this procedure:
+ *
+ *   1. copy a tile
+ *   2. move the tile cursor inside a zone and next to a wall he wishes to replace
+ *   3. issue the command
+ *
+ * If this is done correctly, the tiles surrounding that zone will be updated.
+ * This function will also ensure tiles surrounding multiple zones are *not*
+ * replaced.
+ *
+ */
 void UwmfTool::fillZoneWalls()
 {
 	Map &map = getMap(priv.mapIndex);
@@ -3439,9 +3492,37 @@ void UwmfTool::fillZoneWalls()
 	int fromZone;
 	int fromTile, toTile;
 
+	auto countWallZones = [&](const lwlib::Point3i &pos) -> int
+	{
+		std::map<int, bool> zoneinds;
+
+		auto findZoneAt = [&](int xoff, int yoff)
+		{
+			auto pos2 = pos + lwlib::vec3i(xoff,yoff,0);
+			if (tileInMap(map, pos2))
+			{
+				auto &spot = getMapSpot(map, pos2);
+				if ((unsigned)spot.zoneind < map.zones.size())
+				{
+					zoneinds[spot.zoneind] = true;
+				}
+			}
+		};
+		findZoneAt(1, 0);
+		findZoneAt(1, 1);
+		findZoneAt(0, 1);
+		findZoneAt(-1, 1);
+		findZoneAt(-1, 0);
+		findZoneAt(-1, -1);
+		findZoneAt(0, -1);
+		findZoneAt(1, -1);
+
+		return zoneinds.size();
+	};
+
 	auto replaceWall = [&](const lwlib::Point3i &pos)
 	{
-		if (tileInMap(map, pos))
+		if (tileInMap(map, pos) && countWallZones(pos) <= 1)
 		{
 			auto &spot = getMapSpot(map, pos);
 			if (spot.tileind == fromTile)
@@ -3513,6 +3594,21 @@ void UwmfTool::fillZoneWalls()
 	}
 }
 
+/**
+ *
+ * fillZoneSectors
+ *
+ * This function will replace sectors inside, and on the boundary of, a zone
+ * with the yanked sector. The user is expected to follow this procedure:
+ *
+ *   1. copy a sector
+ *   2. move the tile cursor inside a zone (where a sector is also present)
+ *   3. issue the command
+ *
+ * If this is done correctly, the sectors inside, and on the boundary of, that
+ * zone will be updated.
+ *
+ */
 void UwmfTool::fillZoneSectors()
 {
 	Map &map = getMap(priv.mapIndex);
@@ -3597,20 +3693,6 @@ void UwmfTool::updateFrame()
 	{
 		priv.saveMaps = false;
 		saveMaps();
-	}
-
-	if (priv.fillZone)
-	{
-		priv.fillZone = false;
-
-		Map &map = getMap(priv.mapIndex);
-
-		if (priv.yank.mode == YankMode::Tile)
-			fillZone(SpotContentTypes::Tile(), map, priv.tileUseCounts[priv.mapIndex], curMapSpot(map), curTilePos(), priv.yank.spot);
-		else if (priv.yank.mode == YankMode::Sector)
-			fillZone(SpotContentTypes::Sector(), map, priv.sectorUseCounts[priv.mapIndex], curMapSpot(map), curTilePos(), priv.yank.spot);
-		else if (priv.yank.mode == YankMode::Zone)
-			fillZone(SpotContentTypes::Zone(), map, priv.zoneUseCounts[priv.mapIndex], curMapSpot(map), curTilePos(), priv.yank.spot);
 	}
 
 	if (!priv.edit->isActive())

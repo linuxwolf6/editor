@@ -2723,7 +2723,6 @@ true                         patrol
 1                        actorGridTiles
 0.200000                 tileCursorSize
 false                    ceilingMode
-false                    fillZone
                          [commandSet]
                              [yankTile]
 "c"                              key
@@ -2757,22 +2756,6 @@ false                            mouseEnabled
 0                                mouseButton 0:Left
 0                                mouseEvent 0:Down
                              [fillZone]
-                             [fillZoneWalls]
-"shift-w"                        key
-false                            go
-1                                event 1:Pressed
-false                            mouseEnabled
-0                                mouseButton 0:Left
-0                                mouseEvent 0:Down
-                             [fillZoneWalls]
-                             [fillZoneSectors]
-"shift-s"                        key
-false                            go
-1                                event 1:Pressed
-false                            mouseEnabled
-0                                mouseButton 0:Left
-0                                mouseEvent 0:Down
-                             [fillZoneSectors]
                              [zoomIn]
 "="                              key
 false                            go
@@ -3078,7 +3061,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [actorGridZoomOut]
                              [toggle3DView]
-"v"                              key
+"ctrl-v"                         key
 false                            go
 1                                event 1:Pressed
 false                            mouseEnabled
@@ -3086,7 +3069,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [toggle3DView]
                              [toggle3DViewCaptureInput]
-"ctrl-v"                         key
+"v"                              key
 false                            go
 1                                event 1:Pressed
 false                            mouseEnabled

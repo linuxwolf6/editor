@@ -57,8 +57,6 @@ namespace UwmfToolLib
 		lwlib::Command *pasteTile;
 		lwlib::Command *forceAddTile;
 		lwlib::Command *fillZone;
-		lwlib::Command *fillZoneWalls;
-		lwlib::Command *fillZoneSectors;
 		lwlib::Command *zoomIn;
 		lwlib::Command *zoomOut;
 		lwlib::Command *toggleCeilingMode;
@@ -261,7 +259,6 @@ namespace UwmfToolLib
 		Yank yank;
 		double tileCursorSize;
 		bool ceilingMode;
-		bool fillZone;
 		CommandSet commandSet;
 		bool pickerPending;
 		Map drawCache;
@@ -339,6 +336,8 @@ namespace UwmfToolLib
 
 		void yankTile();
 
+		void copyTexture();
+
 		void insertPicked();
 
 		void pasteTileBox();
@@ -396,6 +395,8 @@ namespace UwmfToolLib
 		uint8_t *getFlatTex(unsigned sectorind, bool ceil);
 
 		uint8_t *getShapeTex(unsigned shapenum);
+
+		void fillZone();
 
 		void fillZoneWalls();
 

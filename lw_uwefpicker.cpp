@@ -527,3 +527,31 @@ ObjType::e Picker::getObjType(std::string &name)
 	name = nameForTile(priv.tileSelector);
 	return priv.curObjType;
 }
+
+void Picker::setObjType(ObjType::e objType, const std::string &name)
+{
+	if (objType == ObjType::Texture)
+	{
+		const auto &v = priv.uwefDoc->nativeTextures;
+		auto it = std::find(v.begin(), v.end(), name);
+		if (it != v.end())
+		{
+			priv.curObjType = objType;
+			priv.tileSelector = it - v.begin();
+		}
+		else
+		{
+			const auto &v = priv.uwefDoc->extTextures;
+			auto it = std::find(v.begin(), v.end(), name);
+			if (it != v.end())
+			{
+				priv.curObjType = objType;
+				priv.tileSelector = priv.uwefDoc->nativeTextures.size() + (it - v.begin());
+			}
+		}
+	}
+	else if (objType == ObjType::Actor)
+	{
+		// not implemented
+	}
+}

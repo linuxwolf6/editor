@@ -125,6 +125,8 @@ namespace UwefPickerLib
 		bool uwmfToolPending();
 
 		ObjType::e getObjType(std::string &name);
+
+		void setObjType(ObjType::e objType, const std::string &name);
 	};
 }
 
