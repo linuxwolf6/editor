@@ -164,7 +164,7 @@ CCFLAGS += -Wimplicit-int
 CCFLAGS += -Wsequence-point
 
 CXXFLAGS += $(CFLAGS)
-CXXFLAGS += -std=c++11
+CXXFLAGS += -std=c++14
 CXXFLAGS += $(MYAPP_CXXFLAGS)
 
 LDFLAGS += $(LDFLAGS_SDL)

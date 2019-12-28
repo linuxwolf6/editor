@@ -1,6 +1,7 @@
 #ifndef WL_MYAPP_H
 #define WL_MYAPP_H
 
+#include <vector>
 #include "wx/glcanvas.h"
 
 // the rendering context used by all GL canvases
@@ -21,11 +22,11 @@ private:
 class MyApp : public wxApp
 {
 public:
-    MyApp() { m_glContext = NULL; m_glStereoContext = NULL; }
+    MyApp() { m_glContext = NULL; }
 
     // Returns the shared context used by all frames and sets it as current for
     // the given canvas.
-    TestGLContext& GetContext(wxGLCanvas *canvas, bool useStereo);
+    TestGLContext& GetContext(wxGLCanvas *canvas);
 
     // virtual wxApp methods
     virtual bool OnInit();
@@ -34,20 +35,17 @@ public:
 private:
     // the GL context we use for all our mono rendering windows
     TestGLContext *m_glContext;
-    // the GL context we use for all our stereo rendering windows
-    TestGLContext *m_glStereoContext;
 };
 
 // Define a new frame type
 class MyFrame : public wxFrame
 {
 public:
-    MyFrame(bool stereoWindow = false);
+    MyFrame();
 
 private:
     void OnClose(wxCommandEvent& event);
     void OnNewWindow(wxCommandEvent& event);
-    void OnNewStereoWindow(wxCommandEvent& event);
 
     wxDECLARE_EVENT_TABLE();
 };
@@ -58,25 +56,27 @@ public:
     TestGLCanvas(wxWindow *parent, int *attribList = NULL);
 
 private:
+    enum class KeyDir
+    {
+        UP,
+        DOWN,
+    };
+
+    using KeyEvent = std::pair<int, KeyDir>;
+    std::vector<KeyEvent> keyev_queue;
+
     void OnPaint(wxPaintEvent& event);
-    void Spin(float xSpin, float ySpin);
     void OnKeyDown(wxKeyEvent& event);
-    void OnSpinTimer(wxTimerEvent& WXUNUSED(event));
+    void OnKeyUp(wxKeyEvent& event);
 
-    // angles of rotation around x- and y- axis
-    float m_xangle,
-          m_yangle;
-
-    wxTimer m_spinTimer;
-    bool m_useStereo,
-         m_stereoWarningAlreadyDisplayed;
+    void OnKeyChange(wxKeyEvent& event, KeyDir dir);
 
     wxDECLARE_EVENT_TABLE();
 };
 
 enum
 {
-    NEW_STEREO_WINDOW = wxID_HIGHEST + 1
+    //NEW_STEREO_WINDOW = wxID_HIGHEST + 1
 };
 
 #endif
