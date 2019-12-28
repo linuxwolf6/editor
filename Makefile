@@ -149,7 +149,8 @@ RUN_GAME_ARGS ?= $(WINDOWED) $(GAME_RES) $(NOSOUND) \
 CFLAGS += $(CFLAGS_SDL)
 CFLAGS += -I./deps
 
-CFLAGS += -Wall -Wno-unknown-pragmas -Wno-bool-operation -Wno-misleading-indentation -Wno-format-truncation -Wno-class-memaccess -Wno-sign-compare -Wno-write-strings -Wno-return-type
+#CFLAGS += -Wall -Wno-unknown-pragmas -Wno-bool-operation -Wno-misleading-indentation -Wno-format-truncation -Wno-class-memaccess -Wno-sign-compare -Wno-write-strings -Wno-return-type
+CFLAGS += -Wall -Wno-unknown-pragmas -Wno-sign-compare -Wno-write-strings -Wno-return-type
 #CFLAGS += -W
 CFLAGS += -Wpointer-arith
 CFLAGS += -Wreturn-type
@@ -164,6 +165,7 @@ CCFLAGS += -Wsequence-point
 
 CXXFLAGS += $(CFLAGS)
 CXXFLAGS += -std=c++11
+CXXFLAGS += $(MYAPP_CXXFLAGS)
 
 LDFLAGS += $(LDFLAGS_SDL)
 
@@ -205,6 +207,7 @@ SRCS += wl_dir3dspr.cpp
 SRCS += wl_goal.cpp
 SRCS += wl_ed.cpp
 SRCS += wl_pathfinder.cpp
+SRCS += wl_myapp.cpp
 SRCS += lw_edit.cpp
 SRCS += lw_font.cpp
 SRCS += lw_fs.cpp
@@ -298,7 +301,7 @@ cleanparser:
 
 $(BINARY): $(OBJS) $(ICORES)
 	@echo '===> LD $@'
-	$(Q)$(CXX) $(CFLAGS) $(OBJS) deps/glad.c $(LDFLAGS) -o $@ $(ICORES)
+	$(Q)$(CXX) $(CFLAGS) $(OBJS) deps/glad.c $(LDFLAGS) -o $@ $(ICORES) `$(WX_CONFIG) $(WX_CONFIG_FLAGS) --libs gl,core,base`
 
 ifeq ($(LEGACYENGINE_CROSSCOMPILE),y)
 ICO = $(EXENAME).rc
@@ -311,6 +314,10 @@ endif
 .c.o:
 	@echo '===> CC $<'
 	$(Q)$(CC) $(CCFLAGS) -c $< -o $@
+
+wl_myapp.o: wl_myapp.cpp
+	@echo '===> CXX $<'
+	$(Q)$(CXX) $(CXXFLAGS) -c $< -o $@
 
 .cpp.o:
 	@echo '===> CXX $<'
@@ -338,3 +345,47 @@ run: $(BINARY)
 
 debug-run: $(BINARY)
 	( cd $(RUN_GAME_DIR); gdb --args $(shell pwd)/wolf3d $(RUN_GAME_ARGS) )
+
+# Location and arguments of wx-config script 
+WX_CONFIG ?= wx-config
+
+# Port of the wx library to build against [gtk1,gtk2,msw,x11,motif,osx_cocoa,osx_carbon,dfb]
+WX_PORT ?= $(shell $(WX_CONFIG) --query-toolkit)
+
+# Use DLL build of wx library to use? [0,1]
+WX_SHARED ?= $(shell if test -z `$(WX_CONFIG) --query-linkage`; then echo 1; else echo 0; fi)
+
+# Compile Unicode build of wxWidgets? [0,1]
+WX_UNICODE ?= $(shell $(WX_CONFIG) --query-chartype | sed 's/unicode/1/;s/ansi/0/')
+
+# Version of the wx library to build against. 
+WX_VERSION ?= $(shell $(WX_CONFIG) --query-version | sed -e 's/\([0-9]*\)\.\([0-9]*\)/\1\2/')
+
+
+
+# -------------------------------------------------------------------------
+# Do not modify the rest of this file!
+# -------------------------------------------------------------------------
+
+### Variables: ###
+
+WX_VERSION_MAJOR = $(shell echo $(WX_VERSION) | cut -c1,1)
+WX_VERSION_MINOR = $(shell echo $(WX_VERSION) | cut -c2,2)
+WX_CONFIG_FLAGS = $(WX_CONFIG_UNICODE_FLAG) $(WX_CONFIG_SHARED_FLAG) \
+	--toolkit=$(WX_PORT) --version=$(WX_VERSION_MAJOR).$(WX_VERSION_MINOR)
+MYAPP_CXXFLAGS = -I. `$(WX_CONFIG) --cxxflags $(WX_CONFIG_FLAGS)`
+
+### Conditionally set variables: ###
+
+ifeq ($(WX_UNICODE),0)
+WX_CONFIG_UNICODE_FLAG = --unicode=no
+endif
+ifeq ($(WX_UNICODE),1)
+WX_CONFIG_UNICODE_FLAG = --unicode=yes
+endif
+ifeq ($(WX_SHARED),0)
+WX_CONFIG_SHARED_FLAG = --static=yes
+endif
+ifeq ($(WX_SHARED),1)
+WX_CONFIG_SHARED_FLAG = --static=no
+endif

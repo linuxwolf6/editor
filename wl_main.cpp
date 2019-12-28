@@ -2100,31 +2100,31 @@ void CheckParameters(int argc, char *argv[])
 ==========================
 */
 
-int main (int argc, char *argv[])
-{
-#if defined(_arch_dreamcast)
-    DC_Main();
-    DC_CheckParameters();
-#elif defined(GP2X)
-    GP2X_Init();
-#else
-    CheckParameters(argc, argv);
-#endif
-	ed = ED_New();
-
-    CheckForEpisodes();
-
-    lwlib_Color_Init();
-    InitGame();
-
-	if (param_editmode)
-	{
-		ED_LaunchMenu(ed);
-		Quit(NULL);
-	}
-
-    DemoLoop();
-
-    Quit("Demo loop exited???");
-    return 1;
-}
+//int main (int argc, char *argv[])
+//{
+//#if defined(_arch_dreamcast)
+//    DC_Main();
+//    DC_CheckParameters();
+//#elif defined(GP2X)
+//    GP2X_Init();
+//#else
+//    CheckParameters(argc, argv);
+//#endif
+//	ed = ED_New();
+//
+//    CheckForEpisodes();
+//
+//    lwlib_Color_Init();
+//    InitGame();
+//
+//	if (param_editmode)
+//	{
+//		ED_LaunchMenu(ed);
+//		Quit(NULL);
+//	}
+//
+//    DemoLoop();
+//
+//    Quit("Demo loop exited???");
+//    return 1;
+//}
