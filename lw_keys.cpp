@@ -137,7 +137,7 @@ static bool s_eventTransient[lwlib_Keys_Event(Last) + 1] =
 	/* FastRepeat */ true,
 };
 
-static void lwlib_Keys_InitSdlKeySymToStringMap(lwlib_Keys_t keys)
+static void InitSdlKeySymToStringMap(lwlib_Keys_t keys)
 {
 	lwlib_GetPrivAssert(lwlib_Keys_Priv_t, keys);
 
@@ -185,7 +185,7 @@ static void lwlib_Keys_InitSdlKeySymToStringMap(lwlib_Keys_t keys)
 	#undef RegMap
 }
 
-static void lwlib_Keys_InitBtnStrs(lwlib_Keys_t keys)
+static void InitBtnStrs(lwlib_Keys_t keys)
 {
 	int i, n;
 	int keyshift[256];
@@ -261,7 +261,7 @@ static const char *lwlib_Keys_GetSdlKeySymString(lwlib_Keys_t keys, SDLKey sdlKe
 }
 #endif
 
-static void lwlib_Keys_RegisterButton(lwlib_Keys_t keys, lwlib_Keys_Button_t button)
+static void RegisterButton(lwlib_Keys_t keys, lwlib_Keys_Button_t button)
 {
 	lwlib_Keys_Button_t *newButton;
 	lwlib_GetPrivAssert(lwlib_Keys_Priv_t, keys);
@@ -276,8 +276,9 @@ static void lwlib_Keys_RegisterButton(lwlib_Keys_t keys, lwlib_Keys_Button_t but
 	assert(lwlib_StrMapContains(&priv->buttonMap, button.btnStr));
 }
 
-static void lwlib_Keys_RegisterOneKeyButton(lwlib_Keys_t keys, const char *btnStr, 
-	lwlib_Keys_ButtonType_t btnType, SDLKey sdlKeySym, SDLKey sdlKeyMod)
+static void RegisterOneKeyButton(lwlib_Keys_t keys, const char *btnStr, 
+	lwlib_Keys_ButtonType_t btnType, SDLKey sdlKeySym, SDLKey sdlKeyMod,
+	WxKey wxKey)
 {
 	lwlib_Keys_Button_t button;
 	lwlib_Zero(button);
@@ -285,11 +286,13 @@ static void lwlib_Keys_RegisterOneKeyButton(lwlib_Keys_t keys, const char *btnSt
 	button.btnType = btnType;
 	button.sdlKeySym = sdlKeySym;
 	button.sdlKeyMod = sdlKeyMod;
-	lwlib_Keys_RegisterButton(keys, button);
+	button.wxKey = wxKey;
+	RegisterButton(keys, button);
 }
 
-static void lwlib_Keys_RegisterOneKeyButtonAscii(lwlib_Keys_t keys, 
-	lwlib_Keys_ButtonType_t btnType, SDLKey sdlKeySym, SDLKey sdlKeyMod)
+static void RegisterOneKeyButtonAscii(lwlib_Keys_t keys, 
+	lwlib_Keys_ButtonType_t btnType, SDLKey sdlKeySym, SDLKey sdlKeyMod,
+	WxKey wxKey)
 {
 	const char *fmt;
 	lwlib_StrMapKey_t btnStr;
@@ -327,26 +330,27 @@ static void lwlib_Keys_RegisterOneKeyButtonAscii(lwlib_Keys_t keys,
 	snprintf(btnStr, lwlib_StrMap_MaxString - 1, fmt, btnChar);
 	btnStr[lwlib_StrMap_MaxString - 1] = '\0';
 
-	lwlib_Keys_RegisterOneKeyButton(keys, btnStr, btnType, sdlKeySym, sdlKeyMod);
+	RegisterOneKeyButton(keys, btnStr, btnType, sdlKeySym, sdlKeyMod, wxKey);
 }
 
-static void lwlib_Keys_RegisterOneKeyButtonRangeAscii(lwlib_Keys_t keys,
+static void RegisterOneKeyButtonRangeAscii(lwlib_Keys_t keys,
 	lwlib_Keys_ButtonType_t btnType, SDLKey sdlKeySymFirst, SDLKey sdlKeySymLast,
 	SDLKey sdlKeyMod)
 {
 	int sdlKeySym;
 	for (sdlKeySym = (int)sdlKeySymFirst; sdlKeySym <= (int)sdlKeySymLast; sdlKeySym++)
 	{
-		lwlib_Keys_RegisterOneKeyButtonAscii(keys, btnType, (SDLKey)sdlKeySym, sdlKeyMod);
+		RegisterOneKeyButtonAscii(keys, btnType, (SDLKey)sdlKeySym, sdlKeyMod,
+			WxKey{wxChar(sdlKeySym),0});
 	}
 }
 
-static void lwlib_Keys_RegisterAllButtons(lwlib_Keys_t keys)
+static void RegisterAllButtons(lwlib_Keys_t keys)
 {
 	#define RegKey(btnStr, sdlKeySym) \
 	do { \
-		lwlib_Keys_RegisterOneKeyButton(keys, btnStr, \
-			lwlib_Keys_ButtonType(Raw), sdlKeySym, SDLK_UNKNOWN); \
+		RegisterOneKeyButton(keys, btnStr, \
+			lwlib_Keys_ButtonType(Raw), sdlKeySym, SDLK_UNKNOWN, WxKey{}); \
 	} while (0)
 	// 1) ctrl, shift, alt
 	RegKey("ctrl", SDLK_LCTRL);
@@ -356,15 +360,15 @@ static void lwlib_Keys_RegisterAllButtons(lwlib_Keys_t keys)
 
 	#define RegKeyRange(sdlKeySymStart, sdlKeySymLast) \
 	do { \
-		lwlib_Keys_RegisterOneKeyButtonRangeAscii(keys, \
+		RegisterOneKeyButtonRangeAscii(keys, \
 			lwlib_Keys_ButtonType(Raw), sdlKeySymStart, sdlKeySymLast, SDLK_UNKNOWN); \
-		lwlib_Keys_RegisterOneKeyButtonRangeAscii(keys, \
+		RegisterOneKeyButtonRangeAscii(keys, \
 			lwlib_Keys_ButtonType(NoMod), sdlKeySymStart, sdlKeySymLast, SDLK_UNKNOWN); \
-		lwlib_Keys_RegisterOneKeyButtonRangeAscii(keys, \
+		RegisterOneKeyButtonRangeAscii(keys, \
 			lwlib_Keys_ButtonType(Mod), sdlKeySymStart, sdlKeySymLast, SDLK_LSHIFT); \
-		lwlib_Keys_RegisterOneKeyButtonRangeAscii(keys, \
+		RegisterOneKeyButtonRangeAscii(keys, \
 			lwlib_Keys_ButtonType(Mod), sdlKeySymStart, sdlKeySymLast, SDLK_LCTRL); \
-		lwlib_Keys_RegisterOneKeyButtonRangeAscii(keys, \
+		RegisterOneKeyButtonRangeAscii(keys, \
 			lwlib_Keys_ButtonType(Mod), sdlKeySymStart, sdlKeySymLast, SDLK_LALT); \
 	} while (0)
 	#define RegKey(sdlKeySym) RegKeyRange(sdlKeySym, sdlKeySym)
@@ -389,45 +393,46 @@ static void lwlib_Keys_RegisterAllButtons(lwlib_Keys_t keys)
 	#undef RegKey
 	#undef RegKeyRange
 
-	#define RegKey(btnStr, sdlKeySym) \
-	do { \
-		lwlib_Keys_RegisterOneKeyButton(keys, btnStr, \
-			lwlib_Keys_ButtonType(Raw), sdlKeySym, SDLK_UNKNOWN); \
-	} while (0)
+	auto RegKey = [&](auto btnStr, auto sdlKeySym, auto wxKey)
+	{
+		RegisterOneKeyButton(keys, btnStr,
+			lwlib_Keys_ButtonType(Raw), sdlKeySym, SDLK_UNKNOWN, wxKey);
+	};
 	// 7) f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12
-	RegKey("f1", SDLK_F1);
-	RegKey("f2", SDLK_F2);
-	RegKey("f3", SDLK_F3);
-	RegKey("f4", SDLK_F4);
-	RegKey("f5", SDLK_F5);
-	RegKey("f6", SDLK_F6);
-	RegKey("f7", SDLK_F7);
-	RegKey("f8", SDLK_F8);
-	RegKey("f9", SDLK_F9);
-	RegKey("f10", SDLK_F10);
-	RegKey("f11", SDLK_F11);
-	RegKey("f12", SDLK_F12);
+	RegKey("f1", SDLK_F1, WxKey{WXK_NONE,WXK_F1});
+	RegKey("f2", SDLK_F2, WxKey{WXK_NONE,WXK_F2});
+	RegKey("f3", SDLK_F3, WxKey{WXK_NONE,WXK_F3});
+	RegKey("f4", SDLK_F4, WxKey{WXK_NONE,WXK_F4});
+	RegKey("f5", SDLK_F5, WxKey{WXK_NONE,WXK_F5});
+	RegKey("f6", SDLK_F6, WxKey{WXK_NONE,WXK_F6});
+	RegKey("f7", SDLK_F7, WxKey{WXK_NONE,WXK_F7});
+	RegKey("f8", SDLK_F8, WxKey{WXK_NONE,WXK_F8});
+	RegKey("f9", SDLK_F9, WxKey{WXK_NONE,WXK_F9});
+	RegKey("f10", SDLK_F10, WxKey{WXK_NONE,WXK_F10});
+	RegKey("f11", SDLK_F11, WxKey{WXK_NONE,WXK_F11});
+	RegKey("f12", SDLK_F12, WxKey{WXK_NONE,WXK_F12});
 	// 8) l-ctrl, r-ctrl, l-shift, r-shift, l-alt, r-alt
-	RegKey("l-ctrl", SDLK_LCTRL);
-	RegKey("r-ctrl", SDLK_RCTRL);
-	RegKey("l-shift", SDLK_LSHIFT);
-	RegKey("r-shift", SDLK_RSHIFT);
-	RegKey("l-alt", SDLK_LALT);
-	RegKey("r-alt", SDLK_RALT);
+	RegKey("l-ctrl", SDLK_LCTRL, WxKey{});
+	RegKey("r-ctrl", SDLK_RCTRL, WxKey{});
+	RegKey("l-shift", SDLK_LSHIFT, WxKey{});
+	RegKey("r-shift", SDLK_RSHIFT, WxKey{});
+	RegKey("l-alt", SDLK_LALT, WxKey{});
+	RegKey("r-alt", SDLK_RALT, WxKey{});
 	// 9) enter, space, bksp, del, 
-	RegKey("enter", SDLK_RETURN);
-	RegKey("space", SDLK_SPACE);
-	RegKey("bksp", SDLK_BACKSPACE);
-	RegKey("del", SDLK_DELETE);
+	RegKey("enter", SDLK_RETURN, WxKey{WXK_RETURN,0});
+	RegKey("space", SDLK_SPACE, WxKey{WXK_SPACE,0});
+	RegKey("bksp", SDLK_BACKSPACE, WxKey{WXK_BACK,0});
+	RegKey("del", SDLK_DELETE, WxKey{WXK_NONE,WXK_DELETE});
 	// 10) ins, pgup, pgdn, home, end, tab, esc
-	RegKey("ins", SDLK_INSERT);
-	RegKey("pgup", SDLK_PAGEUP);
-	RegKey("pgdn", SDLK_PAGEDOWN);
-	RegKey("home", SDLK_HOME);
-	RegKey("end", SDLK_END);
-	RegKey("tab", SDLK_TAB);
-	RegKey("esc", SDLK_ESCAPE);
+	RegKey("ins", SDLK_INSERT, WxKey{WXK_NONE,WXK_INSERT});
+	RegKey("pgup", SDLK_PAGEUP, WxKey{WXK_NONE,WXK_PAGEUP});
+	RegKey("pgdn", SDLK_PAGEDOWN, WxKey{WXK_NONE,WXK_PAGEDOWN});
+	RegKey("home", SDLK_HOME, WxKey{WXK_NONE,WXK_HOME});
+	RegKey("end", SDLK_END, WxKey{WXK_NONE,WXK_END});
+	RegKey("tab", SDLK_TAB, WxKey{WXK_TAB,0});
+	RegKey("esc", SDLK_ESCAPE, WxKey{WXK_ESCAPE,0});
 	// 11) mouse1, mouse2, mouse3, mouse4, mouse5, mwheelup, mwheeldown
+#ifdef USE_SDLWM
 	RegKey("mouse1", LWLIB_SDLK_MOUSE1);
 	RegKey("mouse3", LWLIB_SDLK_MOUSE3);
 	RegKey("mouse2", LWLIB_SDLK_MOUSE2);
@@ -435,28 +440,30 @@ static void lwlib_Keys_RegisterAllButtons(lwlib_Keys_t keys)
 	RegKey("mwheeldown", LWLIB_SDLK_MWHEELDOWN);
 	RegKey("mouse4", LWLIB_SDLK_MOUSE4);
 	RegKey("mouse5", LWLIB_SDLK_MOUSE5);
-	#undef RegKey
+#endif
 
 	// 12) left-arrow, right-arrow, up-arrow, down-arrow
-	lwlib_Keys_RegisterOneKeyButton(keys, "left-arrow", 
-		lwlib_Keys_ButtonType(NoMod), SDLK_LEFT, SDLK_UNKNOWN);
-	lwlib_Keys_RegisterOneKeyButton(keys, "right-arrow", 
-		lwlib_Keys_ButtonType(NoMod), SDLK_RIGHT, SDLK_UNKNOWN);
-	lwlib_Keys_RegisterOneKeyButton(keys, "up-arrow", 
-		lwlib_Keys_ButtonType(NoMod), SDLK_UP, SDLK_UNKNOWN);
-	lwlib_Keys_RegisterOneKeyButton(keys, "down-arrow", 
-		lwlib_Keys_ButtonType(NoMod), SDLK_DOWN, SDLK_UNKNOWN);
-	lwlib_Keys_RegisterOneKeyButton(keys, "shift-left-arrow", 
+	RegisterOneKeyButton(keys, "left-arrow", 
+		lwlib_Keys_ButtonType(NoMod), SDLK_LEFT, SDLK_UNKNOWN, WxKey{WXK_NONE,WXK_LEFT});
+	RegisterOneKeyButton(keys, "right-arrow", 
+		lwlib_Keys_ButtonType(NoMod), SDLK_RIGHT, SDLK_UNKNOWN, WxKey{WXK_NONE,WXK_RIGHT});
+	RegisterOneKeyButton(keys, "up-arrow", 
+		lwlib_Keys_ButtonType(NoMod), SDLK_UP, SDLK_UNKNOWN, WxKey{WXK_NONE,WXK_UP});
+	RegisterOneKeyButton(keys, "down-arrow", 
+		lwlib_Keys_ButtonType(NoMod), SDLK_DOWN, SDLK_UNKNOWN, WxKey{WXK_NONE,WXK_DOWN});
+#ifdef USE_SDLWM
+	RegisterOneKeyButton(keys, "shift-left-arrow", 
 		lwlib_Keys_ButtonType(Mod), SDLK_LEFT, SDLK_LSHIFT);
-	lwlib_Keys_RegisterOneKeyButton(keys, "shift-right-arrow", 
+	RegisterOneKeyButton(keys, "shift-right-arrow", 
 		lwlib_Keys_ButtonType(Mod), SDLK_RIGHT, SDLK_LSHIFT);
-	lwlib_Keys_RegisterOneKeyButton(keys, "shift-up-arrow", 
+	RegisterOneKeyButton(keys, "shift-up-arrow", 
 		lwlib_Keys_ButtonType(Mod), SDLK_UP, SDLK_LSHIFT);
-	lwlib_Keys_RegisterOneKeyButton(keys, "shift-down-arrow", 
+	RegisterOneKeyButton(keys, "shift-down-arrow", 
 		lwlib_Keys_ButtonType(Mod), SDLK_DOWN, SDLK_LSHIFT);
+#endif
 }
 
-static void lwlib_Keys_ClearAllButtons(lwlib_Keys_t keys)
+static void ClearAllButtons(lwlib_Keys_t keys)
 {
 	lwlib_GetPrivAssert(lwlib_Keys_Priv_t, keys);
 	lwlib_StrMapIterDecl(s);
@@ -468,7 +475,7 @@ static void lwlib_Keys_ClearAllButtons(lwlib_Keys_t keys)
 	lwlib_StrMapClear(&priv->buttonMap);
 }
 
-static void lwlib_Keys_FilterDualKeyEvents(lwlib_Keys_t keys, SDLKey sdlKeySym, bool isDown,
+static void FilterDualKeyEvents(lwlib_Keys_t keys, SDLKey sdlKeySym, bool isDown,
 	SDLKey leftDualKey, SDLKey rightDualKey, lwlib_Keys_FilterDualKey_t *fdk)
 {
 	lwlib_GetPrivAssert(lwlib_Keys_Priv_t, keys);
@@ -515,7 +522,7 @@ static void lwlib_Keys_FilterDualKeyEvents(lwlib_Keys_t keys, SDLKey sdlKeySym, 
 }
 
 #if lwlib_Keys_Debug
-static void lwlib_Keys_Button_DebugPrint(lwlib_Keys_Button_t *button, const char *format, ...)
+static void Button_DebugPrint(lwlib_Keys_Button_t *button, const char *format, ...)
 {
 	va_list argptr;
 
@@ -528,7 +535,7 @@ static void lwlib_Keys_Button_DebugPrint(lwlib_Keys_Button_t *button, const char
 }
 #endif
 
-static void lwlib_Keys_Button_ChangeState(lwlib_Keys_Button_t *button, int btnState)
+static void Button_ChangeState(lwlib_Keys_Button_t *button, int btnState)
 {
 	#if lwlib_Keys_Debug && lwlib_Keys_DebugChangeState
 	lwlib_Keys_Button_DebugPrint(button, "(%s) -> %s\n", button->btnStr, 
@@ -537,7 +544,7 @@ static void lwlib_Keys_Button_ChangeState(lwlib_Keys_Button_t *button, int btnSt
 	button->btnState = btnState;
 }
 
-static void lwlib_Keys_Button_SetEvent(lwlib_Keys_Button_t *button, lwlib_Keys_Event_t event)
+static void Button_SetEvent(lwlib_Keys_Button_t *button, lwlib_Keys_Event_t event)
 {
 	#if lwlib_Keys_Debug && lwlib_Keys_DebugSetEvent
 	lwlib_Keys_Button_DebugPrint(button, "(%s) %s\n", button->btnStr, 
@@ -546,31 +553,31 @@ static void lwlib_Keys_Button_SetEvent(lwlib_Keys_Button_t *button, lwlib_Keys_E
 	lwlib_SetBitLValue(button->eventMask, event, true);
 }
 
-static void lwlib_Keys_Button_ClearEvent(lwlib_Keys_Button_t *button, lwlib_Keys_Event_t event)
+static void Button_ClearEvent(lwlib_Keys_Button_t *button, lwlib_Keys_Event_t event)
 {
 	lwlib_SetBitLValue(button->eventMask, event, false);
 }
 
-static void lwlib_Keys_Button_EnterPressedState(lwlib_Keys_Button_t *button, int btnState)
+static void Button_EnterPressedState(lwlib_Keys_Button_t *button, int btnState)
 {
-	lwlib_Keys_Button_SetEvent(button, lwlib_Keys_Event(Down));
-	lwlib_Keys_Button_SetEvent(button, lwlib_Keys_Event(Pressed));
-	lwlib_Keys_Button_SetEvent(button, lwlib_Keys_Event(Repeat));
-	lwlib_Keys_Button_SetEvent(button, lwlib_Keys_Event(FastRepeat));
+	Button_SetEvent(button, lwlib_Keys_Event(Down));
+	Button_SetEvent(button, lwlib_Keys_Event(Pressed));
+	Button_SetEvent(button, lwlib_Keys_Event(Repeat));
+	Button_SetEvent(button, lwlib_Keys_Event(FastRepeat));
 	button->repeatTimer = lwlib::Timer();
 	button->repeatCount = 0;
 	button->fastRepeatTimer = lwlib::Timer();
-	lwlib_Keys_Button_ChangeState(button, btnState);
+	Button_ChangeState(button, btnState);
 }
 
-static void lwlib_Keys_Button_ExitPressedState(lwlib_Keys_Button_t *button, int btnState)
+static void Button_ExitPressedState(lwlib_Keys_Button_t *button, int btnState)
 {
-	lwlib_Keys_Button_ClearEvent(button, lwlib_Keys_Event(Down));
-	lwlib_Keys_Button_SetEvent(button, lwlib_Keys_Event(Released));
-	lwlib_Keys_Button_ChangeState(button, btnState);
+	Button_ClearEvent(button, lwlib_Keys_Event(Down));
+	Button_SetEvent(button, lwlib_Keys_Event(Released));
+	Button_ChangeState(button, btnState);
 }
 
-static void lwlib_Keys_Button_ProcessRepeat(lwlib_Keys_Button_t *button)
+static void Button_ProcessRepeat(lwlib_Keys_Button_t *button)
 {
 	if 
 		(
@@ -584,13 +591,13 @@ static void lwlib_Keys_Button_ProcessRepeat(lwlib_Keys_Button_t *button)
 			)
 		)
 	{
-		lwlib_Keys_Button_SetEvent(button, lwlib_Keys_Event(Repeat));
+		Button_SetEvent(button, lwlib_Keys_Event(Repeat));
 		button->repeatTimer = lwlib::Timer();
 		button->repeatCount++;
 	}
 	else if (button->fastRepeatTimer.elapsed(lwlib_Keys_FastRepeatTimeout))
 	{
-		lwlib_Keys_Button_SetEvent(button, lwlib_Keys_Event(FastRepeat));
+		Button_SetEvent(button, lwlib_Keys_Event(FastRepeat));
 		button->fastRepeatTimer = lwlib::Timer();
 	}
 }
@@ -625,7 +632,7 @@ static bool lwlib_Keys_ModKeyDown(lwlib_Keys_Button_t *button)
 		lwlib_BitOn(button->modsDown, lwlib_Keys_ModKeyIndex(button->sdlKeyMod));
 }
 
-static void lwlib_Keys_FeedButtonEvent(lwlib_Keys_t keys, lwlib_Keys_Button_t *button,
+static void FeedButtonEvent(lwlib_Keys_t keys, lwlib_Keys_Button_t *button,
 	SDLKey sdlKeySym, bool isDown)
 {
 	lwlib_GetPrivAssert(lwlib_Keys_Priv_t, keys);
@@ -637,17 +644,17 @@ static void lwlib_Keys_FeedButtonEvent(lwlib_Keys_t keys, lwlib_Keys_Button_t *b
 		case lwlib_Keys_ButtonState(Idle):
 			if (isDown && sdlKeySym == button->sdlKeySym)
 			{
-				lwlib_Keys_Button_EnterPressedState(button, lwlib_Keys_ButtonState(Pressed));
+				Button_EnterPressedState(button, lwlib_Keys_ButtonState(Pressed));
 			}
 			break;
 		case lwlib_Keys_ButtonState(Pressed):
 			if (!isDown && sdlKeySym == button->sdlKeySym)
 			{
-				lwlib_Keys_Button_ExitPressedState(button, lwlib_Keys_ButtonState(Idle));
+				Button_ExitPressedState(button, lwlib_Keys_ButtonState(Idle));
 			}
 			else if (sdlKeySym == SDLK_UNKNOWN)
 			{
-				lwlib_Keys_Button_ProcessRepeat(button);
+				Button_ProcessRepeat(button);
 			}
 			break;
 		}
@@ -660,26 +667,26 @@ static void lwlib_Keys_FeedButtonEvent(lwlib_Keys_t keys, lwlib_Keys_Button_t *b
 			if (isDown && lwlib_Keys_KeyIsMod(sdlKeySym))
 			{
 				lwlib_SetBitLValue(button->modsDown, lwlib_Keys_ModKeyIndex(sdlKeySym), true);
-				lwlib_Keys_Button_ChangeState(button, lwlib_Keys_ButtonState(WaitModsRelease));
+				Button_ChangeState(button, lwlib_Keys_ButtonState(WaitModsRelease));
 			}
 			else if (isDown && sdlKeySym == button->sdlKeySym)
 			{
-				lwlib_Keys_Button_EnterPressedState(button, lwlib_Keys_ButtonState(Pressed));
+				Button_EnterPressedState(button, lwlib_Keys_ButtonState(Pressed));
 			}
 			break;
 		case lwlib_Keys_ButtonState(Pressed):
 			if (isDown && lwlib_Keys_KeyIsMod(sdlKeySym))
 			{
 				lwlib_SetBitLValue(button->modsDown, lwlib_Keys_ModKeyIndex(sdlKeySym), true);
-				lwlib_Keys_Button_ExitPressedState(button, lwlib_Keys_ButtonState(KeyDown_WaitModsRelease));
+				Button_ExitPressedState(button, lwlib_Keys_ButtonState(KeyDown_WaitModsRelease));
 			}
 			else if (!isDown && sdlKeySym == button->sdlKeySym)
 			{
-				lwlib_Keys_Button_ExitPressedState(button, lwlib_Keys_ButtonState(Idle));
+				Button_ExitPressedState(button, lwlib_Keys_ButtonState(Idle));
 			}
 			else if (sdlKeySym == SDLK_UNKNOWN)
 			{
-				lwlib_Keys_Button_ProcessRepeat(button);
+				Button_ProcessRepeat(button);
 			}
 			break;
 		case lwlib_Keys_ButtonState(WaitModsRelease):
@@ -688,12 +695,12 @@ static void lwlib_Keys_FeedButtonEvent(lwlib_Keys_t keys, lwlib_Keys_Button_t *b
 				lwlib_SetBitLValue(button->modsDown, lwlib_Keys_ModKeyIndex(sdlKeySym), isDown);
 				if (button->modsDown == 0)
 				{
-					lwlib_Keys_Button_ChangeState(button, lwlib_Keys_ButtonState(Idle));
+					Button_ChangeState(button, lwlib_Keys_ButtonState(Idle));
 				}
 			}
 			else if (isDown && sdlKeySym == button->sdlKeySym)
 			{
-				lwlib_Keys_Button_ChangeState(button, lwlib_Keys_ButtonState(KeyDown_WaitModsRelease));
+				Button_ChangeState(button, lwlib_Keys_ButtonState(KeyDown_WaitModsRelease));
 			}
 			break;
 		case lwlib_Keys_ButtonState(KeyDown_WaitModsRelease):
@@ -702,12 +709,12 @@ static void lwlib_Keys_FeedButtonEvent(lwlib_Keys_t keys, lwlib_Keys_Button_t *b
 				lwlib_SetBitLValue(button->modsDown, lwlib_Keys_ModKeyIndex(sdlKeySym), isDown);
 				if (button->modsDown == 0)
 				{
-					lwlib_Keys_Button_EnterPressedState(button, lwlib_Keys_ButtonState(Pressed));
+					Button_EnterPressedState(button, lwlib_Keys_ButtonState(Pressed));
 				}
 			}
 			else if (!isDown && sdlKeySym == button->sdlKeySym)
 			{
-				lwlib_Keys_Button_ChangeState(button, lwlib_Keys_ButtonState(WaitModsRelease));
+				Button_ChangeState(button, lwlib_Keys_ButtonState(WaitModsRelease));
 			}
 			break;
 		}
@@ -722,12 +729,12 @@ static void lwlib_Keys_FeedButtonEvent(lwlib_Keys_t keys, lwlib_Keys_Button_t *b
 				lwlib_SetBitLValue(button->modsDown, lwlib_Keys_ModKeyIndex(sdlKeySym), isDown);
 				if (lwlib_Keys_ModKeyDown(button))
 				{
-					lwlib_Keys_Button_ChangeState(button, lwlib_Keys_ButtonState(ModDown_WaitKeyPress));
+					Button_ChangeState(button, lwlib_Keys_ButtonState(ModDown_WaitKeyPress));
 				}
 			}
 			else if (isDown && sdlKeySym == button->sdlKeySym)
 			{
-				lwlib_Keys_Button_ChangeState(button, lwlib_Keys_ButtonState(KeyDown_WaitModPress));
+				Button_ChangeState(button, lwlib_Keys_ButtonState(KeyDown_WaitModPress));
 			}
 			break;
 		case lwlib_Keys_ButtonState(Pressed):
@@ -740,16 +747,16 @@ static void lwlib_Keys_FeedButtonEvent(lwlib_Keys_t keys, lwlib_Keys_Button_t *b
 				}
 				else
 				{
-					lwlib_Keys_Button_ExitPressedState(button, lwlib_Keys_ButtonState(KeyDown_WaitModPress));
+					Button_ExitPressedState(button, lwlib_Keys_ButtonState(KeyDown_WaitModPress));
 				}
 			}
 			else if (!isDown && sdlKeySym == button->sdlKeySym)
 			{
-				lwlib_Keys_Button_ExitPressedState(button, lwlib_Keys_ButtonState(ModDown_WaitKeyPress));
+				Button_ExitPressedState(button, lwlib_Keys_ButtonState(ModDown_WaitKeyPress));
 			}
 			else if (sdlKeySym == SDLK_UNKNOWN)
 			{
-				lwlib_Keys_Button_ProcessRepeat(button);
+				Button_ProcessRepeat(button);
 			}
 			break;
 		case lwlib_Keys_ButtonState(ModDown_WaitKeyPress):
@@ -762,12 +769,12 @@ static void lwlib_Keys_FeedButtonEvent(lwlib_Keys_t keys, lwlib_Keys_Button_t *b
 				}
 				else
 				{
-					lwlib_Keys_Button_ChangeState(button, lwlib_Keys_ButtonState(Idle));
+					Button_ChangeState(button, lwlib_Keys_ButtonState(Idle));
 				}
 			}
 			else if (isDown && sdlKeySym == button->sdlKeySym)
 			{
-				lwlib_Keys_Button_EnterPressedState(button, lwlib_Keys_ButtonState(Pressed));
+				Button_EnterPressedState(button, lwlib_Keys_ButtonState(Pressed));
 			}
 			break;
 		case lwlib_Keys_ButtonState(KeyDown_WaitModPress):
@@ -776,33 +783,41 @@ static void lwlib_Keys_FeedButtonEvent(lwlib_Keys_t keys, lwlib_Keys_Button_t *b
 				lwlib_SetBitLValue(button->modsDown, lwlib_Keys_ModKeyIndex(sdlKeySym), isDown);
 				if (lwlib_Keys_ModKeyDown(button))
 				{
-					lwlib_Keys_Button_EnterPressedState(button, lwlib_Keys_ButtonState(Pressed));
+					Button_EnterPressedState(button, lwlib_Keys_ButtonState(Pressed));
 				}
 			}
 			else if (!isDown && sdlKeySym == button->sdlKeySym)
 			{
-				lwlib_Keys_Button_ChangeState(button, lwlib_Keys_ButtonState(Idle));
+				Button_ChangeState(button, lwlib_Keys_ButtonState(Idle));
 			}
 			break;
 		}
 	}
 }
 
-static void lwlib_Keys_FeedButtonEvent(lwlib_Keys_t keys, lwlib_Keys_Button_t *button, WxKey wxKey)
+static void FeedButtonEvent(lwlib_Keys_t keys, lwlib_Keys_Button_t *button, WxKey wxKey)
 {
 	lwlib_GetPrivAssert(lwlib_Keys_Priv_t, keys);
 
-	// handle key and dispatch
+	if (button->btnState == lwlib_Keys_ButtonState(Pressed))
+	{
+		Button_ExitPressedState(button, lwlib_Keys_ButtonState(Idle));
+	}
+	if (button->btnState == lwlib_Keys_ButtonState(Idle) &&
+		button->wxKey == wxKey)
+	{
+		Button_EnterPressedState(button, lwlib_Keys_ButtonState(Pressed));
+	}
 }
 
-static SDLKey lwlib_Keys_FilterDualKey(lwlib_Keys_t keys, SDLKey sdlKeySym, 
+static SDLKey FilterDualKey(lwlib_Keys_t keys, SDLKey sdlKeySym, 
 	bool isDown, SDLKey modKeyLeft, SDLKey modKeyRight)
 {
 	lwlib_GetPrivAssert(lwlib_Keys_Priv_t, keys);
 	lwlib_Keys_FilterDualKey_t *fdk;
 
 	fdk = &priv->filterDualKey[lwlib_Keys_ModKeyIndex(modKeyLeft)];
-	lwlib_Keys_FilterDualKeyEvents(keys, sdlKeySym, isDown,
+	FilterDualKeyEvents(keys, sdlKeySym, isDown,
 		modKeyLeft, modKeyRight, fdk);
 	if (fdk->ignoreEvent)
 	{
@@ -819,9 +834,9 @@ lwlib_Keys_t lwlib_Keys_New(void)
 	keys.priv = lwlib_CallocSingle(lwlib_Keys_Priv_t);
 
 	lwlib_GetPriv(lwlib_Keys_Priv_t, keys);
-	lwlib_Keys_RegisterAllButtons(keys);
-	lwlib_Keys_InitSdlKeySymToStringMap(keys);
-	lwlib_Keys_InitBtnStrs(keys);
+	RegisterAllButtons(keys);
+	InitSdlKeySymToStringMap(keys);
+	InitBtnStrs(keys);
 
 	return keys;
 }
@@ -835,7 +850,7 @@ lwlib_Keys_t lwlib_Keys_Free(lwlib_Keys_t keys)
 		vec_free(priv->numericBtnStrs, lwlib_Str_t);
 		vec_free(priv->asciiBtnStrs, lwlib_Str_t);
 		lwlib_IntMapClear(&priv->sdlKeySymToStringMap);
-		lwlib_Keys_ClearAllButtons(keys);
+		ClearAllButtons(keys);
 		free(priv);
 	}
 	lwlib_Zero(keys);
@@ -857,7 +872,7 @@ void lwlib_Keys_ResetTransientEvents(lwlib_Keys_t keys)
 		{
 			if (lwlib_BitOn(button->eventMask, i) && s_eventTransient[i])
 			{
-				lwlib_Keys_Button_ClearEvent(button, (lwlib_Keys_Event_t)i);
+				Button_ClearEvent(button, (lwlib_Keys_Event_t)i);
 			}
 		}
 	}
@@ -869,21 +884,21 @@ void lwlib_Keys_ProcessEvent(lwlib_Keys_t keys, SDLKey sdlKeySym, bool isDown)
 	lwlib_GetPrivAssert(lwlib_Keys_Priv_t, keys);
 	lwlib_StrMapIterDecl(s);
 
-	sdlKeySym = lwlib_Keys_FilterDualKey(keys, sdlKeySym, isDown,
+	sdlKeySym = FilterDualKey(keys, sdlKeySym, isDown,
 		SDLK_LSHIFT, SDLK_RSHIFT);
 	if (sdlKeySym == SDLK_LAST)
 	{
 		return;
 	}
 
-	sdlKeySym = lwlib_Keys_FilterDualKey(keys, sdlKeySym, isDown,
+	sdlKeySym = FilterDualKey(keys, sdlKeySym, isDown,
 		SDLK_LCTRL, SDLK_RCTRL);
 	if (sdlKeySym == SDLK_LAST)
 	{
 		return;
 	}
 
-	sdlKeySym = lwlib_Keys_FilterDualKey(keys, sdlKeySym, isDown,
+	sdlKeySym = FilterDualKey(keys, sdlKeySym, isDown,
 		SDLK_LALT, SDLK_RALT);
 	if (sdlKeySym == SDLK_LAST)
 	{
@@ -901,7 +916,7 @@ void lwlib_Keys_ProcessEvent(lwlib_Keys_t keys, SDLKey sdlKeySym, bool isDown)
 	lwlib_StrMapIterLoop(priv->buttonMap, s)
 	{
 		button = (lwlib_Keys_Button_t *)s->val;
-		lwlib_Keys_FeedButtonEvent(keys, button, sdlKeySym, isDown);
+		FeedButtonEvent(keys, button, sdlKeySym, isDown);
 	}
 }
 
@@ -914,7 +929,7 @@ void lwlib_Keys_ProcessEvent(lwlib_Keys_t keys, WxKey wxKey)
 	lwlib_StrMapIterLoop(priv->buttonMap, s)
 	{
 		button = (lwlib_Keys_Button_t *)s->val;
-		lwlib_Keys_FeedButtonEvent(keys, button, wxKey);
+		FeedButtonEvent(keys, button, wxKey);
 	}
 }
 
@@ -1050,7 +1065,7 @@ void lwlib_Keys_KeyboardFocusReturned(lwlib_Keys_t keys)
 
 		for (i = 0; i < lwlib_Keys_Event(Last) + 1; i++)
 		{
-			lwlib_Keys_Button_ClearEvent(button, (lwlib_Keys_Event_t)i);
+			Button_ClearEvent(button, (lwlib_Keys_Event_t)i);
 		}
 	}
 

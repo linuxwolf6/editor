@@ -913,6 +913,7 @@ ED_t ED_New(void)
 	}
 
 	priv->keyEvents = new std::vector<SDL_Event>;
+	priv->wxKeyEvents = new std::vector<WxKey>;
 
 	return ed;
 }

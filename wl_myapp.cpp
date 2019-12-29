@@ -245,6 +245,7 @@ void TestGLCanvas::OnChar(wxKeyEvent& event)
     auto wxKey = std::make_pair(event.GetUnicodeKey(), event.GetKeyCode());
     if (!WolfProcessWxKey (wxKey))
         event.Skip();
+    Refresh(false);
 }
 
 wxString glGetwxString(GLenum name)
