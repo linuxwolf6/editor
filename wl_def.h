@@ -890,7 +890,9 @@ do { \
     checksum = DoChecksum((byte *)&(x),sizeof(x),checksum); \
 } while (0)
 
-int             WolfMain (int argc, char *argv[]);
+void            WolfInit (int argc, char *argv[]);
+void            WolfPaint ();
+void            WolfResizeCanvas ( int x, int y );
 void            NewGame (int difficulty,int episode);
 void            CalcProjection (int32_t focal);
 void            NewViewSize (int width);

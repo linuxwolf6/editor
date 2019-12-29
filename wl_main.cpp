@@ -1445,26 +1445,6 @@ static void InitGame()
 
     SignonScreen ();
 
-    // TODO: Will any memory checking be needed someday??
-#ifdef NOTYET
-#ifndef SPEAR
-    if (mminfo.mainmem < 235000L)
-#else
-    if (mminfo.mainmem < 257000L && !MS_CheckParm("debugmode"))
-#endif
-    {
-        byte *screen;
-
-        CA_CacheGrChunk (ERRORSCREEN);
-        screen = grsegs[ERRORSCREEN];
-        ShutdownId();
-/*        memcpy((byte *)0xb8000,screen+7+7*160,17*160);
-        gotoxy (1,23);*/
-        exit(1);
-    }
-#endif
-
-
 //
 // build some tables
 //
@@ -1475,25 +1455,6 @@ static void InitGame()
     ReadConfig ();
 
     SetupSaveGames();
-
-//
-// HOLDING DOWN 'M' KEY?
-//
-#ifndef VIEASM
-#ifndef SPEARDEMO
-    if (Keyboard[sc_M])
-    {
-        DoJukebox();
-        didjukebox=true;
-    }
-    else
-#endif
-#endif
-
-//
-// draw intro screen stuff
-//
-    IntroScreen ();
 
 //
 // load in and lock down some basic chunks
@@ -1512,18 +1473,7 @@ static void InitGame()
 //
 // initialize variables
 //
-    InitRedShifts ();
-#ifndef VIEASM
-#ifndef SPEARDEMO
-    if(!didjukebox)
-#endif
-#endif
-        FinishSignon();
-
-#ifdef NOTYET
-    vdisp = (byte *) (0xa0000+PAGE1START);
-    vbuf = (byte *) (0xa0000+PAGE2START);
-#endif
+    FinishSignon();
 }
 
 //===========================================================================
@@ -1696,180 +1646,6 @@ void Quit (const char *errorStr, ...)
 
     exit(0);
 }
-
-//===========================================================================
-
-
-
-/*
-=====================
-=
-= DemoLoop
-=
-=====================
-*/
-
-
-static void DemoLoop()
-{
-    //int LastDemo = 0;
-
-//
-// check for launch from ted
-//
-    if (param_tedlevel != -1)
-    {
-        param_nowait = true;
-        EnableEndGameMenuItem();
-#ifdef DEBUGKEYS
-        infinitelives = true;
-#endif
-        NewGame(param_difficulty,0);
-
-#ifndef SEAMLESSLEVELS
-        gamestate.episode = param_tedlevel/10;
-        gamestate.mapon = param_tedlevel%10;
-#else
-        gamestate.episode = 0;
-        gamestate.mapon = param_tedlevel;
-#endif
-        GameLoop();
-        Quit (NULL);
-    }
-
-//
-// main game cycle
-//
-
-#ifndef DEMOTEST
-
-    #ifndef UPLOAD
-
-        #ifndef GOODTIMES
-        #ifndef SPEAR
-        #ifndef JAPAN
-        if (!param_nowait)
-            NonShareware();
-        #endif
-        #else
-            #ifndef GOODTIMES
-            #ifndef SPEARDEMO
-            extern void CopyProtection(void);
-            if(!param_goodtimes)
-                CopyProtection();
-            #endif
-            #endif
-        #endif
-        #endif
-    #endif
-
-    AuditoryExperience();
-
-    StartCPMusic(INTROSONG);
-
-#ifndef JAPAN
-    if (!param_nowait)
-        PG13 ();
-#endif
-
-#endif
-
-    while (1)
-    {
-        while (!param_nowait)
-        {
-//
-// title page
-//
-#ifndef DEMOTEST
-
-#ifdef SPEAR
-            SDL_Color pal[256];
-            CA_CacheGrChunk (TITLEPALETTE);
-            VL_ConvertPalette(grsegs[TITLEPALETTE], pal, 256);
-
-            CA_CacheGrChunk (TITLE1PIC);
-            VWB_DrawPic (0,0,TITLE1PIC);
-            UNCACHEGRCHUNK (TITLE1PIC);
-
-            CA_CacheGrChunk (TITLE2PIC);
-            VWB_DrawPic (0,80,TITLE2PIC);
-            UNCACHEGRCHUNK (TITLE2PIC);
-            VW_UpdateScreen ();
-            VL_FadeIn(0,255,pal,30);
-
-            UNCACHEGRCHUNK (TITLEPALETTE);
-#else
-            CA_CacheScreen (TITLE1PIC);
-            VW_UpdateScreen ();
-            VW_FadeIn();
-#endif
-            if (IN_UserInput(TickBase*15))
-                break;
-            VW_FadeOut();
-//
-// credits page
-//
-// WSJ: no longer used
-/*
-            CA_CacheScreen (CREDITSPIC);
-            VW_UpdateScreen();
-            VW_FadeIn ();
-            if (IN_UserInput(TickBase*10))
-                break;
-            VW_FadeOut ();
-*/
-//
-// high scores
-//
-            DrawHighScores ();
-            VW_UpdateScreen ();
-            VW_FadeIn ();
-
-            if (IN_UserInput(TickBase*10))
-                break;
-#endif
-//
-// demo
-//
-
-            #ifndef SPEARDEMO
-            //PlayDemo (LastDemo++%4);
-            #else
-            PlayDemo (0);
-            #endif
-
-            if (playstate == ex_abort)
-                break;
-            VW_FadeOut();
-            if(screenHeight % 200 != 0)
-                VL_ClearScreen(0);
-            //StartCPMusic(INTROSONG);
-        }
-
-        VW_FadeOut ();
-
-#ifdef DEBUGKEYS
-        if (Keyboard[sc_Tab] && param_debugmode)
-            RecordDemo ();
-        else
-            US_ControlPanel (0);
-#else
-        US_ControlPanel (0);
-#endif
-
-        if (startgame || loadedgame)
-        {
-            GameLoop ();
-            if(!param_nowait)
-            {
-                VW_FadeOut();
-                StartCPMusic(INTROSONG);
-            }
-        }
-    }
-}
-
 
 //===========================================================================
 
@@ -2106,12 +1882,12 @@ void CheckParameters(int argc, char *argv[])
 /*
 ==========================
 =
-= WolfMain
+= WolfInit
 =
 ==========================
 */
 
-int WolfMain (int argc, char *argv[])
+void WolfInit (int argc, char *argv[])
 {
     CheckParameters(argc, argv);
     ed = ED_New();
@@ -2121,17 +1897,39 @@ int WolfMain (int argc, char *argv[])
     lwlib_Color_Init();
     InitGame();
 
-    //if (param_editmode)
-    //{
-    //    ED_LaunchMenu(ed);
-    //    Quit(NULL);
-    //}
-
-    //DemoLoop();
-
-    //Quit("Demo loop exited???");
-    return 1;
+    ED_DarkenBackdrop(ed);
 }
+
+
+/*
+==========================
+=
+= WolfPaint
+=
+==========================
+*/
+
+void WolfPaint ()
+{
+    ED_LoopMenu(ed);
+}
+
+
+/*
+==========================
+=
+= WolfResizeCanvas
+=
+==========================
+*/
+
+void WolfResizeCanvas( int x, int y )
+{
+    screenWidth = x;
+    screenHeight = y;
+    SignonScreen ();
+}
+
 
 //int main (int argc, char *argv[])
 //{

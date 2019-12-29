@@ -1075,27 +1075,23 @@ static void ED_Draw(ED_t ed)
 	priv->gl->unlockScreen();
 }
 
-static void ED_LoopMenu(ED_t ed)
+void ED_LoopMenu(ED_t ed)
 {
 	lwlib_GetPrivAssert(ED_Priv_t, ed);
 
-	while (!priv->quit)
-	{
-		ED_SendKeyEvents(ed);
+	ED_SendKeyEvents(ed);
 
-		ED_UpdateFrame(ed);
-		lwlib::g_frameTimer = lwlib::Timer();
+	ED_UpdateFrame(ed);
+	lwlib::g_frameTimer = lwlib::Timer();
 
-		priv->gl->clearScreen();
+	priv->gl->clearScreen();
 
-		ED_Draw(ed);
+	ED_Draw(ed);
 
-		priv->gl->updateScreen();
-		SDL_Delay(8);
-	}
+	priv->gl->updateScreen();
 }
 
-static void ED_DarkenBackdrop(ED_t ed)
+void ED_DarkenBackdrop(ED_t ed)
 {
 	lwlib_GetPrivAssert(ED_Priv_t, ed);
 
@@ -1112,8 +1108,12 @@ static void ED_DarkenBackdrop(ED_t ed)
 
 void ED_LaunchMenu(ED_t ed)
 {
-	ED_DarkenBackdrop(ed);
-	ED_LoopMenu(ed);
+	lwlib_GetPrivAssert(ED_Priv_t, ed);
+
+	while (!priv->quit)
+	{
+		ED_LoopMenu(ed);
+	}
 }
 
 const char *ED_SpriteName(ED_t ed, int index)

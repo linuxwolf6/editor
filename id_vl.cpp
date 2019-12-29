@@ -149,6 +149,13 @@ SDL_Surface *VL_CreateScreenSurfaceRGBA (int width, int height)
 
 void	VL_SetVGAPlaneMode (void)
 {
+    if (screenBuffer)
+        SDL_FreeSurface(screenBuffer);
+    if (pixelangle)
+        free(pixelangle);
+    if (wallheight)
+        free(wallheight);
+
     VL_LoadPalette();
 
 #ifdef USE_SDLWM
