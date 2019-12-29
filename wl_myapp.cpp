@@ -329,6 +329,8 @@ void TestGLCanvas::OnKeyChange(wxKeyEvent& event, KeyDir dir)
     {
         q.push_back(KeyEvent{event.GetKeyCode(), dir});
     }
+
+    event.Skip();
 }
 
 void TestGLCanvas::OnKeyDown(wxKeyEvent& event)
@@ -367,20 +369,19 @@ wxBEGIN_EVENT_TABLE(MyFrame, wxFrame)
 wxEND_EVENT_TABLE()
 
 MyFrame::MyFrame()
-       : wxFrame(NULL, wxID_ANY, wxT("wxWidgets OpenGL Cube Sample"))
+       : wxFrame(NULL, wxID_ANY, wxT("EisenEdit"))
 {
     new TestGLCanvas(this, NULL);
 
     SetIcon(wxICON(sample));
 
     // Make a menubar
-    wxMenu *menu = new wxMenu;
-    menu->Append(wxID_NEW);
-    //menu->Append(NEW_STEREO_WINDOW, "New Stereo Window");
-    menu->AppendSeparator();
-    menu->Append(wxID_CLOSE);
+    wxMenu *fileMenu = new wxMenu;
+    fileMenu->Append(wxID_NEW);
+    fileMenu->AppendSeparator();
+    fileMenu->Append(wxID_CLOSE);
     wxMenuBar *menuBar = new wxMenuBar;
-    menuBar->Append(menu, wxT("&Cube"));
+    menuBar->Append(fileMenu, wxT("&File"));
 
     SetMenuBar(menuBar);
 
