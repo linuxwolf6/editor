@@ -62,7 +62,8 @@ void Mouse::activate()
 	{
 #ifdef USE_GLFW
 		lwlib::Glfw::disableCursor();
-#else
+#endif
+#ifdef USE_SDLWM
 		SDL_ShowCursor(SDL_DISABLE);
 #endif
 		priv.active = true;
@@ -75,7 +76,8 @@ void Mouse::deactivate()
 	{
 #ifdef USE_GLFW
 		lwlib::Glfw::enableCursor();
-#else
+#endif
+#ifdef USE_SDLWM
 		SDL_ShowCursor(SDL_ENABLE);
 #endif
 		priv.active = false;
@@ -102,7 +104,8 @@ void Mouse::pollState()
 			lwlib::Glfw::setCursorPos(centerPos.v[0], centerPos.v[1]);
 		lwlib::Glfw::getCursorPos(pos.v[0], pos.v[1]);
 		sdlButtons = lwlib::Glfw::getMouseButtons();
-#else
+#endif
+#ifdef USE_SDLWM
 		if (!priv.ignore)
 			SDL_WarpMouse(lwlib_ExpandVector2(centerPos));
 		sdlButtons = SDL_GetMouseState(&lwlib_X(pos), &lwlib_Y(pos));
@@ -119,7 +122,8 @@ void Mouse::pollState()
 		if (!priv.ignore)
 			lwlib::Glfw::setCursorPos(centerPos.v[0], centerPos.v[1]);
 		sdlButtons = lwlib::Glfw::getMouseButtons();
-#else
+#endif
+#ifdef USE_SDLWM
 		SDL_GetRelativeMouseState(&lwlib_X(pos), &lwlib_Y(pos));
 		sdlButtons = SDL_GetMouseState(&lwlib_X(pos), &lwlib_Y(pos));
 		mPos = vec_sub(pos, centerPos);

@@ -151,7 +151,7 @@ void	VL_SetVGAPlaneMode (void)
 {
     VL_LoadPalette();
 
-#ifndef USE_GLFW
+#ifdef USE_SDLWM
     SDL_WM_SetCaption("Eisen Edit", NULL);
 
     if(screenBits == (unsigned)-1)
@@ -164,7 +164,7 @@ void	VL_SetVGAPlaneMode (void)
     ED_SetVideoMode(ed);
     ED_InitGl(ed);
 
-#ifndef USE_GLFW
+#ifdef USE_SDLWM
     SDL_ShowCursor(SDL_DISABLE);
 #endif
 

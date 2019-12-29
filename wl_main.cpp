@@ -1331,7 +1331,7 @@ void DoJukebox(void)
 
 #endif    // VIEASM
 
-#ifndef USE_GLFW
+#ifdef USE_SDLWM
 namespace SdlMediaFw
 {
     static void InitMediaFw();
@@ -1404,9 +1404,20 @@ static void GlfwMediaFw::InitMediaFw()
 
 void InitMediaFw()
 {
+#ifdef USE_WX
+    Uint32 sdlFlags = 0;
+
+    // initialize SDL for timers and audio
+    if(SDL_Init(sdlFlags) < 0)
+    {
+        printf("Unable to init SDL: %s\n", SDL_GetError());
+        exit(1);
+    }
+#endif
 #ifdef USE_GLFW
     GlfwMediaFw::InitMediaFw();
-#else
+#endif
+#ifdef USE_SDLWM
     SdlMediaFw::InitMediaFw();
 #endif
 }
@@ -2095,21 +2106,14 @@ void CheckParameters(int argc, char *argv[])
 /*
 ==========================
 =
-= main
+= WolfMain
 =
 ==========================
 */
 
-int DoMain (int argc, char *argv[])
+int WolfMain (int argc, char *argv[])
 {
-#if defined(_arch_dreamcast)
-    DC_Main();
-    DC_CheckParameters();
-#elif defined(GP2X)
-    GP2X_Init();
-#else
     CheckParameters(argc, argv);
-#endif
     ed = ED_New();
 
     CheckForEpisodes();
@@ -2117,15 +2121,15 @@ int DoMain (int argc, char *argv[])
     lwlib_Color_Init();
     InitGame();
 
-	if (param_editmode)
-	{
-		ED_LaunchMenu(ed);
-		Quit(NULL);
-	}
+    //if (param_editmode)
+    //{
+    //    ED_LaunchMenu(ed);
+    //    Quit(NULL);
+    //}
 
-    DemoLoop();
+    //DemoLoop();
 
-    Quit("Demo loop exited???");
+    //Quit("Demo loop exited???");
     return 1;
 }
 

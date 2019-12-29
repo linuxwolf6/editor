@@ -987,14 +987,17 @@ static void ED_SendKeyEvents(ED_t ed)
 
 	lwlib_Keys_ResetTransientEvents(priv->keys);
 
+#ifdef USE_WX
+	while (0)
+#endif
 #ifdef USE_GLFW
 	lwlib::Glfw::pollEvents();
 	while (lwlib::Glfw::nextEvent(event))
-	{
-#else
-	while (SDL_PollEvent(&event))
-	{
 #endif
+#ifdef USE_SDLWM
+	while (SDL_PollEvent(&event))
+#endif
+	{
 		switch (event.type)
 		{
 		case SDL_KEYDOWN:

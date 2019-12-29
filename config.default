@@ -1,4 +1,6 @@
 #EDITSTATE_FILE=editor/editstate.bwzk.wle
 #USE_METAGAME="bwzk"
 #GAMESPRDIR=$(HOME)/Dropbox/Bwzk/
-USE_GLFW=y
+#USE_SDLWM=y
+#USE_GLFW=y
+USE_WX=y

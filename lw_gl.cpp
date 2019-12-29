@@ -125,7 +125,7 @@ Gl::~Gl()
 
 void Gl::setVideoMode(Gl_Screen_t *screen)
 {
-#ifndef USE_GLFW
+#ifdef USE_SDLWM
 	SDL_Surface *screenSurf;
 
 	SDL_GL_SetAttribute(SDL_GL_RED_SIZE, 8);
@@ -203,9 +203,12 @@ void Gl::clearScreen()
 
 void Gl::updateScreen()
 {
+#ifdef USE_WX
+#endif
 #ifdef USE_GLFW
 	Glfw::swapBuffers();
-#else
+#endif
+#ifdef USE_SDLWM
 	SDL_GL_SwapBuffers();
 #endif
 }

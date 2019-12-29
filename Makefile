@@ -83,8 +83,14 @@ CFLAGS += -DGAMESPRDIR='"$(GAMESPRDIR)"'
 ifeq ($(USE_FLOORCEILINGTEX),y)
 CFLAGS += -DUSE_FLOORCEILINGTEX
 endif
+ifeq ($(USE_SDLWM),y)
+CFLAGS += -DUSE_SDLWM
+endif
 ifeq ($(USE_GLFW),y)
 CFLAGS += -DUSE_GLFW
+endif
+ifeq ($(USE_WX),y)
+CFLAGS += -DUSE_WX
 endif
 ifeq ($(USE_HIRES),y)
 CFLAGS += -DUSE_HIRES
@@ -142,8 +148,10 @@ CFLAGS += -DDEBUG_INJECT
 endif
 CFLAGS += -DSDL_TRUE_COLOR
 
+ifneq ($(USE_WX),y)
 RUN_GAME_ARGS ?= $(WINDOWED) $(GAME_RES) $(NOSOUND) \
 	$(RES) $(TEDLEVEL) $(ENABLEGL) $(IGNORENUMCHUNKS)
+endif
 #VALGRIND      := valgrind -v #--tool=massif
 
 CFLAGS += $(CFLAGS_SDL)

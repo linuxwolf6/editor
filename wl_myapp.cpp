@@ -24,6 +24,8 @@
     #include "sample.xpm"
 #endif
 
+#include "wl_def.h"
+
 // ----------------------------------------------------------------------------
 // constants
 // ----------------------------------------------------------------------------
@@ -31,7 +33,7 @@
 // control ids
 enum
 {
-    SpinTimer = wxID_HIGHEST + 1
+    //SpinTimer = wxID_HIGHEST + 1
 };
 
 // ----------------------------------------------------------------------------
@@ -391,6 +393,8 @@ MyFrame::MyFrame()
     static const int attribs[] = { WX_GL_RGBA, WX_GL_DOUBLEBUFFER, 0 };
     wxLogStatus("Double-buffered display %s supported",
                 wxGLCanvas::IsDisplaySupported(attribs) ? "is" : "not");
+    
+    WolfMain( wxTheApp->argc, wxTheApp->argv );
 }
 
 void MyFrame::OnClose(wxCommandEvent& WXUNUSED(event))

@@ -279,9 +279,13 @@ void PollMouseMove (void)
 {
     int mousexmove, mouseymove;
 
+#ifdef USE_WX
+    mousexmove = mouseymove = 0;
+#endif
 #ifdef USE_GLFW
     lwlib::Glfw::getCursorPos(mousexmove, mouseymove);
-#else
+#endif
+#ifdef USE_SDLWM
     SDL_GetMouseState(&mousexmove, &mouseymove);
 #endif
     //if(IN_IsInputGrabbed())

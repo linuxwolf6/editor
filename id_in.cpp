@@ -128,9 +128,13 @@ static	Direction	DirTable[] =		// Quick lookup for total direction
 static int
 INL_GetMouseButtons(void)
 {
+#ifdef USE_WX
+    int buttons = 0;
+#endif
 #ifdef USE_GLFW
     int buttons = lwlib::Glfw::getMouseButtons();
-#else
+#endif
+#ifdef USE_SDLWM
     int buttons = SDL_GetMouseState(NULL, NULL);
 #endif
     int middlePressed = buttons & SDL_BUTTON(SDL_BUTTON_MIDDLE);
@@ -386,7 +390,7 @@ void IN_WaitAndProcessEvents()
     while(SDL_PollEvent(&event));
 }
 
-#ifndef USE_GLFW
+#ifdef USE_SDLWM
 namespace SdlMediaFw
 {
     void IN_ProcessEvents();
@@ -424,9 +428,12 @@ void GlfwMediaFw::IN_ProcessEvents()
 
 void IN_ProcessEvents()
 {
+#ifdef USE_WX
+#endif
 #ifdef USE_GLFW
     GlfwMediaFw::IN_ProcessEvents();
-#else
+#endif
+#ifdef USE_SDLWM
     SdlMediaFw::IN_ProcessEvents();
 #endif
 }
@@ -832,9 +839,12 @@ bool IN_IsInputGrabbed()
 
 void IN_CenterMouse()
 {
+#ifdef USE_WX
+#endif
 #ifdef USE_GLFW
     lwlib::Glfw::setCursorPos(screenWidth / 2, screenHeight / 2);
-#else
+#endif
+#ifdef USE_SDLWM
     SDL_WarpMouse(screenWidth / 2, screenHeight / 2);
 #endif
 }
