@@ -893,7 +893,7 @@ do { \
 void            WolfInit (int argc, char *argv[]);
 void            WolfPaint ();
 void            WolfResizeCanvas ( int x, int y );
-bool            WolfProcessKeyEvent (const SDL_Event& sdl_event);
+bool            WolfProcessSDLEvent (const SDL_Event& sdl_event);
 void            NewGame (int difficulty,int episode);
 void            CalcProjection (int32_t focal);
 void            NewViewSize (int width);

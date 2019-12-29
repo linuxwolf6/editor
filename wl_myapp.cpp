@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <iterator>
 #include <map>
+#include <ctype.h>
 
 // For compilers that support precompilation, includes "wx.h".
 #include "wx/wxprec.h"
@@ -130,6 +131,7 @@ wxBEGIN_EVENT_TABLE(TestGLCanvas, wxGLCanvas)
     EVT_PAINT(TestGLCanvas::OnPaint)
     EVT_KEY_DOWN(TestGLCanvas::OnKeyDown)
     EVT_KEY_UP(TestGLCanvas::OnKeyUp)
+    EVT_SET_FOCUS(TestGLCanvas::OnSetFocus)
 wxEND_EVENT_TABLE()
 
 TestGLCanvas::TestGLCanvas(wxWindow *parent, int *attribList)
@@ -183,9 +185,29 @@ void TestGLCanvas::OnKeyChange(wxKeyEvent& event, KeyDir dir)
             { WXK_UP, SDLK_UP },
             { WXK_RIGHT, SDLK_RIGHT },
             { WXK_DOWN, SDLK_DOWN },
+            { WXK_SHIFT, SDLK_LSHIFT },
+            { WXK_ALT, SDLK_LALT },
+            { WXK_CONTROL, SDLK_LCTRL },
+            { WXK_END, SDLK_END },
+            { WXK_HOME, SDLK_HOME },
+            { WXK_MULTIPLY, SDLK_ASTERISK },
+            { WXK_ADD, SDLK_PLUS },
+            { WXK_SUBTRACT, SDLK_MINUS },
+            { WXK_DECIMAL, SDLK_PERIOD },
+            { WXK_DIVIDE, SDLK_SLASH },
+            { WXK_BACK, SDLK_BACKSPACE },
+            { WXK_TAB, SDLK_TAB },
+            { WXK_RETURN, SDLK_RETURN },
+            { WXK_ESCAPE, SDLK_ESCAPE },
+            { WXK_SPACE, SDLK_SPACE },
+            { WXK_DELETE, SDLK_DELETE },
+            { WXK_PAGEUP, SDLK_PAGEUP },
+            { WXK_PAGEDOWN, SDLK_PAGEDOWN },
         };
         if (m.find((wxKeyCode)keycode) != m.end())
             sdl_sym = m.find((wxKeyCode)keycode)->second;
+        else if (keycode != 0 && isascii(keycode))
+            sdl_sym = static_cast<SDLKey>(tolower(keycode));
 
         SDL_Event sdl_event;
         memset(&sdl_event, 0, sizeof(sdl_event));
@@ -202,7 +224,7 @@ void TestGLCanvas::OnKeyChange(wxKeyEvent& event, KeyDir dir)
 
     auto sdl_ev = to_sdl(kev);
 
-    if (!WolfProcessKeyEvent (sdl_ev))
+    if (!WolfProcessSDLEvent (sdl_ev))
         event.Skip();
 }
 
@@ -216,6 +238,17 @@ void TestGLCanvas::OnKeyUp(wxKeyEvent& event)
 {
     OnKeyChange(event, KeyDir::UP);
     Refresh(false);
+}
+
+void TestGLCanvas::OnSetFocus(wxFocusEvent& event)
+{
+    SDL_Event sdl_event;
+    memset(&sdl_event, 0, sizeof(sdl_event));
+    sdl_event.key.type = SDL_ACTIVEEVENT;
+    sdl_event.active.state = SDL_APPACTIVE|SDL_APPINPUTFOCUS;
+    sdl_event.active.gain = 1;
+    WolfProcessSDLEvent (sdl_event);
+    event.Skip();
 }
 
 wxString glGetwxString(GLenum name)
