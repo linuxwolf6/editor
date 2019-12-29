@@ -1,6 +1,7 @@
 #ifndef LW_COMMAND_H
 #define LW_COMMAND_H
 
+#include <SDL.h>
 #include "lw_edit.h"
 #include "lw_keys.h"
 #include "lw_mouse.h"

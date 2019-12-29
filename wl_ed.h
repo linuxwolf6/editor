@@ -7,6 +7,7 @@
 #ifndef WL_ED_H
 #define WL_ED_H
 
+#include <SDL.h>
 #include <string>
 #include "lw_misc.h"
 #include "lw_intmap.h"
@@ -696,6 +697,8 @@ typedef struct ED_s
 ED_t ED_New(void);
 
 ED_t ED_Free(ED_t ed);
+
+void ED_QueueKeyEvent(SDL_Event sdl_event);
 
 void ED_DarkenBackdrop(ED_t ed);
 

@@ -1931,6 +1931,21 @@ void WolfResizeCanvas( int x, int y )
 }
 
 
+/*
+==========================
+=
+= WolfProcessKeyEvent
+=
+==========================
+*/
+
+bool WolfProcessKeyEvent (const SDL_Event& sdl_event)
+{
+    ED_QueueKeyEvent(sdl_event);
+    return false;
+}
+
+
 //int main (int argc, char *argv[])
 //{
 //    return DoMain( argc, argv );

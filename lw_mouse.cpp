@@ -87,7 +87,7 @@ void Mouse::deactivate()
 void Mouse::pollState()
 {
 	int buttonState;
-	int sdlButtons;
+	int sdlButtons = 0;
 	Point2i pos, mPos, mousePos, centerPos;
 
 	if (!priv.active)

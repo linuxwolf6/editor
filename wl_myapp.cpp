@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <iterator>
+#include <map>
 
 // For compilers that support precompilation, includes "wx.h".
 #include "wx/wxprec.h"
@@ -166,27 +167,55 @@ void TestGLCanvas::OnPaint(wxPaintEvent& WXUNUSED(event))
 
 void TestGLCanvas::OnKeyChange(wxKeyEvent& event, KeyDir dir)
 {
-    auto &q = keyev_queue;
-    auto it = std::find_if(q.rbegin(), q.rend(),
-        [keycode=event.GetKeyCode()](const auto &kev) {
-            return kev.first == keycode;
-        });
-    if (it == q.rend() || it->second != dir)
-    {
-        q.push_back(KeyEvent{event.GetKeyCode(), dir});
-    }
+    using KeyEvent = std::pair<int, KeyDir>;
+    auto kev = KeyEvent{event.GetKeyCode(), dir};
 
-    event.Skip();
+    auto to_sdl = [](auto kev)
+    {
+        auto keycode = kev.first;
+        auto dir = kev.second;
+
+        SDLKey sdl_sym = SDLK_UNKNOWN;
+
+        static const std::map<wxKeyCode, SDLKey> m =
+        {
+            { WXK_LEFT, SDLK_LEFT },
+            { WXK_UP, SDLK_UP },
+            { WXK_RIGHT, SDLK_RIGHT },
+            { WXK_DOWN, SDLK_DOWN },
+        };
+        if (m.find((wxKeyCode)keycode) != m.end())
+            sdl_sym = m.find((wxKeyCode)keycode)->second;
+
+        SDL_Event sdl_event;
+        memset(&sdl_event, 0, sizeof(sdl_event));
+        sdl_event.key.type = (dir == KeyDir::DOWN ? SDL_KEYDOWN : SDL_KEYUP);
+        sdl_event.key.which = 0;
+        sdl_event.key.state = (dir == KeyDir::DOWN ? SDL_PRESSED : SDL_RELEASED);
+        sdl_event.key.keysym.scancode = 0;
+        sdl_event.key.keysym.sym = sdl_sym;
+        sdl_event.key.keysym.mod = KMOD_NONE;
+        sdl_event.key.keysym.unicode = 0;
+
+        return sdl_event;
+    };
+
+    auto sdl_ev = to_sdl(kev);
+
+    if (!WolfProcessKeyEvent (sdl_ev))
+        event.Skip();
 }
 
 void TestGLCanvas::OnKeyDown(wxKeyEvent& event)
 {
     OnKeyChange(event, KeyDir::DOWN);
+    Refresh(false);
 }
 
 void TestGLCanvas::OnKeyUp(wxKeyEvent& event)
 {
     OnKeyChange(event, KeyDir::UP);
+    Refresh(false);
 }
 
 wxString glGetwxString(GLenum name)

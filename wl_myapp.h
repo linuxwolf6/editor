@@ -1,6 +1,7 @@
 #ifndef WL_MYAPP_H
 #define WL_MYAPP_H
 
+#include <SDL.h>
 #include <vector>
 #include "wx/glcanvas.h"
 
@@ -61,9 +62,6 @@ private:
         UP,
         DOWN,
     };
-
-    using KeyEvent = std::pair<int, KeyDir>;
-    std::vector<KeyEvent> keyev_queue;
 
     void OnPaint(wxPaintEvent& event);
     void OnKeyDown(wxKeyEvent& event);

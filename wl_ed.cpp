@@ -238,6 +238,7 @@ typedef struct ED_Priv_s
 	ResourceLib::ResourceInfoMan *resourceInfoMan;
 	ResourceLib::ResourceMgr *resourceMgr;
 	bool lastEditActive;
+	std::vector<SDL_Event> *keyEvents;
 } ED_Priv_t;
 
 extern byte signon[];
@@ -908,6 +909,8 @@ ED_t ED_New(void)
 		}
 	}
 
+	priv->keyEvents = new std::vector<SDL_Event>;
+
 	return ed;
 }
 
@@ -980,21 +983,31 @@ ED_t ED_Free(ED_t ed)
 	return ed;
 }
 
+void ED_QueueKeyEvent(SDL_Event sdl_event)
+{
+	lwlib_GetPrivAssert(ED_Priv_t, ed);
+	
+	auto &keyEvents = *(priv->keyEvents);
+	keyEvents.push_back(sdl_event);
+}
+
 static void ED_SendKeyEvents(ED_t ed)
 {
-	SDL_Event event;
 	lwlib_GetPrivAssert(ED_Priv_t, ed);
 
 	lwlib_Keys_ResetTransientEvents(priv->keys);
 
 #ifdef USE_WX
-	while (0)
+	auto &keyEvents = *(priv->keyEvents);
+	for (auto event : keyEvents)
 #endif
 #ifdef USE_GLFW
+	SDL_Event event;
 	lwlib::Glfw::pollEvents();
 	while (lwlib::Glfw::nextEvent(event))
 #endif
 #ifdef USE_SDLWM
+	SDL_Event event;
 	while (SDL_PollEvent(&event))
 #endif
 	{
@@ -1052,6 +1065,10 @@ static void ED_SendKeyEvents(ED_t ed)
 	}
 
 	lwlib_Keys_ProcessEvent(priv->keys, SDLK_UNKNOWN, false);
+
+#ifdef USE_WX
+	keyEvents.clear();
+#endif
 }
 
 static void ED_Draw(ED_t ed)

@@ -447,6 +447,7 @@ void IN_ProcessEvents()
 void
 IN_Startup(void)
 {
+#ifdef USE_SDLWM
 	if (IN_Started)
 		return;
 
@@ -483,6 +484,7 @@ IN_Startup(void)
 #endif
 
     IN_Started = true;
+#endif
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -493,6 +495,7 @@ IN_Startup(void)
 void
 IN_Shutdown(void)
 {
+#ifdef USE_SDLWM
 	if (!IN_Started)
 		return;
 
@@ -500,6 +503,7 @@ IN_Shutdown(void)
         SDL_JoystickClose(Joystick);
 
 	IN_Started = false;
+#endif
 }
 
 ///////////////////////////////////////////////////////////////////////////
