@@ -62,6 +62,7 @@ typedef struct lwlib_Keys_Button_s
 	lwlib_Keys_ButtonType_t btnType;
 	SDLKey sdlKeySym;
 	SDLKey sdlKeyMod;
+	WxKey wxKey;
 	int eventMask;
 	lwlib::Timer repeatTimer;
 	int repeatCount;
@@ -787,6 +788,13 @@ static void lwlib_Keys_FeedButtonEvent(lwlib_Keys_t keys, lwlib_Keys_Button_t *b
 	}
 }
 
+static void lwlib_Keys_FeedButtonEvent(lwlib_Keys_t keys, lwlib_Keys_Button_t *button, WxKey wxKey)
+{
+	lwlib_GetPrivAssert(lwlib_Keys_Priv_t, keys);
+
+	// handle key and dispatch
+}
+
 static SDLKey lwlib_Keys_FilterDualKey(lwlib_Keys_t keys, SDLKey sdlKeySym, 
 	bool isDown, SDLKey modKeyLeft, SDLKey modKeyRight)
 {
@@ -894,6 +902,19 @@ void lwlib_Keys_ProcessEvent(lwlib_Keys_t keys, SDLKey sdlKeySym, bool isDown)
 	{
 		button = (lwlib_Keys_Button_t *)s->val;
 		lwlib_Keys_FeedButtonEvent(keys, button, sdlKeySym, isDown);
+	}
+}
+
+void lwlib_Keys_ProcessEvent(lwlib_Keys_t keys, WxKey wxKey)
+{
+	lwlib_Keys_Button_t *button;
+	lwlib_GetPrivAssert(lwlib_Keys_Priv_t, keys);
+	lwlib_StrMapIterDecl(s);
+
+	lwlib_StrMapIterLoop(priv->buttonMap, s)
+	{
+		button = (lwlib_Keys_Button_t *)s->val;
+		lwlib_Keys_FeedButtonEvent(keys, button, wxKey);
 	}
 }
 

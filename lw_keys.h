@@ -18,9 +18,11 @@
 #ifndef LWLIB_KEYS_H
 #define LWLIB_KEYS_H
 
+#include <utility>
 #include <vector>
 #include <SDL/SDL_keysym.h>
 #include <SDL/SDL_events.h>
+#include "wx/defs.h"
 #include "lw_misc.h"
 #include "vec.h"
 
@@ -39,6 +41,8 @@
 #define LWLIB_SDLK_MWHEELDOWN ((SDLKey)(SDLK_LAST + 4))
 #define LWLIB_SDLK_MOUSE4 ((SDLKey)(SDLK_LAST + 5))
 #define LWLIB_SDLK_MOUSE5 ((SDLKey)(SDLK_LAST + 6))
+
+using WxKey = std::pair<wxChar, int>;
 
 typedef struct lwlib_Keys_s
 {
@@ -78,6 +82,8 @@ lwlib_Keys_t lwlib_Keys_Free(lwlib_Keys_t keys);
 void lwlib_Keys_ResetTransientEvents(lwlib_Keys_t keys);
 
 void lwlib_Keys_ProcessEvent(lwlib_Keys_t keys, SDLKey sdlKeySym, bool isDown);
+
+void lwlib_Keys_ProcessEvent(lwlib_Keys_t keys, WxKey wxKey);
 
 bool lwlib_Keys_CheckEvent(lwlib_Keys_t keys, const char *btnStr, lwlib_Keys_Event_t event);
 

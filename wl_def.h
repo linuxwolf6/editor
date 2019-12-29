@@ -21,6 +21,7 @@
 #	include <stdarg.h>
 #endif
 #include <SDL.h>
+#include "wx/defs.h"
 
 #if !defined O_BINARY
 #	define O_BINARY 0
@@ -894,6 +895,7 @@ void            WolfInit (int argc, char *argv[]);
 void            WolfPaint ();
 void            WolfResizeCanvas ( int x, int y );
 bool            WolfProcessSDLEvent (const SDL_Event& sdl_event);
+bool            WolfProcessWxKey (std::pair<wxChar, int> wxKey);
 void            NewGame (int difficulty,int episode);
 void            CalcProjection (int32_t focal);
 void            NewViewSize (int width);

@@ -60,7 +60,9 @@ static KeyboardDef KbdDefs = {
 
 static SDL_Joystick *Joystick;
 int JoyNumButtons;
+#ifdef USE_SDLWM
 static int JoyNumHats;
+#endif
 
 static bool GrabInput = false;
 
@@ -109,7 +111,9 @@ byte SpecialNames[] =	// ASCII for 0xe0 prefixed codes
 };
 
 
+#ifdef USE_SDLWM
 static	boolean		IN_Started;
+#endif
 
 static	Direction	DirTable[] =		// Quick lookup for total direction
 {

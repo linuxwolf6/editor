@@ -1946,6 +1946,21 @@ bool WolfProcessSDLEvent (const SDL_Event& sdl_event)
 }
 
 
+/*
+==========================
+=
+= WolfProcessWxKey
+=
+==========================
+*/
+
+bool WolfProcessWxKey (std::pair<wxChar, int> wxKey)
+{
+    ED_QueueKeyEvent(wxKey);
+    return false;
+}
+
+
 //int main (int argc, char *argv[])
 //{
 //    return DoMain( argc, argv );

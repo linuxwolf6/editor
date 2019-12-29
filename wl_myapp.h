@@ -66,7 +66,7 @@ private:
     void OnPaint(wxPaintEvent& event);
     void OnKeyDown(wxKeyEvent& event);
     void OnKeyUp(wxKeyEvent& event);
-    void OnSetFocus(wxFocusEvent& event);
+    void OnChar(wxKeyEvent& event);
 
     void OnKeyChange(wxKeyEvent& event, KeyDir dir);
 

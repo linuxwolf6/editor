@@ -178,6 +178,8 @@ typedef struct ED_CommandSet_s
 	lwlib::CommandPtrVec_t all;
 } ED_CommandSet_t;
 
+using WxKey = std::pair<wxChar,int>;
+
 typedef struct ED_Priv_s
 {
 	lwlib::Gl *gl;
@@ -239,6 +241,7 @@ typedef struct ED_Priv_s
 	ResourceLib::ResourceMgr *resourceMgr;
 	bool lastEditActive;
 	std::vector<SDL_Event> *keyEvents;
+	std::vector<WxKey> *wxKeyEvents;
 } ED_Priv_t;
 
 extern byte signon[];
@@ -991,6 +994,14 @@ void ED_QueueKeyEvent(SDL_Event sdl_event)
 	keyEvents.push_back(sdl_event);
 }
 
+void ED_QueueKeyEvent(WxKey wxKey)
+{
+	lwlib_GetPrivAssert(ED_Priv_t, ed);
+	
+	auto &keyEvents = *(priv->wxKeyEvents);
+	keyEvents.push_back(wxKey);
+}
+
 static void ED_SendKeyEvents(ED_t ed)
 {
 	lwlib_GetPrivAssert(ED_Priv_t, ed);
@@ -1064,10 +1075,19 @@ static void ED_SendKeyEvents(ED_t ed)
 		IN_ProcessEvent (&event);
 	}
 
+#ifdef USE_WX
+	auto &wxKeyEvents = *(priv->wxKeyEvents);
+	for (auto event : wxKeyEvents)
+	{
+		lwlib_Keys_ProcessEvent(priv->keys, event);
+	}
+#endif
+
 	lwlib_Keys_ProcessEvent(priv->keys, SDLK_UNKNOWN, false);
 
 #ifdef USE_WX
 	keyEvents.clear();
+	wxKeyEvents.clear();
 #endif
 }
 

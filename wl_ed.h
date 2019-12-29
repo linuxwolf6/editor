@@ -700,6 +700,10 @@ ED_t ED_Free(ED_t ed);
 
 void ED_QueueKeyEvent(SDL_Event sdl_event);
 
+using WxKey = std::pair<wxChar, int>;
+
+void ED_QueueKeyEvent(WxKey wxKey);
+
 void ED_DarkenBackdrop(ED_t ed);
 
 void ED_LoopMenu(ED_t ed);

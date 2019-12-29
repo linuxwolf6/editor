@@ -129,9 +129,9 @@ TestGLContext& MyApp::GetContext(wxGLCanvas *canvas)
 
 wxBEGIN_EVENT_TABLE(TestGLCanvas, wxGLCanvas)
     EVT_PAINT(TestGLCanvas::OnPaint)
-    EVT_KEY_DOWN(TestGLCanvas::OnKeyDown)
-    EVT_KEY_UP(TestGLCanvas::OnKeyUp)
-    EVT_SET_FOCUS(TestGLCanvas::OnSetFocus)
+    //EVT_KEY_DOWN(TestGLCanvas::OnKeyDown)
+    //EVT_KEY_UP(TestGLCanvas::OnKeyUp)
+    EVT_CHAR(TestGLCanvas::OnChar)
 wxEND_EVENT_TABLE()
 
 TestGLCanvas::TestGLCanvas(wxWindow *parent, int *attribList)
@@ -240,15 +240,11 @@ void TestGLCanvas::OnKeyUp(wxKeyEvent& event)
     Refresh(false);
 }
 
-void TestGLCanvas::OnSetFocus(wxFocusEvent& event)
+void TestGLCanvas::OnChar(wxKeyEvent& event)
 {
-    SDL_Event sdl_event;
-    memset(&sdl_event, 0, sizeof(sdl_event));
-    sdl_event.key.type = SDL_ACTIVEEVENT;
-    sdl_event.active.state = SDL_APPACTIVE|SDL_APPINPUTFOCUS;
-    sdl_event.active.gain = 1;
-    WolfProcessSDLEvent (sdl_event);
-    event.Skip();
+    auto wxKey = std::make_pair(event.GetUnicodeKey(), event.GetKeyCode());
+    if (!WolfProcessWxKey (wxKey))
+        event.Skip();
 }
 
 wxString glGetwxString(GLenum name)
