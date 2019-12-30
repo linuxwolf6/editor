@@ -23,11 +23,11 @@
 #include "lw_strmap.h"
 #include "lw_intmap.h"
 
-#define lwlib_Keys_Debug 0
+#define lwlib_Keys_Debug 1
 #define lwlib_Keys_DebugChangeState 1
 #define lwlib_Keys_DebugSetEvent 1
 #define lwlib_Keys_DebugGotKey 1
-#define lwlib_Keys_DebugBtnStr "a"
+#define lwlib_Keys_DebugBtnStr "shift-right-arrow"
 
 #define lwlib_Keys_MaxSdlKeysPerButton 2
 #define lwlib_Keys_RepeatFirstTimeout 500
@@ -534,7 +534,7 @@ static void Button_DebugPrint(lwlib_Keys_Button_t *button, const char *format, .
 static void Button_ChangeState(lwlib_Keys_Button_t *button, int btnState)
 {
 	#if lwlib_Keys_Debug && lwlib_Keys_DebugChangeState
-	lwlib_Keys_Button_DebugPrint(button, "(%s) -> %s\n", button->btnStr, 
+	Button_DebugPrint(button, "(%s) -> %s\n", button->btnStr, 
 		lwlib_Keys_ButtonState_Str[btnState]);
 	#endif
 	button->btnState = btnState;
@@ -543,7 +543,7 @@ static void Button_ChangeState(lwlib_Keys_Button_t *button, int btnState)
 static void Button_SetEvent(lwlib_Keys_Button_t *button, lwlib_Keys_Event_t event)
 {
 	#if lwlib_Keys_Debug && lwlib_Keys_DebugSetEvent
-	lwlib_Keys_Button_DebugPrint(button, "(%s) %s\n", button->btnStr, 
+	Button_DebugPrint(button, "(%s) %s\n", button->btnStr, 
 		lwlib_Keys_Event_Str[event]);
 	#endif
 	lwlib_SetBitLValue(button->eventMask, event, true);
@@ -598,13 +598,13 @@ static void Button_ProcessRepeat(lwlib_Keys_Button_t *button)
 	}
 }
 
-static bool lwlib_Keys_KeyIsMod(SDLKey sdlKeySym)
+static bool KeyIsMod(SDLKey sdlKeySym)
 {
 	return sdlKeySym == SDLK_LSHIFT || sdlKeySym == SDLK_LCTRL || 
 		sdlKeySym == SDLK_LALT;
 }
 
-static int lwlib_Keys_ModKeyIndex(SDLKey sdlKeySym)
+static int ModKeyIndex(SDLKey sdlKeySym)
 {
 	int modKeyIndex; 
 	modKeyIndex =
@@ -622,10 +622,10 @@ static int lwlib_Keys_ModKeyIndex(SDLKey sdlKeySym)
 	return modKeyIndex;
 }
 
-static bool lwlib_Keys_ModKeyDown(lwlib_Keys_Button_t *button)
+static bool ModKeyDown(lwlib_Keys_Button_t *button)
 {
 	return lwlib_IntegerIsPow2(button->modsDown) && 
-		lwlib_BitOn(button->modsDown, lwlib_Keys_ModKeyIndex(button->sdlKeyMod));
+		lwlib_BitOn(button->modsDown, ModKeyIndex(button->sdlKeyMod));
 }
 
 static void FeedButtonEvent(lwlib_Keys_t keys, lwlib_Keys_Button_t *button,
@@ -660,9 +660,9 @@ static void FeedButtonEvent(lwlib_Keys_t keys, lwlib_Keys_Button_t *button,
 		switch (button->btnState)
 		{
 		case lwlib_Keys_ButtonState(Idle):
-			if (isDown && lwlib_Keys_KeyIsMod(sdlKeySym))
+			if (isDown && KeyIsMod(sdlKeySym))
 			{
-				lwlib_SetBitLValue(button->modsDown, lwlib_Keys_ModKeyIndex(sdlKeySym), true);
+				lwlib_SetBitLValue(button->modsDown, ModKeyIndex(sdlKeySym), true);
 				Button_ChangeState(button, lwlib_Keys_ButtonState(WaitModsRelease));
 			}
 			else if (isDown && sdlKeySym == button->sdlKeySym)
@@ -671,9 +671,9 @@ static void FeedButtonEvent(lwlib_Keys_t keys, lwlib_Keys_Button_t *button,
 			}
 			break;
 		case lwlib_Keys_ButtonState(Pressed):
-			if (isDown && lwlib_Keys_KeyIsMod(sdlKeySym))
+			if (isDown && KeyIsMod(sdlKeySym))
 			{
-				lwlib_SetBitLValue(button->modsDown, lwlib_Keys_ModKeyIndex(sdlKeySym), true);
+				lwlib_SetBitLValue(button->modsDown, ModKeyIndex(sdlKeySym), true);
 				Button_ExitPressedState(button, lwlib_Keys_ButtonState(KeyDown_WaitModsRelease));
 			}
 			else if (!isDown && sdlKeySym == button->sdlKeySym)
@@ -686,9 +686,9 @@ static void FeedButtonEvent(lwlib_Keys_t keys, lwlib_Keys_Button_t *button,
 			}
 			break;
 		case lwlib_Keys_ButtonState(WaitModsRelease):
-			if (lwlib_Keys_KeyIsMod(sdlKeySym))
+			if (KeyIsMod(sdlKeySym))
 			{
-				lwlib_SetBitLValue(button->modsDown, lwlib_Keys_ModKeyIndex(sdlKeySym), isDown);
+				lwlib_SetBitLValue(button->modsDown, ModKeyIndex(sdlKeySym), isDown);
 				if (button->modsDown == 0)
 				{
 					Button_ChangeState(button, lwlib_Keys_ButtonState(Idle));
@@ -700,9 +700,9 @@ static void FeedButtonEvent(lwlib_Keys_t keys, lwlib_Keys_Button_t *button,
 			}
 			break;
 		case lwlib_Keys_ButtonState(KeyDown_WaitModsRelease):
-			if (lwlib_Keys_KeyIsMod(sdlKeySym))
+			if (KeyIsMod(sdlKeySym))
 			{
-				lwlib_SetBitLValue(button->modsDown, lwlib_Keys_ModKeyIndex(sdlKeySym), isDown);
+				lwlib_SetBitLValue(button->modsDown, ModKeyIndex(sdlKeySym), isDown);
 				if (button->modsDown == 0)
 				{
 					Button_EnterPressedState(button, lwlib_Keys_ButtonState(Pressed));
@@ -720,24 +720,24 @@ static void FeedButtonEvent(lwlib_Keys_t keys, lwlib_Keys_Button_t *button,
 		switch (button->btnState)
 		{
 		case lwlib_Keys_ButtonState(Idle):
-			if (lwlib_Keys_KeyIsMod(sdlKeySym))
+			if (KeyIsMod(sdlKeySym))
 			{
-				lwlib_SetBitLValue(button->modsDown, lwlib_Keys_ModKeyIndex(sdlKeySym), isDown);
-				if (lwlib_Keys_ModKeyDown(button))
+				lwlib_SetBitLValue(button->modsDown, ModKeyIndex(sdlKeySym), isDown);
+				if (ModKeyDown(button))
 				{
 					Button_ChangeState(button, lwlib_Keys_ButtonState(ModDown_WaitKeyPress));
 				}
 			}
-			else if (isDown && sdlKeySym == button->sdlKeySym)
-			{
-				Button_ChangeState(button, lwlib_Keys_ButtonState(KeyDown_WaitModPress));
-			}
+			//else if (isDown && sdlKeySym == button->sdlKeySym)
+			//{
+			//	Button_ChangeState(button, lwlib_Keys_ButtonState(KeyDown_WaitModPress));
+			//}
 			break;
 		case lwlib_Keys_ButtonState(Pressed):
-			if (lwlib_Keys_KeyIsMod(sdlKeySym))
+			if (KeyIsMod(sdlKeySym))
 			{
-				lwlib_SetBitLValue(button->modsDown, lwlib_Keys_ModKeyIndex(sdlKeySym), isDown);
-				if (lwlib_Keys_ModKeyDown(button))
+				lwlib_SetBitLValue(button->modsDown, ModKeyIndex(sdlKeySym), isDown);
+				if (ModKeyDown(button))
 				{
 					// no action
 				}
@@ -756,10 +756,10 @@ static void FeedButtonEvent(lwlib_Keys_t keys, lwlib_Keys_Button_t *button,
 			}
 			break;
 		case lwlib_Keys_ButtonState(ModDown_WaitKeyPress):
-			if (lwlib_Keys_KeyIsMod(sdlKeySym))
+			if (KeyIsMod(sdlKeySym))
 			{
-				lwlib_SetBitLValue(button->modsDown, lwlib_Keys_ModKeyIndex(sdlKeySym), isDown);
-				if (lwlib_Keys_ModKeyDown(button))
+				lwlib_SetBitLValue(button->modsDown, ModKeyIndex(sdlKeySym), isDown);
+				if (ModKeyDown(button))
 				{
 					// no action
 				}
@@ -774,10 +774,10 @@ static void FeedButtonEvent(lwlib_Keys_t keys, lwlib_Keys_Button_t *button,
 			}
 			break;
 		case lwlib_Keys_ButtonState(KeyDown_WaitModPress):
-			if (lwlib_Keys_KeyIsMod(sdlKeySym))
+			if (KeyIsMod(sdlKeySym))
 			{
-				lwlib_SetBitLValue(button->modsDown, lwlib_Keys_ModKeyIndex(sdlKeySym), isDown);
-				if (lwlib_Keys_ModKeyDown(button))
+				lwlib_SetBitLValue(button->modsDown, ModKeyIndex(sdlKeySym), isDown);
+				if (ModKeyDown(button))
 				{
 					Button_EnterPressedState(button, lwlib_Keys_ButtonState(Pressed));
 				}
@@ -812,7 +812,7 @@ static SDLKey FilterDualKey(lwlib_Keys_t keys, SDLKey sdlKeySym,
 	lwlib_GetPrivAssert(lwlib_Keys_Priv_t, keys);
 	lwlib_Keys_FilterDualKey_t *fdk;
 
-	fdk = &priv->filterDualKey[lwlib_Keys_ModKeyIndex(modKeyLeft)];
+	fdk = &priv->filterDualKey[ModKeyIndex(modKeyLeft)];
 	FilterDualKeyEvents(keys, sdlKeySym, isDown,
 		modKeyLeft, modKeyRight, fdk);
 	if (fdk->ignoreEvent)
