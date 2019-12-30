@@ -3673,7 +3673,7 @@ true                             mouseEnabled
 1                                mouseEvent 1:Pressed
                              [uwmfToolPending]
                              [moveLeft]
-"left-arrow"                     key
+"shift-left-arrow"               key
 false                            go
 3                                event 3:Repeat
 false                            mouseEnabled
@@ -3681,7 +3681,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [moveLeft]
                              [moveRight]
-"right-arrow"                    key
+"shift-right-arrow"              key
 false                            go
 3                                event 3:Repeat
 false                            mouseEnabled
@@ -3689,7 +3689,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [moveRight]
                              [moveDown]
-"down-arrow"                     key
+"shift-down-arrow"               key
 false                            go
 3                                event 3:Repeat
 false                            mouseEnabled
@@ -3697,7 +3697,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [moveDown]
                              [moveUp]
-"up-arrow"                       key
+"shift-up-arrow"                 key
 false                            go
 3                                event 3:Repeat
 false                            mouseEnabled
