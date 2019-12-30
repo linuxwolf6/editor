@@ -1005,13 +1005,13 @@ void ED_QueueKeyEvent(WxKey wxKey)
 
 void ED_HandleWxEvent(int id)
 {
-	int i;
 	lwlib::Tool *tool;
 	lwlib_GetPrivAssert(ED_Priv_t, ed);
 
-	for (i = 0; (size_t)i < vec_size(priv->toolPtrs); i++)
+	if (priv->activeTool >= 0 && (size_t)priv->activeTool < 
+		vec_size(priv->toolPtrs))
 	{
-		tool = vec_at(priv->toolPtrs, i);
+		tool = vec_at(priv->toolPtrs, priv->activeTool);
 		tool->handleWxEvent(id);
 	}
 }

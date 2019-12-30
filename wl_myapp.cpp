@@ -43,6 +43,7 @@
     #include "bitmaps/preview.xpm"  // paste XPM
     #include "bitmaps/print.xpm"
     #include "bitmaps/help.xpm"
+    #include "bitmaps/picker.xpm"
 #endif // USE_XPM_BITMAPS
 
 #include "wl_def.h"
@@ -151,6 +152,7 @@ wxBEGIN_EVENT_TABLE(TestGLCanvas, wxGLCanvas)
     EVT_KEY_DOWN(TestGLCanvas::OnKeyDown)
     EVT_KEY_UP(TestGLCanvas::OnKeyUp)
     EVT_SET_FOCUS(TestGLCanvas::OnSetFocus)
+    EVT_KILL_FOCUS(TestGLCanvas::OnKillFocus)
     //EVT_CHAR(TestGLCanvas::OnChar)
 wxEND_EVENT_TABLE()
 
@@ -179,6 +181,7 @@ void TestGLCanvas::OnPaint(wxPaintEvent& WXUNUSED(event))
     const wxSize ClientSize = GetClientSize();
 
     TestGLContext& canvas = wxGetApp().GetContext(this);
+    (void)canvas;
     //glViewport(0, 0, ClientSize.x, ClientSize.y);
     WolfResizeCanvas (ClientSize.x, ClientSize.y);
 
@@ -270,12 +273,19 @@ void TestGLCanvas::OnChar(wxKeyEvent& event)
 
 void TestGLCanvas::OnSetFocus(wxFocusEvent& event)
 {
+    printf("gained focus\n");
     SDL_Event sdl_event;
     memset(&sdl_event, 0, sizeof(sdl_event));
     sdl_event.key.type = SDL_ACTIVEEVENT;
     sdl_event.active.state = SDL_APPACTIVE|SDL_APPINPUTFOCUS;
     sdl_event.active.gain = 1;
     WolfProcessSDLEvent (sdl_event);
+    event.Skip();
+}
+
+void TestGLCanvas::OnKillFocus(wxFocusEvent& event)
+{
+    printf("lost focus\n");
     event.Skip();
 }
 
@@ -388,6 +398,7 @@ void MyFrame::PopulateToolbar(wxToolBarBase* toolBar, int rows)
         Tool_paste,
         Tool_print,
         Tool_help,
+        Tool_picker,
         Tool_Max
     };
 
@@ -409,6 +420,7 @@ void MyFrame::PopulateToolbar(wxToolBarBase* toolBar, int rows)
     INIT_TOOL_BMP(paste);
     INIT_TOOL_BMP(print);
     INIT_TOOL_BMP(help);
+    INIT_TOOL_BMP(picker);
 
     int w = toolBarBitmaps[Tool_new].GetWidth(),
         h = toolBarBitmaps[Tool_new].GetHeight();
@@ -439,7 +451,7 @@ void MyFrame::PopulateToolbar(wxToolBarBase* toolBar, int rows)
 
     toolBar->AddTool(wxID_COPY, wxT("Copy"),
                      toolBarBitmaps[Tool_copy], wxNullBitmap, wxITEM_DROPDOWN,
-                     wxT("Copy"), wxT("Use drop list to change copy mode"));
+                     wxT("Copy object"), wxT("Use drop list to change yank mode"));
 
     wxMenu* menu = new wxMenu;
     menu->Append(int(WolfWxID::YANKMODE_TILE), wxT("&Tile"));
@@ -448,6 +460,17 @@ void MyFrame::PopulateToolbar(wxToolBarBase* toolBar, int rows)
     menu->AppendSeparator();
     menu->Append(wxID_EXIT, wxT("Exit"));
     toolBar->SetDropdownMenu(wxID_COPY, menu);
+
+    toolBar->AddTool(int(WolfWxID::PICKER), wxT("Insert"),
+                     toolBarBitmaps[Tool_picker], wxNullBitmap, wxITEM_DROPDOWN,
+                     wxT("Insert object"),
+                     wxT("Use drop list to select type of object"));
+
+    menu = new wxMenu;
+    //menu->Append(int(WolfWxID::YANKMODE_ZONE), wxT("&Zone"));
+    menu->AppendSeparator();
+    menu->Append(wxID_EXIT, wxT("Exit"));
+    toolBar->SetDropdownMenu(int(WolfWxID::PICKER), menu);
 
     toolBar->AddSeparator();
 

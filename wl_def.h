@@ -896,6 +896,7 @@ enum class WolfWxID
     YANKMODE_TILE = 100,
     YANKMODE_SECTOR,
     YANKMODE_ZONE,
+    PICKER,
 };
 
 void            WolfInit (int argc, char *argv[]);

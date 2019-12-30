@@ -3121,6 +3121,8 @@ UwmfToolData::UwmfToolData(
             [this]() { return this->commandSet.yankModeSector; } },
         { int(WolfWxID::YANKMODE_ZONE),
             [this]() { return this->commandSet.yankModeZone; } },
+        { int(WolfWxID::PICKER),
+            [this]() { return this->commandSet.picker; } },
     };
     wxCommandMap = m;
 }
