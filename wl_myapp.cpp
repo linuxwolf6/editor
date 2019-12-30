@@ -467,7 +467,8 @@ void MyFrame::PopulateToolbar(wxToolBarBase* toolBar, int rows)
                      wxT("Use drop list to select type of object"));
 
     menu = new wxMenu;
-    //menu->Append(int(WolfWxID::YANKMODE_ZONE), wxT("&Zone"));
+    menu->Append(int(WolfWxID::PICKER_ACTOR), wxT("&Actor"));
+    menu->Append(int(WolfWxID::PICKER_TEXTURE), wxT("&Texture"));
     menu->AppendSeparator();
     menu->Append(wxID_EXIT, wxT("Exit"));
     toolBar->SetDropdownMenu(int(WolfWxID::PICKER), menu);

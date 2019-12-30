@@ -4610,10 +4610,10 @@ void UwmfTool::handleEditActivation(lwlib::Edit *edit)
 
 void UwmfTool::handleWxEvent(int id)
 {
-    const auto &m = priv.wxCommandMap;
-    auto it = m.find(id);
-    if (it != m.end())
-        it->second()->trigger();
+	const auto &m = priv.wxCommandMap;
+	auto it = m.find(id);
+	if (it != m.end())
+		it->second()->trigger();
 }
 
 void UwmfTool::entered()

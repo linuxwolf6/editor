@@ -897,6 +897,8 @@ enum class WolfWxID
     YANKMODE_SECTOR,
     YANKMODE_ZONE,
     PICKER,
+    PICKER_ACTOR,
+    PICKER_TEXTURE,
 };
 
 void            WolfInit (int argc, char *argv[]);

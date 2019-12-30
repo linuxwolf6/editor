@@ -231,6 +231,17 @@ Picker::Picker(
 		priv.commandSet.toggleTileNames);
 	priv.uwefDoc = uwefDoc;
 	priv.resourceMgr = resourceMgr;
+
+	const WxCommandMap m =
+	{
+		{ int(WolfWxID::PICKER_ACTOR),
+			[this]() { return priv.commandSet.actor; } },
+		{ int(WolfWxID::PICKER_TEXTURE),
+			[this]() { return priv.commandSet.texture; } },
+		{ wxID_EXIT,
+			[this]() { return priv.commandSet.uwmfToolPending; } },
+	};
+	wxCommandMap = m;
 }
 
 Picker::~Picker()
@@ -285,12 +296,6 @@ void Picker::updateFrame()
 	int page, cell;
 	Point2i mouseMove;
 
-	if (priv.curObjType != priv.objType)
-	{
-		priv.curObjType = priv.objType;
-		priv.tileSelector = 0;
-	}
-
 	if (priv.commandSet.texture->pending())
 	{
 		priv.objType = ObjType::Texture;
@@ -298,6 +303,12 @@ void Picker::updateFrame()
 	if (priv.commandSet.actor->pending())
 	{
 		priv.objType = ObjType::Actor;
+	}
+
+	if (priv.curObjType != priv.objType)
+	{
+		priv.curObjType = priv.objType;
+		priv.tileSelector = 0;
 	}
 
 	if (!priv.edit->isActive())
@@ -555,3 +566,14 @@ void Picker::setObjType(ObjType::e objType, const std::string &name)
 		// not implemented
 	}
 }
+
+void Picker::handleWxEvent(int id)
+{
+	const auto &m = wxCommandMap;
+	auto it = m.find(id);
+	if (it != m.end())
+	{
+		it->second()->trigger();
+	}
+}
+

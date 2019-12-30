@@ -18,6 +18,8 @@
 #ifndef LWLIB_UWEFPICKER_H
 #define LWLIB_UWEFPICKER_H
 
+#include <functional>
+#include <map>
 #include "lw_img.h"
 #include "lw_font.h"
 #include "lw_keys.h"
@@ -89,6 +91,10 @@ namespace UwefPickerLib
 	{
 		PickerData priv;
 
+		using GetCommand = std::function<lwlib::Command*()>;
+		using WxCommandMap = std::map<int, GetCommand>;
+		WxCommandMap wxCommandMap;
+
 		lwlib::Img_t captionImg(const std::string &str);
 
 		std::string texNameForTile(int tile);
@@ -121,6 +127,8 @@ namespace UwefPickerLib
 		virtual void updateFrame();
 
 		virtual void draw(lwlib::Gl *gl);
+
+		virtual void handleWxEvent(int id);
 
 		bool uwmfToolPending();
 
