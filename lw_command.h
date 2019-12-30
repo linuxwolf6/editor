@@ -31,6 +31,8 @@ namespace lwlib
 		void reset();
 
 		void processEvents(lwlib_Keys_t keys, Mouse_t mouse);
+
+		void trigger() { priv.go = true; }
 	};
 
 	typedef Command *CommandPtr_t;

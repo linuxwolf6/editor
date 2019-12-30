@@ -280,6 +280,10 @@ namespace UwmfToolLib
 		SidePane sidePane;
 		View3D view3D;
 
+		using GetCommand = std::function<lwlib::Command*()>;
+		using WxCommandMap = std::map<int, GetCommand>;
+		WxCommandMap wxCommandMap;
+
 		explicit UwmfToolData(
 			UwefDoc::Document *uwefDoc,
 			ResourceLib::ResourceMgr *resourceMgr
@@ -430,6 +434,8 @@ namespace UwmfToolLib
 		virtual bool requestsDefaultRun() const;
 
 		virtual void handleEditActivation(lwlib::Edit *edit);
+
+		virtual void handleWxEvent(int id);
 
 		virtual void entered();
 

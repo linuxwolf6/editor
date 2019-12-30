@@ -47,6 +47,7 @@ public:
 private:
     void OnClose(wxCommandEvent& event);
     void OnNewWindow(wxCommandEvent& event);
+    void OnToolLeftClick(wxCommandEvent& event);
 
     void PopulateToolbar(wxToolBarBase* toolBar, int rows);
 

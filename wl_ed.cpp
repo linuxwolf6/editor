@@ -1003,6 +1003,19 @@ void ED_QueueKeyEvent(WxKey wxKey)
 	keyEvents.push_back(wxKey);
 }
 
+void ED_HandleWxEvent(int id)
+{
+	int i;
+	lwlib::Tool *tool;
+	lwlib_GetPrivAssert(ED_Priv_t, ed);
+
+	for (i = 0; (size_t)i < vec_size(priv->toolPtrs); i++)
+	{
+		tool = vec_at(priv->toolPtrs, i);
+		tool->handleWxEvent(id);
+	}
+}
+
 static void ED_SendKeyEvents(ED_t ed)
 {
 	lwlib_GetPrivAssert(ED_Priv_t, ed);

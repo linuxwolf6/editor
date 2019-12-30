@@ -704,6 +704,8 @@ using WxKey = std::pair<wxChar, int>;
 
 void ED_QueueKeyEvent(WxKey wxKey);
 
+void ED_HandleWxEvent(int id);
+
 void ED_DarkenBackdrop(ED_t ed);
 
 void ED_LoopMenu(ED_t ed);

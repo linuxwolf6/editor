@@ -244,8 +244,8 @@ void TestGLCanvas::OnKeyChange(wxKeyEvent& event, KeyDir dir)
 
     auto sdl_ev = to_sdl(kev);
 
-    if (!WolfProcessSDLEvent (sdl_ev))
-        event.Skip();
+    WolfProcessSDLEvent (sdl_ev);
+    event.Skip();
 }
 
 void TestGLCanvas::OnKeyDown(wxKeyEvent& event)
@@ -307,6 +307,7 @@ enum
 wxBEGIN_EVENT_TABLE(MyFrame, wxFrame)
     EVT_MENU(wxID_NEW, MyFrame::OnNewWindow)
     EVT_MENU(wxID_CLOSE, MyFrame::OnClose)
+    EVT_MENU(wxID_ANY, MyFrame::OnToolLeftClick)
 wxEND_EVENT_TABLE()
 
 MyFrame::MyFrame()
@@ -428,39 +429,32 @@ void MyFrame::PopulateToolbar(wxToolBarBase* toolBar, int rows)
     // size to fit the biggest icon used anyhow but it doesn't hurt neither
     toolBar->SetToolBitmapSize(wxSize(w, h));
 
-    toolBar->AddTool(wxID_NEW, wxT("New"),
-                     toolBarBitmaps[Tool_new], wxNullBitmap, wxITEM_DROPDOWN,
-                     wxT("New file"), wxT("This is help for new file tool"));
+    //toolBar->AddTool(wxID_NEW, wxT("New"),
+    //                 toolBarBitmaps[Tool_new], wxNullBitmap, wxITEM_NORMAL,
+    //                 wxT("New file"), wxT("This is help for new file tool"));
+
+    //toolBar->AddTool(wxID_OPEN, wxT("Open"),
+    //                 toolBarBitmaps[Tool_open], wxNullBitmap, wxITEM_NORMAL,
+    //                 wxT("Open file"), wxT("This is help for open file tool"));
+
+    toolBar->AddTool(wxID_COPY, wxT("Copy"),
+                     toolBarBitmaps[Tool_copy], wxNullBitmap, wxITEM_DROPDOWN,
+                     wxT("Copy"), wxT("Use drop list to change copy mode"));
 
     wxMenu* menu = new wxMenu;
-    menu->Append(wxID_ANY, wxT("&First dummy item"));
-    menu->Append(wxID_ANY, wxT("&Second dummy item"));
+    menu->Append(int(WolfWxID::YANKMODE_TILE), wxT("&Tile"));
+    menu->Append(int(WolfWxID::YANKMODE_SECTOR), wxT("&Sector"));
+    menu->Append(int(WolfWxID::YANKMODE_ZONE), wxT("&Zone"));
     menu->AppendSeparator();
     menu->Append(wxID_EXIT, wxT("Exit"));
-    toolBar->SetDropdownMenu(wxID_NEW, menu);
+    toolBar->SetDropdownMenu(wxID_COPY, menu);
 
-    toolBar->AddTool(wxID_OPEN, wxT("Open"),
-                     toolBarBitmaps[Tool_open], wxNullBitmap, wxITEM_NORMAL,
-                     wxT("Open file"), wxT("This is help for open file tool"));
-
-#if USE_CONTROLS_IN_TOOLBAR
-    // adding a combo to a vertical toolbar is not very smart
-    if ( !toolBar->IsVertical() )
-    {
-        wxComboBox *combo = new wxComboBox(toolBar, ID_COMBO, wxEmptyString, wxDefaultPosition, wxSize(100,-1) );
-        combo->Append(wxT("This"));
-        combo->Append(wxT("is a"));
-        combo->Append(wxT("combobox"));
-        combo->Append(wxT("in a"));
-        combo->Append(wxT("toolbar"));
-        toolBar->AddControl(combo, wxT("Combo Label"));
-    }
-#endif // USE_CONTROLS_IN_TOOLBAR
+    toolBar->AddSeparator();
 
     toolBar->AddTool(wxID_SAVE, wxT("Save"), toolBarBitmaps[Tool_save], wxT("Toggle button 1"), wxITEM_CHECK);
 
     toolBar->AddSeparator();
-    toolBar->AddTool(wxID_COPY, wxT("Copy"), toolBarBitmaps[Tool_copy], wxT("Toggle button 2"), wxITEM_CHECK);
+    //toolBar->AddTool(wxID_COPY, wxT("Copy"), toolBarBitmaps[Tool_copy], wxT("Toggle button 2"), wxITEM_CHECK);
     toolBar->AddTool(wxID_CUT, wxT("Cut"), toolBarBitmaps[Tool_cut], wxT("Toggle/Untoggle help button"));
     toolBar->AddTool(wxID_PASTE, wxT("Paste"), toolBarBitmaps[Tool_paste], wxT("Paste"));
     toolBar->AddSeparator();
@@ -509,4 +503,10 @@ void MyFrame::OnClose(wxCommandEvent& WXUNUSED(event))
 void MyFrame::OnNewWindow( wxCommandEvent& WXUNUSED(event) )
 {
     new MyFrame();
+}
+
+void MyFrame::OnToolLeftClick(wxCommandEvent& event)
+{
+    WolfHandleWxEvent(event.GetId());
+    Refresh(false);
 }

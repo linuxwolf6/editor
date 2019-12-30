@@ -51,6 +51,8 @@ namespace lwlib
 
 		virtual void handleEditActivation(Edit *edit) { }
 
+		virtual void handleWxEvent(int id) { }
+
 		virtual void entered() { }
 
 		virtual void exited() { }

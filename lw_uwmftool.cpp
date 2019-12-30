@@ -21,6 +21,7 @@
 #include <iomanip>
 #include <iostream>
 #include <fstream>
+#include <functional>
 #include <sys/types.h>
 #if defined _WIN32
 	#include <io.h>
@@ -3109,6 +3110,19 @@ UwmfToolData::UwmfToolData(
 
 	for (const auto &actor : uwefDoc->actors)
 		uwefActorMap[actor.name] = actor;
+
+    const WxCommandMap m =
+    {
+        { wxID_COPY,
+            [this]() { return this->commandSet.yankTile; } },
+        { int(WolfWxID::YANKMODE_TILE),
+            [this]() { return this->commandSet.yankModeTile; } },
+        { int(WolfWxID::YANKMODE_SECTOR),
+            [this]() { return this->commandSet.yankModeSector; } },
+        { int(WolfWxID::YANKMODE_ZONE),
+            [this]() { return this->commandSet.yankModeZone; } },
+    };
+    wxCommandMap = m;
 }
 
 UwmfTool::UwmfTool(
@@ -4590,6 +4604,14 @@ void UwmfTool::handleEditActivation(lwlib::Edit *edit)
 	{
 		priv.triggerEdit = std::make_pair(UwmfDoc::Trigger(), false);
 	}
+}
+
+void UwmfTool::handleWxEvent(int id)
+{
+    const auto &m = priv.wxCommandMap;
+    auto it = m.find(id);
+    if (it != m.end())
+        it->second()->trigger();
 }
 
 void UwmfTool::entered()
