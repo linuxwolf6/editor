@@ -288,7 +288,37 @@ wxEND_EVENT_TABLE()
 MyFrame::MyFrame()
        : wxFrame(NULL, wxID_ANY, wxT("EisenEdit"))
 {
-    new TestGLCanvas(this, NULL);
+    wxBoxSizer *leftsizer = new wxBoxSizer( wxHORIZONTAL );
+
+    leftsizer->Add(
+        new TestGLCanvas(this, NULL),
+        1,            // make vertically stretchable
+        wxEXPAND |    // make horizontally stretchable
+        wxALL,        //   and make border all around
+        10 );         // set border width to 10
+
+    wxBoxSizer *button_sizer = new wxBoxSizer( wxVERTICAL );
+    auto yankmode_btn = [this,s=button_sizer]( auto id, auto name ) {
+        return s->Add(
+            new wxButton( this, id, name ),
+            0,           // make horizontally unstretchable
+            wxALL,       // make border all around (implicit top alignment)
+            10 );        // set border width to 10
+    };
+    yankmode_btn( ID_YANKMODE_TILE, "Tile" );
+    yankmode_btn( ID_YANKMODE_SECTOR, "Sector" );
+    yankmode_btn( ID_YANKMODE_ZONE, "Zone" );
+
+    leftsizer->Add(
+        button_sizer,
+        0,                // make horizontally unstretchable
+        wxALIGN_CENTER ); // no border and centre vertically
+
+    SetSizerAndFit(leftsizer); // use the sizer for layout and size window
+                              // accordingly and prevent it from being resized
+                              // to smaller size
+
+    //new TestGLCanvas(this, NULL);
 
     SetIcon(wxICON(sample));
 

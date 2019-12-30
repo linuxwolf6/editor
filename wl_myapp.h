@@ -76,6 +76,9 @@ private:
 
 enum
 {
+    ID_YANKMODE_TILE = 1,
+    ID_YANKMODE_SECTOR,
+    ID_YANKMODE_ZONE,
     //NEW_STEREO_WINDOW = wxID_HIGHEST + 1
 };
 
