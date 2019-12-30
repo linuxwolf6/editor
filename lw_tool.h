@@ -53,6 +53,8 @@ namespace lwlib
 
 		virtual void handleWxEvent(int id) { }
 
+		virtual void handleWxMouseMove(int x, int y) { }
+
 		virtual void entered() { }
 
 		virtual void exited() { }

@@ -153,6 +153,7 @@ wxBEGIN_EVENT_TABLE(TestGLCanvas, wxGLCanvas)
     EVT_KEY_UP(TestGLCanvas::OnKeyUp)
     EVT_SET_FOCUS(TestGLCanvas::OnSetFocus)
     EVT_KILL_FOCUS(TestGLCanvas::OnKillFocus)
+    EVT_MOTION(TestGLCanvas::OnMouseMove)
     //EVT_CHAR(TestGLCanvas::OnChar)
 wxEND_EVENT_TABLE()
 
@@ -287,6 +288,14 @@ void TestGLCanvas::OnKillFocus(wxFocusEvent& event)
 {
     printf("lost focus\n");
     event.Skip();
+}
+
+void TestGLCanvas::OnMouseMove(wxMouseEvent& event)
+{
+    wxPaintDC dc(this);
+    wxPoint pt = event.GetLogicalPosition(dc);
+    WolfHandleWxMouseMove(pt.x, pt.y);
+    Refresh(false);
 }
 
 wxString glGetwxString(GLenum name)

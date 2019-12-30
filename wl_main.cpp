@@ -1975,6 +1975,20 @@ void WolfHandleWxEvent (int id)
 }
 
 
+/*
+==========================
+=
+= WolfHandleWxMouseMove
+=
+==========================
+*/
+
+void WolfHandleWxMouseMove (int x, int y)
+{
+    ED_HandleWxMouseMove(x, y);
+}
+
+
 //int main (int argc, char *argv[])
 //{
 //    return DoMain( argc, argv );

@@ -72,6 +72,7 @@ private:
     void OnChar(wxKeyEvent& event);
     void OnSetFocus(wxFocusEvent& event);
     void OnKillFocus(wxFocusEvent& event);
+    void OnMouseMove(wxMouseEvent& event);
 
     void OnKeyChange(wxKeyEvent& event, KeyDir dir);
 
