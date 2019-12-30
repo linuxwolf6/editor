@@ -432,15 +432,13 @@ static void RegisterAllButtons(lwlib_Keys_t keys)
 	RegKey("tab", SDLK_TAB, WxKey{WXK_TAB,0});
 	RegKey("esc", SDLK_ESCAPE, WxKey{WXK_ESCAPE,0});
 	// 11) mouse1, mouse2, mouse3, mouse4, mouse5, mwheelup, mwheeldown
-#ifdef USE_SDLWM
-	RegKey("mouse1", LWLIB_SDLK_MOUSE1);
-	RegKey("mouse3", LWLIB_SDLK_MOUSE3);
-	RegKey("mouse2", LWLIB_SDLK_MOUSE2);
-	RegKey("mwheelup", LWLIB_SDLK_MWHEELUP);
-	RegKey("mwheeldown", LWLIB_SDLK_MWHEELDOWN);
-	RegKey("mouse4", LWLIB_SDLK_MOUSE4);
-	RegKey("mouse5", LWLIB_SDLK_MOUSE5);
-#endif
+	RegKey("mouse1", LWLIB_SDLK_MOUSE1, WxKey{});
+	RegKey("mouse3", LWLIB_SDLK_MOUSE3, WxKey{});
+	RegKey("mouse2", LWLIB_SDLK_MOUSE2, WxKey{});
+	RegKey("mwheelup", LWLIB_SDLK_MWHEELUP, WxKey{});
+	RegKey("mwheeldown", LWLIB_SDLK_MWHEELDOWN, WxKey{});
+	RegKey("mouse4", LWLIB_SDLK_MOUSE4, WxKey{});
+	RegKey("mouse5", LWLIB_SDLK_MOUSE5, WxKey{});
 
 	// 12) left-arrow, right-arrow, up-arrow, down-arrow
 	RegisterOneKeyButton(keys, "left-arrow", 
@@ -451,16 +449,14 @@ static void RegisterAllButtons(lwlib_Keys_t keys)
 		lwlib_Keys_ButtonType(NoMod), SDLK_UP, SDLK_UNKNOWN, WxKey{WXK_NONE,WXK_UP});
 	RegisterOneKeyButton(keys, "down-arrow", 
 		lwlib_Keys_ButtonType(NoMod), SDLK_DOWN, SDLK_UNKNOWN, WxKey{WXK_NONE,WXK_DOWN});
-#ifdef USE_SDLWM
 	RegisterOneKeyButton(keys, "shift-left-arrow", 
-		lwlib_Keys_ButtonType(Mod), SDLK_LEFT, SDLK_LSHIFT);
+		lwlib_Keys_ButtonType(Mod), SDLK_LEFT, SDLK_LSHIFT, WxKey{});
 	RegisterOneKeyButton(keys, "shift-right-arrow", 
-		lwlib_Keys_ButtonType(Mod), SDLK_RIGHT, SDLK_LSHIFT);
+		lwlib_Keys_ButtonType(Mod), SDLK_RIGHT, SDLK_LSHIFT, WxKey{});
 	RegisterOneKeyButton(keys, "shift-up-arrow", 
-		lwlib_Keys_ButtonType(Mod), SDLK_UP, SDLK_LSHIFT);
+		lwlib_Keys_ButtonType(Mod), SDLK_UP, SDLK_LSHIFT, WxKey{});
 	RegisterOneKeyButton(keys, "shift-down-arrow", 
-		lwlib_Keys_ButtonType(Mod), SDLK_DOWN, SDLK_LSHIFT);
-#endif
+		lwlib_Keys_ButtonType(Mod), SDLK_DOWN, SDLK_LSHIFT, WxKey{});
 }
 
 static void ClearAllButtons(lwlib_Keys_t keys)
