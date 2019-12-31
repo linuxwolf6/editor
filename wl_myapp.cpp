@@ -376,6 +376,7 @@ wxBEGIN_EVENT_TABLE(MyFrame, wxFrame)
     EVT_MENU(wxID_ANY, MyFrame::OnToolLeftClick)
     EVT_TOGGLEBUTTON(ID_NORTH, MyFrame::OnNorthToggle)
     EVT_TOGGLEBUTTON(ID_SOUTH, MyFrame::OnSouthToggle)
+    EVT_IDLE(MyFrame::OnIdle)
 wxEND_EVENT_TABLE()
 
 MyFrame::MyFrame()
@@ -621,4 +622,11 @@ void MyFrame::OnNorthToggle(wxCommandEvent &event)
 void MyFrame::OnSouthToggle(wxCommandEvent &event)
 {
     (void)event.GetInt();
+}
+
+void MyFrame::OnIdle(wxIdleEvent& WXUNUSED(event))
+{
+    // we do this to bring focus back on the gl canvas after the user interacts
+    // with the controls in the gui
+    m_glcanvas->SetFocus();
 }
