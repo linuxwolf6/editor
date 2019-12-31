@@ -4621,21 +4621,30 @@ void UwmfTool::handleWxEvent(int id)
 
 void UwmfTool::handleWxMouseMove(int x, int y, Tool::Drag drag)
 {
-	auto oldpt = (vec_double(priv.tilePos) + priv.tileMove) *
-		double(priv.grid);
-
-	auto pt = lwlib::vec2i(x,y);
-	auto pan = vec2f_int(vec2(priv.pan));
-	pt -= pan;
-	priv.tilePos = pt / priv.grid;
-	priv.tileMove = (lwlib::vec2f(pt.v[0] % priv.grid, pt.v[1] % priv.grid) / (double)priv.grid);
+	auto to_tilepos = [&]( auto pt )
+	{
+		priv.tilePos = pt / priv.grid;
+		priv.tileMove = (lwlib::vec2f(pt.v[0] % priv.grid, pt.v[1] % priv.grid) / (double)priv.grid);
+	};
 
 	auto panning = priv.commandSet.panView->pending();
 	if (panning)
 	{
-		const auto move = vec_double(pt) - oldpt;
-		priv.pan = vec3(vec2(priv.pan) - move);
+		const auto oldpt = (vec_double(priv.tilePos) + priv.tileMove) *
+			double(priv.grid);
+		const auto newpt = vec_double(lwlib::vec2i(x,y) -
+			vec_int(vec2(priv.pan)));
+		const auto move = newpt - oldpt;
+
+		priv.pan -= vec3(move);
+		const auto newpt2 = vec_double(lwlib::vec2i(x,y) -
+			vec_int(vec2(priv.pan)));
+		to_tilepos(vec_int(newpt2));
+		return;
 	}
+
+	const auto pt = lwlib::vec2i(x,y) - vec_int(vec2(priv.pan));
+	to_tilepos(pt);
 }
 
 void UwmfTool::entered()
