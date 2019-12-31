@@ -1116,7 +1116,8 @@ void UwmfTool::tilePosMotion()
 	bool panning;
 	Point2i mouseMove;
 
-	panning = priv.commandSet.panView->pending();
+	//panning = priv.commandSet.panView->pending();
+	panning = false;
 
 	mouseMove = priv.mouse->getMove();
 	for (i = 0; i < 2; i++)
@@ -3123,7 +3124,7 @@ UwmfToolData::UwmfToolData(
 			[this]() { return this->commandSet.yankModeZone; } },
 		{ int(WolfWxID::PICKER),
 			[this]() { return this->commandSet.picker; } },
-		{ int(WolfWxID::MOUSE_LEFT),
+		{ int(WolfWxID::PASTETILE),
 			[this]() { return this->commandSet.pasteTile; } },
 	};
 	wxCommandMap = m;
@@ -4629,7 +4630,8 @@ void UwmfTool::handleWxMouseMove(int x, int y, Tool::Drag drag)
 	priv.tilePos = pt / priv.grid;
 	priv.tileMove = (lwlib::vec2f(pt.v[0] % priv.grid, pt.v[1] % priv.grid) / (double)priv.grid);
 
-	if (drag == Tool::Drag::YES)
+	auto panning = priv.commandSet.panView->pending();
+	if (panning)
 	{
 		const auto move = vec_double(pt) - oldpt;
 		priv.pan = vec3(vec2(priv.pan) - move);

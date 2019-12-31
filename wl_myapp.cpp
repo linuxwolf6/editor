@@ -156,6 +156,7 @@ wxBEGIN_EVENT_TABLE(TestGLCanvas, wxGLCanvas)
     EVT_KILL_FOCUS(TestGLCanvas::OnKillFocus)
     EVT_MOTION(TestGLCanvas::OnMouseMove)
     EVT_LEFT_DOWN(TestGLCanvas::OnMouseLeftDown)
+    EVT_RIGHT_DOWN(TestGLCanvas::OnMouseRightDown)
     //EVT_CHAR(TestGLCanvas::OnChar)
 wxEND_EVENT_TABLE()
 
@@ -298,11 +299,14 @@ void TestGLCanvas::OnMouseMove(wxMouseEvent& event)
     wxPoint pt = event.GetLogicalPosition(dc);
     auto& tool = ED_GetActiveTool();
     using Drag = lwlib::Tool::Drag;
-    auto drag = (event.Dragging() && event.RightIsDown()) ? Drag::YES : Drag::NO;
-    tool.handleWxMouseMove(pt.x, pt.y, drag);
+    tool.handleWxMouseMove(pt.x, pt.y, Drag::NO);
     if (event.LeftIsDown())
     {
-        tool.handleWxEvent(int(WolfWxID::MOUSE_LEFT));
+        tool.handleWxEvent(int(WolfWxID::PASTETILE));
+    }
+    else if (event.RightIsDown())
+    {
+        tool.handleWxEvent(wxID_COPY);
     }
     Refresh(false);
 }
@@ -310,7 +314,15 @@ void TestGLCanvas::OnMouseMove(wxMouseEvent& event)
 void TestGLCanvas::OnMouseLeftDown(wxMouseEvent& event)
 {
     auto& tool = ED_GetActiveTool();
-    tool.handleWxEvent(int(WolfWxID::MOUSE_LEFT));
+    tool.handleWxEvent(int(WolfWxID::PASTETILE));
+    Refresh(false);
+    event.Skip();
+}
+
+void TestGLCanvas::OnMouseRightDown(wxMouseEvent& event)
+{
+    auto& tool = ED_GetActiveTool();
+    tool.handleWxEvent(wxID_COPY);
     Refresh(false);
     event.Skip();
 }

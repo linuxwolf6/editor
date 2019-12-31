@@ -27,7 +27,7 @@
 #define lwlib_Keys_DebugChangeState 1
 #define lwlib_Keys_DebugSetEvent 1
 #define lwlib_Keys_DebugGotKey 1
-#define lwlib_Keys_DebugBtnStr "shift-right-arrow"
+#define lwlib_Keys_DebugBtnStr "shift"
 
 #define lwlib_Keys_MaxSdlKeysPerButton 2
 #define lwlib_Keys_RepeatFirstTimeout 500
