@@ -38,6 +38,8 @@ private:
     TestGLContext *m_glContext;
 };
 
+class TestGLCanvas;
+
 // Define a new frame type
 class MyFrame : public wxFrame
 {
@@ -48,8 +50,14 @@ private:
     void OnClose(wxCommandEvent& event);
     void OnNewWindow(wxCommandEvent& event);
     void OnToolLeftClick(wxCommandEvent& event);
+    void OnNorthToggle(wxCommandEvent &event);
+    void OnSouthToggle(wxCommandEvent &event);
 
     void PopulateToolbar(wxToolBarBase* toolBar, int rows);
+
+    wxToggleButton *m_tilemode_tb_north;
+    wxToggleButton *m_tilemode_tb_south;
+    TestGLCanvas *m_glcanvas;
 
     wxDECLARE_EVENT_TABLE();
 };

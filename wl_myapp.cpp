@@ -17,6 +17,8 @@
 #include "wx/wx.h"
 #endif
 
+#include "wx/tglbtn.h"
+
 #if !wxUSE_GLCANVAS
     #error "OpenGL required: set wxUSE_GLCANVAS to 1 and rebuild the library"
 #endif
@@ -362,18 +364,27 @@ wxString glGetwxString(GLenum name)
 enum
 {
     ID_TOOLBAR = 1,
+    ID_NORTH,
+    ID_SOUTH,
+    ID_EAST,
+    ID_WEST,
 };
 
 wxBEGIN_EVENT_TABLE(MyFrame, wxFrame)
     EVT_MENU(wxID_NEW, MyFrame::OnNewWindow)
     EVT_MENU(wxID_CLOSE, MyFrame::OnClose)
     EVT_MENU(wxID_ANY, MyFrame::OnToolLeftClick)
+    EVT_TOGGLEBUTTON(ID_NORTH, MyFrame::OnNorthToggle)
+    EVT_TOGGLEBUTTON(ID_SOUTH, MyFrame::OnSouthToggle)
 wxEND_EVENT_TABLE()
 
 MyFrame::MyFrame()
        : wxFrame(NULL, wxID_ANY, wxT("EisenEdit"))
+       , m_tilemode_tb_north(nullptr)
+       , m_tilemode_tb_south(nullptr)
+       , m_glcanvas(nullptr)
 {
-    auto glcanvas = new TestGLCanvas(this, NULL);
+    m_glcanvas = new TestGLCanvas(this, NULL);
 
     static const long TOOLBAR_STYLE = wxTB_FLAT | wxTB_DOCKABLE | wxTB_TEXT;
     long style = TOOLBAR_STYLE;
@@ -387,32 +398,44 @@ MyFrame::MyFrame()
     wxBoxSizer *leftsizer = new wxBoxSizer( wxHORIZONTAL );
 
     leftsizer->Add(
-        glcanvas,
+        m_glcanvas,
         1,            // make vertically stretchable
         wxEXPAND |    // make horizontally stretchable
         wxALL,        //   and make border all around
-        10 );         // set border width to 10
+        1  );         // set border width to 1
 
-    wxBoxSizer *button_sizer = new wxBoxSizer( wxVERTICAL );
-    auto yankmode_btn = [this,s=button_sizer]( auto id, auto name ) {
-        return s->Add(
-            new wxButton( this, id, name ),
-            0,           // make horizontally unstretchable
-            wxALL,       // make border all around (implicit top alignment)
-            10 );        // set border width to 10
+    auto make_tile_mode_ctrl = [p=this]() {
+        auto tbN = new wxToggleButton(p, ID_NORTH, wxT("&N"),
+                                      wxDefaultPosition, wxSize(30,30) );
+        auto tbS = new wxToggleButton(p, ID_SOUTH, wxT("&S"),
+                                      wxDefaultPosition, wxSize(30,30) );
+        auto tbW = new wxToggleButton(p, ID_WEST, wxT("&W"),
+                                      wxDefaultPosition, wxSize(30,30) );
+        auto tbE = new wxToggleButton(p, ID_EAST, wxT("&E"),
+                                      wxDefaultPosition, wxSize(30,30) );
+        p->m_tilemode_tb_north = tbN;
+        p->m_tilemode_tb_south = tbS;
+        wxGridSizer *gridsizer = new wxGridSizer(3, 1, 1);
+        auto szflags = wxSizerFlags().Align(wxALIGN_CENTER).Border(wxALL,1);
+        gridsizer->Add(new wxStaticText(p, wxID_ANY, wxT(" ")), szflags);
+        gridsizer->Add(tbN, szflags);
+        gridsizer->Add(new wxStaticText(p, wxID_ANY, wxT(" ")), szflags);
+        gridsizer->Add(tbW, szflags);
+        gridsizer->Add(new wxStaticText(p, wxID_ANY, wxT(" ")), szflags);
+        gridsizer->Add(tbE, szflags);
+        gridsizer->Add(new wxStaticText(p, wxID_ANY, wxT(" ")), szflags);
+        gridsizer->Add(tbS, szflags);
+        gridsizer->Add(new wxStaticText(p, wxID_ANY, wxT(" ")), szflags);
+        return gridsizer;
     };
-    yankmode_btn( wxID_NEW, "New" );
 
     leftsizer->Add(
-        button_sizer,
-        0,                // make horizontally unstretchable
-        wxALIGN_CENTER ); // no border and centre vertically
+        make_tile_mode_ctrl(),
+        wxSizerFlags().Border(wxALL, 5));
 
     SetSizerAndFit(leftsizer); // use the sizer for layout and size window
                               // accordingly and prevent it from being resized
                               // to smaller size
-
-    //new TestGLCanvas(this, NULL);
 
     SetIcon(wxICON(sample));
 
@@ -428,10 +451,10 @@ MyFrame::MyFrame()
 
     CreateStatusBar();
 
-    SetClientSize(400, 400);
+    SetClientSize(960, 600);
     Show();
 
-    glcanvas->SetFocus();
+    m_glcanvas->SetFocus();
 
     // test IsDisplaySupported() function:
     static const int attribs[] = { WX_GL_RGBA, WX_GL_DOUBLEBUFFER, 0 };
@@ -588,4 +611,14 @@ void MyFrame::OnToolLeftClick(wxCommandEvent& event)
     auto& tool = ED_GetActiveTool();
     tool.handleWxEvent(event.GetId());
     Refresh(false);
+}
+
+void MyFrame::OnNorthToggle(wxCommandEvent &event)
+{
+    (void)event.GetInt();
+}
+
+void MyFrame::OnSouthToggle(wxCommandEvent &event)
+{
+    (void)event.GetInt();
 }
