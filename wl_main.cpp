@@ -1961,34 +1961,6 @@ bool WolfProcessWxKey (std::pair<wxChar, int> wxKey)
 }
 
 
-/*
-==========================
-=
-= WolfHandleWxEvent
-=
-==========================
-*/
-
-void WolfHandleWxEvent (int id)
-{
-    ED_HandleWxEvent(id);
-}
-
-
-/*
-==========================
-=
-= WolfHandleWxMouseMove
-=
-==========================
-*/
-
-void WolfHandleWxMouseMove (int x, int y)
-{
-    ED_HandleWxMouseMove(x, y);
-}
-
-
 //int main (int argc, char *argv[])
 //{
 //    return DoMain( argc, argv );

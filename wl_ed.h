@@ -14,6 +14,11 @@
 #include "lw_vec.h"
 #include "lw_img.h"
 
+namespace lwlib
+{
+	class Tool;
+}
+
 #define ED_SPR(name) ED_SpriteNum(ed, name)
 #define ED_STATINFO ED_GetStatInfos(ed)
 #define ED_STATE(name) (ED_State_t *)0
@@ -704,9 +709,7 @@ using WxKey = std::pair<wxChar, int>;
 
 void ED_QueueKeyEvent(WxKey wxKey);
 
-void ED_HandleWxEvent(int id);
-
-void ED_HandleWxMouseMove(int x, int y);
+lwlib::Tool& ED_GetActiveTool();
 
 void ED_DarkenBackdrop(ED_t ed);
 

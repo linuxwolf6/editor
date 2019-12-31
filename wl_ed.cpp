@@ -1003,35 +1003,27 @@ void ED_QueueKeyEvent(WxKey wxKey)
 	keyEvents.push_back(wxKey);
 }
 
-static lwlib::Tool* GetActiveTool()
+lwlib::Tool& ED_GetActiveTool()
 {
 	lwlib_GetPrivAssert(ED_Priv_t, ed);
 
 	if (priv->activeTool >= 0 && (size_t)priv->activeTool < 
 		vec_size(priv->toolPtrs))
 	{
-		return vec_at(priv->toolPtrs, priv->activeTool);
+		auto* ptool = vec_at(priv->toolPtrs, priv->activeTool);
+		return *ptool;
 	}
 
-	return nullptr;
-}
-
-void ED_HandleWxEvent(int id)
-{
-	auto tool = GetActiveTool();
-	if (tool)
+	class NullTool : public lwlib::Tool
 	{
-		tool->handleWxEvent(id);
-	}
-}
-
-void ED_HandleWxMouseMove(int x, int y)
-{
-	auto tool = GetActiveTool();
-	if (tool)
-	{
-		tool->handleWxMouseMove(x, y);
-	}
+	public:
+		virtual void draw(lwlib::Gl *gl) { }
+		virtual void addToEdit(lwlib::Edit *edit) { }
+		virtual void updateEdit(lwlib::Edit *edit) { }
+		virtual void updateFrame() { }
+	};
+	static NullTool nullTool;
+	return nullTool;
 }
 
 static void ED_SendKeyEvents(ED_t ed)
