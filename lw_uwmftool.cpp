@@ -4616,13 +4616,22 @@ void UwmfTool::handleWxEvent(int id)
 		it->second()->trigger();
 }
 
-void UwmfTool::handleWxMouseMove(int x, int y)
+void UwmfTool::handleWxMouseMove(int x, int y, Tool::Drag drag)
 {
+	auto oldpt = (vec_double(priv.tilePos) + priv.tileMove) *
+		double(priv.grid);
+
 	auto pt = lwlib::vec2i(x,y);
 	auto pan = vec2f_int(vec2(priv.pan));
 	pt -= pan;
 	priv.tilePos = pt / priv.grid;
 	priv.tileMove = (lwlib::vec2f(pt.v[0] % priv.grid, pt.v[1] % priv.grid) / (double)priv.grid);
+
+	if (drag == Tool::Drag::YES)
+	{
+		const auto move = vec_double(pt) - oldpt;
+		priv.pan = vec3(vec2(priv.pan) - move);
+	}
 }
 
 void UwmfTool::entered()

@@ -293,15 +293,12 @@ void TestGLCanvas::OnKillFocus(wxFocusEvent& event)
 
 void TestGLCanvas::OnMouseMove(wxMouseEvent& event)
 {
-    if (event.Dragging() && event.RightIsDown())
-    {
-        auto pt = event.GetPosition();
-        printf("drag %d,%d\n", pt.x, pt.y);
-    }
     wxPaintDC dc(this);
     wxPoint pt = event.GetLogicalPosition(dc);
     auto& tool = ED_GetActiveTool();
-    tool.handleWxMouseMove(pt.x, pt.y);
+    using Drag = lwlib::Tool::Drag;
+    auto drag = (event.Dragging() && event.RightIsDown()) ? Drag::YES : Drag::NO;
+    tool.handleWxMouseMove(pt.x, pt.y, drag);
     Refresh(false);
 }
 
