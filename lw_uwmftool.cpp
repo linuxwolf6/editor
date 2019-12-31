@@ -4636,7 +4636,7 @@ void UwmfTool::handleWxMouseMove(int x, int y, Tool::Drag drag)
 			vec_int(vec2(priv.pan)));
 		const auto move = newpt - oldpt;
 
-		priv.pan -= vec3(move);
+		priv.pan += vec3(move);
 		const auto newpt2 = vec_double(lwlib::vec2i(x,y) -
 			vec_int(vec2(priv.pan)));
 		to_tilepos(vec_int(newpt2));
