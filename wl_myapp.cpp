@@ -157,6 +157,7 @@ wxBEGIN_EVENT_TABLE(TestGLCanvas, wxGLCanvas)
     EVT_MOTION(TestGLCanvas::OnMouseMove)
     EVT_LEFT_DOWN(TestGLCanvas::OnMouseLeftDown)
     EVT_RIGHT_DOWN(TestGLCanvas::OnMouseRightDown)
+    EVT_MOUSEWHEEL(TestGLCanvas::OnMouseWheel)
     //EVT_CHAR(TestGLCanvas::OnChar)
 wxEND_EVENT_TABLE()
 
@@ -298,8 +299,7 @@ void TestGLCanvas::OnMouseMove(wxMouseEvent& event)
     wxPaintDC dc(this);
     wxPoint pt = event.GetLogicalPosition(dc);
     auto& tool = ED_GetActiveTool();
-    using Drag = lwlib::Tool::Drag;
-    tool.handleWxMouseMove(pt.x, pt.y, Drag::NO);
+    tool.handleWxMouseMove(pt.x, pt.y);
     if (event.LeftIsDown())
     {
         tool.handleWxEvent(int(WolfWxID::PASTETILE));
@@ -323,6 +323,18 @@ void TestGLCanvas::OnMouseRightDown(wxMouseEvent& event)
 {
     auto& tool = ED_GetActiveTool();
     tool.handleWxEvent(wxID_COPY);
+    Refresh(false);
+    event.Skip();
+}
+
+void TestGLCanvas::OnMouseWheel(wxMouseEvent &event)
+{
+    auto rot = event.GetWheelRotation();
+    auto& tool = ED_GetActiveTool();
+    if (rot > 0)
+        tool.handleWxEvent(int(WolfWxID::ZOOMIN));
+    else if (rot < 0)
+        tool.handleWxEvent(int(WolfWxID::ZOOMOUT));
     Refresh(false);
     event.Skip();
 }
@@ -361,6 +373,8 @@ wxEND_EVENT_TABLE()
 MyFrame::MyFrame()
        : wxFrame(NULL, wxID_ANY, wxT("EisenEdit"))
 {
+    auto glcanvas = new TestGLCanvas(this, NULL);
+
     static const long TOOLBAR_STYLE = wxTB_FLAT | wxTB_DOCKABLE | wxTB_TEXT;
     long style = TOOLBAR_STYLE;
     style &= ~(wxTB_HORIZONTAL | wxTB_VERTICAL | wxTB_BOTTOM | wxTB_RIGHT | wxTB_HORZ_LAYOUT);
@@ -373,7 +387,7 @@ MyFrame::MyFrame()
     wxBoxSizer *leftsizer = new wxBoxSizer( wxHORIZONTAL );
 
     leftsizer->Add(
-        new TestGLCanvas(this, NULL),
+        glcanvas,
         1,            // make vertically stretchable
         wxEXPAND |    // make horizontally stretchable
         wxALL,        //   and make border all around
@@ -416,6 +430,8 @@ MyFrame::MyFrame()
 
     SetClientSize(400, 400);
     Show();
+
+    glcanvas->SetFocus();
 
     // test IsDisplaySupported() function:
     static const int attribs[] = { WX_GL_RGBA, WX_GL_DOUBLEBUFFER, 0 };

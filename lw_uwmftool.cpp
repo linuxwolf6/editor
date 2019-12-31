@@ -3126,6 +3126,10 @@ UwmfToolData::UwmfToolData(
 			[this]() { return this->commandSet.picker; } },
 		{ int(WolfWxID::PASTETILE),
 			[this]() { return this->commandSet.pasteTile; } },
+		{ int(WolfWxID::ZOOMIN),
+			[this]() { return this->commandSet.zoomIn; } },
+		{ int(WolfWxID::ZOOMOUT),
+			[this]() { return this->commandSet.zoomOut; } },
 	};
 	wxCommandMap = m;
 }
@@ -4619,7 +4623,7 @@ void UwmfTool::handleWxEvent(int id)
 		it->second()->trigger();
 }
 
-void UwmfTool::handleWxMouseMove(int x, int y, Tool::Drag drag)
+void UwmfTool::handleWxMouseMove(int x, int y)
 {
 	auto to_tilepos = [&]( auto pt )
 	{

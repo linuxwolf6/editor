@@ -437,7 +437,7 @@ namespace UwmfToolLib
 
 		virtual void handleWxEvent(int id);
 
-		virtual void handleWxMouseMove(int x, int y, Tool::Drag drag);
+		virtual void handleWxMouseMove(int x, int y);
 
 		virtual void entered();
 

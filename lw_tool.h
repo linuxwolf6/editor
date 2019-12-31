@@ -29,12 +29,6 @@ namespace lwlib
 		bool mStarted;
 
 	public:
-		enum class Drag
-		{
-			NO,
-			YES,
-		};
-
 		Tool() : mStarted(false)
 		{
 		}
@@ -59,7 +53,7 @@ namespace lwlib
 
 		virtual void handleWxEvent(int id) { }
 
-		virtual void handleWxMouseMove(int x, int y, Drag drag) { }
+		virtual void handleWxMouseMove(int x, int y) { }
 
 		virtual void entered() { }
 

@@ -75,6 +75,7 @@ private:
     void OnMouseMove(wxMouseEvent& event);
     void OnMouseLeftDown(wxMouseEvent& event);
     void OnMouseRightDown(wxMouseEvent& event);
+    void OnMouseWheel(wxMouseEvent &event);
 
     void OnKeyChange(wxKeyEvent& event, KeyDir dir);
 

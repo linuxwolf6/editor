@@ -900,6 +900,8 @@ enum class WolfWxID
     PICKER_ACTOR,
     PICKER_TEXTURE,
     PASTETILE,
+    ZOOMIN,
+    ZOOMOUT,
 };
 
 void            WolfInit (int argc, char *argv[]);
