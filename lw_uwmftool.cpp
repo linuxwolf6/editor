@@ -3111,20 +3111,22 @@ UwmfToolData::UwmfToolData(
 	for (const auto &actor : uwefDoc->actors)
 		uwefActorMap[actor.name] = actor;
 
-    const WxCommandMap m =
-    {
-        { wxID_COPY,
-            [this]() { return this->commandSet.yankTile; } },
-        { int(WolfWxID::YANKMODE_TILE),
-            [this]() { return this->commandSet.yankModeTile; } },
-        { int(WolfWxID::YANKMODE_SECTOR),
-            [this]() { return this->commandSet.yankModeSector; } },
-        { int(WolfWxID::YANKMODE_ZONE),
-            [this]() { return this->commandSet.yankModeZone; } },
-        { int(WolfWxID::PICKER),
-            [this]() { return this->commandSet.picker; } },
-    };
-    wxCommandMap = m;
+	const WxCommandMap m =
+	{
+		{ wxID_COPY,
+			[this]() { return this->commandSet.yankTile; } },
+		{ int(WolfWxID::YANKMODE_TILE),
+			[this]() { return this->commandSet.yankModeTile; } },
+		{ int(WolfWxID::YANKMODE_SECTOR),
+			[this]() { return this->commandSet.yankModeSector; } },
+		{ int(WolfWxID::YANKMODE_ZONE),
+			[this]() { return this->commandSet.yankModeZone; } },
+		{ int(WolfWxID::PICKER),
+			[this]() { return this->commandSet.picker; } },
+		{ int(WolfWxID::MOUSE_LEFT),
+			[this]() { return this->commandSet.pasteTile; } },
+	};
+	wxCommandMap = m;
 }
 
 UwmfTool::UwmfTool(

@@ -155,6 +155,7 @@ wxBEGIN_EVENT_TABLE(TestGLCanvas, wxGLCanvas)
     EVT_SET_FOCUS(TestGLCanvas::OnSetFocus)
     EVT_KILL_FOCUS(TestGLCanvas::OnKillFocus)
     EVT_MOTION(TestGLCanvas::OnMouseMove)
+    EVT_LEFT_DOWN(TestGLCanvas::OnMouseLeftDown)
     //EVT_CHAR(TestGLCanvas::OnChar)
 wxEND_EVENT_TABLE()
 
@@ -299,7 +300,19 @@ void TestGLCanvas::OnMouseMove(wxMouseEvent& event)
     using Drag = lwlib::Tool::Drag;
     auto drag = (event.Dragging() && event.RightIsDown()) ? Drag::YES : Drag::NO;
     tool.handleWxMouseMove(pt.x, pt.y, drag);
+    if (event.LeftIsDown())
+    {
+        tool.handleWxEvent(int(WolfWxID::MOUSE_LEFT));
+    }
     Refresh(false);
+}
+
+void TestGLCanvas::OnMouseLeftDown(wxMouseEvent& event)
+{
+    auto& tool = ED_GetActiveTool();
+    tool.handleWxEvent(int(WolfWxID::MOUSE_LEFT));
+    Refresh(false);
+    event.Skip();
 }
 
 wxString glGetwxString(GLenum name)
