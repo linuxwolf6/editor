@@ -53,6 +53,7 @@ private:
     void OnNorthToggle(wxCommandEvent &event);
     void OnSouthToggle(wxCommandEvent &event);
     void OnIdle(wxIdleEvent &event);
+    void OnYankmodeChoice(wxCommandEvent& event);
 
     void PopulateToolbar(wxToolBarBase* toolBar, int rows);
 

@@ -368,6 +368,7 @@ enum
     ID_SOUTH,
     ID_EAST,
     ID_WEST,
+    ID_YANKMODE,
 };
 
 wxBEGIN_EVENT_TABLE(MyFrame, wxFrame)
@@ -377,6 +378,7 @@ wxBEGIN_EVENT_TABLE(MyFrame, wxFrame)
     EVT_TOGGLEBUTTON(ID_NORTH, MyFrame::OnNorthToggle)
     EVT_TOGGLEBUTTON(ID_SOUTH, MyFrame::OnSouthToggle)
     EVT_IDLE(MyFrame::OnIdle)
+    EVT_CHOICE(ID_YANKMODE, MyFrame::OnYankmodeChoice)
 wxEND_EVENT_TABLE()
 
 MyFrame::MyFrame()
@@ -527,24 +529,24 @@ void MyFrame::PopulateToolbar(wxToolBarBase* toolBar, int rows)
     //                 toolBarBitmaps[Tool_open], wxNullBitmap, wxITEM_NORMAL,
     //                 wxT("Open file"), wxT("This is help for open file tool"));
 
-    toolBar->AddTool(wxID_COPY, wxT("Copy"),
-                     toolBarBitmaps[Tool_copy], wxNullBitmap, wxITEM_DROPDOWN,
-                     wxT("Copy object"), wxT("Use drop list to change yank mode"));
+    //toolBar->AddTool(wxID_COPY, wxT("Copy"),
+    //                 toolBarBitmaps[Tool_copy], wxNullBitmap, wxITEM_DROPDOWN,
+    //                 wxT("Copy object"), wxT("Use drop list to change yank mode"));
 
-    wxMenu* menu = new wxMenu;
-    menu->Append(int(WolfWxID::YANKMODE_TILE), wxT("&Tile"));
-    menu->Append(int(WolfWxID::YANKMODE_SECTOR), wxT("&Sector"));
-    menu->Append(int(WolfWxID::YANKMODE_ZONE), wxT("&Zone"));
-    menu->AppendSeparator();
-    menu->Append(wxID_EXIT, wxT("Exit"));
-    toolBar->SetDropdownMenu(wxID_COPY, menu);
+    wxChoice *yankmodeChoice = new wxChoice(toolBar, ID_YANKMODE, wxDefaultPosition, wxSize(100,-1) );
+    yankmodeChoice->Append(wxT("<Edit>"));
+    yankmodeChoice->Append(wxT("Tile"));
+    yankmodeChoice->Append(wxT("Sector"));
+    yankmodeChoice->Append(wxT("Zone"));
+    toolBar->AddControl(yankmodeChoice, wxT("Yank Mode"));
+    yankmodeChoice->SetSelection(0);
 
-    toolBar->AddTool(int(WolfWxID::PICKER), wxT("Insert"),
+    toolBar->AddTool(int(WolfWxID::PICKER), wxT("Picker"),
                      toolBarBitmaps[Tool_picker], wxNullBitmap, wxITEM_DROPDOWN,
-                     wxT("Insert object"),
+                     wxT("Picker tool"),
                      wxT("Use drop list to select type of object"));
 
-    menu = new wxMenu;
+    wxMenu* menu = new wxMenu;
     menu->Append(int(WolfWxID::PICKER_ACTOR), wxT("&Actor"));
     menu->Append(int(WolfWxID::PICKER_TEXTURE), wxT("&Texture"));
     menu->AppendSeparator();
@@ -629,4 +631,22 @@ void MyFrame::OnIdle(wxIdleEvent& WXUNUSED(event))
     // we do this to bring focus back on the gl canvas after the user interacts
     // with the controls in the gui
     m_glcanvas->SetFocus();
+}
+
+void MyFrame::OnYankmodeChoice(wxCommandEvent& event)
+{
+    static const std::vector<int> events =
+    {
+        wxNOT_FOUND,
+        int(WolfWxID::YANKMODE_TILE),
+        int(WolfWxID::YANKMODE_SECTOR),
+        int(WolfWxID::YANKMODE_ZONE),
+    };
+    auto sel = event.GetSelection();
+    if (sel != wxNOT_FOUND && events[sel] != wxNOT_FOUND)
+    {
+        auto& tool = ED_GetActiveTool();
+        tool.handleWxEvent(events[sel]);
+    }
+    Refresh(false);
 }
