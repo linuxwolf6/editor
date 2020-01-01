@@ -547,6 +547,9 @@ void MyFrame::PopulateToolbar(wxToolBarBase* toolBar, int rows)
     m_yankmode_choice->Append(wxT("Tile"));
     m_yankmode_choice->Append(wxT("Sector"));
     m_yankmode_choice->Append(wxT("Zone"));
+    m_yankmode_choice->Append(wxT("Spot"));
+    m_yankmode_choice->Append(wxT("Thing"));
+    m_yankmode_choice->Append(wxT("Trigger"));
     toolBar->AddControl(m_yankmode_choice, wxT("Yank Mode"));
     m_yankmode_choice->SetSelection(0);
 
@@ -678,6 +681,9 @@ void MyFrame::OnYankmodeChoice(wxCommandEvent& event)
         int(WolfWxID::YANKMODE_TILE),
         int(WolfWxID::YANKMODE_SECTOR),
         int(WolfWxID::YANKMODE_ZONE),
+        int(WolfWxID::YANKMODE_PREVIEW),
+        int(WolfWxID::YANKMODE_THING),
+        int(WolfWxID::YANKMODE_TRIGGER),
     };
     auto sel = event.GetSelection();
     if (sel != wxNOT_FOUND && events[sel] != wxNOT_FOUND)
@@ -707,6 +713,9 @@ void MyFrame::HandleToolWxEvent(int id)
             int(WolfWxID::YANKMODE_TILE),
             int(WolfWxID::YANKMODE_SECTOR),
             int(WolfWxID::YANKMODE_ZONE),
+            int(WolfWxID::YANKMODE_PREVIEW),
+            int(WolfWxID::YANKMODE_THING),
+            int(WolfWxID::YANKMODE_TRIGGER),
         };
         auto it = std::find(std::begin(events),
                             std::end(events), id);

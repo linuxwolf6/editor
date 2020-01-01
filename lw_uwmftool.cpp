@@ -3122,6 +3122,12 @@ UwmfToolData::UwmfToolData(
 			[this]() { return this->commandSet.yankModeSector; } },
 		{ int(WolfWxID::YANKMODE_ZONE),
 			[this]() { return this->commandSet.yankModeZone; } },
+		{ int(WolfWxID::YANKMODE_PREVIEW),
+			[this]() { return this->commandSet.yankModePreview; } },
+		{ int(WolfWxID::YANKMODE_THING),
+			[this]() { return this->commandSet.yankModeThing; } },
+		{ int(WolfWxID::YANKMODE_TRIGGER),
+			[this]() { return this->commandSet.yankModeTrigger; } },
 		{ int(WolfWxID::PICKER),
 			[this]() { return this->commandSet.picker; } },
 		{ int(WolfWxID::PASTETILE),
@@ -3906,14 +3912,17 @@ void UwmfTool::updateFrame()
 	if (priv.commandSet.yankModePreview->pending())
 	{
 		priv.yank.mode = YankMode::Preview;
+		enqWxEvent(int(WolfWxID::YANKMODE_PREVIEW));
 	}
 	if (priv.commandSet.yankModeThing->pending())
 	{
 		priv.yank.mode = YankMode::Thing;
+		enqWxEvent(int(WolfWxID::YANKMODE_THING));
 	}
 	if (priv.commandSet.yankModeTrigger->pending())
 	{
 		priv.yank.mode = YankMode::Trigger;
+		enqWxEvent(int(WolfWxID::YANKMODE_TRIGGER));
 	}
 
 	if (priv.commandSet.tileModeEast->pending())
