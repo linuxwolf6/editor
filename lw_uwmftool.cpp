@@ -3130,6 +3130,14 @@ UwmfToolData::UwmfToolData(
 			[this]() { return this->commandSet.zoomIn; } },
 		{ int(WolfWxID::ZOOMOUT),
 			[this]() { return this->commandSet.zoomOut; } },
+		{ int(WolfWxID::TILEMODE_NORTH),
+			[this]() { return this->commandSet.tileModeNorth; } },
+		{ int(WolfWxID::TILEMODE_SOUTH),
+			[this]() { return this->commandSet.tileModeSouth; } },
+		{ int(WolfWxID::TILEMODE_EAST),
+			[this]() { return this->commandSet.tileModeEast; } },
+		{ int(WolfWxID::TILEMODE_WEST),
+			[this]() { return this->commandSet.tileModeWest; } },
 	};
 	wxCommandMap = m;
 }
@@ -3911,18 +3919,22 @@ void UwmfTool::updateFrame()
 	if (priv.commandSet.tileModeEast->pending())
 	{
 		priv.tileMode = TileMode::east;
+		enqWxEvent(int(WolfWxID::TILEMODE_EAST));
 	}
 	if (priv.commandSet.tileModeNorth->pending())
 	{
 		priv.tileMode = TileMode::north;
+		enqWxEvent(int(WolfWxID::TILEMODE_NORTH));
 	}
 	if (priv.commandSet.tileModeSouth->pending())
 	{
 		priv.tileMode = TileMode::south;
+		enqWxEvent(int(WolfWxID::TILEMODE_SOUTH));
 	}
 	if (priv.commandSet.tileModeWest->pending())
 	{
 		priv.tileMode = TileMode::west;
+		enqWxEvent(int(WolfWxID::TILEMODE_WEST));
 	}
 
 	if (priv.commandSet.toggle3DView->pending() ||

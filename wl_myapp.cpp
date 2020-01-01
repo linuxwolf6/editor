@@ -258,7 +258,7 @@ void TestGLCanvas::OnKeyChange(wxKeyEvent& event, KeyDir dir)
     WolfProcessSDLEvent (sdl_ev);
     event.Skip();
     
-    FlushToolWxEvents();
+    m_parent.FlushToolWxEvents();
 }
 
 void TestGLCanvas::OnKeyDown(wxKeyEvent& event)
@@ -291,7 +291,7 @@ void TestGLCanvas::OnSetFocus(wxFocusEvent& event)
     sdl_event.active.gain = 1;
     WolfProcessSDLEvent (sdl_event);
     event.Skip();
-    FlushToolWxEvents();
+    m_parent.FlushToolWxEvents();
 }
 
 void TestGLCanvas::OnKillFocus(wxFocusEvent& event)
@@ -315,7 +315,7 @@ void TestGLCanvas::OnMouseMove(wxMouseEvent& event)
         tool.handleWxEvent(wxID_COPY);
     }
     Refresh(false);
-    FlushToolWxEvents();
+    m_parent.FlushToolWxEvents();
 }
 
 void TestGLCanvas::OnMouseLeftDown(wxMouseEvent& event)
@@ -324,7 +324,7 @@ void TestGLCanvas::OnMouseLeftDown(wxMouseEvent& event)
     tool.handleWxEvent(int(WolfWxID::PASTETILE));
     Refresh(false);
     event.Skip();
-    FlushToolWxEvents();
+    m_parent.FlushToolWxEvents();
 }
 
 void TestGLCanvas::OnMouseRightDown(wxMouseEvent& event)
@@ -333,7 +333,7 @@ void TestGLCanvas::OnMouseRightDown(wxMouseEvent& event)
     tool.handleWxEvent(wxID_COPY);
     Refresh(false);
     event.Skip();
-    FlushToolWxEvents();
+    m_parent.FlushToolWxEvents();
 }
 
 void TestGLCanvas::OnMouseWheel(wxMouseEvent &event)
@@ -346,17 +346,7 @@ void TestGLCanvas::OnMouseWheel(wxMouseEvent &event)
         tool.handleWxEvent(int(WolfWxID::ZOOMOUT));
     Refresh(false);
     event.Skip();
-    FlushToolWxEvents();
-}
-
-void TestGLCanvas::FlushToolWxEvents()
-{
-    auto& tool = ED_GetActiveTool();
-    auto pendingWxEvents = tool.flushPendingWxEvents();
-    for (auto id : pendingWxEvents)
-    {
-        m_parent.HandleToolWxEvent(id);
-    }
+    m_parent.FlushToolWxEvents();
 }
 
 wxString glGetwxString(GLenum name)
@@ -382,10 +372,6 @@ wxString glGetwxString(GLenum name)
 enum
 {
     ID_TOOLBAR = 1,
-    ID_NORTH,
-    ID_SOUTH,
-    ID_EAST,
-    ID_WEST,
     ID_YANKMODE,
 };
 
@@ -393,8 +379,10 @@ wxBEGIN_EVENT_TABLE(MyFrame, wxFrame)
     EVT_MENU(wxID_NEW, MyFrame::OnNewWindow)
     EVT_MENU(wxID_CLOSE, MyFrame::OnClose)
     EVT_MENU(wxID_ANY, MyFrame::OnToolLeftClick)
-    EVT_TOGGLEBUTTON(ID_NORTH, MyFrame::OnNorthToggle)
-    EVT_TOGGLEBUTTON(ID_SOUTH, MyFrame::OnSouthToggle)
+    EVT_TOGGLEBUTTON(int(WolfWxID::TILEMODE_NORTH), MyFrame::OnNorthToggle)
+    EVT_TOGGLEBUTTON(int(WolfWxID::TILEMODE_SOUTH), MyFrame::OnSouthToggle)
+    EVT_TOGGLEBUTTON(int(WolfWxID::TILEMODE_EAST), MyFrame::OnEastToggle)
+    EVT_TOGGLEBUTTON(int(WolfWxID::TILEMODE_WEST), MyFrame::OnWestToggle)
     EVT_IDLE(MyFrame::OnIdle)
     EVT_CHOICE(ID_YANKMODE, MyFrame::OnYankmodeChoice)
 wxEND_EVENT_TABLE()
@@ -427,16 +415,18 @@ MyFrame::MyFrame()
         1  );         // set border width to 1
 
     auto make_tile_mode_ctrl = [p=this]() {
-        auto tbN = new wxToggleButton(p, ID_NORTH, wxT("&N"),
+        auto tbN = new wxToggleButton(p, int(WolfWxID::TILEMODE_NORTH), wxT("N"),
                                       wxDefaultPosition, wxSize(30,30) );
-        auto tbS = new wxToggleButton(p, ID_SOUTH, wxT("&S"),
+        auto tbS = new wxToggleButton(p, int(WolfWxID::TILEMODE_SOUTH), wxT("S"),
                                       wxDefaultPosition, wxSize(30,30) );
-        auto tbW = new wxToggleButton(p, ID_WEST, wxT("&W"),
+        auto tbW = new wxToggleButton(p, int(WolfWxID::TILEMODE_WEST), wxT("W"),
                                       wxDefaultPosition, wxSize(30,30) );
-        auto tbE = new wxToggleButton(p, ID_EAST, wxT("&E"),
+        auto tbE = new wxToggleButton(p, int(WolfWxID::TILEMODE_EAST), wxT("E"),
                                       wxDefaultPosition, wxSize(30,30) );
         p->m_tilemode_tb_north = tbN;
         p->m_tilemode_tb_south = tbS;
+        p->m_tilemode_tb_east = tbE;
+        p->m_tilemode_tb_west = tbW;
         wxGridSizer *gridsizer = new wxGridSizer(3, 1, 1);
         auto szflags = wxSizerFlags().Align(wxALIGN_CENTER).Border(wxALL,1);
         gridsizer->Add(new wxStaticText(p, wxID_ANY, wxT(" ")), szflags);
@@ -635,14 +625,42 @@ void MyFrame::OnToolLeftClick(wxCommandEvent& event)
     Refresh(false);
 }
 
+void MyFrame::OnTileModeToggle(wxCommandEvent &event, int n)
+{
+    static const std::vector<int> events =
+    {
+        int(WolfWxID::TILEMODE_NORTH),
+        int(WolfWxID::TILEMODE_SOUTH),
+        int(WolfWxID::TILEMODE_EAST),
+        int(WolfWxID::TILEMODE_WEST),
+    };
+    if (event.GetInt() > 0)
+    {
+        auto& tool = ED_GetActiveTool();
+        tool.handleWxEvent(events[n]);
+        Refresh(false);
+        HandleToolWxEvent(events[n]);
+    }
+}
+
 void MyFrame::OnNorthToggle(wxCommandEvent &event)
 {
-    (void)event.GetInt();
+    OnTileModeToggle(event, 0);
 }
 
 void MyFrame::OnSouthToggle(wxCommandEvent &event)
 {
-    (void)event.GetInt();
+    OnTileModeToggle(event, 1);
+}
+
+void MyFrame::OnEastToggle(wxCommandEvent &event)
+{
+    OnTileModeToggle(event, 2);
+}
+
+void MyFrame::OnWestToggle(wxCommandEvent &event)
+{
+    OnTileModeToggle(event, 3);
 }
 
 void MyFrame::OnIdle(wxIdleEvent& WXUNUSED(event))
@@ -670,20 +688,60 @@ void MyFrame::OnYankmodeChoice(wxCommandEvent& event)
     Refresh(false);
 }
 
+void MyFrame::FlushToolWxEvents()
+{
+    auto& tool = ED_GetActiveTool();
+    auto pendingWxEvents = tool.flushPendingWxEvents();
+    for (auto id : pendingWxEvents)
+    {
+        HandleToolWxEvent(id);
+    }
+}
+
 void MyFrame::HandleToolWxEvent(int id)
 {
-    static const std::vector<int> yankmode_events =
-    {
-        wxNOT_FOUND,
-        int(WolfWxID::YANKMODE_TILE),
-        int(WolfWxID::YANKMODE_SECTOR),
-        int(WolfWxID::YANKMODE_ZONE),
+    auto yankmode_update = [&]() {
+        static const std::vector<int> events =
+        {
+            wxNOT_FOUND,
+            int(WolfWxID::YANKMODE_TILE),
+            int(WolfWxID::YANKMODE_SECTOR),
+            int(WolfWxID::YANKMODE_ZONE),
+        };
+        auto it = std::find(std::begin(events),
+                            std::end(events), id);
+        if (it != events.end())
+        {
+            auto n = it - std::begin(events);
+            m_yankmode_choice->SetSelection(n);
+        }
     };
-    auto ym_it = std::find(std::begin(yankmode_events),
-                        std::end(yankmode_events), id);
-    if (ym_it != yankmode_events.end())
-    {
-        auto n = ym_it - std::begin(yankmode_events);
-        m_yankmode_choice->SetSelection(n);
-    }
+    auto tilemode_update = [&]() {
+        static const std::vector<int> events =
+        {
+            int(WolfWxID::TILEMODE_NORTH),
+            int(WolfWxID::TILEMODE_SOUTH),
+            int(WolfWxID::TILEMODE_EAST),
+            int(WolfWxID::TILEMODE_WEST),
+        };
+        auto it = std::find(std::begin(events),
+                            std::end(events), id);
+        if (it != events.end())
+        {
+            auto n = it - std::begin(events);
+            std::vector<wxToggleButton*> buttons =
+            {
+                m_tilemode_tb_north,
+                m_tilemode_tb_south,
+                m_tilemode_tb_east,
+                m_tilemode_tb_west,
+            };
+            for (int i = 0; i < 4; i++)
+            {
+                buttons[i]->SetValue(i == n);
+            }
+        }
+    };
+    yankmode_update();
+    tilemode_update();
 }

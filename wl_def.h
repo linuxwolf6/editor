@@ -902,6 +902,10 @@ enum class WolfWxID
     PASTETILE,
     ZOOMIN,
     ZOOMOUT,
+    TILEMODE_NORTH,
+    TILEMODE_SOUTH,
+    TILEMODE_EAST,
+    TILEMODE_WEST,
 };
 
 void            WolfInit (int argc, char *argv[]);

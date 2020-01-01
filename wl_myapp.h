@@ -46,14 +46,18 @@ class MyFrame : public wxFrame
 public:
     MyFrame();
 
+    void FlushToolWxEvents();
     void HandleToolWxEvent(int id);
 
 private:
     void OnClose(wxCommandEvent& event);
     void OnNewWindow(wxCommandEvent& event);
     void OnToolLeftClick(wxCommandEvent& event);
+    void OnTileModeToggle(wxCommandEvent &event, int n);
     void OnNorthToggle(wxCommandEvent &event);
     void OnSouthToggle(wxCommandEvent &event);
+    void OnEastToggle(wxCommandEvent &event);
+    void OnWestToggle(wxCommandEvent &event);
     void OnIdle(wxIdleEvent &event);
     void OnYankmodeChoice(wxCommandEvent& event);
 
@@ -61,6 +65,8 @@ private:
 
     wxToggleButton *m_tilemode_tb_north;
     wxToggleButton *m_tilemode_tb_south;
+    wxToggleButton *m_tilemode_tb_east;
+    wxToggleButton *m_tilemode_tb_west;
     TestGLCanvas *m_glcanvas;
     wxChoice *m_yankmode_choice;
 
