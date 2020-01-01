@@ -163,7 +163,7 @@ wxBEGIN_EVENT_TABLE(TestGLCanvas, wxGLCanvas)
     //EVT_CHAR(TestGLCanvas::OnChar)
 wxEND_EVENT_TABLE()
 
-TestGLCanvas::TestGLCanvas(wxWindow *parent, int *attribList)
+TestGLCanvas::TestGLCanvas(MyFrame *parent, int *attribList)
     // With perspective OpenGL graphics, the wxFULL_REPAINT_ON_RESIZE style
     // flag should always be set, because even making the canvas smaller should
     // be followed by a paint event that updates the entire canvas with new
@@ -171,6 +171,7 @@ TestGLCanvas::TestGLCanvas(wxWindow *parent, int *attribList)
     : wxGLCanvas(parent, wxID_ANY, attribList,
                  wxDefaultPosition, wxDefaultSize,
                  wxFULL_REPAINT_ON_RESIZE)
+    , m_parent(*parent)
 {
 }
 
@@ -256,6 +257,8 @@ void TestGLCanvas::OnKeyChange(wxKeyEvent& event, KeyDir dir)
 
     WolfProcessSDLEvent (sdl_ev);
     event.Skip();
+    
+    FlushToolWxEvents();
 }
 
 void TestGLCanvas::OnKeyDown(wxKeyEvent& event)
@@ -288,6 +291,7 @@ void TestGLCanvas::OnSetFocus(wxFocusEvent& event)
     sdl_event.active.gain = 1;
     WolfProcessSDLEvent (sdl_event);
     event.Skip();
+    FlushToolWxEvents();
 }
 
 void TestGLCanvas::OnKillFocus(wxFocusEvent& event)
@@ -311,6 +315,7 @@ void TestGLCanvas::OnMouseMove(wxMouseEvent& event)
         tool.handleWxEvent(wxID_COPY);
     }
     Refresh(false);
+    FlushToolWxEvents();
 }
 
 void TestGLCanvas::OnMouseLeftDown(wxMouseEvent& event)
@@ -319,6 +324,7 @@ void TestGLCanvas::OnMouseLeftDown(wxMouseEvent& event)
     tool.handleWxEvent(int(WolfWxID::PASTETILE));
     Refresh(false);
     event.Skip();
+    FlushToolWxEvents();
 }
 
 void TestGLCanvas::OnMouseRightDown(wxMouseEvent& event)
@@ -327,6 +333,7 @@ void TestGLCanvas::OnMouseRightDown(wxMouseEvent& event)
     tool.handleWxEvent(wxID_COPY);
     Refresh(false);
     event.Skip();
+    FlushToolWxEvents();
 }
 
 void TestGLCanvas::OnMouseWheel(wxMouseEvent &event)
@@ -339,6 +346,17 @@ void TestGLCanvas::OnMouseWheel(wxMouseEvent &event)
         tool.handleWxEvent(int(WolfWxID::ZOOMOUT));
     Refresh(false);
     event.Skip();
+    FlushToolWxEvents();
+}
+
+void TestGLCanvas::FlushToolWxEvents()
+{
+    auto& tool = ED_GetActiveTool();
+    auto pendingWxEvents = tool.flushPendingWxEvents();
+    for (auto id : pendingWxEvents)
+    {
+        m_parent.HandleToolWxEvent(id);
+    }
 }
 
 wxString glGetwxString(GLenum name)
@@ -386,6 +404,7 @@ MyFrame::MyFrame()
        , m_tilemode_tb_north(nullptr)
        , m_tilemode_tb_south(nullptr)
        , m_glcanvas(nullptr)
+       , m_yankmode_choice(nullptr)
 {
     m_glcanvas = new TestGLCanvas(this, NULL);
 
@@ -533,13 +552,13 @@ void MyFrame::PopulateToolbar(wxToolBarBase* toolBar, int rows)
     //                 toolBarBitmaps[Tool_copy], wxNullBitmap, wxITEM_DROPDOWN,
     //                 wxT("Copy object"), wxT("Use drop list to change yank mode"));
 
-    wxChoice *yankmodeChoice = new wxChoice(toolBar, ID_YANKMODE, wxDefaultPosition, wxSize(100,-1) );
-    yankmodeChoice->Append(wxT("<Edit>"));
-    yankmodeChoice->Append(wxT("Tile"));
-    yankmodeChoice->Append(wxT("Sector"));
-    yankmodeChoice->Append(wxT("Zone"));
-    toolBar->AddControl(yankmodeChoice, wxT("Yank Mode"));
-    yankmodeChoice->SetSelection(0);
+    m_yankmode_choice = new wxChoice(toolBar, ID_YANKMODE, wxDefaultPosition, wxSize(100,-1) );
+    m_yankmode_choice->Append(wxT("<Edit>"));
+    m_yankmode_choice->Append(wxT("Tile"));
+    m_yankmode_choice->Append(wxT("Sector"));
+    m_yankmode_choice->Append(wxT("Zone"));
+    toolBar->AddControl(m_yankmode_choice, wxT("Yank Mode"));
+    m_yankmode_choice->SetSelection(0);
 
     toolBar->AddTool(int(WolfWxID::PICKER), wxT("Picker"),
                      toolBarBitmaps[Tool_picker], wxNullBitmap, wxITEM_DROPDOWN,
@@ -649,4 +668,22 @@ void MyFrame::OnYankmodeChoice(wxCommandEvent& event)
         tool.handleWxEvent(events[sel]);
     }
     Refresh(false);
+}
+
+void MyFrame::HandleToolWxEvent(int id)
+{
+    static const std::vector<int> yankmode_events =
+    {
+        wxNOT_FOUND,
+        int(WolfWxID::YANKMODE_TILE),
+        int(WolfWxID::YANKMODE_SECTOR),
+        int(WolfWxID::YANKMODE_ZONE),
+    };
+    auto ym_it = std::find(std::begin(yankmode_events),
+                        std::end(yankmode_events), id);
+    if (ym_it != yankmode_events.end())
+    {
+        auto n = ym_it - std::begin(yankmode_events);
+        m_yankmode_choice->SetSelection(n);
+    }
 }

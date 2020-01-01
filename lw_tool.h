@@ -18,6 +18,8 @@
 #ifndef LWLIB_TOOL_H
 #define LWLIB_TOOL_H
 
+#include <exception>
+#include <functional>
 #include "lw_edit.h"
 #include "lw_gl.h"
 #include "vec.h"
@@ -26,8 +28,6 @@ namespace lwlib
 {
 	class Tool
 	{
-		bool mStarted;
-
 	public:
 		Tool() : mStarted(false)
 		{
@@ -63,6 +63,36 @@ namespace lwlib
 		{
 			return mStarted;
 		}
+
+		std::vector<int> flushPendingWxEvents()
+		{
+			auto v = mPendingWxEvents;
+			mPendingWxEvents.clear();
+			return v;
+		}
+
+	protected:
+		static constexpr auto MAXWXEVENTS = 30;
+
+		class WxEventQueueException : public std::exception
+		{
+		public:
+			virtual const char* what() const noexcept
+			{
+				return "overflowed the wx event queue";
+			}
+		};
+
+		void enqWxEvent(int id)
+		{
+			if (mPendingWxEvents.size() >= MAXWXEVENTS)
+				throw WxEventQueueException();
+			mPendingWxEvents.push_back(id);
+		}
+
+	private:
+		bool mStarted;
+		std::vector<int> mPendingWxEvents;
 	};
 
 	typedef Tool *ToolPtr_t;

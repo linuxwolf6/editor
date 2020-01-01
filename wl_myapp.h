@@ -46,6 +46,8 @@ class MyFrame : public wxFrame
 public:
     MyFrame();
 
+    void HandleToolWxEvent(int id);
+
 private:
     void OnClose(wxCommandEvent& event);
     void OnNewWindow(wxCommandEvent& event);
@@ -60,6 +62,7 @@ private:
     wxToggleButton *m_tilemode_tb_north;
     wxToggleButton *m_tilemode_tb_south;
     TestGLCanvas *m_glcanvas;
+    wxChoice *m_yankmode_choice;
 
     wxDECLARE_EVENT_TABLE();
 };
@@ -67,7 +70,7 @@ private:
 class TestGLCanvas : public wxGLCanvas
 {
 public:
-    TestGLCanvas(wxWindow *parent, int *attribList = NULL);
+    TestGLCanvas(MyFrame *parent, int *attribList = NULL);
 
 private:
     enum class KeyDir
@@ -86,9 +89,11 @@ private:
     void OnMouseLeftDown(wxMouseEvent& event);
     void OnMouseRightDown(wxMouseEvent& event);
     void OnMouseWheel(wxMouseEvent &event);
-
     void OnKeyChange(wxKeyEvent& event, KeyDir dir);
 
+    void FlushToolWxEvents();
+
+    MyFrame& m_parent;
     wxDECLARE_EVENT_TABLE();
 };
 

@@ -3883,14 +3883,17 @@ void UwmfTool::updateFrame()
 	if (priv.commandSet.yankModeTile->pending())
 	{
 		priv.yank.mode = YankMode::Tile;
+		enqWxEvent(int(WolfWxID::YANKMODE_TILE));
 	}
 	if (priv.commandSet.yankModeSector->pending())
 	{
 		priv.yank.mode = YankMode::Sector;
+		enqWxEvent(int(WolfWxID::YANKMODE_SECTOR));
 	}
 	if (priv.commandSet.yankModeZone->pending())
 	{
 		priv.yank.mode = YankMode::Zone;
+		enqWxEvent(int(WolfWxID::YANKMODE_ZONE));
 	}
 	if (priv.commandSet.yankModePreview->pending())
 	{
