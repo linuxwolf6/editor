@@ -91,9 +91,9 @@ namespace UwefPickerLib
 	{
 		PickerData priv;
 
-		using GetCommand = std::function<lwlib::Command*()>;
-		using WxCommandMap = std::map<int, GetCommand>;
-		WxCommandMap wxCommandMap;
+		using WxCommandHandler = std::function<void()>;
+		using WxCommandHandlerMap = std::map<int, WxCommandHandler>;
+		WxCommandHandlerMap m_wxCommandHandlers;
 
 		lwlib::Img_t captionImg(const std::string &str);
 

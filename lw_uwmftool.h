@@ -280,10 +280,6 @@ namespace UwmfToolLib
 		SidePane sidePane;
 		View3D view3D;
 
-		using GetCommand = std::function<lwlib::Command*()>;
-		using WxCommandMap = std::map<int, GetCommand>;
-		WxCommandMap wxCommandMap;
-
 		explicit UwmfToolData(
 			UwefDoc::Document *uwefDoc,
 			ResourceLib::ResourceMgr *resourceMgr
@@ -295,6 +291,10 @@ namespace UwmfToolLib
 		UwmfToolData priv;
 		MapToolDisp disp;
 		ActiveView3DWindow activeView3DWindow;
+
+		using WxCommandHandler = std::function<void()>;
+		using WxCommandHandlerMap = std::map<int, WxCommandHandler>;
+		WxCommandHandlerMap m_wxCommandHandlers;
 
 		bool curTileInMap(Map &map);
 

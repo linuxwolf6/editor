@@ -385,6 +385,7 @@ wxBEGIN_EVENT_TABLE(MyFrame, wxFrame)
     EVT_TOGGLEBUTTON(int(WolfWxID::TILEMODE_WEST), MyFrame::OnWestToggle)
     EVT_IDLE(MyFrame::OnIdle)
     EVT_CHOICE(ID_YANKMODE, MyFrame::OnYankmodeChoice)
+    EVT_UPDATE_UI(int(WolfWxID::PICKER), MyFrame::OnUpdatePicker)
 wxEND_EVENT_TABLE()
 
 MyFrame::MyFrame()
@@ -472,6 +473,13 @@ MyFrame::MyFrame()
     static const int attribs[] = { WX_GL_RGBA, WX_GL_DOUBLEBUFFER, 0 };
     wxLogStatus("Double-buffered display %s supported",
                 wxGLCanvas::IsDisplaySupported(attribs) ? "is" : "not");
+
+    auto make_ui_enabled = []() {
+        std::map< int, bool > m;
+        m[int(WolfWxID::PICKER)] = true;
+        return m;
+    };
+    m_ui_enabled = make_ui_enabled();
 }
 
 void MyFrame::PopulateToolbar(wxToolBarBase* toolBar, int rows)
@@ -626,6 +634,7 @@ void MyFrame::OnToolLeftClick(wxCommandEvent& event)
     auto& tool = ED_GetActiveTool();
     tool.handleWxEvent(event.GetId());
     Refresh(false);
+    FlushToolWxEvents();
 }
 
 void MyFrame::OnTileModeToggle(wxCommandEvent &event, int n)
@@ -751,6 +760,26 @@ void MyFrame::HandleToolWxEvent(int id)
             }
         }
     };
+    auto picker_update = [&]() {
+        static const std::vector<int> events =
+        {
+            int(WolfWxID::PICKER),
+            wxID_EXIT,
+        };
+        auto it = std::find(std::begin(events),
+                            std::end(events), id);
+        if (it != events.end())
+        {
+            auto n = it - std::begin(events);
+            m_ui_enabled[ int(WolfWxID::PICKER) ] = (n > 0 ? true : false);
+        }
+    };
     yankmode_update();
     tilemode_update();
+    picker_update();
+}
+
+void MyFrame::OnUpdatePicker(wxUpdateUIEvent& event)
+{
+    event.Enable( m_ui_enabled[int(WolfWxID::PICKER)] );
 }

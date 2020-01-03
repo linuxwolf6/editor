@@ -3111,41 +3111,6 @@ UwmfToolData::UwmfToolData(
 
 	for (const auto &actor : uwefDoc->actors)
 		uwefActorMap[actor.name] = actor;
-
-	const WxCommandMap m =
-	{
-		{ wxID_COPY,
-			[this]() { return this->commandSet.yankTile; } },
-		{ int(WolfWxID::YANKMODE_TILE),
-			[this]() { return this->commandSet.yankModeTile; } },
-		{ int(WolfWxID::YANKMODE_SECTOR),
-			[this]() { return this->commandSet.yankModeSector; } },
-		{ int(WolfWxID::YANKMODE_ZONE),
-			[this]() { return this->commandSet.yankModeZone; } },
-		{ int(WolfWxID::YANKMODE_PREVIEW),
-			[this]() { return this->commandSet.yankModePreview; } },
-		{ int(WolfWxID::YANKMODE_THING),
-			[this]() { return this->commandSet.yankModeThing; } },
-		{ int(WolfWxID::YANKMODE_TRIGGER),
-			[this]() { return this->commandSet.yankModeTrigger; } },
-		{ int(WolfWxID::PICKER),
-			[this]() { return this->commandSet.picker; } },
-		{ int(WolfWxID::PASTETILE),
-			[this]() { return this->commandSet.pasteTile; } },
-		{ int(WolfWxID::ZOOMIN),
-			[this]() { return this->commandSet.zoomIn; } },
-		{ int(WolfWxID::ZOOMOUT),
-			[this]() { return this->commandSet.zoomOut; } },
-		{ int(WolfWxID::TILEMODE_NORTH),
-			[this]() { return this->commandSet.tileModeNorth; } },
-		{ int(WolfWxID::TILEMODE_SOUTH),
-			[this]() { return this->commandSet.tileModeSouth; } },
-		{ int(WolfWxID::TILEMODE_EAST),
-			[this]() { return this->commandSet.tileModeEast; } },
-		{ int(WolfWxID::TILEMODE_WEST),
-			[this]() { return this->commandSet.tileModeWest; } },
-	};
-	wxCommandMap = m;
 }
 
 UwmfTool::UwmfTool(
@@ -3302,6 +3267,44 @@ UwmfTool::UwmfTool(
 	priv.commandSet.toggle3DViewCaptureInput = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.toggle3DViewCaptureInput);
+
+	const WxCommandHandlerMap m =
+	{
+		{ wxID_COPY,
+			[this]() { priv.commandSet.yankTile->trigger(); } },
+		{ int(WolfWxID::YANKMODE_TILE),
+			[this]() { priv.commandSet.yankModeTile->trigger(); } },
+		{ int(WolfWxID::YANKMODE_SECTOR),
+			[this]() { priv.commandSet.yankModeSector->trigger(); } },
+		{ int(WolfWxID::YANKMODE_ZONE),
+			[this]() { priv.commandSet.yankModeZone->trigger(); } },
+		{ int(WolfWxID::YANKMODE_PREVIEW),
+			[this]() { priv.commandSet.yankModePreview->trigger(); } },
+		{ int(WolfWxID::YANKMODE_THING),
+			[this]() { priv.commandSet.yankModeThing->trigger(); } },
+		{ int(WolfWxID::YANKMODE_TRIGGER),
+			[this]() { priv.commandSet.yankModeTrigger->trigger(); } },
+		{ int(WolfWxID::PICKER),
+			[this]() {
+				priv.commandSet.picker->trigger();
+				this->enqWxEvent(int(WolfWxID::PICKER));
+			} },
+		{ int(WolfWxID::PASTETILE),
+			[this]() { priv.commandSet.pasteTile->trigger(); } },
+		{ int(WolfWxID::ZOOMIN),
+			[this]() { priv.commandSet.zoomIn->trigger(); } },
+		{ int(WolfWxID::ZOOMOUT),
+			[this]() { priv.commandSet.zoomOut->trigger(); } },
+		{ int(WolfWxID::TILEMODE_NORTH),
+			[this]() { priv.commandSet.tileModeNorth->trigger(); } },
+		{ int(WolfWxID::TILEMODE_SOUTH),
+			[this]() { priv.commandSet.tileModeSouth->trigger(); } },
+		{ int(WolfWxID::TILEMODE_EAST),
+			[this]() { priv.commandSet.tileModeEast->trigger(); } },
+		{ int(WolfWxID::TILEMODE_WEST),
+			[this]() { priv.commandSet.tileModeWest->trigger(); } },
+	};
+	m_wxCommandHandlers = m;
 }
 
 UwmfTool::~UwmfTool()
@@ -4641,10 +4644,10 @@ void UwmfTool::handleEditActivation(lwlib::Edit *edit)
 
 void UwmfTool::handleWxEvent(int id)
 {
-	const auto &m = priv.wxCommandMap;
+	const auto &m = m_wxCommandHandlers;
 	auto it = m.find(id);
 	if (it != m.end())
-		it->second()->trigger();
+		it->second();
 }
 
 void UwmfTool::handleWxMouseMove(int x, int y)

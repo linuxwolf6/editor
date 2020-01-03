@@ -60,6 +60,7 @@ private:
     void OnWestToggle(wxCommandEvent &event);
     void OnIdle(wxIdleEvent &event);
     void OnYankmodeChoice(wxCommandEvent& event);
+    void OnUpdatePicker(wxUpdateUIEvent& event);
 
     void PopulateToolbar(wxToolBarBase* toolBar, int rows);
 
@@ -69,6 +70,7 @@ private:
     wxToggleButton *m_tilemode_tb_west;
     TestGLCanvas *m_glcanvas;
     wxChoice *m_yankmode_choice;
+    std::map< int, bool > m_ui_enabled;
 
     wxDECLARE_EVENT_TABLE();
 };

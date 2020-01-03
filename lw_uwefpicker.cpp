@@ -232,16 +232,19 @@ Picker::Picker(
 	priv.uwefDoc = uwefDoc;
 	priv.resourceMgr = resourceMgr;
 
-	const WxCommandMap m =
+	const WxCommandHandlerMap m =
 	{
 		{ int(WolfWxID::PICKER_ACTOR),
-			[this]() { return priv.commandSet.actor; } },
+			[this]() { priv.commandSet.actor->trigger(); } },
 		{ int(WolfWxID::PICKER_TEXTURE),
-			[this]() { return priv.commandSet.texture; } },
+			[this]() { priv.commandSet.texture->trigger(); } },
 		{ wxID_EXIT,
-			[this]() { return priv.commandSet.uwmfToolPending; } },
+			[this]() {
+				priv.commandSet.uwmfToolPending->trigger();
+				enqWxEvent(wxID_EXIT);
+			} },
 	};
-	wxCommandMap = m;
+	m_wxCommandHandlers = m;
 }
 
 Picker::~Picker()
@@ -569,11 +572,11 @@ void Picker::setObjType(ObjType::e objType, const std::string &name)
 
 void Picker::handleWxEvent(int id)
 {
-	const auto &m = wxCommandMap;
+	const auto &m = m_wxCommandHandlers;
 	auto it = m.find(id);
 	if (it != m.end())
 	{
-		it->second()->trigger();
+		it->second();
 	}
 }
 
