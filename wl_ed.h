@@ -709,7 +709,24 @@ using WxKey = std::pair<wxChar, int>;
 
 void ED_QueueKeyEvent(WxKey wxKey);
 
-lwlib::Tool& ED_GetActiveTool();
+enum class ED_ToolID
+{
+    UWMF,
+    PICKER,
+    ACTIVE,
+};
+
+lwlib::Tool& ED_GetActiveTool( ED_ToolID id = ED_ToolID::ACTIVE );
+
+inline lwlib::Tool& ED_GetUwmfTool()
+{
+    return ED_GetActiveTool( ED_ToolID::UWMF );
+}
+
+inline lwlib::Tool& ED_GetPickerTool()
+{
+    return ED_GetActiveTool( ED_ToolID::PICKER );
+}
 
 void ED_DarkenBackdrop(ED_t ed);
 

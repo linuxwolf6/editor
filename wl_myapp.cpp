@@ -378,7 +378,10 @@ enum
 wxBEGIN_EVENT_TABLE(MyFrame, wxFrame)
     EVT_MENU(wxID_NEW, MyFrame::OnNewWindow)
     EVT_MENU(wxID_CLOSE, MyFrame::OnClose)
-    EVT_MENU(wxID_ANY, MyFrame::OnToolLeftClick)
+    EVT_MENU(int(WolfWxID::PICKER), MyFrame::OnUwmfToolLeftClick)
+    EVT_MENU(int(WolfWxID::PICKER_ACTOR), MyFrame::OnPickerToolLeftClick)
+    EVT_MENU(int(WolfWxID::PICKER_TEXTURE), MyFrame::OnPickerToolLeftClick)
+    EVT_MENU(wxID_EXIT, MyFrame::OnPickerToolLeftClick)
     EVT_TOGGLEBUTTON(int(WolfWxID::TILEMODE_NORTH), MyFrame::OnNorthToggle)
     EVT_TOGGLEBUTTON(int(WolfWxID::TILEMODE_SOUTH), MyFrame::OnSouthToggle)
     EVT_TOGGLEBUTTON(int(WolfWxID::TILEMODE_EAST), MyFrame::OnEastToggle)
@@ -576,8 +579,8 @@ void MyFrame::PopulateToolbar(wxToolBarBase* toolBar, int rows)
                      wxT("Navigate drop list to explore categories"));
 
     wxMenu* menu = new wxMenu;
-    menu->Append(int(WolfWxID::PICKER_ACTOR), wxT("&Actor"));
-    menu->Append(int(WolfWxID::PICKER_TEXTURE), wxT("&Texture"));
+    menu->Append(int(WolfWxID::PICKER_ACTOR), wxT("Actor"));
+    menu->Append(int(WolfWxID::PICKER_TEXTURE), wxT("Texture"));
     toolBar->SetDropdownMenu(wxID_EXIT, menu);
 
     toolBar->AddSeparator();
@@ -636,9 +639,17 @@ void MyFrame::OnNewWindow( wxCommandEvent& WXUNUSED(event) )
     new MyFrame();
 }
 
-void MyFrame::OnToolLeftClick(wxCommandEvent& event)
+void MyFrame::OnUwmfToolLeftClick(wxCommandEvent& event)
 {
-    auto& tool = ED_GetActiveTool();
+    auto& tool = ED_GetUwmfTool();
+    tool.handleWxEvent(event.GetId());
+    Refresh(false);
+    FlushToolWxEvents();
+}
+
+void MyFrame::OnPickerToolLeftClick(wxCommandEvent& event)
+{
+    auto& tool = ED_GetPickerTool();
     tool.handleWxEvent(event.GetId());
     Refresh(false);
     FlushToolWxEvents();
@@ -655,7 +666,7 @@ void MyFrame::OnTileModeToggle(wxCommandEvent &event, int n)
     };
     if (event.GetInt() > 0)
     {
-        auto& tool = ED_GetActiveTool();
+        auto& tool = ED_GetUwmfTool();
         tool.handleWxEvent(events[n]);
         Refresh(false);
         HandleToolWxEvent(events[n]);
@@ -704,7 +715,7 @@ void MyFrame::OnYankmodeChoice(wxCommandEvent& event)
     auto sel = event.GetSelection();
     if (sel != wxNOT_FOUND && events[sel] != wxNOT_FOUND)
     {
-        auto& tool = ED_GetActiveTool();
+        auto& tool = ED_GetUwmfTool();
         tool.handleWxEvent(events[sel]);
     }
     Refresh(false);

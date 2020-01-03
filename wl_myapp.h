@@ -52,7 +52,8 @@ public:
 private:
     void OnClose(wxCommandEvent& event);
     void OnNewWindow(wxCommandEvent& event);
-    void OnToolLeftClick(wxCommandEvent& event);
+    void OnUwmfToolLeftClick(wxCommandEvent& event);
+    void OnPickerToolLeftClick(wxCommandEvent& event);
     void OnTileModeToggle(wxCommandEvent &event, int n);
     void OnNorthToggle(wxCommandEvent &event);
     void OnSouthToggle(wxCommandEvent &event);

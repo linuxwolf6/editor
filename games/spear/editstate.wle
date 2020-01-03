@@ -2821,7 +2821,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [loadMaps]
                              [picker]
-"ctrl-i"                         key
+""                               key
 false                            go
 1                                event 1:Pressed
 false                            mouseEnabled
@@ -3665,7 +3665,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [prevPage]
                              [uwmfToolPending]
-"ctrl-q"                         key
+""                               key
 false                            go
 1                                event 1:Pressed
 true                             mouseEnabled

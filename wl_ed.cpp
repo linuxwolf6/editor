@@ -586,6 +586,7 @@ static void ED_UpdateFrame(ED_t ed)
 	vec_repeat(priv->commandSet.all, lwlib::CommandPtr_t,
 		x->processEvents(priv->keys, priv->mouse));
 
+refresh:
 	for (i = 0; (size_t)i < vec_size(priv->toolPtrs); i++)
 	{
 		tool = vec_at(priv->toolPtrs, i);
@@ -627,21 +628,25 @@ static void ED_UpdateFrame(ED_t ed)
 	if (priv->mapTool->pickerPending())
 	{
 		priv->activeTool = ED_ToolId_Picker;
+		goto refresh;
 	}
 
 	if (priv->picker->mapToolPending())
 	{
 		priv->activeTool = ED_ToolId_MapTool;
+		goto refresh;
 	}
 
 	if (priv->uwmfTool->pickerPending())
 	{
 		priv->activeTool = ED_ToolId_UwefPicker;
+		goto refresh;
 	}
 
 	if (priv->uwefPicker->uwmfToolPending())
 	{
 		priv->activeTool = ED_ToolId_UwmfTool;
+		goto refresh;
 	}
 }
 
@@ -1003,16 +1008,23 @@ void ED_QueueKeyEvent(WxKey wxKey)
 	keyEvents.push_back(wxKey);
 }
 
-lwlib::Tool& ED_GetActiveTool()
+lwlib::Tool& ED_GetActiveTool( ED_ToolID id )
 {
 	lwlib_GetPrivAssert(ED_Priv_t, ed);
 
-	if (priv->activeTool >= 0 && (size_t)priv->activeTool < 
-		vec_size(priv->toolPtrs))
+	if (id == ED_ToolID::ACTIVE)
 	{
-		auto* ptool = vec_at(priv->toolPtrs, priv->activeTool);
-		return *ptool;
+		if (priv->activeTool >= 0 && (size_t)priv->activeTool < 
+			vec_size(priv->toolPtrs))
+		{
+			auto* ptool = vec_at(priv->toolPtrs, priv->activeTool);
+			return *ptool;
+		}
 	}
+	else if (id == ED_ToolID::UWMF)
+		return *priv->uwmfTool;
+	else if (id == ED_ToolID::PICKER)
+		return *priv->uwefPicker;
 
 	class NullTool : public lwlib::Tool
 	{
