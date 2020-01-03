@@ -386,6 +386,7 @@ wxBEGIN_EVENT_TABLE(MyFrame, wxFrame)
     EVT_IDLE(MyFrame::OnIdle)
     EVT_CHOICE(ID_YANKMODE, MyFrame::OnYankmodeChoice)
     EVT_UPDATE_UI(int(WolfWxID::PICKER), MyFrame::OnUpdatePicker)
+    EVT_UPDATE_UI(wxID_EXIT, MyFrame::OnUpdatePickerExit)
 wxEND_EVENT_TABLE()
 
 MyFrame::MyFrame()
@@ -477,6 +478,7 @@ MyFrame::MyFrame()
     auto make_ui_enabled = []() {
         std::map< int, bool > m;
         m[int(WolfWxID::PICKER)] = true;
+        m[wxID_EXIT] = false;
         return m;
     };
     m_ui_enabled = make_ui_enabled();
@@ -561,17 +563,22 @@ void MyFrame::PopulateToolbar(wxToolBarBase* toolBar, int rows)
     toolBar->AddControl(m_yankmode_choice, wxT("Yank Mode"));
     m_yankmode_choice->SetSelection(0);
 
+    toolBar->AddSeparator();
+
     toolBar->AddTool(int(WolfWxID::PICKER), wxT("Picker"),
-                     toolBarBitmaps[Tool_picker], wxNullBitmap, wxITEM_DROPDOWN,
-                     wxT("Picker tool"),
-                     wxT("Use drop list to select type of object"));
+                     toolBarBitmaps[Tool_picker], wxNullBitmap, wxITEM_NORMAL,
+                     wxT("Access the picker"),
+                     wxT("The picker allows you to select an object or texture"));
+
+    toolBar->AddTool(wxID_EXIT, wxT("Quit"),
+                     toolBarBitmaps[Tool_save], wxNullBitmap, wxITEM_DROPDOWN,
+                     wxT("Go back to mapping or access drop list"),
+                     wxT("Navigate drop list to explore categories"));
 
     wxMenu* menu = new wxMenu;
     menu->Append(int(WolfWxID::PICKER_ACTOR), wxT("&Actor"));
     menu->Append(int(WolfWxID::PICKER_TEXTURE), wxT("&Texture"));
-    menu->AppendSeparator();
-    menu->Append(wxID_EXIT, wxT("Exit"));
-    toolBar->SetDropdownMenu(int(WolfWxID::PICKER), menu);
+    toolBar->SetDropdownMenu(wxID_EXIT, menu);
 
     toolBar->AddSeparator();
 
@@ -770,8 +777,9 @@ void MyFrame::HandleToolWxEvent(int id)
                             std::end(events), id);
         if (it != events.end())
         {
-            auto n = it - std::begin(events);
-            m_ui_enabled[ int(WolfWxID::PICKER) ] = (n > 0 ? true : false);
+            //auto n = it - std::begin(events);
+            std::swap(m_ui_enabled[ int(WolfWxID::PICKER) ],
+                m_ui_enabled[ wxID_EXIT ]);
         }
     };
     yankmode_update();
@@ -782,4 +790,9 @@ void MyFrame::HandleToolWxEvent(int id)
 void MyFrame::OnUpdatePicker(wxUpdateUIEvent& event)
 {
     event.Enable( m_ui_enabled[int(WolfWxID::PICKER)] );
+}
+
+void MyFrame::OnUpdatePickerExit(wxUpdateUIEvent& event)
+{
+    event.Enable( m_ui_enabled[wxID_EXIT] );
 }
