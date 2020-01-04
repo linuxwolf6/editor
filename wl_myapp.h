@@ -62,7 +62,6 @@ private:
     void OnIdle(wxIdleEvent &event);
     void OnYankmodeChoice(wxCommandEvent& event);
     void OnUpdatePicker(wxUpdateUIEvent& event);
-    void OnUpdatePickerExit(wxUpdateUIEvent& event);
     void OnNextClick(wxCommandEvent&);
     void OnPrevClick(wxCommandEvent&);
 

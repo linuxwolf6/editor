@@ -390,7 +390,6 @@ wxBEGIN_EVENT_TABLE(MyFrame, wxFrame)
     EVT_IDLE(MyFrame::OnIdle)
     EVT_CHOICE(int(WolfWxID::YANKMODE), MyFrame::OnYankmodeChoice)
     EVT_UPDATE_UI(int(WolfWxID::PICKER), MyFrame::OnUpdatePicker)
-    EVT_UPDATE_UI(wxID_EXIT, MyFrame::OnUpdatePickerExit)
     EVT_BUTTON(int(WolfWxID::NEXT), MyFrame::OnNextClick)
     EVT_BUTTON(int(WolfWxID::PREV), MyFrame::OnPrevClick)
 wxEND_EVENT_TABLE()
@@ -523,7 +522,6 @@ MyFrame::MyFrame()
     auto make_ui_enabled = []() {
         std::map< int, bool > m;
         m[int(WolfWxID::PICKER)] = true;
-        m[wxID_EXIT] = false;
         m[int(WolfWxID::YANKMODE)] = true;
         m[int(WolfWxID::TILEMODE)] = true;
         return m;
@@ -605,16 +603,6 @@ void MyFrame::PopulateToolbar(wxToolBarBase* toolBar, int rows)
                      toolBarBitmaps[Tool_picker], wxNullBitmap, wxITEM_NORMAL,
                      wxT("Access the picker"),
                      wxT("The picker allows you to select an object or texture"));
-
-    toolBar->AddTool(wxID_EXIT, wxT("Quit"),
-                     toolBarBitmaps[Tool_save], wxNullBitmap, wxITEM_DROPDOWN,
-                     wxT("Go back to mapping or access drop list"),
-                     wxT("Navigate drop list to explore categories"));
-
-    wxMenu* menu = new wxMenu;
-    menu->Append(int(WolfWxID::PICKER_ACTOR), wxT("Actor"));
-    menu->Append(int(WolfWxID::PICKER_TEXTURE), wxT("Texture"));
-    toolBar->SetDropdownMenu(wxID_EXIT, menu);
 
     toolBar->AddSeparator();
 
@@ -712,13 +700,24 @@ void MyFrame::ToggleAnotherToolbar()
 
         m_tbar->SetMargins(4, 4);
 
-        m_tbar->AddRadioTool(IDM_TOOLBAR_OTHER_1, wxT("First"), wxBITMAP(new));
-        m_tbar->AddRadioTool(IDM_TOOLBAR_OTHER_2, wxT("Second"), wxBITMAP(open));
-        m_tbar->AddRadioTool(IDM_TOOLBAR_OTHER_3, wxT("Third"), wxBITMAP(save));
-        m_tbar->AddSeparator();
-        m_tbar->AddTool(wxID_HELP, wxT("Help"), wxBITMAP(help));
-        m_tbar->AddTool(IDM_TOOLBAR_OTHER_4, wxT("Disabled"), wxBITMAP(cut), wxBITMAP(paste));
-        m_tbar->EnableTool(IDM_TOOLBAR_OTHER_4, false);
+        m_tbar->AddTool(wxID_EXIT, wxT("Close"),
+                        toolBarBitmaps[Tool_save], wxNullBitmap, wxITEM_NORMAL,
+                        wxT("Close picker"),
+                        wxT("Click on this to close the picker"));
+
+        auto* texture_rt =
+            m_tbar->AddRadioTool(int(WolfWxID::PICKER_TEXTURE), wxT("Texture"),
+                                 toolBarBitmaps[Tool_save], wxNullBitmap,
+                                 wxT("Textures"),
+                                 wxT("Choose a texture"));
+        auto* actor_rt =
+            m_tbar->AddRadioTool(int(WolfWxID::PICKER_ACTOR), wxT("Actor"),
+                                 toolBarBitmaps[Tool_save], wxNullBitmap,
+                                 wxT("Actors"),
+                                 wxT("Choose an actor"));
+
+
+        actor_rt->Toggle();
 
         m_tbar->Realize();
     }
@@ -909,8 +908,8 @@ void MyFrame::HandleToolWxEvent(int id)
         if (it != events.end())
         {
             //auto n = it - std::begin(events);
-            std::swap(m_ui_enabled[ int(WolfWxID::PICKER) ],
-                m_ui_enabled[ wxID_EXIT ]);
+            auto& enable = m_ui_enabled[ int(WolfWxID::PICKER) ];
+            enable = !enable;
         }
     };
     auto yankmode_update = [&]() {
@@ -971,11 +970,6 @@ void MyFrame::HandleToolWxEvent(int id)
 void MyFrame::OnUpdatePicker(wxUpdateUIEvent& event)
 {
     event.Enable( m_ui_enabled[int(WolfWxID::PICKER)] );
-}
-
-void MyFrame::OnUpdatePickerExit(wxUpdateUIEvent& event)
-{
-    event.Enable( m_ui_enabled[wxID_EXIT] );
 }
 
 void MyFrame::OnNextClick(wxCommandEvent& event)
