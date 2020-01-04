@@ -52,8 +52,7 @@ public:
 private:
     void OnClose(wxCommandEvent& event);
     void OnNewWindow(wxCommandEvent& event);
-    void OnUwmfToolLeftClick(wxCommandEvent& event);
-    void OnPickerToolLeftClick(wxCommandEvent& event);
+    void OnToolLeftClick(wxCommandEvent& event);
     void OnTileModeToggle(wxCommandEvent &event, int n);
     void OnNorthToggle(wxCommandEvent &event);
     void OnSouthToggle(wxCommandEvent &event);
@@ -61,7 +60,7 @@ private:
     void OnWestToggle(wxCommandEvent &event);
     void OnIdle(wxIdleEvent &event);
     void OnYankmodeChoice(wxCommandEvent& event);
-    void OnUpdatePicker(wxUpdateUIEvent& event);
+    void OnUpdateUI(wxUpdateUIEvent& event);
     void OnNextClick(wxCommandEvent&);
     void OnPrevClick(wxCommandEvent&);
 
@@ -76,6 +75,7 @@ private:
     TestGLCanvas *m_glcanvas;
     wxChoice *m_yankmode_choice;
     std::map< int, bool > m_ui_enabled;
+    std::map< int, bool > m_ui_toggled;
     wxToolBar* m_toolbar;
     wxToolBarToolBase *m_yankmode_tb_tool;
     wxStaticBox* m_tilemode_staticbox;

@@ -303,10 +303,12 @@ void Picker::updateFrame()
 	if (priv.commandSet.texture->pending())
 	{
 		priv.objType = ObjType::Texture;
+		enqWxEvent(int(WolfWxID::PICKER_TEXTURE));
 	}
 	if (priv.commandSet.actor->pending())
 	{
 		priv.objType = ObjType::Actor;
+		enqWxEvent(int(WolfWxID::PICKER_ACTOR));
 	}
 
 	if (priv.curObjType != priv.objType)

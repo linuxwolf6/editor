@@ -379,17 +379,14 @@ enum
 wxBEGIN_EVENT_TABLE(MyFrame, wxFrame)
     EVT_MENU(wxID_NEW, MyFrame::OnNewWindow)
     EVT_MENU(wxID_CLOSE, MyFrame::OnClose)
-    EVT_MENU(int(WolfWxID::PICKER), MyFrame::OnUwmfToolLeftClick)
-    EVT_MENU(int(WolfWxID::PICKER_ACTOR), MyFrame::OnPickerToolLeftClick)
-    EVT_MENU(int(WolfWxID::PICKER_TEXTURE), MyFrame::OnPickerToolLeftClick)
-    EVT_MENU(wxID_EXIT, MyFrame::OnPickerToolLeftClick)
+    EVT_MENU(wxID_ANY, MyFrame::OnToolLeftClick)
     EVT_TOGGLEBUTTON(int(WolfWxID::TILEMODE_NORTH), MyFrame::OnNorthToggle)
     EVT_TOGGLEBUTTON(int(WolfWxID::TILEMODE_SOUTH), MyFrame::OnSouthToggle)
     EVT_TOGGLEBUTTON(int(WolfWxID::TILEMODE_EAST), MyFrame::OnEastToggle)
     EVT_TOGGLEBUTTON(int(WolfWxID::TILEMODE_WEST), MyFrame::OnWestToggle)
     EVT_IDLE(MyFrame::OnIdle)
     EVT_CHOICE(int(WolfWxID::YANKMODE), MyFrame::OnYankmodeChoice)
-    EVT_UPDATE_UI(int(WolfWxID::PICKER), MyFrame::OnUpdatePicker)
+    EVT_UPDATE_UI(wxID_ANY, MyFrame::OnUpdateUI)
     EVT_BUTTON(int(WolfWxID::NEXT), MyFrame::OnNextClick)
     EVT_BUTTON(int(WolfWxID::PREV), MyFrame::OnPrevClick)
 wxEND_EVENT_TABLE()
@@ -527,6 +524,14 @@ MyFrame::MyFrame()
         return m;
     };
     m_ui_enabled = make_ui_enabled();
+
+    auto make_ui_toggled = []() {
+        std::map< int, bool > m;
+        m[int(WolfWxID::PICKER_TEXTURE)] = true;
+        m[int(WolfWxID::PICKER_ACTOR)] = false;
+        return m;
+    };
+    m_ui_toggled = make_ui_toggled();
 
     HandleToolWxEvent( int(WolfWxID::TILEMODE_EAST) );
 }
@@ -705,19 +710,21 @@ void MyFrame::ToggleAnotherToolbar()
                         wxT("Close picker"),
                         wxT("Click on this to close the picker"));
 
-        auto* texture_rt =
-            m_tbar->AddRadioTool(int(WolfWxID::PICKER_TEXTURE), wxT("Texture"),
-                                 toolBarBitmaps[Tool_save], wxNullBitmap,
-                                 wxT("Textures"),
-                                 wxT("Choose a texture"));
+        m_tbar->AddRadioTool(int(WolfWxID::PICKER_TEXTURE), wxT("Texture"),
+                                toolBarBitmaps[Tool_save], wxNullBitmap,
+                                wxT("Textures"),
+                                wxT("Choose a texture"));
         auto* actor_rt =
             m_tbar->AddRadioTool(int(WolfWxID::PICKER_ACTOR), wxT("Actor"),
                                  toolBarBitmaps[Tool_save], wxNullBitmap,
                                  wxT("Actors"),
                                  wxT("Choose an actor"));
 
-
-        actor_rt->Toggle();
+        if( m_ui_toggled[ int(WolfWxID::PICKER_ACTOR) ] )
+        {
+            printf("toggle\n");
+            actor_rt->Toggle();
+        }
 
         m_tbar->Realize();
     }
@@ -755,17 +762,9 @@ void MyFrame::OnNewWindow( wxCommandEvent& WXUNUSED(event) )
     new MyFrame();
 }
 
-void MyFrame::OnUwmfToolLeftClick(wxCommandEvent& event)
+void MyFrame::OnToolLeftClick(wxCommandEvent& event)
 {
-    auto& tool = ED_GetUwmfTool();
-    tool.handleWxEvent(event.GetId());
-    Refresh(false);
-    FlushToolWxEvents();
-}
-
-void MyFrame::OnPickerToolLeftClick(wxCommandEvent& event)
-{
-    auto& tool = ED_GetPickerTool();
+    auto& tool = ED_GetActiveTool();
     tool.handleWxEvent(event.GetId());
     Refresh(false);
     FlushToolWxEvents();
@@ -862,12 +861,17 @@ void MyFrame::HandleToolWxEvent(int id)
             int(WolfWxID::YANKMODE_PREVIEW),
             int(WolfWxID::YANKMODE_THING),
             int(WolfWxID::YANKMODE_TRIGGER),
+            int(WolfWxID::YANKMODE_PICKER),
         };
         auto it = std::find(std::begin(events),
                             std::end(events), id);
         if (it != events.end())
         {
             auto n = it - std::begin(events);
+            if ( id == int(WolfWxID::YANKMODE_PICKER) )
+            {
+                n = 0;
+            }
             m_yankmode_choice->SetSelection(n);
         }
     };
@@ -938,6 +942,22 @@ void MyFrame::HandleToolWxEvent(int id)
             }
         }
     };
+    auto picker_category_update = [&]() {
+        static const std::vector<int> events =
+        {
+            int(WolfWxID::PICKER_TEXTURE),
+            int(WolfWxID::PICKER_ACTOR),
+        };
+        auto it = std::find(std::begin(events),
+                            std::end(events), id);
+        if (it != events.end())
+        {
+            for( auto event : events )
+            {
+                m_ui_toggled[ event ] = (event == id);
+            }
+        }
+    };
     auto tilemode_update = [&]() {
         static const std::vector<int> events =
         {
@@ -962,14 +982,25 @@ void MyFrame::HandleToolWxEvent(int id)
     };
     yankmode_sel_update();
     tilemode_val_update();
+    picker_category_update();
     tilemode_update();
     picker_update();
     yankmode_update();
 }
 
-void MyFrame::OnUpdatePicker(wxUpdateUIEvent& event)
+void MyFrame::OnUpdateUI(wxUpdateUIEvent& event)
 {
-    event.Enable( m_ui_enabled[int(WolfWxID::PICKER)] );
+    auto it = m_ui_enabled.find( event.GetId() );
+    if( it != m_ui_enabled.end() )
+    {
+        event.Enable( it->second );
+    }
+
+    auto toggle_it = m_ui_toggled.find( event.GetId() );
+    if( toggle_it != m_ui_toggled.end() )
+    {
+        event.Check( toggle_it->second );
+    }
 }
 
 void MyFrame::OnNextClick(wxCommandEvent& event)
