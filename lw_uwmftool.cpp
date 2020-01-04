@@ -1129,7 +1129,7 @@ void UwmfTool::panMotion()
 		priv.pan.v[1] = -priv.tilePos.v[1] * priv.grid + (glDims.v[1]/2);
 	}
 
-	for (i = 0; i < 2; i++)
+	for (i = 0; i < 0; i++)
 	{
 		if (lwlib_C(priv.tilePos, i) * priv.grid < 
 			-lwlib_C(priv.pan, i))

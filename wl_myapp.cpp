@@ -397,6 +397,7 @@ MyFrame::MyFrame()
        , m_yankmode_choice(nullptr)
        , m_toolbar(nullptr)
        , m_yankmode_tb_tool(nullptr)
+       , m_tilemode_staticbox(nullptr)
 {
     m_glcanvas = new TestGLCanvas(this, NULL);
 
@@ -418,7 +419,10 @@ MyFrame::MyFrame()
         wxALL,        //   and make border all around
         1  );         // set border width to 1
 
-    auto make_tile_mode_ctrl = [p=this]() {
+    auto make_tile_mode_sizer = [p=this]() {
+        p->m_tilemode_staticbox = new wxStaticBox(p, wxID_ANY, wxT("Tile Side"));
+        wxBoxSizer *statsizer = new wxStaticBoxSizer( p->m_tilemode_staticbox,
+                                                      wxVERTICAL );
         auto tbN = new wxToggleButton(p, int(WolfWxID::TILEMODE_NORTH), wxT("N"),
                                       wxDefaultPosition, wxSize(30,30) );
         auto tbS = new wxToggleButton(p, int(WolfWxID::TILEMODE_SOUTH), wxT("S"),
@@ -442,11 +446,41 @@ MyFrame::MyFrame()
         gridsizer->Add(new wxStaticText(p, wxID_ANY, wxT(" ")), szflags);
         gridsizer->Add(tbS, szflags);
         gridsizer->Add(new wxStaticText(p, wxID_ANY, wxT(" ")), szflags);
-        return gridsizer;
+        statsizer->Add(
+            gridsizer,
+            wxSizerFlags().Border(wxALL, 10));
+        return statsizer;
+    };
+
+    auto make_cycle_buttons_sizer = [p=this]() {
+        wxBoxSizer *statsizer = new wxStaticBoxSizer(
+            new wxStaticBox(p, wxID_ANY, wxT("Next/Prev")), wxVERTICAL );
+        wxBoxSizer *leftsizer = new wxBoxSizer( wxHORIZONTAL );
+        leftsizer->Add(
+            new wxButton( p, wxID_ANY, wxT("<"), wxDefaultPosition, wxSize(30,30) ),
+            wxSizerFlags().Border(wxALL, 5));
+        leftsizer->Add(
+            new wxButton( p, wxID_ANY, wxT(">"), wxDefaultPosition, wxSize(30,30) ),
+            wxSizerFlags().Border(wxALL, 5));
+        statsizer->Add(
+            leftsizer,
+            wxSizerFlags().Border(wxALL, 10));
+        return statsizer;
+    };
+
+    auto make_side_pane_sizer = [p=this,make_tile_mode_sizer,make_cycle_buttons_sizer]() {
+        wxBoxSizer *topsizer = new wxBoxSizer( wxVERTICAL );
+        topsizer->Add(
+            make_tile_mode_sizer(),
+            wxSizerFlags().Border(wxDOWN|wxUP, 5));
+        topsizer->Add(
+            make_cycle_buttons_sizer(),
+            wxSizerFlags().Align(wxALIGN_CENTRE_HORIZONTAL).Border(wxDOWN|wxUP, 5));
+        return topsizer;
     };
 
     leftsizer->Add(
-        make_tile_mode_ctrl(),
+        make_side_pane_sizer(),
         wxSizerFlags().Border(wxALL, 5));
 
     SetSizerAndFit(leftsizer); // use the sizer for layout and size window
@@ -486,6 +520,8 @@ MyFrame::MyFrame()
         return m;
     };
     m_ui_enabled = make_ui_enabled();
+
+    HandleToolWxEvent( int(WolfWxID::TILEMODE_EAST) );
 }
 
 void MyFrame::PopulateToolbar(wxToolBarBase* toolBar, int rows)
@@ -840,6 +876,7 @@ void MyFrame::HandleToolWxEvent(int id)
             m_tilemode_tb_south->Enable( enable );
             m_tilemode_tb_east->Enable( enable );
             m_tilemode_tb_west->Enable( enable );
+            m_tilemode_staticbox->Enable( enable );
         }
     };
     yankmode_sel_update();

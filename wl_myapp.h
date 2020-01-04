@@ -75,6 +75,7 @@ private:
     std::map< int, bool > m_ui_enabled;
     wxToolBar* m_toolbar;
     wxToolBarToolBase *m_yankmode_tb_tool;
+    wxStaticBox* m_tilemode_staticbox;
 
     wxDECLARE_EVENT_TABLE();
 };
