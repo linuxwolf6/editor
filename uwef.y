@@ -57,7 +57,6 @@ namespace UwefDoc
 %token TOK_TEXTUREFLOOR
 %token TOK_TEXTURECEILING
 %token TOK_FLOORCEILINGTOGGLE
-%token TOK_SIDEPANE
 
 %%
 document:       elemseq
@@ -73,10 +72,6 @@ elem:           globprop
               | extspriteseq
               | exttextureseq
               | actor
-              | sidepane
-              ;
-
-sidepane:       TOK_SIDEPANE '{' tilemode yankmode floorceilingtoggle '}'
               ;
 
 nativespriteseq:   TOK_NATIVESPRITES          { UwefDoc::sprites = &UwefDoc::doc->nativeSprites; }

@@ -294,19 +294,6 @@ nativeTextures
 
 extTextures
 {
-	"TMODE_E",         // Tile Mode East
-	"TMODE_N",         // Tile Mode North
-	"TMODE_S",         // Tile Mode South
-	"TMODE_W",         // Tile Mode West
-
-	"YMODE_TILE",      // Yank Mode Tile
-	"YMODE_SECTOR",    // Yank Mode Sector
-	"YMODE_ZONE",      // Yank Mode Zone
-	"YMODE_PREVIEW",   // Yank Mode Preview
-	"YMODE_PICKER",    // Yank Mode Picker
-	"YMODE_TILEBOX",   // Yank Mode TileBox
-	"YMODE_THING",     // Yank Mode Thing
-	"YMODE_TRIGGER"    // Yank Mode Trigger
 }
 
 //
@@ -713,34 +700,4 @@ actor
 {
 	name = "$Player1Start";
 	standSprite = "PISGA0";
-}
-
-// elements to display in side pane
-sidePane
-{
-	tileMode
-	{
-		textureEast = "TMODE_E";
-		textureNorth = "TMODE_N";
-		textureSouth = "TMODE_S";
-		textureWest = "TMODE_W";
-	}
-
-	yankMode
-	{
-		textureTile = "YMODE_TILE";
-		textureSector = "YMODE_SECTOR";
-		textureZone = "YMODE_ZONE";
-		texturePreview = "YMODE_PREVIEW";
-		texturePicker = "YMODE_PICKER";
-		textureTileBox = "YMODE_TILEBOX";
-		textureThing = "YMODE_THING";
-		textureTrigger = "YMODE_TRIGGER";
-	}
-
-	floorCeilingToggle
-	{
-		textureFloor = "FCTOG_FLOOR";
-		textureCeiling = "FCTOG_CEILING";
-	}
 }

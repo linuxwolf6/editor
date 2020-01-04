@@ -180,23 +180,6 @@ namespace UwmfToolLib
 		}
 	};
 
-	class SidePane
-	{
-	public:
-		bool active;
-		int percentWidth;
-
-		SidePane() : active(true), percentWidth(20)
-		{
-		}
-
-		void addToEdit(lwlib::Edit *edit)
-		{
-			addItem_generic("active", &active, edit);
-			addItem_generic("percentWidth", &percentWidth, edit);
-		}
-	};
-
 	typedef std::pair<UwmfDoc::Thing, bool> ThingEdit;
 	typedef std::pair<UwmfDoc::Trigger, bool> TriggerEdit;
 
@@ -277,7 +260,6 @@ namespace UwmfToolLib
 		ThingEdit thingEdit;
 		TriggerEdit triggerEdit;
 		std::map<std::string, UwefDoc::Actor> uwefActorMap;
-		SidePane sidePane;
 		View3D view3D;
 
 		explicit UwmfToolData(
@@ -368,15 +350,11 @@ namespace UwmfToolLib
 
 		void drawTiles();
 
-		void drawSidePane();
-
 		void view3D_AddToEdit(lwlib::Edit *edit);
 
 		void commandSet_AddToEdit(lwlib::Edit *edit);
 
 		lwlib::Point2i mainWindowDims();
-
-		lwlib::Box2i sidePaneBounds();
 
 		void prepare3DView(void);
 

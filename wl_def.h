@@ -906,6 +906,7 @@ enum class WolfWxID
     PASTETILE,
     ZOOMIN,
     ZOOMOUT,
+    TILEMODE,
     TILEMODE_NORTH,
     TILEMODE_SOUTH,
     TILEMODE_EAST,

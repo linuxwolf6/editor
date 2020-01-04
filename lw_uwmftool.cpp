@@ -100,9 +100,6 @@ namespace UwmfToolLib
 		std::string &AccessTexture(UwmfDoc::Tile &tile, TileSide tileSide);
 
 		template <typename TileSide>
-		std::string &AccessTexture(UwefDoc::SidePane::TileMode &tileMode, TileSide tileSide);
-
-		template <typename TileSide>
 		void PosOffset(TileSide tileSide, int &x, int &y);
 
 		template <typename TileSide>
@@ -130,30 +127,6 @@ namespace UwmfToolLib
 		std::string &AccessTexture<West>(UwmfDoc::Tile &tile, West tileSide)
 		{
 			return tile.textureWest;
-		}
-
-		template <>
-		std::string &AccessTexture<East>(UwefDoc::SidePane::TileMode &tileMode, East tileSide)
-		{
-			return tileMode.textureEast;
-		}
-
-		template <>
-		std::string &AccessTexture<North>(UwefDoc::SidePane::TileMode &tileMode, North tileSide)
-		{
-			return tileMode.textureNorth;
-		}
-
-		template <>
-		std::string &AccessTexture<South>(UwefDoc::SidePane::TileMode &tileMode, South tileSide)
-		{
-			return tileMode.textureSouth;
-		}
-
-		template <>
-		std::string &AccessTexture<West>(UwefDoc::SidePane::TileMode &tileMode, West tileSide)
-		{
-			return tileMode.textureWest;
 		}
 
 		template <>
@@ -234,20 +207,6 @@ namespace UwmfToolLib
 				return AccessTexture(tile, South());
 			if (resolver.west)
 				return AccessTexture(tile, West());
-			fprintf(stderr, "AccessTexture: Cannot resolve tile side\n");
-			exit(1);
-		}
-
-		std::string &AccessTexture(UwefDoc::SidePane::TileMode &tileMode, Resolver resolver)
-		{
-			if (resolver.east)
-				return AccessTexture(tileMode, East());
-			if (resolver.north)
-				return AccessTexture(tileMode, North());
-			if (resolver.south)
-				return AccessTexture(tileMode, South());
-			if (resolver.west)
-				return AccessTexture(tileMode, West());
 			fprintf(stderr, "AccessTexture: Cannot resolve tile side\n");
 			exit(1);
 		}
@@ -2882,73 +2841,6 @@ void UwmfTool::drawTiles()
 	}
 }
 
-void UwmfTool::drawSidePane()
-{
-	if (!priv.sidePane.active)
-		return;
-
-	auto bounds = sidePaneBounds();
-
-	auto w = box_span(bounds).v[0];
-	auto iconw = 80 * w / 100;
-	auto iconbounds = bounds;
-	auto gap = (w - iconw) / 2;
-	iconbounds.p[0].v[0] += gap;
-	iconbounds.p[1].v[0] -= gap;
-	iconbounds.p[0].v[1] = gap;
-	iconbounds.p[1].v[1] = gap + iconw;
-
-	auto drawIcon = [&](Img *img) {
-		int x, y;
-		int w, h;
-		vec2_get(iconbounds.p[0], x, y);
-		vec2_get(box_span(iconbounds), w, h);
-		img->drawScaled(priv.gl, x, y, w, h, true);
-	};
-
-	auto nextRow = [&]() {
-		iconbounds.p[0].v[1] += iconw + gap;
-		iconbounds.p[1].v[1] += iconw + gap;
-	};
-
-	auto side = TileSides::Resolver(priv.tileMode);
-	auto img = getTexture(AccessTexture(priv.uwefDoc->tileMode, side));
-	if (img)
-		drawIcon(img);
-	
-	nextRow();
-
-	{
-		const std::map<YankMode::e, std::string> m =
-		{
-			{ YankMode::Tile,        priv.uwefDoc->yankMode.textureTile },
-			{ YankMode::Sector,      priv.uwefDoc->yankMode.textureSector },
-			{ YankMode::Zone,        priv.uwefDoc->yankMode.textureZone },
-			{ YankMode::Preview,     priv.uwefDoc->yankMode.texturePreview },
-			{ YankMode::Picker,      priv.uwefDoc->yankMode.texturePicker },
-			{ YankMode::TileBox,     priv.uwefDoc->yankMode.textureTileBox },
-			{ YankMode::Thing,       priv.uwefDoc->yankMode.textureThing },
-			{ YankMode::Trigger,     priv.uwefDoc->yankMode.textureTrigger },
-		};
-		auto it = m.find(priv.yank.mode);
-		if (it != m.end() && (img = getTexture(it->second)))
-			drawIcon(img);
-	}
-
-	nextRow();
-
-	{
-		const std::map<bool, std::string> m =
-		{
-			{ false,        priv.uwefDoc->floorCeilingToggle.textureFloor },
-			{ true,         priv.uwefDoc->floorCeilingToggle.textureCeiling },
-		};
-		auto it = m.find(priv.ceilingMode);
-		if (it != m.end() && (img = getTexture(it->second)))
-			drawIcon(img);
-	}
-}
-
 void UwmfTool::commandSet_AddToEdit(Edit *edit)
 {
 	lwlib_Edit_AddGroup(edit, "yankTile",
@@ -3053,31 +2945,11 @@ lwlib::Point2i UwmfTool::mainWindowDims(void)
 	Point2i glDims;
 
 	glDims = priv.gl->getDims();
-	if (priv.sidePane.active)
-	{
-		const int perc = lwlib::clip(priv.sidePane.percentWidth, 10, 50);
-		glDims.v[0] -= (glDims.v[0] * perc) / 100;
-	}
 
 	if (activeView3DWindow.activeDisplay)
 		glDims.v[0] -= activeView3DWindow.renderSurf->w;
 
 	return glDims;
-}
-
-lwlib::Box2i UwmfTool::sidePaneBounds(void)
-{
-	Point2i spDims = priv.gl->getDims();
-	if (priv.sidePane.active)
-	{
-		const int perc = lwlib::clip(priv.sidePane.percentWidth, 10, 50);
-		spDims.v[0] = (spDims.v[0] * perc) / 100;
-	}
-	else
-		spDims.v[0] = 0;
-
-	auto spOrigin = priv.gl->getDims() - vec2i(spDims.v[0], 0);
-	return box2i(spOrigin, spOrigin + spDims);
 }
 
 UwmfToolData::UwmfToolData(
@@ -3328,7 +3200,6 @@ void UwmfTool::addToEdit(Edit *edit)
 		TileMode::strs, NULL, TileMode::max);
 	edit->addItem_enum("yankMode", (int *)&priv.yank.mode,
 		YankMode::strs, NULL, YankMode::Max);
-	lwlib_Edit_AddGroup(edit, "sidePane", priv.sidePane.addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "view3D", view3D_AddToEdit(edit));
 }
 
@@ -3356,7 +3227,7 @@ void UwmfTool::prepare3DView()
 	{
 		Point2i glDims;
 		glDims = priv.gl->getDims();
-		return glDims.v[0] - box_span(sidePaneBounds()).v[0];
+		return glDims.v[0];
 	};
 
 	if (priv.view3D.scale>0.1 && (int)(priv.view3D.scale*widthNoSp())>=320 && priv.view3D.scale < 0.75)
@@ -3785,6 +3656,7 @@ void UwmfTool::updateFrame()
 		setYankMode(YankMode::Picker);
 		enqWxEvent(int(WolfWxID::PICKER));
 		enqWxEvent(int(WolfWxID::YANKMODE));
+		enqWxEvent(int(WolfWxID::TILEMODE));
 	}
 
 	if (priv.commandSet.removeTile->pending())
@@ -4244,7 +4116,7 @@ void UwmfTool::drawView3D(Gl *gl)
 	{
 		Point2i glDims;
 		glDims = priv.gl->getDims();
-		return glDims.v[0] - box_span(sidePaneBounds()).v[0];
+		return glDims.v[0];
 	};
 
 	gl->transferSurfPixels (activeView3DWindow.renderSurf,widthNoSp()-viewwidth,(screenHeight-viewheight)/2);
@@ -4337,8 +4209,6 @@ void UwmfTool::draw(Gl *gl)
 		drawView3D(gl);
 
 	drawTileInfo();
-
-	drawSidePane();
 }
 
 void UwmfTool::startup()

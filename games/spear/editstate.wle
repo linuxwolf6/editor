@@ -3080,10 +3080,6 @@ false                            mouseEnabled
 false                    showGrid
 0                        tileMode 0:east
 0                        yankMode 0:Tile
-                         [sidePane]
-false                        active
-10                           percentWidth
-                         [sidePane]
                          [view3D]
 false                        activeDisplay
 false                        captureInput

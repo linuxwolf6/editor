@@ -89,6 +89,7 @@ void Mouse::pollState()
 	int buttonState;
 	int sdlButtons = 0;
 	Point2i pos, mPos, mousePos, centerPos;
+    (void)pos;
 
 	if (!priv.active)
 	{

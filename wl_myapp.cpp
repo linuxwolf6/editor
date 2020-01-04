@@ -482,6 +482,7 @@ MyFrame::MyFrame()
         m[int(WolfWxID::PICKER)] = true;
         m[wxID_EXIT] = false;
         m[int(WolfWxID::YANKMODE)] = true;
+        m[int(WolfWxID::TILEMODE)] = true;
         return m;
     };
     m_ui_enabled = make_ui_enabled();
@@ -755,7 +756,7 @@ void MyFrame::HandleToolWxEvent(int id)
             m_yankmode_choice->SetSelection(n);
         }
     };
-    auto tilemode_update = [&]() {
+    auto tilemode_val_update = [&]() {
         static const std::vector<int> events =
         {
             int(WolfWxID::TILEMODE_NORTH),
@@ -822,7 +823,27 @@ void MyFrame::HandleToolWxEvent(int id)
             }
         }
     };
+    auto tilemode_update = [&]() {
+        static const std::vector<int> events =
+        {
+            int(WolfWxID::TILEMODE),
+        };
+        auto it = std::find(std::begin(events),
+                            std::end(events), id);
+        if (it != events.end())
+        {
+            //auto n = it - std::begin(events);
+            m_ui_enabled[ id ] = !m_ui_enabled[ id ];
+
+            auto enable = m_ui_enabled[ id ];
+            m_tilemode_tb_north->Enable( enable );
+            m_tilemode_tb_south->Enable( enable );
+            m_tilemode_tb_east->Enable( enable );
+            m_tilemode_tb_west->Enable( enable );
+        }
+    };
     yankmode_sel_update();
+    tilemode_val_update();
     tilemode_update();
     picker_update();
     yankmode_update();
