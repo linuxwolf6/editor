@@ -3783,7 +3783,8 @@ void UwmfTool::updateFrame()
 	{
 		priv.pickerPending = true;
 		setYankMode(YankMode::Picker);
-		this->enqWxEvent(int(WolfWxID::PICKER));
+		enqWxEvent(int(WolfWxID::PICKER));
+		enqWxEvent(int(WolfWxID::YANKMODE));
 	}
 
 	if (priv.commandSet.removeTile->pending())

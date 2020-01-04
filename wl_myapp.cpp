@@ -370,7 +370,6 @@ wxString glGetwxString(GLenum name)
 enum
 {
     ID_TOOLBAR = 1,
-    ID_YANKMODE,
 };
 
 wxBEGIN_EVENT_TABLE(MyFrame, wxFrame)
@@ -385,7 +384,8 @@ wxBEGIN_EVENT_TABLE(MyFrame, wxFrame)
     EVT_TOGGLEBUTTON(int(WolfWxID::TILEMODE_EAST), MyFrame::OnEastToggle)
     EVT_TOGGLEBUTTON(int(WolfWxID::TILEMODE_WEST), MyFrame::OnWestToggle)
     EVT_IDLE(MyFrame::OnIdle)
-    EVT_CHOICE(ID_YANKMODE, MyFrame::OnYankmodeChoice)
+    EVT_CHOICE(int(WolfWxID::YANKMODE), MyFrame::OnYankmodeChoice)
+    EVT_UPDATE_UI(int(WolfWxID::YANKMODE), MyFrame::OnUpdateYankmode)
     EVT_UPDATE_UI(int(WolfWxID::PICKER), MyFrame::OnUpdatePicker)
     EVT_UPDATE_UI(wxID_EXIT, MyFrame::OnUpdatePickerExit)
 wxEND_EVENT_TABLE()
@@ -480,6 +480,7 @@ MyFrame::MyFrame()
         std::map< int, bool > m;
         m[int(WolfWxID::PICKER)] = true;
         m[wxID_EXIT] = false;
+        m[int(WolfWxID::YANKMODE)] = true;
         return m;
     };
     m_ui_enabled = make_ui_enabled();
@@ -553,7 +554,7 @@ void MyFrame::PopulateToolbar(wxToolBarBase* toolBar, int rows)
     //                 toolBarBitmaps[Tool_copy], wxNullBitmap, wxITEM_DROPDOWN,
     //                 wxT("Copy object"), wxT("Use drop list to change yank mode"));
 
-    m_yankmode_choice = new wxChoice(toolBar, ID_YANKMODE, wxDefaultPosition, wxSize(100,-1) );
+    m_yankmode_choice = new wxChoice(toolBar, int(WolfWxID::YANKMODE), wxDefaultPosition, wxSize(100,-1) );
     m_yankmode_choice->Append(wxT("<Edit>"));
     m_yankmode_choice->Append(wxT("Tile"));
     m_yankmode_choice->Append(wxT("Sector"));
@@ -734,7 +735,7 @@ void MyFrame::FlushToolWxEvents()
 
 void MyFrame::HandleToolWxEvent(int id)
 {
-    auto yankmode_update = [&]() {
+    auto yankmode_sel_update = [&]() {
         static const std::vector<int> events =
         {
             wxNOT_FOUND,
@@ -794,9 +795,23 @@ void MyFrame::HandleToolWxEvent(int id)
                 m_ui_enabled[ wxID_EXIT ]);
         }
     };
-    yankmode_update();
+    auto yankmode_update = [&]() {
+        static const std::vector<int> events =
+        {
+            int(WolfWxID::YANKMODE),
+        };
+        auto it = std::find(std::begin(events),
+                            std::end(events), id);
+        if (it != events.end())
+        {
+            //auto n = it - std::begin(events);
+            m_ui_enabled[ id ] = !m_ui_enabled[ id ];
+        }
+    };
+    yankmode_sel_update();
     tilemode_update();
     picker_update();
+    yankmode_update();
 }
 
 void MyFrame::OnUpdatePicker(wxUpdateUIEvent& event)
@@ -807,4 +822,9 @@ void MyFrame::OnUpdatePicker(wxUpdateUIEvent& event)
 void MyFrame::OnUpdatePickerExit(wxUpdateUIEvent& event)
 {
     event.Enable( m_ui_enabled[wxID_EXIT] );
+}
+
+void MyFrame::OnUpdateYankmode(wxUpdateUIEvent& event)
+{
+    event.Enable( m_ui_enabled[int(WolfWxID::YANKMODE)] );
 }

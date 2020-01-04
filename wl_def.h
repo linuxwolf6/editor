@@ -893,7 +893,8 @@ do { \
 
 enum class WolfWxID
 {
-    YANKMODE_TILE = 100,
+    YANKMODE = 100,
+    YANKMODE_TILE,
     YANKMODE_SECTOR,
     YANKMODE_ZONE,
     YANKMODE_PREVIEW,

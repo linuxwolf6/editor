@@ -441,6 +441,7 @@ void Picker::updateFrame()
 	{
 		priv.uwmfToolPending = true;
 		enqWxEvent(wxID_EXIT);
+		enqWxEvent(int(WolfWxID::YANKMODE));
 	}
 
 	//Img_t img = getTileImg(tileSelector);

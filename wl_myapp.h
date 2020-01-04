@@ -61,6 +61,7 @@ private:
     void OnWestToggle(wxCommandEvent &event);
     void OnIdle(wxIdleEvent &event);
     void OnYankmodeChoice(wxCommandEvent& event);
+    void OnUpdateYankmode(wxUpdateUIEvent& event);
     void OnUpdatePicker(wxUpdateUIEvent& event);
     void OnUpdatePickerExit(wxUpdateUIEvent& event);
 
