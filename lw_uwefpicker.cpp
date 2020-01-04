@@ -238,6 +238,10 @@ Picker::Picker(
 			[this]() { priv.commandSet.actor->trigger(); } },
 		{ int(WolfWxID::PICKER_TEXTURE),
 			[this]() { priv.commandSet.texture->trigger(); } },
+		{ int(WolfWxID::NEXT),
+			[this]() { priv.commandSet.nextPage->trigger(); } },
+		{ int(WolfWxID::PREV),
+			[this]() { priv.commandSet.prevPage->trigger(); } },
 		{ wxID_EXIT,
 			[this]() { priv.commandSet.uwmfToolPending->trigger(); } },
 	};

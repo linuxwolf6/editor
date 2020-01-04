@@ -63,8 +63,12 @@ private:
     void OnYankmodeChoice(wxCommandEvent& event);
     void OnUpdatePicker(wxUpdateUIEvent& event);
     void OnUpdatePickerExit(wxUpdateUIEvent& event);
+    void OnNextClick(wxCommandEvent&);
+    void OnPrevClick(wxCommandEvent&);
 
     void PopulateToolbar(wxToolBarBase* toolBar, int rows);
+    void ToggleAnotherToolbar();
+    void LayoutChildren();
 
     wxToggleButton *m_tilemode_tb_north;
     wxToggleButton *m_tilemode_tb_south;
@@ -76,6 +80,7 @@ private:
     wxToolBar* m_toolbar;
     wxToolBarToolBase *m_yankmode_tb_tool;
     wxStaticBox* m_tilemode_staticbox;
+    wxToolBar *m_tbar;
 
     wxDECLARE_EVENT_TABLE();
 };

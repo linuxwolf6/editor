@@ -370,6 +370,10 @@ wxString glGetwxString(GLenum name)
 enum
 {
     ID_TOOLBAR = 1,
+    IDM_TOOLBAR_OTHER_1,
+    IDM_TOOLBAR_OTHER_2,
+    IDM_TOOLBAR_OTHER_3,
+    IDM_TOOLBAR_OTHER_4,
 };
 
 wxBEGIN_EVENT_TABLE(MyFrame, wxFrame)
@@ -387,6 +391,8 @@ wxBEGIN_EVENT_TABLE(MyFrame, wxFrame)
     EVT_CHOICE(int(WolfWxID::YANKMODE), MyFrame::OnYankmodeChoice)
     EVT_UPDATE_UI(int(WolfWxID::PICKER), MyFrame::OnUpdatePicker)
     EVT_UPDATE_UI(wxID_EXIT, MyFrame::OnUpdatePickerExit)
+    EVT_BUTTON(int(WolfWxID::NEXT), MyFrame::OnNextClick)
+    EVT_BUTTON(int(WolfWxID::PREV), MyFrame::OnPrevClick)
 wxEND_EVENT_TABLE()
 
 MyFrame::MyFrame()
@@ -398,6 +404,7 @@ MyFrame::MyFrame()
        , m_toolbar(nullptr)
        , m_yankmode_tb_tool(nullptr)
        , m_tilemode_staticbox(nullptr)
+       , m_tbar(nullptr)
 {
     m_glcanvas = new TestGLCanvas(this, NULL);
 
@@ -406,7 +413,6 @@ MyFrame::MyFrame()
     style &= ~(wxTB_HORIZONTAL | wxTB_VERTICAL | wxTB_BOTTOM | wxTB_RIGHT | wxTB_HORZ_LAYOUT);
     style |= wxTB_TOP;
     style &= ~wxTB_NO_TOOLTIPS;
-    //style |= wxTB_HORZ_LAYOUT;
     m_toolbar = CreateToolBar(style, ID_TOOLBAR);
     PopulateToolbar(m_toolbar, 1);
 
@@ -452,31 +458,34 @@ MyFrame::MyFrame()
         return statsizer;
     };
 
-    auto make_cycle_buttons_sizer = [p=this]() {
-        wxBoxSizer *statsizer = new wxStaticBoxSizer(
-            new wxStaticBox(p, wxID_ANY, wxT("Next/Prev")), wxVERTICAL );
-        wxBoxSizer *leftsizer = new wxBoxSizer( wxHORIZONTAL );
-        leftsizer->Add(
-            new wxButton( p, wxID_ANY, wxT("<"), wxDefaultPosition, wxSize(30,30) ),
-            wxSizerFlags().Border(wxALL, 5));
-        leftsizer->Add(
-            new wxButton( p, wxID_ANY, wxT(">"), wxDefaultPosition, wxSize(30,30) ),
-            wxSizerFlags().Border(wxALL, 5));
-        statsizer->Add(
-            leftsizer,
-            wxSizerFlags().Border(wxALL, 10));
-        return statsizer;
-    };
+    //auto make_cycle_buttons_sizer = [p=this]() {
+    //    wxBoxSizer *statsizer = new wxStaticBoxSizer(
+    //        new wxStaticBox(p, wxID_ANY, wxT("Next/Prev")), wxVERTICAL );
+    //    wxBoxSizer *leftsizer = new wxBoxSizer( wxHORIZONTAL );
+    //    leftsizer->Add(
+    //        new wxButton( p, int(WolfWxID::PREV), wxT("<"),
+    //                      wxDefaultPosition, wxSize(30,30) ),
+    //        wxSizerFlags().Border(wxALL, 5));
+    //    leftsizer->Add(
+    //        new wxButton( p, int(WolfWxID::NEXT), wxT(">"),
+    //                      wxDefaultPosition, wxSize(30,30) ),
+    //        wxSizerFlags().Border(wxALL, 5));
+    //    statsizer->Add(
+    //        leftsizer,
+    //        wxSizerFlags().Border(wxALL, 10));
+    //    return statsizer;
+    //};
 
-    auto make_side_pane_sizer = [p=this,make_tile_mode_sizer,make_cycle_buttons_sizer]() {
-        wxBoxSizer *topsizer = new wxBoxSizer( wxVERTICAL );
-        topsizer->Add(
-            make_tile_mode_sizer(),
-            wxSizerFlags().Border(wxDOWN|wxUP, 5));
-        topsizer->Add(
-            make_cycle_buttons_sizer(),
-            wxSizerFlags().Align(wxALIGN_CENTRE_HORIZONTAL).Border(wxDOWN|wxUP, 5));
-        return topsizer;
+    auto make_side_pane_sizer = [p=this,make_tile_mode_sizer]() {
+        return make_tile_mode_sizer();
+        //wxBoxSizer *topsizer = new wxBoxSizer( wxVERTICAL );
+        //topsizer->Add(
+        //    make_tile_mode_sizer(),
+        //    wxSizerFlags().Border(wxDOWN|wxUP, 5));
+        //topsizer->Add(
+        //    make_cycle_buttons_sizer(),
+        //    wxSizerFlags().Align(wxALIGN_CENTRE_HORIZONTAL).Border(wxDOWN|wxUP, 5));
+        //return topsizer;
     };
 
     leftsizer->Add(
@@ -663,6 +672,77 @@ void MyFrame::PopulateToolbar(wxToolBarBase* toolBar, int rows)
 
     toolBar->SetRows(toolBar->IsVertical() ? toolBar->GetToolsCount() / rows
                                            : rows);
+}
+
+void MyFrame::ToggleAnotherToolbar()
+{
+    if ( m_tbar )
+    {
+        wxDELETE(m_tbar);
+    }
+    else
+    {
+        enum
+        {
+            Tool_new,
+            Tool_open,
+            Tool_save,
+            Tool_cut,
+            Tool_help,
+            Tool_Max
+        };
+
+        wxBitmap toolBarBitmaps[Tool_Max];
+
+        INIT_TOOL_BMP(new);
+        INIT_TOOL_BMP(open);
+        INIT_TOOL_BMP(save);
+        INIT_TOOL_BMP(cut);
+        INIT_TOOL_BMP(help);
+
+        static const long TOOLBAR_STYLE = wxTB_FLAT | wxTB_DOCKABLE | wxTB_TEXT;
+        long style = TOOLBAR_STYLE;
+        style &= ~(wxTB_HORIZONTAL | wxTB_VERTICAL | wxTB_BOTTOM | wxTB_RIGHT | wxTB_HORZ_LAYOUT);
+        style |= wxTB_LEFT;
+        style &= ~wxTB_NO_TOOLTIPS;
+
+        m_tbar = new wxToolBar(this, wxID_ANY,
+                               wxDefaultPosition, wxDefaultSize,
+                               style);
+
+        m_tbar->SetMargins(4, 4);
+
+        m_tbar->AddRadioTool(IDM_TOOLBAR_OTHER_1, wxT("First"), wxBITMAP(new));
+        m_tbar->AddRadioTool(IDM_TOOLBAR_OTHER_2, wxT("Second"), wxBITMAP(open));
+        m_tbar->AddRadioTool(IDM_TOOLBAR_OTHER_3, wxT("Third"), wxBITMAP(save));
+        m_tbar->AddSeparator();
+        m_tbar->AddTool(wxID_HELP, wxT("Help"), wxBITMAP(help));
+        m_tbar->AddTool(IDM_TOOLBAR_OTHER_4, wxT("Disabled"), wxBITMAP(cut), wxBITMAP(paste));
+        m_tbar->EnableTool(IDM_TOOLBAR_OTHER_4, false);
+
+        m_tbar->Realize();
+    }
+
+    LayoutChildren();
+}
+
+void MyFrame::LayoutChildren()
+{
+    wxSize size = GetClientSize();
+
+    int offset;
+    if ( m_tbar )
+    {
+        m_tbar->SetSize(0, 0, wxDefaultCoord, size.y);
+
+        offset = m_tbar->GetSize().x;
+    }
+    else
+    {
+        offset = 0;
+    }
+
+    m_glcanvas->SetSize(offset, 0, size.x - offset, size.y);
 }
 
 void MyFrame::OnClose(wxCommandEvent& WXUNUSED(event))
@@ -877,6 +957,8 @@ void MyFrame::HandleToolWxEvent(int id)
             m_tilemode_tb_east->Enable( enable );
             m_tilemode_tb_west->Enable( enable );
             m_tilemode_staticbox->Enable( enable );
+
+            ToggleAnotherToolbar();
         }
     };
     yankmode_sel_update();
@@ -894,4 +976,18 @@ void MyFrame::OnUpdatePicker(wxUpdateUIEvent& event)
 void MyFrame::OnUpdatePickerExit(wxUpdateUIEvent& event)
 {
     event.Enable( m_ui_enabled[wxID_EXIT] );
+}
+
+void MyFrame::OnNextClick(wxCommandEvent& event)
+{
+    auto& tool = ED_GetActiveTool();
+    tool.handleWxEvent(event.GetId());
+    Refresh(false);
+}
+
+void MyFrame::OnPrevClick(wxCommandEvent& event)
+{
+    auto& tool = ED_GetActiveTool();
+    tool.handleWxEvent(event.GetId());
+    Refresh(false);
 }
