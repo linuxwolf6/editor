@@ -385,7 +385,6 @@ wxBEGIN_EVENT_TABLE(MyFrame, wxFrame)
     EVT_TOGGLEBUTTON(int(WolfWxID::TILEMODE_WEST), MyFrame::OnWestToggle)
     EVT_IDLE(MyFrame::OnIdle)
     EVT_CHOICE(int(WolfWxID::YANKMODE), MyFrame::OnYankmodeChoice)
-    EVT_UPDATE_UI(int(WolfWxID::YANKMODE), MyFrame::OnUpdateYankmode)
     EVT_UPDATE_UI(int(WolfWxID::PICKER), MyFrame::OnUpdatePicker)
     EVT_UPDATE_UI(wxID_EXIT, MyFrame::OnUpdatePickerExit)
 wxEND_EVENT_TABLE()
@@ -396,6 +395,8 @@ MyFrame::MyFrame()
        , m_tilemode_tb_south(nullptr)
        , m_glcanvas(nullptr)
        , m_yankmode_choice(nullptr)
+       , m_toolbar(nullptr)
+       , m_yankmode_tb_tool(nullptr)
 {
     m_glcanvas = new TestGLCanvas(this, NULL);
 
@@ -405,8 +406,8 @@ MyFrame::MyFrame()
     style |= wxTB_TOP;
     style &= ~wxTB_NO_TOOLTIPS;
     //style |= wxTB_HORZ_LAYOUT;
-    wxToolBar *toolBar = CreateToolBar(style, ID_TOOLBAR);
-    PopulateToolbar(toolBar, 1);
+    m_toolbar = CreateToolBar(style, ID_TOOLBAR);
+    PopulateToolbar(m_toolbar, 1);
 
     wxBoxSizer *leftsizer = new wxBoxSizer( wxHORIZONTAL );
 
@@ -554,19 +555,6 @@ void MyFrame::PopulateToolbar(wxToolBarBase* toolBar, int rows)
     //                 toolBarBitmaps[Tool_copy], wxNullBitmap, wxITEM_DROPDOWN,
     //                 wxT("Copy object"), wxT("Use drop list to change yank mode"));
 
-    m_yankmode_choice = new wxChoice(toolBar, int(WolfWxID::YANKMODE), wxDefaultPosition, wxSize(100,-1) );
-    m_yankmode_choice->Append(wxT("<Edit>"));
-    m_yankmode_choice->Append(wxT("Tile"));
-    m_yankmode_choice->Append(wxT("Sector"));
-    m_yankmode_choice->Append(wxT("Zone"));
-    m_yankmode_choice->Append(wxT("Spot"));
-    m_yankmode_choice->Append(wxT("Thing"));
-    m_yankmode_choice->Append(wxT("Trigger"));
-    toolBar->AddControl(m_yankmode_choice, wxT("Yank Mode"));
-    m_yankmode_choice->SetSelection(0);
-
-    toolBar->AddSeparator();
-
     toolBar->AddTool(int(WolfWxID::PICKER), wxT("Picker"),
                      toolBarBitmaps[Tool_picker], wxNullBitmap, wxITEM_NORMAL,
                      wxT("Access the picker"),
@@ -583,6 +571,19 @@ void MyFrame::PopulateToolbar(wxToolBarBase* toolBar, int rows)
     toolBar->SetDropdownMenu(wxID_EXIT, menu);
 
     toolBar->AddSeparator();
+
+    m_yankmode_choice = new wxChoice(toolBar, int(WolfWxID::YANKMODE), wxDefaultPosition, wxSize(100,-1) );
+    m_yankmode_choice->Append(wxT("<Edit>"));
+    m_yankmode_choice->Append(wxT("Tile"));
+    m_yankmode_choice->Append(wxT("Sector"));
+    m_yankmode_choice->Append(wxT("Zone"));
+    m_yankmode_choice->Append(wxT("Spot"));
+    m_yankmode_choice->Append(wxT("Thing"));
+    m_yankmode_choice->Append(wxT("Trigger"));
+    m_yankmode_tb_tool = toolBar->AddControl(m_yankmode_choice, wxT("Yank Mode"));
+    m_yankmode_choice->SetSelection(0);
+
+    //toolBar->AddSeparator();
 
     toolBar->AddTool(wxID_SAVE, wxT("Save"), toolBarBitmaps[Tool_save], wxT("Toggle button 1"), wxITEM_CHECK);
 
@@ -806,6 +807,19 @@ void MyFrame::HandleToolWxEvent(int id)
         {
             //auto n = it - std::begin(events);
             m_ui_enabled[ id ] = !m_ui_enabled[ id ];
+
+            if ( m_ui_enabled[ id ] )
+            {
+                wxToolBarBase *tb = m_toolbar;
+                tb->InsertTool(3, m_yankmode_tb_tool);
+                // must call Realize() after adding a new button
+                tb->Realize();
+            }
+            else
+            {
+                wxToolBarBase *tb = m_toolbar;
+                m_yankmode_tb_tool = tb->RemoveTool( id );
+            }
         }
     };
     yankmode_sel_update();
@@ -822,9 +836,4 @@ void MyFrame::OnUpdatePicker(wxUpdateUIEvent& event)
 void MyFrame::OnUpdatePickerExit(wxUpdateUIEvent& event)
 {
     event.Enable( m_ui_enabled[wxID_EXIT] );
-}
-
-void MyFrame::OnUpdateYankmode(wxUpdateUIEvent& event)
-{
-    event.Enable( m_ui_enabled[int(WolfWxID::YANKMODE)] );
 }
