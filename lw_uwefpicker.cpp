@@ -458,6 +458,54 @@ void Picker::updateFrame()
 
 }
 
+void Picker::handleWxMouseMove(int mx, int my)
+{
+	int x, y;
+	int sw, sh, cx, cy;
+	int nw, nh;
+	int bw, bh;
+	int px, py;
+	int tileStart;
+
+	nw = lwlib_CLIP(priv.tilesAcross, 1, LWLIB_PICKER_MAXACROSS - 1);
+	nh = lwlib_CLIP(priv.tilesDown, 1, LWLIB_PICKER_MAXDOWN - 1);
+
+	sw = priv.gl->getWidth();
+	sh = priv.gl->getHeight();
+
+	bw = (int)(LWLIB_PICKER_BORDER * (double)sw);
+	bh = (int)(LWLIB_PICKER_BORDER * (double)sh);
+
+	cx = (sw / 2);
+	cy = (sh / 2);
+
+	sw = TEXTURESIZE;
+	cx = cx - (sw + 2 * bw) * nw / 2;
+
+	sh = TEXTURESIZE;
+	cy = cy - (sh + 2 * bh) * nh / 2;
+
+	tileStart = (priv.tileSelector / (nw * nh)) * (nw * nh);
+
+	for (x = 0; x < nw; x++)
+	{
+		for (y = 0; y < nh; y++)
+		{
+			px = cx + (sw + 2 * bw) * x + bw;
+			py = cy + (sh + 2 * bh) * y + bh;
+
+			if (mx >= px && mx < px + sw &&
+				my >= py && my < py + sh)
+			{
+				priv.tileSelector = tileStart + y * nw + x;
+				priv.tileMove.v[0] = (mx - px) / double(sw);
+				priv.tileMove.v[1] = (my - py) / double(sh);
+				return;
+			}
+		}
+	}
+}
+
 void Picker::draw(Gl *gl)
 {
 	int x, y;
@@ -506,11 +554,11 @@ void Picker::draw(Gl *gl)
 
 			if (y * nw + x == tileRem)
 			{
-				priv.gl->drawBox(px - bw + (lwlib_X(priv.tileMove) * sw),
-					py - bh + (lwlib_Y(priv.tileMove) * sh), 
+				priv.gl->drawBox(px - (bw/2) + (lwlib_X(priv.tileMove) * sw),
+					py - (bh/2) + (lwlib_Y(priv.tileMove) * sh), 
 					priv.tileCursorSize * sw, 
 					priv.tileCursorSize * sh, 
-					GAMEPAL_RGBA(LWLIB_PICKER_BLUE, 0), false);
+					vec4b(0xff,0xff,0x00,0xff), false);
 			}
 		}
 	}

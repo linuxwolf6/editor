@@ -130,6 +130,8 @@ namespace UwefPickerLib
 
 		virtual void handleWxEvent(int id);
 
+		virtual void handleWxMouseMove(int x, int y);
+
 		bool uwmfToolPending();
 
 		ObjType::e getObjType(std::string &name);
