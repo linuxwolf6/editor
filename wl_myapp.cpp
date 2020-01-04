@@ -196,6 +196,8 @@ void TestGLCanvas::OnPaint(wxPaintEvent& WXUNUSED(event))
     // Render the graphics and swap the buffers.
     WolfPaint ();
     SwapBuffers();
+
+    m_parent.FlushToolWxEvents();
 }
 
 void TestGLCanvas::OnKeyChange(wxKeyEvent& event, KeyDir dir)
@@ -257,8 +259,6 @@ void TestGLCanvas::OnKeyChange(wxKeyEvent& event, KeyDir dir)
 
     WolfProcessSDLEvent (sdl_ev);
     event.Skip();
-    
-    m_parent.FlushToolWxEvents();
 }
 
 void TestGLCanvas::OnKeyDown(wxKeyEvent& event)
@@ -283,7 +283,6 @@ void TestGLCanvas::OnChar(wxKeyEvent& event)
 
 void TestGLCanvas::OnSetFocus(wxFocusEvent& event)
 {
-    printf("gained focus\n");
     SDL_Event sdl_event;
     memset(&sdl_event, 0, sizeof(sdl_event));
     sdl_event.key.type = SDL_ACTIVEEVENT;
@@ -296,7 +295,6 @@ void TestGLCanvas::OnSetFocus(wxFocusEvent& event)
 
 void TestGLCanvas::OnKillFocus(wxFocusEvent& event)
 {
-    printf("lost focus\n");
     event.Skip();
 }
 
@@ -723,11 +721,14 @@ void MyFrame::OnYankmodeChoice(wxCommandEvent& event)
 
 void MyFrame::FlushToolWxEvents()
 {
-    auto& tool = ED_GetActiveTool();
-    auto pendingWxEvents = tool.flushPendingWxEvents();
-    for (auto id : pendingWxEvents)
+    for (int i = 0; i < int(ED_ToolID::ACTIVE); i++)
     {
-        HandleToolWxEvent(id);
+        auto& tool = ED_GetActiveTool( static_cast<ED_ToolID>(i) );
+        auto pendingWxEvents = tool.flushPendingWxEvents();
+        for (auto id : pendingWxEvents)
+        {
+            HandleToolWxEvent(id);
+        }
     }
 }
 

@@ -709,6 +709,8 @@ using WxKey = std::pair<wxChar, int>;
 
 void ED_QueueKeyEvent(WxKey wxKey);
 
+void ED_SendKeyEvents(ED_t ed);
+
 enum class ED_ToolID
 {
     UWMF,

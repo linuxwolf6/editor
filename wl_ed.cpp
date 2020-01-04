@@ -1038,7 +1038,7 @@ lwlib::Tool& ED_GetActiveTool( ED_ToolID id )
 	return nullTool;
 }
 
-static void ED_SendKeyEvents(ED_t ed)
+void ED_SendKeyEvents(ED_t ed)
 {
 	lwlib_GetPrivAssert(ED_Priv_t, ed);
 

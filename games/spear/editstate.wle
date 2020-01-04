@@ -3665,7 +3665,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [prevPage]
                              [uwmfToolPending]
-""                               key
+"ctrl-q"                         key
 false                            go
 1                                event 1:Pressed
 true                             mouseEnabled

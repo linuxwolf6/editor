@@ -239,10 +239,7 @@ Picker::Picker(
 		{ int(WolfWxID::PICKER_TEXTURE),
 			[this]() { priv.commandSet.texture->trigger(); } },
 		{ wxID_EXIT,
-			[this]() {
-				priv.commandSet.uwmfToolPending->trigger();
-				enqWxEvent(wxID_EXIT);
-			} },
+			[this]() { priv.commandSet.uwmfToolPending->trigger(); } },
 	};
 	m_wxCommandHandlers = m;
 }
@@ -443,6 +440,7 @@ void Picker::updateFrame()
 	if (priv.commandSet.uwmfToolPending->pending())
 	{
 		priv.uwmfToolPending = true;
+		enqWxEvent(wxID_EXIT);
 	}
 
 	//Img_t img = getTileImg(tileSelector);

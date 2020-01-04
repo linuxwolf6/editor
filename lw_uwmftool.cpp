@@ -3285,10 +3285,7 @@ UwmfTool::UwmfTool(
 		{ int(WolfWxID::YANKMODE_TRIGGER),
 			[this]() { priv.commandSet.yankModeTrigger->trigger(); } },
 		{ int(WolfWxID::PICKER),
-			[this]() {
-				priv.commandSet.picker->trigger();
-				this->enqWxEvent(int(WolfWxID::PICKER));
-			} },
+			[this]() { priv.commandSet.picker->trigger(); } },
 		{ int(WolfWxID::PASTETILE),
 			[this]() { priv.commandSet.pasteTile->trigger(); } },
 		{ int(WolfWxID::ZOOMIN),
@@ -3786,6 +3783,7 @@ void UwmfTool::updateFrame()
 	{
 		priv.pickerPending = true;
 		setYankMode(YankMode::Picker);
+		this->enqWxEvent(int(WolfWxID::PICKER));
 	}
 
 	if (priv.commandSet.removeTile->pending())
@@ -4647,7 +4645,9 @@ void UwmfTool::handleWxEvent(int id)
 	const auto &m = m_wxCommandHandlers;
 	auto it = m.find(id);
 	if (it != m.end())
+	{
 		it->second();
+	}
 }
 
 void UwmfTool::handleWxMouseMove(int x, int y)
