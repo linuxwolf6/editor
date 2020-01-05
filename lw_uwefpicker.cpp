@@ -313,8 +313,9 @@ void Picker::updateFrame()
 
 	if (priv.curObjType != priv.objType)
 	{
+		m_lastTileSelectorMap[ priv.curObjType ] = priv.tileSelector;
 		priv.curObjType = priv.objType;
-		priv.tileSelector = 0;
+		priv.tileSelector = m_lastTileSelectorMap[ priv.curObjType ];
 	}
 
 	if (!priv.edit->isActive())

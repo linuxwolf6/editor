@@ -95,6 +95,8 @@ namespace UwefPickerLib
 		using WxCommandHandlerMap = std::map<int, WxCommandHandler>;
 		WxCommandHandlerMap m_wxCommandHandlers;
 
+		std::map< ObjType::e, int > m_lastTileSelectorMap;
+
 		lwlib::Img_t captionImg(const std::string &str);
 
 		std::string texNameForTile(int tile);

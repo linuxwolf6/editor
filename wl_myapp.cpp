@@ -734,6 +734,17 @@ void MyFrame::ToggleAnotherToolbar()
                                  wxT("Actors"),
                                  wxT("Choose an actor"));
 
+        m_tbar->AddSeparator();
+
+        m_tbar->AddTool(int(WolfWxID::NEXT), wxT("Next"),
+                        toolBarBitmaps[Tool_save], wxNullBitmap, wxITEM_NORMAL,
+                        wxT("Next Page"),
+                        wxT("Go to next page"));
+        m_tbar->AddTool(int(WolfWxID::PREV), wxT("Prev"),
+                        toolBarBitmaps[Tool_new], wxNullBitmap, wxITEM_NORMAL,
+                        wxT("Prev Page"),
+                        wxT("Go to prev page"));
+
         if( m_ui_toggled[ int(WolfWxID::PICKER_ACTOR) ] )
         {
             printf("toggle\n");
