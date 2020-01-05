@@ -66,8 +66,6 @@ private:
     void OnPrevClick(wxCommandEvent&);
 
     void PopulateToolbar(wxToolBarBase* toolBar, int rows);
-    void ToggleAnotherToolbar();
-    void LayoutChildren();
 
     wxToggleButton *m_tilemode_tb_north;
     wxToggleButton *m_tilemode_tb_south;
