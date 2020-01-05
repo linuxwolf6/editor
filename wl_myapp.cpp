@@ -292,6 +292,7 @@ void TestGLCanvas::OnChar(wxKeyEvent& event)
 
 void TestGLCanvas::OnSetFocus(wxFocusEvent& event)
 {
+    printf("refocusing\n");
     m_noidlefocus = false;
 
     SDL_Event sdl_event;
@@ -306,6 +307,7 @@ void TestGLCanvas::OnSetFocus(wxFocusEvent& event)
 
 void TestGLCanvas::OnKillFocus(wxFocusEvent& event)
 {
+    printf("lost focus\n");
     event.Skip();
 }
 
@@ -317,35 +319,43 @@ void TestGLCanvas::OnMouseMove(wxMouseEvent& event)
     if( !m_noidlefocus )
     {
         tool.handleWxMouseMove(pt.x, pt.y);
+        if (event.LeftIsDown())
+        {
+            printf("foo\n");
+            tool.handleWxEvent(int(WolfWxID::PASTETILE));
+        }
+        else if (event.RightIsDown())
+        {
+            tool.handleWxEvent(wxID_COPY);
+        }
+        Refresh(false);
+        m_parent.FlushToolWxEvents();
     }
-    if (event.LeftIsDown())
-    {
-        tool.handleWxEvent(int(WolfWxID::PASTETILE));
-    }
-    else if (event.RightIsDown())
-    {
-        tool.handleWxEvent(wxID_COPY);
-    }
-    Refresh(false);
-    m_parent.FlushToolWxEvents();
 }
 
 void TestGLCanvas::OnMouseLeftDown(wxMouseEvent& event)
 {
     auto& tool = ED_GetActiveTool();
-    tool.handleWxEvent(int(WolfWxID::PASTETILE));
-    Refresh(false);
+    printf("bar\n");
+    if( !m_noidlefocus )
+    {
+        tool.handleWxEvent(int(WolfWxID::PASTETILE));
+        Refresh(false);
+        m_parent.FlushToolWxEvents();
+    }
     event.Skip();
-    m_parent.FlushToolWxEvents();
 }
 
 void TestGLCanvas::OnMouseRightDown(wxMouseEvent& event)
 {
     auto& tool = ED_GetActiveTool();
-    tool.handleWxEvent(wxID_COPY);
-    Refresh(false);
+    if( !m_noidlefocus )
+    {
+        tool.handleWxEvent(wxID_COPY);
+        Refresh(false);
+        m_parent.FlushToolWxEvents();
+    }
     event.Skip();
-    m_parent.FlushToolWxEvents();
 }
 
 void TestGLCanvas::OnMouseWheel(wxMouseEvent &event)
