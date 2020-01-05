@@ -447,9 +447,14 @@ void Picker::updateFrame()
 	if (priv.commandSet.uwmfToolPending->pending())
 	{
 		priv.uwmfToolPending = true;
-		enqWxEvent(wxID_EXIT, Tool::UI_ENABLED_EVT);
-		enqWxEvent(int(WolfWxID::YANKMODE));
-		enqWxEvent(int(WolfWxID::TILEMODE));
+		enqWxEvent( {int(WolfWxID::PICKER),
+				     int(WolfWxID::YANKMODE),
+				     wxID_EXIT,
+					 int(WolfWxID::PICKER_TEXTURE),
+					 int(WolfWxID::PICKER_ACTOR),
+					 int(WolfWxID::NEXT),
+					 int(WolfWxID::PREV)},
+			        Tool::UI_ENABLED_EVT );
 	}
 
 	//Img_t img = getTileImg(tileSelector);

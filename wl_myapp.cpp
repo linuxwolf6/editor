@@ -617,11 +617,6 @@ void MyFrame::PopulateToolbar(wxToolBarBase* toolBar, int rows)
 
     toolBar->AddSeparator();
 
-    toolBar->AddTool(wxID_EXIT, wxT("Close"),
-                    toolBarBitmaps[Tool_save], wxNullBitmap, wxITEM_NORMAL,
-                    wxT("Close picker"),
-                    wxT("Click on this to close the picker"));
-
     toolBar->AddRadioTool(int(WolfWxID::PICKER_TEXTURE), wxT("Texture"),
                           toolBarBitmaps[Tool_save], wxNullBitmap,
                           wxT("Textures"),
@@ -641,6 +636,11 @@ void MyFrame::PopulateToolbar(wxToolBarBase* toolBar, int rows)
                     toolBarBitmaps[Tool_new], wxNullBitmap, wxITEM_NORMAL,
                     wxT("Prev Page"),
                     wxT("Go to prev page"));
+
+    toolBar->AddTool(wxID_EXIT, wxT("Close"),
+                    toolBarBitmaps[Tool_save], wxNullBitmap, wxITEM_NORMAL,
+                    wxT("Close picker"),
+                    wxT("Click on this to close the picker"));
 
     // add a stretchable space before the "Help" button to make it
     // right-aligned
