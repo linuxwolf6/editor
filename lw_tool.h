@@ -20,6 +20,7 @@
 
 #include <exception>
 #include <functional>
+#include <map>
 #include "lw_edit.h"
 #include "lw_gl.h"
 #include "vec.h"
@@ -29,6 +30,14 @@ namespace lwlib
 	class Tool
 	{
 	public:
+		enum class WxEventCategory
+		{
+			GENERAL,
+			UI_ENABLED,
+		};
+		static constexpr auto GENERAL_EVT = WxEventCategory::GENERAL;
+		static constexpr auto UI_ENABLED_EVT = WxEventCategory::UI_ENABLED;
+
 		Tool() : mStarted(false)
 		{
 		}
@@ -64,10 +73,11 @@ namespace lwlib
 			return mStarted;
 		}
 
-		std::vector<int> flushPendingWxEvents()
+		std::vector<int> flushPendingWxEvents(
+			WxEventCategory category = WxEventCategory::GENERAL )
 		{
-			auto v = mPendingWxEvents;
-			mPendingWxEvents.clear();
+			auto v = mPendingWxEvents[ category ];
+			mPendingWxEvents[ category ].clear();
 			return v;
 		}
 
@@ -83,16 +93,26 @@ namespace lwlib
 			}
 		};
 
-		void enqWxEvent(int id)
+		void enqWxEvent( int id,
+		                 WxEventCategory category = WxEventCategory::GENERAL )
 		{
-			if (mPendingWxEvents.size() >= MAXWXEVENTS)
+			if (mPendingWxEvents[ category ].size() >= MAXWXEVENTS)
 				throw WxEventQueueException();
-			mPendingWxEvents.push_back(id);
+			mPendingWxEvents[ category ].push_back(id);
+		}
+
+		void enqWxEvent( std::vector< int > ids,
+		                 WxEventCategory category = WxEventCategory::GENERAL )
+		{
+			for( auto id : ids )
+			{
+				enqWxEvent( id, category );
+			}
 		}
 
 	private:
 		bool mStarted;
-		std::vector<int> mPendingWxEvents;
+		std::map< WxEventCategory, std::vector<int> > mPendingWxEvents;
 	};
 
 	typedef Tool *ToolPtr_t;

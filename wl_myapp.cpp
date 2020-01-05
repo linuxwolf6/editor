@@ -535,6 +535,11 @@ MyFrame::MyFrame()
         m[int(WolfWxID::PICKER)] = true;
         m[int(WolfWxID::YANKMODE)] = true;
         m[int(WolfWxID::TILEMODE)] = true;
+        m[wxID_EXIT] = false;
+        m[int(WolfWxID::PICKER_TEXTURE)] = false;
+        m[int(WolfWxID::PICKER_ACTOR)] = false;
+        m[int(WolfWxID::NEXT)] = false;
+        m[int(WolfWxID::PREV)] = false;
         return m;
     };
     m_ui_enabled = make_ui_enabled();
@@ -607,7 +612,7 @@ void MyFrame::PopulateToolbar(wxToolBarBase* toolBar, int rows)
     m_yankmode_choice->Append(wxT("Spot"));
     m_yankmode_choice->Append(wxT("Thing"));
     m_yankmode_choice->Append(wxT("Trigger"));
-    m_yankmode_tb_tool = toolBar->AddControl(m_yankmode_choice, wxT("Yank Mode"));
+    toolBar->AddControl(m_yankmode_choice, wxT("Yank Mode"));
     m_yankmode_choice->SetSelection(0);
 
     toolBar->AddSeparator();
@@ -744,10 +749,17 @@ void MyFrame::FlushToolWxEvents()
     for (int i = 0; i < int(ED_ToolID::ACTIVE); i++)
     {
         auto& tool = ED_GetActiveTool( static_cast<ED_ToolID>(i) );
-        auto pendingWxEvents = tool.flushPendingWxEvents();
-        for (auto id : pendingWxEvents)
+
+        using lwlib::Tool;
+        for (auto id : tool.flushPendingWxEvents( Tool::GENERAL_EVT ))
         {
             HandleToolWxEvent(id);
+        }
+
+        for (auto id : tool.flushPendingWxEvents( Tool::UI_ENABLED_EVT ))
+        {
+            printf("toggle %d\n", id);
+            m_ui_enabled[ id ] = !m_ui_enabled[ id ];
         }
     }
 }
@@ -804,47 +816,6 @@ void MyFrame::HandleToolWxEvent(int id)
             }
         }
     };
-    auto picker_update = [&]() {
-        static const std::vector<int> events =
-        {
-            int(WolfWxID::PICKER),
-            wxID_EXIT,
-        };
-        auto it = std::find(std::begin(events),
-                            std::end(events), id);
-        if (it != events.end())
-        {
-            //auto n = it - std::begin(events);
-            auto& enable = m_ui_enabled[ int(WolfWxID::PICKER) ];
-            enable = !enable;
-        }
-    };
-    auto yankmode_update = [&]() {
-        static const std::vector<int> events =
-        {
-            int(WolfWxID::YANKMODE),
-        };
-        auto it = std::find(std::begin(events),
-                            std::end(events), id);
-        if (it != events.end())
-        {
-            //auto n = it - std::begin(events);
-            m_ui_enabled[ id ] = !m_ui_enabled[ id ];
-
-            if ( m_ui_enabled[ id ] )
-            {
-                wxToolBarBase *tb = m_toolbar;
-                tb->InsertTool(3, m_yankmode_tb_tool);
-                // must call Realize() after adding a new button
-                tb->Realize();
-            }
-            else
-            {
-                wxToolBarBase *tb = m_toolbar;
-                m_yankmode_tb_tool = tb->RemoveTool( id );
-            }
-        }
-    };
     auto picker_category_update = [&]() {
         static const std::vector<int> events =
         {
@@ -885,8 +856,6 @@ void MyFrame::HandleToolWxEvent(int id)
     tilemode_val_update();
     picker_category_update();
     tilemode_update();
-    picker_update();
-    yankmode_update();
 }
 
 void MyFrame::RefocusGlCanvas()

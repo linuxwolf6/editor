@@ -80,6 +80,7 @@ private:
     wxStaticBox* m_tilemode_staticbox;
     wxToolBar *m_tbar;
     bool m_glcanvas_noidlefocus;
+    std::map< int, wxToolBarToolBase * > m_tb_tools;
 
     wxDECLARE_EVENT_TABLE();
 };

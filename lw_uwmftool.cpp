@@ -3655,8 +3655,9 @@ void UwmfTool::updateFrame()
 		priv.pickerPending = true;
 		setYankMode(YankMode::Picker);
 		enqWxEvent(int(WolfWxID::YANKMODE_PICKER));
-		enqWxEvent(int(WolfWxID::PICKER));
-		enqWxEvent(int(WolfWxID::YANKMODE));
+		enqWxEvent({ int(WolfWxID::PICKER), int(WolfWxID::YANKMODE) }, Tool::UI_ENABLED_EVT);
+		//enqWxEvent(int(WolfWxID::YANKMODE), Tool::UI_ENABLED_EVT);
+		//enqWxEvent(wxID_EXIT, Tool::UI_ENABLED_EVT);
 		enqWxEvent(int(WolfWxID::TILEMODE));
 	}
 

@@ -447,7 +447,7 @@ void Picker::updateFrame()
 	if (priv.commandSet.uwmfToolPending->pending())
 	{
 		priv.uwmfToolPending = true;
-		enqWxEvent(wxID_EXIT);
+		enqWxEvent(wxID_EXIT, Tool::UI_ENABLED_EVT);
 		enqWxEvent(int(WolfWxID::YANKMODE));
 		enqWxEvent(int(WolfWxID::TILEMODE));
 	}
