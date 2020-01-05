@@ -163,7 +163,7 @@ wxBEGIN_EVENT_TABLE(TestGLCanvas, wxGLCanvas)
     //EVT_CHAR(TestGLCanvas::OnChar)
 wxEND_EVENT_TABLE()
 
-TestGLCanvas::TestGLCanvas(MyFrame *parent, int *attribList)
+TestGLCanvas::TestGLCanvas(MyFrame *parent, int *attribList, bool& noidlefocus)
     // With perspective OpenGL graphics, the wxFULL_REPAINT_ON_RESIZE style
     // flag should always be set, because even making the canvas smaller should
     // be followed by a paint event that updates the entire canvas with new
@@ -172,6 +172,7 @@ TestGLCanvas::TestGLCanvas(MyFrame *parent, int *attribList)
                  wxDefaultPosition, wxDefaultSize,
                  wxFULL_REPAINT_ON_RESIZE)
     , m_parent(*parent)
+    , m_noidlefocus(noidlefocus)
 {
 }
 
@@ -257,6 +258,14 @@ void TestGLCanvas::OnKeyChange(wxKeyEvent& event, KeyDir dir)
 
     auto sdl_ev = to_sdl(kev);
 
+    // allow escaping the glcanvas via tab key
+    if( sdl_ev.key.keysym.sym == SDLK_TAB )
+    {
+        m_noidlefocus = true;
+        event.Skip();
+        return;
+    }
+
     WolfProcessSDLEvent (sdl_ev);
     event.Skip();
 }
@@ -303,14 +312,19 @@ void TestGLCanvas::OnMouseMove(wxMouseEvent& event)
     wxPaintDC dc(this);
     wxPoint pt = event.GetLogicalPosition(dc);
     auto& tool = ED_GetActiveTool();
-    tool.handleWxMouseMove(pt.x, pt.y);
+    if( !m_noidlefocus )
+    {
+        tool.handleWxMouseMove(pt.x, pt.y);
+    }
     if (event.LeftIsDown())
     {
         tool.handleWxEvent(int(WolfWxID::PASTETILE));
+        m_parent.RefocusGlCanvas();
     }
     else if (event.RightIsDown())
     {
         tool.handleWxEvent(wxID_COPY);
+        m_parent.RefocusGlCanvas();
     }
     Refresh(false);
     m_parent.FlushToolWxEvents();
@@ -320,6 +334,7 @@ void TestGLCanvas::OnMouseLeftDown(wxMouseEvent& event)
 {
     auto& tool = ED_GetActiveTool();
     tool.handleWxEvent(int(WolfWxID::PASTETILE));
+    m_parent.RefocusGlCanvas();
     Refresh(false);
     event.Skip();
     m_parent.FlushToolWxEvents();
@@ -329,6 +344,7 @@ void TestGLCanvas::OnMouseRightDown(wxMouseEvent& event)
 {
     auto& tool = ED_GetActiveTool();
     tool.handleWxEvent(wxID_COPY);
+    m_parent.RefocusGlCanvas();
     Refresh(false);
     event.Skip();
     m_parent.FlushToolWxEvents();
@@ -342,6 +358,7 @@ void TestGLCanvas::OnMouseWheel(wxMouseEvent &event)
         tool.handleWxEvent(int(WolfWxID::ZOOMIN));
     else if (rot < 0)
         tool.handleWxEvent(int(WolfWxID::ZOOMOUT));
+    m_parent.RefocusGlCanvas();
     Refresh(false);
     event.Skip();
     m_parent.FlushToolWxEvents();
@@ -370,10 +387,6 @@ wxString glGetwxString(GLenum name)
 enum
 {
     ID_TOOLBAR = 1,
-    IDM_TOOLBAR_OTHER_1,
-    IDM_TOOLBAR_OTHER_2,
-    IDM_TOOLBAR_OTHER_3,
-    IDM_TOOLBAR_OTHER_4,
 };
 
 wxBEGIN_EVENT_TABLE(MyFrame, wxFrame)
@@ -401,8 +414,9 @@ MyFrame::MyFrame()
        , m_yankmode_tb_tool(nullptr)
        , m_tilemode_staticbox(nullptr)
        , m_tbar(nullptr)
+       , m_glcanvas_noidlefocus(false)
 {
-    m_glcanvas = new TestGLCanvas(this, NULL);
+    m_glcanvas = new TestGLCanvas(this, NULL, m_glcanvas_noidlefocus);
 
     static const long TOOLBAR_STYLE = wxTB_FLAT | wxTB_DOCKABLE | wxTB_TEXT;
     long style = TOOLBAR_STYLE;
@@ -812,7 +826,11 @@ void MyFrame::OnIdle(wxIdleEvent& WXUNUSED(event))
 {
     // we do this to bring focus back on the gl canvas after the user interacts
     // with the controls in the gui
-    m_glcanvas->SetFocus();
+    // but only if user did not issue request to release focus
+    if( !m_glcanvas_noidlefocus )
+    {
+        m_glcanvas->SetFocus();
+    }
 }
 
 void MyFrame::OnYankmodeChoice(wxCommandEvent& event)
@@ -986,6 +1004,15 @@ void MyFrame::HandleToolWxEvent(int id)
     tilemode_update();
     picker_update();
     yankmode_update();
+}
+
+void MyFrame::RefocusGlCanvas()
+{
+    if( m_glcanvas_noidlefocus )
+    {
+        m_glcanvas_noidlefocus = false;
+        m_glcanvas->SetFocus();
+    }
 }
 
 void MyFrame::OnUpdateUI(wxUpdateUIEvent& event)

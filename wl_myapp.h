@@ -48,6 +48,7 @@ public:
 
     void FlushToolWxEvents();
     void HandleToolWxEvent(int id);
+    void RefocusGlCanvas();
 
 private:
     void OnClose(wxCommandEvent& event);
@@ -80,6 +81,7 @@ private:
     wxToolBarToolBase *m_yankmode_tb_tool;
     wxStaticBox* m_tilemode_staticbox;
     wxToolBar *m_tbar;
+    bool m_glcanvas_noidlefocus;
 
     wxDECLARE_EVENT_TABLE();
 };
@@ -87,7 +89,7 @@ private:
 class TestGLCanvas : public wxGLCanvas
 {
 public:
-    TestGLCanvas(MyFrame *parent, int *attribList = NULL);
+    TestGLCanvas(MyFrame *parent, int *attribList, bool& noidlefocus);
 
 private:
     enum class KeyDir
@@ -111,6 +113,7 @@ private:
     void FlushToolWxEvents();
 
     MyFrame& m_parent;
+    bool& m_noidlefocus;
     wxDECLARE_EVENT_TABLE();
 };
 
