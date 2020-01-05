@@ -119,7 +119,7 @@ bool MyApp::OnInit()
     if ( !wxApp::OnInit() )
         return false;
 
-    MyFrame* frame = new MyFrame();
+    MyFrame* frame = new MyFrame(nullptr);
     frame->InitFrame();
 
     return true;
@@ -174,11 +174,22 @@ TestGLCanvas::TestGLCanvas(MyFrame *parent, int *attribList, bool& noidlefocus)
                  wxFULL_REPAINT_ON_RESIZE)
     , m_parent(*parent)
     , m_noidlefocus(noidlefocus)
+    , m_use_glcontext(true)
 {
+}
+
+void TestGLCanvas::ToggleUseGlContext()
+{
+    m_use_glcontext = !m_use_glcontext;
 }
 
 void TestGLCanvas::OnPaint(wxPaintEvent& WXUNUSED(event))
 {
+    if( !m_use_glcontext )
+    {
+        return;
+    }
+
     // This is required even though dc is not used otherwise.
     wxPaintDC dc(this);
 
@@ -293,6 +304,7 @@ void TestGLCanvas::OnChar(wxKeyEvent& event)
 
 void TestGLCanvas::OnSetFocus(wxFocusEvent& event)
 {
+    printf("gain focus\n");
     SDL_Event sdl_event;
     memset(&sdl_event, 0, sizeof(sdl_event));
     sdl_event.key.type = SDL_ACTIVEEVENT;
@@ -305,6 +317,7 @@ void TestGLCanvas::OnSetFocus(wxFocusEvent& event)
 
 void TestGLCanvas::OnKillFocus(wxFocusEvent& event)
 {
+    printf("lost focus\n");
     event.Skip();
 }
 
@@ -403,8 +416,8 @@ wxBEGIN_EVENT_TABLE(MyFrame, wxFrame)
     EVT_UPDATE_UI(wxID_ANY, MyFrame::OnUpdateUI)
 wxEND_EVENT_TABLE()
 
-MyFrame::MyFrame()
-       : wxFrame(NULL, wxID_ANY, wxT("EisenEdit"))
+MyFrame::MyFrame(wxWindow* parent)
+       : wxFrame(parent, wxID_ANY, wxT("EisenEdit"))
        , m_tilemode_tb_north(nullptr)
        , m_tilemode_tb_south(nullptr)
        , m_glcanvas(nullptr)
@@ -685,7 +698,7 @@ void MyFrame::OnClose(wxCommandEvent& WXUNUSED(event))
 
 void MyFrame::OnNewWindow( wxCommandEvent& WXUNUSED(event) )
 {
-    MyFrame* frame = new MyFrame();
+    MyFrame* frame = new MyFrame(nullptr);
     frame->InitFrame();
 }
 
@@ -842,12 +855,15 @@ void MyFrame::HandleToolWxEvent(int id)
                             std::end(events), id);
         if (it != events.end())
         {
-            //auto n = it - std::begin(events);
-            auto& enable = m_ui_enabled[ int(WolfWxID::PICKER) ];
-            enable = !enable;
+            auto n = it - std::begin(events);
 
-            PickerFrame* picker_frame = new PickerFrame();
-            picker_frame->InitFrame();
+            printf("n=%d\n", (int)n);
+            m_glcanvas->ToggleUseGlContext();
+            if( n == 0 )
+            {
+                auto* picker_frame = new PickerFrame(this);
+                picker_frame->InitFrame();
+            }
         }
     };
     auto yankmode_update = [&]() {
@@ -936,7 +952,8 @@ wxBEGIN_EVENT_TABLE(PickerFrame, wxFrame)
     EVT_BUTTON(int(WolfWxID::PREV), PickerFrame::OnPrevClick)
 wxEND_EVENT_TABLE()
 
-PickerFrame::PickerFrame()
+PickerFrame::PickerFrame(wxWindow* parent)
+           : MyFrame(parent)
 {
 }
 
@@ -1037,7 +1054,7 @@ void PickerFrame::HandleToolWxEvent(int id)
                             std::end(events), id);
         if (it != events.end())
         {
-            // TODO: close frame
+            Close(true);
         }
     };
     auto picker_category_update = [&]() {
@@ -1052,7 +1069,7 @@ void PickerFrame::HandleToolWxEvent(int id)
         {
             for( auto event : events )
             {
-                //m_ui_toggled[ event ] = (event == id);
+                m_ui_toggled[ event ] = (event == id);
             }
         }
     };

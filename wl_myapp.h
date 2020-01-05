@@ -3,6 +3,7 @@
 
 #include <SDL.h>
 #include <vector>
+#include <memory>
 #include "wx/glcanvas.h"
 
 // the rendering context used by all GL canvases
@@ -39,12 +40,15 @@ private:
 };
 
 class TestGLCanvas;
+class PickerFrame;
 
 // Define a new frame type
 class MyFrame : public wxFrame
 {
 public:
-    MyFrame();
+    virtual ~MyFrame() { }
+
+    explicit MyFrame(wxWindow* parent);
     void InitFrame();
 
     void FlushToolWxEvents();
@@ -54,6 +58,9 @@ public:
 protected:
     virtual void PopulateToolbar(wxToolBarBase* toolBar, int rows);
     virtual void AddFrameElements(TestGLCanvas* glcanvas);
+
+    std::map< int, bool > m_ui_enabled;
+    std::map< int, bool > m_ui_toggled;
 
 private:
     void OnClose(wxCommandEvent& event);
@@ -74,8 +81,6 @@ private:
     wxToggleButton *m_tilemode_tb_west;
     TestGLCanvas *m_glcanvas;
     wxChoice *m_yankmode_choice;
-    std::map< int, bool > m_ui_enabled;
-    std::map< int, bool > m_ui_toggled;
     wxToolBar* m_toolbar;
     wxToolBarToolBase *m_yankmode_tb_tool;
     wxStaticBox* m_tilemode_staticbox;
@@ -89,7 +94,7 @@ private:
 class PickerFrame : public MyFrame
 {
 public:
-    PickerFrame();
+    explicit PickerFrame(wxWindow* parent);
 
     virtual void HandleToolWxEvent(int id);
 
@@ -108,6 +113,8 @@ class TestGLCanvas : public wxGLCanvas
 {
 public:
     TestGLCanvas(MyFrame *parent, int *attribList, bool& noidlefocus);
+
+    void ToggleUseGlContext();
 
 private:
     enum class KeyDir
@@ -132,6 +139,7 @@ private:
 
     MyFrame& m_parent;
     bool& m_noidlefocus;
+    bool m_use_glcontext;
     wxDECLARE_EVENT_TABLE();
 };
 
