@@ -48,7 +48,6 @@ public:
 
     void FlushToolWxEvents();
     void HandleToolWxEvent(int id);
-    void RefocusGlCanvas();
 
 private:
     void OnClose(wxCommandEvent& event);

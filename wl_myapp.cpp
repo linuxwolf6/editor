@@ -292,6 +292,8 @@ void TestGLCanvas::OnChar(wxKeyEvent& event)
 
 void TestGLCanvas::OnSetFocus(wxFocusEvent& event)
 {
+    m_noidlefocus = false;
+
     SDL_Event sdl_event;
     memset(&sdl_event, 0, sizeof(sdl_event));
     sdl_event.key.type = SDL_ACTIVEEVENT;
@@ -319,12 +321,10 @@ void TestGLCanvas::OnMouseMove(wxMouseEvent& event)
     if (event.LeftIsDown())
     {
         tool.handleWxEvent(int(WolfWxID::PASTETILE));
-        m_parent.RefocusGlCanvas();
     }
     else if (event.RightIsDown())
     {
         tool.handleWxEvent(wxID_COPY);
-        m_parent.RefocusGlCanvas();
     }
     Refresh(false);
     m_parent.FlushToolWxEvents();
@@ -334,7 +334,6 @@ void TestGLCanvas::OnMouseLeftDown(wxMouseEvent& event)
 {
     auto& tool = ED_GetActiveTool();
     tool.handleWxEvent(int(WolfWxID::PASTETILE));
-    m_parent.RefocusGlCanvas();
     Refresh(false);
     event.Skip();
     m_parent.FlushToolWxEvents();
@@ -344,7 +343,6 @@ void TestGLCanvas::OnMouseRightDown(wxMouseEvent& event)
 {
     auto& tool = ED_GetActiveTool();
     tool.handleWxEvent(wxID_COPY);
-    m_parent.RefocusGlCanvas();
     Refresh(false);
     event.Skip();
     m_parent.FlushToolWxEvents();
@@ -358,7 +356,6 @@ void TestGLCanvas::OnMouseWheel(wxMouseEvent &event)
         tool.handleWxEvent(int(WolfWxID::ZOOMIN));
     else if (rot < 0)
         tool.handleWxEvent(int(WolfWxID::ZOOMOUT));
-    m_parent.RefocusGlCanvas();
     Refresh(false);
     event.Skip();
     m_parent.FlushToolWxEvents();
@@ -856,15 +853,6 @@ void MyFrame::HandleToolWxEvent(int id)
     tilemode_val_update();
     picker_category_update();
     tilemode_update();
-}
-
-void MyFrame::RefocusGlCanvas()
-{
-    if( m_glcanvas_noidlefocus )
-    {
-        m_glcanvas_noidlefocus = false;
-        m_glcanvas->SetFocus();
-    }
 }
 
 void MyFrame::OnUpdateUI(wxUpdateUIEvent& event)
