@@ -45,10 +45,15 @@ class MyFrame : public wxFrame
 {
 public:
     MyFrame();
+    void InitFrame();
 
     void FlushToolWxEvents();
-    void HandleToolWxEvent(int id);
+    virtual void HandleToolWxEvent(int id);
     void RefocusGlCanvas();
+
+protected:
+    virtual void PopulateToolbar(wxToolBarBase* toolBar, int rows);
+    virtual void AddFrameElements(TestGLCanvas* glcanvas);
 
 private:
     void OnClose(wxCommandEvent& event);
@@ -62,12 +67,6 @@ private:
     void OnIdle(wxIdleEvent &event);
     void OnYankmodeChoice(wxCommandEvent& event);
     void OnUpdateUI(wxUpdateUIEvent& event);
-    void OnNextClick(wxCommandEvent&);
-    void OnPrevClick(wxCommandEvent&);
-
-    void PopulateToolbar(wxToolBarBase* toolBar, int rows);
-    void ToggleAnotherToolbar();
-    void LayoutChildren();
 
     wxToggleButton *m_tilemode_tb_north;
     wxToggleButton *m_tilemode_tb_south;
@@ -82,6 +81,25 @@ private:
     wxStaticBox* m_tilemode_staticbox;
     wxToolBar *m_tbar;
     bool m_glcanvas_noidlefocus;
+
+    wxDECLARE_EVENT_TABLE();
+};
+
+// Define a new frame type
+class PickerFrame : public MyFrame
+{
+public:
+    PickerFrame();
+
+    virtual void HandleToolWxEvent(int id);
+
+protected:
+    virtual void PopulateToolbar(wxToolBarBase* toolBar, int rows);
+    virtual void AddFrameElements(TestGLCanvas* glcanvas);
+
+private:
+    void OnNextClick(wxCommandEvent&);
+    void OnPrevClick(wxCommandEvent&);
 
     wxDECLARE_EVENT_TABLE();
 };

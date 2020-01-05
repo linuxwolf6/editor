@@ -119,7 +119,8 @@ bool MyApp::OnInit()
     if ( !wxApp::OnInit() )
         return false;
 
-    new MyFrame();
+    MyFrame* frame = new MyFrame();
+    frame->InitFrame();
 
     return true;
 }
@@ -400,8 +401,6 @@ wxBEGIN_EVENT_TABLE(MyFrame, wxFrame)
     EVT_IDLE(MyFrame::OnIdle)
     EVT_CHOICE(int(WolfWxID::YANKMODE), MyFrame::OnYankmodeChoice)
     EVT_UPDATE_UI(wxID_ANY, MyFrame::OnUpdateUI)
-    EVT_BUTTON(int(WolfWxID::NEXT), MyFrame::OnNextClick)
-    EVT_BUTTON(int(WolfWxID::PREV), MyFrame::OnPrevClick)
 wxEND_EVENT_TABLE()
 
 MyFrame::MyFrame()
@@ -416,6 +415,10 @@ MyFrame::MyFrame()
        , m_tbar(nullptr)
        , m_glcanvas_noidlefocus(false)
 {
+}
+
+void MyFrame::InitFrame()
+{
     m_glcanvas = new TestGLCanvas(this, NULL, m_glcanvas_noidlefocus);
 
     static const long TOOLBAR_STYLE = wxTB_FLAT | wxTB_DOCKABLE | wxTB_TEXT;
@@ -425,86 +428,8 @@ MyFrame::MyFrame()
     style &= ~wxTB_NO_TOOLTIPS;
     m_toolbar = CreateToolBar(style, ID_TOOLBAR);
     PopulateToolbar(m_toolbar, 1);
-
-    wxBoxSizer *leftsizer = new wxBoxSizer( wxHORIZONTAL );
-
-    leftsizer->Add(
-        m_glcanvas,
-        1,            // make vertically stretchable
-        wxEXPAND |    // make horizontally stretchable
-        wxALL,        //   and make border all around
-        1  );         // set border width to 1
-
-    auto make_tile_mode_sizer = [p=this]() {
-        p->m_tilemode_staticbox = new wxStaticBox(p, wxID_ANY, wxT("Tile Side"));
-        wxBoxSizer *statsizer = new wxStaticBoxSizer( p->m_tilemode_staticbox,
-                                                      wxVERTICAL );
-        auto tbN = new wxToggleButton(p, int(WolfWxID::TILEMODE_NORTH), wxT("N"),
-                                      wxDefaultPosition, wxSize(30,30) );
-        auto tbS = new wxToggleButton(p, int(WolfWxID::TILEMODE_SOUTH), wxT("S"),
-                                      wxDefaultPosition, wxSize(30,30) );
-        auto tbW = new wxToggleButton(p, int(WolfWxID::TILEMODE_WEST), wxT("W"),
-                                      wxDefaultPosition, wxSize(30,30) );
-        auto tbE = new wxToggleButton(p, int(WolfWxID::TILEMODE_EAST), wxT("E"),
-                                      wxDefaultPosition, wxSize(30,30) );
-        p->m_tilemode_tb_north = tbN;
-        p->m_tilemode_tb_south = tbS;
-        p->m_tilemode_tb_east = tbE;
-        p->m_tilemode_tb_west = tbW;
-        wxGridSizer *gridsizer = new wxGridSizer(3, 1, 1);
-        auto szflags = wxSizerFlags().Align(wxALIGN_CENTER).Border(wxALL,1);
-        gridsizer->Add(new wxStaticText(p, wxID_ANY, wxT(" ")), szflags);
-        gridsizer->Add(tbN, szflags);
-        gridsizer->Add(new wxStaticText(p, wxID_ANY, wxT(" ")), szflags);
-        gridsizer->Add(tbW, szflags);
-        gridsizer->Add(new wxStaticText(p, wxID_ANY, wxT(" ")), szflags);
-        gridsizer->Add(tbE, szflags);
-        gridsizer->Add(new wxStaticText(p, wxID_ANY, wxT(" ")), szflags);
-        gridsizer->Add(tbS, szflags);
-        gridsizer->Add(new wxStaticText(p, wxID_ANY, wxT(" ")), szflags);
-        statsizer->Add(
-            gridsizer,
-            wxSizerFlags().Border(wxALL, 10));
-        return statsizer;
-    };
-
-    //auto make_cycle_buttons_sizer = [p=this]() {
-    //    wxBoxSizer *statsizer = new wxStaticBoxSizer(
-    //        new wxStaticBox(p, wxID_ANY, wxT("Next/Prev")), wxVERTICAL );
-    //    wxBoxSizer *leftsizer = new wxBoxSizer( wxHORIZONTAL );
-    //    leftsizer->Add(
-    //        new wxButton( p, int(WolfWxID::PREV), wxT("<"),
-    //                      wxDefaultPosition, wxSize(30,30) ),
-    //        wxSizerFlags().Border(wxALL, 5));
-    //    leftsizer->Add(
-    //        new wxButton( p, int(WolfWxID::NEXT), wxT(">"),
-    //                      wxDefaultPosition, wxSize(30,30) ),
-    //        wxSizerFlags().Border(wxALL, 5));
-    //    statsizer->Add(
-    //        leftsizer,
-    //        wxSizerFlags().Border(wxALL, 10));
-    //    return statsizer;
-    //};
-
-    auto make_side_pane_sizer = [p=this,make_tile_mode_sizer]() {
-        return make_tile_mode_sizer();
-        //wxBoxSizer *topsizer = new wxBoxSizer( wxVERTICAL );
-        //topsizer->Add(
-        //    make_tile_mode_sizer(),
-        //    wxSizerFlags().Border(wxDOWN|wxUP, 5));
-        //topsizer->Add(
-        //    make_cycle_buttons_sizer(),
-        //    wxSizerFlags().Align(wxALIGN_CENTRE_HORIZONTAL).Border(wxDOWN|wxUP, 5));
-        //return topsizer;
-    };
-
-    leftsizer->Add(
-        make_side_pane_sizer(),
-        wxSizerFlags().Border(wxALL, 5));
-
-    SetSizerAndFit(leftsizer); // use the sizer for layout and size window
-                              // accordingly and prevent it from being resized
-                              // to smaller size
+    
+    AddFrameElements(m_glcanvas);
 
     SetIcon(wxICON(sample));
 
@@ -590,18 +515,6 @@ void MyFrame::PopulateToolbar(wxToolBarBase* toolBar, int rows)
     int w = toolBarBitmaps[Tool_new].GetWidth(),
         h = toolBarBitmaps[Tool_new].GetHeight();
 
-    if ( 0/* && !m_smallToolbar*/ )
-    {
-        w *= 2;
-        h *= 2;
-
-        for ( size_t n = Tool_new; n < WXSIZEOF(toolBarBitmaps); n++ )
-        {
-            toolBarBitmaps[n] =
-                wxBitmap(toolBarBitmaps[n].ConvertToImage().Scale(w, h));
-        }
-    }
-
     // this call is actually unnecessary as the toolbar will adjust its tools
     // size to fit the biggest icon used anyhow but it doesn't hurt neither
     toolBar->SetToolBitmapSize(wxSize(w, h));
@@ -681,99 +594,87 @@ void MyFrame::PopulateToolbar(wxToolBarBase* toolBar, int rows)
                                            : rows);
 }
 
-void MyFrame::ToggleAnotherToolbar()
+void MyFrame::AddFrameElements(TestGLCanvas* glcanvas)
 {
-    if ( m_tbar )
-    {
-        wxDELETE(m_tbar);
-    }
-    else
-    {
-        enum
-        {
-            Tool_new,
-            Tool_open,
-            Tool_save,
-            Tool_cut,
-            Tool_help,
-            Tool_Max
-        };
+    wxBoxSizer *leftsizer = new wxBoxSizer( wxHORIZONTAL );
 
-        wxBitmap toolBarBitmaps[Tool_Max];
+    leftsizer->Add(
+        glcanvas,
+        1,            // make vertically stretchable
+        wxEXPAND |    // make horizontally stretchable
+        wxALL,        //   and make border all around
+        1  );         // set border width to 1
 
-        INIT_TOOL_BMP(new);
-        INIT_TOOL_BMP(open);
-        INIT_TOOL_BMP(save);
-        INIT_TOOL_BMP(cut);
-        INIT_TOOL_BMP(help);
+    auto make_tile_mode_sizer = [p=this]() {
+        p->m_tilemode_staticbox = new wxStaticBox(p, wxID_ANY, wxT("Tile Side"));
+        wxBoxSizer *statsizer = new wxStaticBoxSizer( p->m_tilemode_staticbox,
+                                                      wxVERTICAL );
+        auto tbN = new wxToggleButton(p, int(WolfWxID::TILEMODE_NORTH), wxT("N"),
+                                      wxDefaultPosition, wxSize(30,30) );
+        auto tbS = new wxToggleButton(p, int(WolfWxID::TILEMODE_SOUTH), wxT("S"),
+                                      wxDefaultPosition, wxSize(30,30) );
+        auto tbW = new wxToggleButton(p, int(WolfWxID::TILEMODE_WEST), wxT("W"),
+                                      wxDefaultPosition, wxSize(30,30) );
+        auto tbE = new wxToggleButton(p, int(WolfWxID::TILEMODE_EAST), wxT("E"),
+                                      wxDefaultPosition, wxSize(30,30) );
+        p->m_tilemode_tb_north = tbN;
+        p->m_tilemode_tb_south = tbS;
+        p->m_tilemode_tb_east = tbE;
+        p->m_tilemode_tb_west = tbW;
+        wxGridSizer *gridsizer = new wxGridSizer(3, 1, 1);
+        auto szflags = wxSizerFlags().Align(wxALIGN_CENTER).Border(wxALL,1);
+        gridsizer->Add(new wxStaticText(p, wxID_ANY, wxT(" ")), szflags);
+        gridsizer->Add(tbN, szflags);
+        gridsizer->Add(new wxStaticText(p, wxID_ANY, wxT(" ")), szflags);
+        gridsizer->Add(tbW, szflags);
+        gridsizer->Add(new wxStaticText(p, wxID_ANY, wxT(" ")), szflags);
+        gridsizer->Add(tbE, szflags);
+        gridsizer->Add(new wxStaticText(p, wxID_ANY, wxT(" ")), szflags);
+        gridsizer->Add(tbS, szflags);
+        gridsizer->Add(new wxStaticText(p, wxID_ANY, wxT(" ")), szflags);
+        statsizer->Add(
+            gridsizer,
+            wxSizerFlags().Border(wxALL, 10));
+        return statsizer;
+    };
 
-        static const long TOOLBAR_STYLE = wxTB_FLAT | wxTB_DOCKABLE | wxTB_TEXT;
-        long style = TOOLBAR_STYLE;
-        style &= ~(wxTB_HORIZONTAL | wxTB_VERTICAL | wxTB_BOTTOM | wxTB_RIGHT | wxTB_HORZ_LAYOUT);
-        style |= wxTB_LEFT;
-        style &= ~wxTB_NO_TOOLTIPS;
+    //auto make_cycle_buttons_sizer = [p=this]() {
+    //    wxBoxSizer *statsizer = new wxStaticBoxSizer(
+    //        new wxStaticBox(p, wxID_ANY, wxT("Next/Prev")), wxVERTICAL );
+    //    wxBoxSizer *leftsizer = new wxBoxSizer( wxHORIZONTAL );
+    //    leftsizer->Add(
+    //        new wxButton( p, int(WolfWxID::PREV), wxT("<"),
+    //                      wxDefaultPosition, wxSize(30,30) ),
+    //        wxSizerFlags().Border(wxALL, 5));
+    //    leftsizer->Add(
+    //        new wxButton( p, int(WolfWxID::NEXT), wxT(">"),
+    //                      wxDefaultPosition, wxSize(30,30) ),
+    //        wxSizerFlags().Border(wxALL, 5));
+    //    statsizer->Add(
+    //        leftsizer,
+    //        wxSizerFlags().Border(wxALL, 10));
+    //    return statsizer;
+    //};
 
-        m_tbar = new wxToolBar(this, wxID_ANY,
-                               wxDefaultPosition, wxDefaultSize,
-                               style);
+    auto make_side_pane_sizer = [p=this,make_tile_mode_sizer]() {
+        return make_tile_mode_sizer();
+        //wxBoxSizer *topsizer = new wxBoxSizer( wxVERTICAL );
+        //topsizer->Add(
+        //    make_tile_mode_sizer(),
+        //    wxSizerFlags().Border(wxDOWN|wxUP, 5));
+        //topsizer->Add(
+        //    make_cycle_buttons_sizer(),
+        //    wxSizerFlags().Align(wxALIGN_CENTRE_HORIZONTAL).Border(wxDOWN|wxUP, 5));
+        //return topsizer;
+    };
 
-        m_tbar->SetMargins(4, 4);
+    leftsizer->Add(
+        make_side_pane_sizer(),
+        wxSizerFlags().Border(wxALL, 5));
 
-        m_tbar->AddTool(wxID_EXIT, wxT("Close"),
-                        toolBarBitmaps[Tool_save], wxNullBitmap, wxITEM_NORMAL,
-                        wxT("Close picker"),
-                        wxT("Click on this to close the picker"));
-
-        m_tbar->AddRadioTool(int(WolfWxID::PICKER_TEXTURE), wxT("Texture"),
-                                toolBarBitmaps[Tool_save], wxNullBitmap,
-                                wxT("Textures"),
-                                wxT("Choose a texture"));
-        auto* actor_rt =
-            m_tbar->AddRadioTool(int(WolfWxID::PICKER_ACTOR), wxT("Actor"),
-                                 toolBarBitmaps[Tool_save], wxNullBitmap,
-                                 wxT("Actors"),
-                                 wxT("Choose an actor"));
-
-        m_tbar->AddSeparator();
-
-        m_tbar->AddTool(int(WolfWxID::NEXT), wxT("Next"),
-                        toolBarBitmaps[Tool_save], wxNullBitmap, wxITEM_NORMAL,
-                        wxT("Next Page"),
-                        wxT("Go to next page"));
-        m_tbar->AddTool(int(WolfWxID::PREV), wxT("Prev"),
-                        toolBarBitmaps[Tool_new], wxNullBitmap, wxITEM_NORMAL,
-                        wxT("Prev Page"),
-                        wxT("Go to prev page"));
-
-        if( m_ui_toggled[ int(WolfWxID::PICKER_ACTOR) ] )
-        {
-            printf("toggle\n");
-            actor_rt->Toggle();
-        }
-
-        m_tbar->Realize();
-    }
-
-    LayoutChildren();
-}
-
-void MyFrame::LayoutChildren()
-{
-    wxSize size = GetClientSize();
-
-    int offset;
-    if ( m_tbar )
-    {
-        m_tbar->SetSize(0, 0, wxDefaultCoord, size.y);
-
-        offset = m_tbar->GetSize().x;
-    }
-    else
-    {
-        offset = 0;
-    }
-
-    m_glcanvas->SetSize(offset, 0, size.x - offset, size.y);
+    SetSizerAndFit(leftsizer); // use the sizer for layout and size window
+                              // accordingly and prevent it from being resized
+                              // to smaller size
 }
 
 void MyFrame::OnClose(wxCommandEvent& WXUNUSED(event))
@@ -784,7 +685,8 @@ void MyFrame::OnClose(wxCommandEvent& WXUNUSED(event))
 
 void MyFrame::OnNewWindow( wxCommandEvent& WXUNUSED(event) )
 {
-    new MyFrame();
+    MyFrame* frame = new MyFrame();
+    frame->InitFrame();
 }
 
 void MyFrame::OnToolLeftClick(wxCommandEvent& event)
@@ -943,6 +845,9 @@ void MyFrame::HandleToolWxEvent(int id)
             //auto n = it - std::begin(events);
             auto& enable = m_ui_enabled[ int(WolfWxID::PICKER) ];
             enable = !enable;
+
+            PickerFrame* picker_frame = new PickerFrame();
+            picker_frame->InitFrame();
         }
     };
     auto yankmode_update = [&]() {
@@ -971,22 +876,6 @@ void MyFrame::HandleToolWxEvent(int id)
             }
         }
     };
-    auto picker_category_update = [&]() {
-        static const std::vector<int> events =
-        {
-            int(WolfWxID::PICKER_TEXTURE),
-            int(WolfWxID::PICKER_ACTOR),
-        };
-        auto it = std::find(std::begin(events),
-                            std::end(events), id);
-        if (it != events.end())
-        {
-            for( auto event : events )
-            {
-                m_ui_toggled[ event ] = (event == id);
-            }
-        }
-    };
     auto tilemode_update = [&]() {
         static const std::vector<int> events =
         {
@@ -1005,13 +894,10 @@ void MyFrame::HandleToolWxEvent(int id)
             m_tilemode_tb_east->Enable( enable );
             m_tilemode_tb_west->Enable( enable );
             m_tilemode_staticbox->Enable( enable );
-
-            ToggleAnotherToolbar();
         }
     };
     yankmode_sel_update();
     tilemode_val_update();
-    picker_category_update();
     tilemode_update();
     picker_update();
     yankmode_update();
@@ -1041,16 +927,135 @@ void MyFrame::OnUpdateUI(wxUpdateUIEvent& event)
     }
 }
 
-void MyFrame::OnNextClick(wxCommandEvent& event)
+// ----------------------------------------------------------------------------
+// PickerFrame: picker application window
+// ----------------------------------------------------------------------------
+
+wxBEGIN_EVENT_TABLE(PickerFrame, wxFrame)
+    EVT_BUTTON(int(WolfWxID::NEXT), PickerFrame::OnNextClick)
+    EVT_BUTTON(int(WolfWxID::PREV), PickerFrame::OnPrevClick)
+wxEND_EVENT_TABLE()
+
+PickerFrame::PickerFrame()
+{
+}
+
+void PickerFrame::PopulateToolbar(wxToolBarBase* toolBar, int rows)
+{
+    enum
+    {
+        Tool_new,
+        Tool_open,
+        Tool_save,
+        Tool_cut,
+        Tool_help,
+        Tool_Max
+    };
+
+    wxBitmap toolBarBitmaps[Tool_Max];
+
+    INIT_TOOL_BMP(new);
+    INIT_TOOL_BMP(open);
+    INIT_TOOL_BMP(save);
+    INIT_TOOL_BMP(cut);
+    INIT_TOOL_BMP(help);
+
+    int w = toolBarBitmaps[Tool_new].GetWidth(),
+        h = toolBarBitmaps[Tool_new].GetHeight();
+
+    // this call is actually unnecessary as the toolbar will adjust its tools
+    // size to fit the biggest icon used anyhow but it doesn't hurt neither
+    toolBar->SetToolBitmapSize(wxSize(w, h));
+
+    toolBar->AddTool(wxID_EXIT, wxT("Close"),
+                    toolBarBitmaps[Tool_save], wxNullBitmap, wxITEM_NORMAL,
+                    wxT("Close picker"),
+                    wxT("Click on this to close the picker"));
+
+    toolBar->AddRadioTool(int(WolfWxID::PICKER_TEXTURE), wxT("Texture"),
+                            toolBarBitmaps[Tool_save], wxNullBitmap,
+                            wxT("Textures"),
+                            wxT("Choose a texture"));
+    //auto* actor_rt =
+        toolBar->AddRadioTool(int(WolfWxID::PICKER_ACTOR), wxT("Actor"),
+                                toolBarBitmaps[Tool_save], wxNullBitmap,
+                                wxT("Actors"),
+                                wxT("Choose an actor"));
+
+    toolBar->AddSeparator();
+
+    toolBar->AddTool(int(WolfWxID::NEXT), wxT("Next"),
+                    toolBarBitmaps[Tool_save], wxNullBitmap, wxITEM_NORMAL,
+                    wxT("Next Page"),
+                    wxT("Go to next page"));
+    toolBar->AddTool(int(WolfWxID::PREV), wxT("Prev"),
+                    toolBarBitmaps[Tool_new], wxNullBitmap, wxITEM_NORMAL,
+                    wxT("Prev Page"),
+                    wxT("Go to prev page"));
+
+    //if( m_ui_toggled[ int(WolfWxID::PICKER_ACTOR) ] )
+    //{
+    //    printf("toggle\n");
+    //    actor_rt->Toggle();
+    //}
+
+    // after adding the buttons to the toolbar, must call Realize() to reflect
+    // the changes
+    toolBar->Realize();
+
+    toolBar->SetRows(toolBar->IsVertical() ? toolBar->GetToolsCount() / rows
+                                           : rows);
+}
+
+void PickerFrame::AddFrameElements(TestGLCanvas* glcanvas)
+{
+    // nothing to do
+}
+
+void PickerFrame::OnNextClick(wxCommandEvent& event)
 {
     auto& tool = ED_GetActiveTool();
     tool.handleWxEvent(event.GetId());
     Refresh(false);
 }
 
-void MyFrame::OnPrevClick(wxCommandEvent& event)
+void PickerFrame::OnPrevClick(wxCommandEvent& event)
 {
     auto& tool = ED_GetActiveTool();
     tool.handleWxEvent(event.GetId());
     Refresh(false);
+}
+
+void PickerFrame::HandleToolWxEvent(int id)
+{
+    auto picker_update = [&]() {
+        static const std::vector<int> events =
+        {
+            wxID_EXIT,
+        };
+        auto it = std::find(std::begin(events),
+                            std::end(events), id);
+        if (it != events.end())
+        {
+            // TODO: close frame
+        }
+    };
+    auto picker_category_update = [&]() {
+        static const std::vector<int> events =
+        {
+            int(WolfWxID::PICKER_TEXTURE),
+            int(WolfWxID::PICKER_ACTOR),
+        };
+        auto it = std::find(std::begin(events),
+                            std::end(events), id);
+        if (it != events.end())
+        {
+            for( auto event : events )
+            {
+                //m_ui_toggled[ event ] = (event == id);
+            }
+        }
+    };
+    picker_category_update();
+    picker_update();
 }
