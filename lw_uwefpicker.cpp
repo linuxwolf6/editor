@@ -126,36 +126,6 @@ void Picker::drawTile(int tile, int cx, int cy, int sw, int sh)
 	}
 }
 
-void Picker::drawTileInfo()
-{
-	int tile;
-	lwlib_String_t infoStr;
-
-	if (priv.edit->isActive())
-	{
-		return;
-	}
-
-	tile = priv.tileSelector;
-
-	lwlib_Zero(infoStr);
-
-	switch (priv.curObjType)
-	{
-	case ObjType::Texture:
-		lwlib_Snprintf(infoStr, "texture: %s", nameForTile(tile).c_str());
-		break;
-	case ObjType::Actor:
-		lwlib_Snprintf(infoStr, "actor: %s", nameForTile(tile).c_str());
-		break;
-	}
-
-	if (infoStr[0] != '\0')
-	{
-		priv.font->printPosFit(vec2i(0, 0), infoStr);
-	}
-}
-
 PickerData::PickerData() :
 	gl(0),
 	font(0),
@@ -574,12 +544,6 @@ void Picker::draw(Gl *gl)
 					vec4b(0xff,0xff,0x00,0xff), false);
 			}
 		}
-	}
-
-	drawTileInfo();
-
-	if (!priv.edit->isActive())
-	{
 	}
 }
 

@@ -107,8 +107,6 @@ namespace UwefPickerLib
 
 		void drawTile(int tile, int cx, int cy, int sw, int sh);
 
-		void drawTileInfo();
-
 	public:
 		Picker(
 			lwlib_Keys_t keys,
