@@ -156,7 +156,8 @@ Picker::Picker(
 	Mouse_t mouse,
 	UwefDoc::Document *uwefDoc,
 	ResourceLib::ResourceMgr *resourceMgr
-	)
+	) :
+	m_lastEventedActiveTile(-1)
 {
 	lwlib_Zero(priv);
 
@@ -531,6 +532,8 @@ void Picker::draw(Gl *gl)
 				priv.gl->drawBox(px - bw, 
 					py - bh, sw + 2 * bw, 
 					sh + 2 * bh, GAMEPAL_RGBA(LWLIB_PICKER_RED, 0), false);
+
+				eventActiveTile(tileStart + tileRem);
 			}
 
 			drawTile(tileStart + y * nw + x, px, py, sw, sh);
@@ -544,6 +547,17 @@ void Picker::draw(Gl *gl)
 					vec4b(0xff,0xff,0x00,0xff), false);
 			}
 		}
+	}
+}
+
+void Picker::eventActiveTile(int tile)
+{
+	if (tile != m_lastEventedActiveTile)
+	{
+		m_lastEventedActiveTile = tile;
+		auto img = getTileImg(tile);
+
+		updateEventedProperty( img );
 	}
 }
 

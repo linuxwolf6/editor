@@ -96,6 +96,7 @@ namespace UwefPickerLib
 		WxCommandHandlerMap m_wxCommandHandlers;
 
 		std::map< ObjType::e, int > m_lastTileSelectorMap;
+		int m_lastEventedActiveTile;
 
 		lwlib::Img_t captionImg(const std::string &str);
 
@@ -106,6 +107,8 @@ namespace UwefPickerLib
 		lwlib::Img_t getTileImg(int tile);
 
 		void drawTile(int tile, int cx, int cy, int sw, int sh);
+
+		void eventActiveTile(int tile);
 
 	public:
 		Picker(

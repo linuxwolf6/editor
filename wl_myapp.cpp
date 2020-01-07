@@ -769,6 +769,14 @@ void MyFrame::FlushToolWxEvents()
             m_ui_enabled[ id ] = !m_ui_enabled[ id ];
         }
     }
+
+    using namespace lwlib;
+    Img* p_img{};
+    Tool::flushEventedProperty( p_img );
+    if( p_img )
+    {
+        printf( "%p\n", p_img );
+    }
 }
 
 void MyFrame::HandleToolWxEvent(int id)

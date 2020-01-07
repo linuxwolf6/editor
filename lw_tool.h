@@ -27,6 +27,8 @@
 
 namespace lwlib
 {
+	class Img;
+
 	class Tool
 	{
 	public:
@@ -79,6 +81,32 @@ namespace lwlib
 			auto v = mPendingWxEvents[ category ];
 			mPendingWxEvents[ category ].clear();
 			return v;
+		}
+
+		template< typename TValue >
+		class EventedProperty
+		{
+		public:
+			TValue& get() const
+			{
+				static TValue s_value{};
+				return s_value;
+			}
+		};
+
+		template< typename TValue >
+		static inline void updateEventedProperty( const TValue& value )
+		{
+			auto prop = EventedProperty< TValue >{};
+			prop.get() = value;
+		}
+
+		template< typename TValue >
+		static inline void flushEventedProperty( TValue& value )
+		{
+			auto prop = EventedProperty< TValue >{};
+			value = TValue(prop.get());
+			prop.get() = TValue{};
 		}
 
 	protected:
