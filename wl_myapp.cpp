@@ -17,6 +17,7 @@
 #include "wx/wx.h"
 #endif
 
+#include "wx/image.h"
 #include "wx/tglbtn.h"
 
 #if !wxUSE_GLCANVAS
@@ -321,7 +322,6 @@ void TestGLCanvas::OnMouseMove(wxMouseEvent& event)
         tool.handleWxMouseMove(pt.x, pt.y);
         if (event.LeftIsDown())
         {
-            printf("foo\n");
             tool.handleWxEvent(int(WolfWxID::PASTETILE));
         }
         else if (event.RightIsDown())
@@ -336,7 +336,6 @@ void TestGLCanvas::OnMouseMove(wxMouseEvent& event)
 void TestGLCanvas::OnMouseLeftDown(wxMouseEvent& event)
 {
     auto& tool = ED_GetActiveTool();
-    printf("bar\n");
     if( !m_noidlefocus )
     {
         tool.handleWxEvent(int(WolfWxID::PASTETILE));
@@ -765,7 +764,6 @@ void MyFrame::FlushToolWxEvents()
 
         for (auto id : tool.flushPendingWxEvents( Tool::UI_ENABLED_EVT ))
         {
-            printf("toggle %d\n", id);
             m_ui_enabled[ id ] = !m_ui_enabled[ id ];
         }
     }
@@ -776,6 +774,19 @@ void MyFrame::FlushToolWxEvents()
     if( p_img )
     {
         printf( "%p\n", p_img );
+
+        wxImage image;
+        p_img->toWx( image );
+
+        wxBitmap bmp( image );
+
+        image.Destroy();
+
+        wxClientDC dc( this );
+        if (bmp.IsOk())
+        {
+            dc.DrawBitmap( bmp, 850, 300 );
+        }
     }
 }
 

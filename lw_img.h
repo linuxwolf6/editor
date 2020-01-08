@@ -19,6 +19,7 @@
 #define LWLIB_IMG_H
 
 #include <SDL.h>
+#include "wx/image.h"
 #include "lw_misc.h"
 #include "fixedptc.h"
 #include "vec.h"
@@ -164,6 +165,8 @@ namespace lwlib
 		void expandBits(int bpp);
 
 		void swapRGB();
+
+		void toWx( wxImage& image );
 	};
 }
 

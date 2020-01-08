@@ -63,6 +63,7 @@ private:
     void OnUpdateUI(wxUpdateUIEvent& event);
     void OnNextClick(wxCommandEvent&);
     void OnPrevClick(wxCommandEvent&);
+    void OnPaint(wxPaintEvent&);
 
     void PopulateToolbar(wxToolBarBase* toolBar, int rows);
 

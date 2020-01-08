@@ -17,6 +17,7 @@
 
 //#define LWLIB_ENABLE_JPEG
 
+#include <memory>
 #include "lw.h"
 #include <errno.h>
 #ifdef LWLIB_ENABLE_JPEG
@@ -1353,6 +1354,50 @@ bool Img::mipMap(byte *src, int *width, int *height, int bpp)
 	*height = nh;
 
 	return true;
+}
+
+void Img::toWx( wxImage& image )
+{
+	assert( priv.bpp >= 3 && priv.bpp <= 4 );
+
+	if( priv.bpp == 4 )
+	{
+		std::unique_ptr< unsigned char[] >
+			rgb_data{ new unsigned char[ priv.w * priv.h * 3 ] };
+		std::unique_ptr< unsigned char[] >
+			alpha_data{ new unsigned char[ priv.w * priv.h ] };
+
+		for( int y = 0; y < priv.h; y++)
+		{
+			for( int x = 0; x < priv.w; x++)
+			{
+				auto i = y * priv.w + x;
+				auto* p = &priv.data[ y * priv.pitch + x * priv.bpp ];
+				memcpy( &rgb_data[ i * 3 ], p, 3 );
+				alpha_data[ i ] = p[ 3 ];
+			}
+		}
+
+		image = wxImage( priv.w, priv.h, rgb_data.release(),
+						 alpha_data.release(), false );
+	}
+	else if( priv.bpp == 3 )
+	{
+		std::unique_ptr< unsigned char[] >
+			rgb_data{ new unsigned char[ priv.w * priv.h * 3 ] };
+
+		for( int y = 0; y < priv.h; y++)
+		{
+			for( int x = 0; x < priv.w; x++)
+			{
+				auto i = y * priv.w + x;
+				auto* p = &priv.data[ y * priv.pitch + x * priv.bpp ];
+				std::copy( p, p + 3, &rgb_data[ i * 3 ] );
+			}
+		}
+
+		image = wxImage( priv.w, priv.h, rgb_data.release(), false );
+	}
 }
 
 void Img_Modulate(Img_t img, Point4b colorRgba)
