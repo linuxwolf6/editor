@@ -421,6 +421,7 @@ MyFrame::MyFrame()
        , m_tilemode_staticbox(nullptr)
        , m_tbar(nullptr)
        , m_glcanvas_noidlefocus(false)
+       , m_image_spacer(nullptr)
 {
     m_glcanvas = new TestGLCanvas(this, NULL, m_glcanvas_noidlefocus);
 
@@ -493,15 +494,13 @@ MyFrame::MyFrame()
     //};
 
     auto make_side_pane_sizer = [p=this,make_tile_mode_sizer]() {
-        return make_tile_mode_sizer();
-        //wxBoxSizer *topsizer = new wxBoxSizer( wxVERTICAL );
-        //topsizer->Add(
-        //    make_tile_mode_sizer(),
-        //    wxSizerFlags().Border(wxDOWN|wxUP, 5));
-        //topsizer->Add(
-        //    make_cycle_buttons_sizer(),
-        //    wxSizerFlags().Align(wxALIGN_CENTRE_HORIZONTAL).Border(wxDOWN|wxUP, 5));
-        //return topsizer;
+        //return make_tile_mode_sizer();
+        wxBoxSizer *topsizer = new wxBoxSizer( wxVERTICAL );
+        topsizer->Add(
+            make_tile_mode_sizer(),
+            wxSizerFlags().Border(wxDOWN|wxUP, 5));
+        p->m_image_spacer = topsizer->Add( 0, 0, 1, wxALL|wxEXPAND, 10 );
+        return topsizer;
     };
 
     leftsizer->Add(
@@ -775,17 +774,20 @@ void MyFrame::FlushToolWxEvents()
     {
         printf( "%p\n", p_img );
 
+        auto rect = m_image_spacer->GetRect();
+
         wxImage image;
         p_img->toWx( image );
 
-        wxBitmap bmp( image );
+        wxBitmap bmp( image.Scale( rect.width,
+            rect.width, wxIMAGE_QUALITY_NORMAL ) );
 
         image.Destroy();
 
         wxClientDC dc( this );
         if (bmp.IsOk())
         {
-            dc.DrawBitmap( bmp, 850, 300 );
+            dc.DrawBitmap( bmp, rect.x, rect.y );
         }
     }
 }

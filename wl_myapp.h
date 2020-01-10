@@ -81,6 +81,7 @@ private:
     wxToolBar *m_tbar;
     bool m_glcanvas_noidlefocus;
     std::map< int, wxToolBarToolBase * > m_tb_tools;
+    wxSizerItem* m_image_spacer;
 
     wxDECLARE_EVENT_TABLE();
 };
