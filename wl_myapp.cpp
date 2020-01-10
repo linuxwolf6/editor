@@ -408,6 +408,8 @@ wxBEGIN_EVENT_TABLE(MyFrame, wxFrame)
     EVT_UPDATE_UI(wxID_ANY, MyFrame::OnUpdateUI)
     EVT_BUTTON(int(WolfWxID::NEXT), MyFrame::OnNextClick)
     EVT_BUTTON(int(WolfWxID::PREV), MyFrame::OnPrevClick)
+    EVT_PAINT(MyFrame::OnPaint)
+    EVT_SIZE(MyFrame::OnResize)
 wxEND_EVENT_TABLE()
 
 MyFrame::MyFrame()
@@ -422,6 +424,7 @@ MyFrame::MyFrame()
        , m_tbar(nullptr)
        , m_glcanvas_noidlefocus(false)
        , m_image_spacer(nullptr)
+       , m_custom_img(nullptr)
 {
     m_glcanvas = new TestGLCanvas(this, NULL, m_glcanvas_noidlefocus);
 
@@ -773,22 +776,28 @@ void MyFrame::FlushToolWxEvents()
     if( p_img )
     {
         printf( "%p\n", p_img );
-
-        auto rect = m_image_spacer->GetRect();
-
-        wxImage image;
-        p_img->toWx( image );
-
-        wxBitmap bmp( image.Scale( rect.width,
-            rect.width, wxIMAGE_QUALITY_NORMAL ) );
-
-        image.Destroy();
+        m_custom_img = p_img;
 
         wxClientDC dc( this );
-        if (bmp.IsOk())
-        {
-            dc.DrawBitmap( bmp, rect.x, rect.y );
-        }
+        DrawCustomBitmap( dc, p_img );
+    }
+}
+
+void MyFrame::DrawCustomBitmap(wxDC& dc, lwlib::Img* p_img)
+{
+    auto rect = m_image_spacer->GetRect();
+
+    wxImage image;
+    p_img->toWx( image );
+
+    wxBitmap bmp( image.Scale( rect.width,
+        rect.width, wxIMAGE_QUALITY_NORMAL ) );
+
+    image.Destroy();
+
+    if (bmp.IsOk())
+    {
+        dc.DrawBitmap( bmp, rect.x, rect.y );
     }
 }
 
@@ -913,4 +922,19 @@ void MyFrame::OnPrevClick(wxCommandEvent& event)
     auto& tool = ED_GetActiveTool();
     tool.handleWxEvent(event.GetId());
     Refresh(false);
+}
+
+void MyFrame::OnPaint(wxPaintEvent& WXUNUSED(event))
+{
+    if( m_custom_img )
+    {
+        wxPaintDC dc(this);
+        DrawCustomBitmap( dc, m_custom_img );
+    }
+}
+
+void MyFrame::OnResize(wxSizeEvent& event)
+{
+    Refresh(false);
+    event.Skip();
 }

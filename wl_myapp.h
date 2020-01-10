@@ -64,8 +64,10 @@ private:
     void OnNextClick(wxCommandEvent&);
     void OnPrevClick(wxCommandEvent&);
     void OnPaint(wxPaintEvent&);
+    void OnResize(wxSizeEvent& event);
 
     void PopulateToolbar(wxToolBarBase* toolBar, int rows);
+    void DrawCustomBitmap(wxDC& dc, lwlib::Img* p_img);
 
     wxToggleButton *m_tilemode_tb_north;
     wxToggleButton *m_tilemode_tb_south;
@@ -82,6 +84,7 @@ private:
     bool m_glcanvas_noidlefocus;
     std::map< int, wxToolBarToolBase * > m_tb_tools;
     wxSizerItem* m_image_spacer;
+    lwlib::Img* m_custom_img;
 
     wxDECLARE_EVENT_TABLE();
 };
