@@ -778,14 +778,19 @@ void MyFrame::FlushToolWxEvents()
 
     using namespace lwlib;
     Img* p_img{};
-    Tool::flushEventedProperty( p_img );
-    if( p_img )
+    if( Tool::flushEventedProperty( p_img ) && p_img )
     {
         printf( "%p\n", p_img );
         m_custom_img = p_img;
 
         wxClientDC dc( this );
         DrawCustomBitmap( dc, p_img );
+    }
+
+    ToolProperty::TileName tilename;
+    if( Tool::flushEventedProperty( tilename ) )
+    {
+        std::cerr << tilename.m_val << std::endl;
     }
 }
 
@@ -803,6 +808,10 @@ void MyFrame::DrawCustomBitmap(wxDC& dc, lwlib::Img* p_img)
 
     if (bmp.IsOk())
     {
+        dc.SetBrush( *wxGREY_BRUSH );
+        rect.height = rect.width;  
+        dc.DrawRectangle( rect );
+
         dc.DrawBitmap( bmp, rect.x, rect.y );
     }
 }

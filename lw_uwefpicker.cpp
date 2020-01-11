@@ -561,6 +561,9 @@ void Picker::eventActiveTile(int tile)
 		auto img = getTileImg(tile);
 
 		updateEventedProperty( img );
+
+		auto name = nameForTile(tile);
+		updateEventedProperty( ToolProperty::TileName{ name } );
 	}
 }
 

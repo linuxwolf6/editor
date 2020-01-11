@@ -87,9 +87,9 @@ namespace lwlib
 		class EventedProperty
 		{
 		public:
-			TValue& get() const
+			std::pair< bool, TValue >& get() const
 			{
-				static TValue s_value{};
+				static std::pair< bool, TValue > s_value{};
 				return s_value;
 			}
 		};
@@ -98,15 +98,23 @@ namespace lwlib
 		static inline void updateEventedProperty( const TValue& value )
 		{
 			auto prop = EventedProperty< TValue >{};
-			prop.get() = value;
+			auto& setting = prop.get();
+			setting.first = true;
+			setting.second = value;
 		}
 
 		template< typename TValue >
-		static inline void flushEventedProperty( TValue& value )
+		static inline bool flushEventedProperty( TValue& value )
 		{
 			auto prop = EventedProperty< TValue >{};
-			value = TValue(prop.get());
-			prop.get() = TValue{};
+			auto& setting = prop.get();
+			if( setting.first )
+			{
+				value = setting.second;
+				setting = std::make_pair( false, TValue{} );
+				return true;
+			}
+			return false;
 		}
 
 	protected:
@@ -146,6 +154,14 @@ namespace lwlib
 	typedef Tool *ToolPtr_t;
 
 	typedef vec_t(ToolPtr_t) ToolPtrSeq_t;
+
+	namespace ToolProperty
+	{
+		struct TileName
+		{
+			std::string m_val;
+		};
+	}
 }
 
 #endif
