@@ -95,6 +95,7 @@ private:
     std::map< int, wxToolBarToolBase * > m_tb_tools;
     wxSizerItem* m_image_spacer;
     lwlib::Img* m_custom_img;
+    wxStaticText* m_tilename_st;
 
     wxDECLARE_EVENT_TABLE();
 };

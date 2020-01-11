@@ -431,6 +431,7 @@ MyFrame::MyFrame()
        , m_glcanvas_noidlefocus(false)
        , m_image_spacer(nullptr)
        , m_custom_img(nullptr)
+       , m_tilename_st(nullptr)
 {
     m_glcanvas = new TestGLCanvas(this, NULL, m_glcanvas_noidlefocus);
 
@@ -484,30 +485,14 @@ MyFrame::MyFrame()
         return statsizer;
     };
 
-    //auto make_cycle_buttons_sizer = [p=this]() {
-    //    wxBoxSizer *statsizer = new wxStaticBoxSizer(
-    //        new wxStaticBox(p, wxID_ANY, wxT("Next/Prev")), wxVERTICAL );
-    //    wxBoxSizer *leftsizer = new wxBoxSizer( wxHORIZONTAL );
-    //    leftsizer->Add(
-    //        new wxButton( p, int(WolfWxID::PREV), wxT("<"),
-    //                      wxDefaultPosition, wxSize(30,30) ),
-    //        wxSizerFlags().Border(wxALL, 5));
-    //    leftsizer->Add(
-    //        new wxButton( p, int(WolfWxID::NEXT), wxT(">"),
-    //                      wxDefaultPosition, wxSize(30,30) ),
-    //        wxSizerFlags().Border(wxALL, 5));
-    //    statsizer->Add(
-    //        leftsizer,
-    //        wxSizerFlags().Border(wxALL, 10));
-    //    return statsizer;
-    //};
-
     auto make_side_pane_sizer = [p=this,make_tile_mode_sizer]() {
-        //return make_tile_mode_sizer();
         wxBoxSizer *topsizer = new wxBoxSizer( wxVERTICAL );
         topsizer->Add(
             make_tile_mode_sizer(),
             wxSizerFlags().Border(wxDOWN|wxUP, 5));
+        auto szflags = wxSizerFlags().Align(wxALIGN_CENTER).Border(wxALL,1);
+        p->m_tilename_st = new wxStaticText(p, wxID_ANY, wxT(" "));
+        topsizer->Add( p->m_tilename_st, szflags );
         p->m_image_spacer = topsizer->Add( 0, 0, 1, wxALL|wxEXPAND, 10 );
         return topsizer;
     };
@@ -791,6 +776,8 @@ void MyFrame::FlushToolWxEvents()
     if( Tool::flushEventedProperty( tilename ) )
     {
         std::cerr << tilename.m_val << std::endl;
+        m_tilename_st->SetLabel( tilename.m_val );
+        m_tilename_st->GetParent()->Layout();
     }
 }
 
