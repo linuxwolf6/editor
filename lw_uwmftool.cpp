@@ -1311,6 +1311,32 @@ void UwmfTool::yankTile()
 			t.z -= (double)priv.plane;
 		}
 		yank->things = things;
+
+		if (things.size() > 0)
+		{
+			Img* img = nullptr;
+
+			const auto &thing = things.back();
+			if (priv.uwefActorMap.find(thing.type) != priv.uwefActorMap.end())
+			{
+				const auto &actor = priv.uwefActorMap[thing.type];
+				const std::string texname = (thing.patrol ?
+					actor.patrolSprite : actor.standSprite);
+
+				img = getTexture(texname);
+				if (!img)
+					img = getTexture("NOACT");
+			}
+			else
+			{
+				img = getTexture(thing.type);
+				if (!img)
+					img = getTexture("NOTHING");
+			}
+
+			updateEventedProperty( img );
+			updateEventedProperty( ToolProperty::TileName{ thing.type } );
+		}
 	}
 	else if (yank->mode == YankMode::Trigger)
 	{
@@ -1329,13 +1355,13 @@ void UwmfTool::yankTile()
 			});
 		yank->trigger = ((unsigned)triggerInd < triggers.size()) ? triggers[triggerInd] : UwmfDoc::Trigger();
 	}
+	else if (yank->mode == YankMode::Texture)
+	{
+		copyTexture();
+	}
 	else
 	{
 		priv.yank.spot = curMapSpot(map);
-
-		// allow copying texture while in picker mode
-		if (yank->mode == YankMode::Picker)
-			copyTexture();
 	}
 }
 
@@ -1598,6 +1624,15 @@ void UwmfTool::copyTexture()
 	Map &map = getMap(priv.mapIndex);
 	const MapSpot &spot = curMapSpot(map);
 
+	auto update_ui_property = [this]( const std::string& texname ) {
+		auto img = getTexture(texname);
+		if (!img)
+			img = getTexture("NOTEX");
+
+		updateEventedProperty( img );
+		updateEventedProperty( ToolProperty::TileName{ texname } );
+	};
+
 	if ((unsigned)spot.tileind < map.tiles.size())
 	{
 		UwmfDoc::Tile tile = map.tiles[spot.tileind];
@@ -1605,6 +1640,8 @@ void UwmfTool::copyTexture()
 		auto texname = AccessTexture(tile, side);
 		
 		priv.picker->setObjType(UwefPickerLib::ObjType::Texture, texname);
+
+		update_ui_property( texname );
 	}
 	else if ((unsigned)spot.sectorind < map.sectors.size())
 	{
@@ -1613,6 +1650,8 @@ void UwmfTool::copyTexture()
 		auto texname = AccessTexture(sector, side);
 
 		priv.picker->setObjType(UwefPickerLib::ObjType::Texture, texname);
+
+		update_ui_property( texname );
 	}
 }
 
