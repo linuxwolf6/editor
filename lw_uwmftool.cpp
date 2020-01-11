@@ -68,6 +68,7 @@ namespace UwmfToolLib
 			"TileBox",
 			"Thing",
 			"Trigger",
+			"Texture",
 		};
 
 		inline bool usesActorGrid(enum e x)
@@ -1615,7 +1616,7 @@ void UwmfTool::copyTexture()
 	}
 }
 
-void UwmfTool::insertPicked()
+void UwmfTool::insertTexture()
 {
 	UwefPickerLib::ObjType::e pickerObjType;
 
@@ -1625,52 +1626,27 @@ void UwmfTool::insertPicked()
 	std::string name; // texture or actor name
 	pickerObjType = priv.picker->getObjType(name);
 
-	switch (pickerObjType)
+	assert(pickerObjType == UwefPickerLib::ObjType::Texture);
+
+	if ((unsigned)spot.tileind < map.tiles.size())
 	{
-	case UwefPickerLib::ObjType::Texture:
-		if ((unsigned)spot.tileind < map.tiles.size())
-		{
-			UwmfDoc::Tile tile = map.tiles[spot.tileind];
-			auto side = getCurTileSideToDraw(map);
-			AccessTexture(tile, side) = name;
+		UwmfDoc::Tile tile = map.tiles[spot.tileind];
+		auto side = getCurTileSideToDraw(map);
+		AccessTexture(tile, side) = name;
 
-			addNewTile(SpotContentTypes::Tile(), map,
-				tile, spot.tileind, priv.tileUseCounts[priv.mapIndex],
-				AddTileFlags::none);
-		}
-		else if ((unsigned)spot.sectorind < map.sectors.size())
-		{
-			UwmfDoc::Sector sector = map.sectors[spot.sectorind];
-			auto side = SectorSides::Resolver(priv.ceilingMode, !priv.ceilingMode);
-			AccessTexture(sector, side) = name;
+		addNewTile(SpotContentTypes::Tile(), map,
+			tile, spot.tileind, priv.tileUseCounts[priv.mapIndex],
+			AddTileFlags::none);
+	}
+	else if ((unsigned)spot.sectorind < map.sectors.size())
+	{
+		UwmfDoc::Sector sector = map.sectors[spot.sectorind];
+		auto side = SectorSides::Resolver(priv.ceilingMode, !priv.ceilingMode);
+		AccessTexture(sector, side) = name;
 
-			addNewTile(SpotContentTypes::Sector(), map,
-				sector, spot.sectorind, priv.sectorUseCounts[priv.mapIndex],
-				AddTileFlags::none);
-		}
-		break;
-	// this case will not happen!
-	case UwefPickerLib::ObjType::Actor:
-		const double gridsz = (double)priv.actorGridTiles;
-		const auto tileMoveAdj = ((vec_double(vec_floorint(priv.tileMove * gridsz)) + 0.5) / gridsz);
-		const auto pos = vec_double(priv.tilePos) + tileMoveAdj;
-
-		UwmfDoc::Thing thing;
-		thing.type = name;
-		vec2_get(pos, thing.x, thing.y);
-		thing.z = (double)priv.plane;
-		thing.angle = 0;
-		thing.skill1 = true;
-		thing.skill2 = true;
-		thing.skill3 = true;
-		thing.skill4 = true;
-
-		auto it = std::find_if(map.things.begin(), map.things.end(), SameThingProperties(thing));
-		if (it == map.things.end())
-		{
-			map.things.push_back(thing);
-		}
-		break;
+		addNewTile(SpotContentTypes::Sector(), map,
+			sector, spot.sectorind, priv.sectorUseCounts[priv.mapIndex],
+			AddTileFlags::none);
 	}
 }
 
@@ -1808,8 +1784,8 @@ void UwmfTool::pasteTile()
 		pasteTileInd(SpotContentTypes::Zone(), map, spot,
 			priv.yank.spot.zoneind, priv.zoneUseCounts[priv.mapIndex]);
 		break;
-	case YankMode::Picker:
-		insertPicked();
+	case YankMode::Texture:
+		insertTexture();
 		break;
 	case YankMode::TileBox:
 		pasteTileBox();
@@ -2454,7 +2430,8 @@ namespace UwmfToolLib
 	bool ShowPreview(SpotContentType contentType, YankMode::e yankMode)
 	{
 		return (yankMode == YankMode::Preview || yankMode == YankMode::TileBox ||
-			yankMode == YankMode::Picker || yankMode == YankMode::Thing) ||
+		        yankMode == YankMode::Picker  || yankMode == YankMode::Thing   ||
+		        yankMode == YankMode::Texture) ||
 			yankMode == YankModeFor(contentType);
 	}
 
@@ -2465,7 +2442,8 @@ namespace UwmfToolLib
 			return false;
 		}
 		if (yankMode == YankMode::Preview || yankMode == YankMode::TileBox ||
-			yankMode == YankMode::Picker || yankMode == YankMode::Thing)
+			yankMode == YankMode::Picker || yankMode == YankMode::Thing ||
+			yankMode == YankMode::Texture)
 		{
 			return true;
 		}
@@ -2915,6 +2893,8 @@ void UwmfTool::commandSet_AddToEdit(Edit *edit)
 		priv.commandSet.yankModeThing->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "yankModeTrigger",
 		priv.commandSet.yankModeTrigger->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "yankModeTexture",
+		priv.commandSet.yankModeTexture->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "tileModeEast",
 		priv.commandSet.tileModeEast->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "tileModeNorth",
@@ -3115,6 +3095,9 @@ UwmfTool::UwmfTool(
 	priv.commandSet.yankModeTrigger = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.yankModeTrigger);
+	priv.commandSet.yankModeTexture = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.yankModeTexture);
 	priv.commandSet.tileModeEast = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.tileModeEast);
@@ -3156,6 +3139,8 @@ UwmfTool::UwmfTool(
 			[this]() { priv.commandSet.yankModeThing->trigger(); } },
 		{ int(WolfWxID::YANKMODE_TRIGGER),
 			[this]() { priv.commandSet.yankModeTrigger->trigger(); } },
+		{ int(WolfWxID::YANKMODE_TEXTURE),
+			[this]() { priv.commandSet.yankModeTexture->trigger(); } },
 		{ int(WolfWxID::PICKER),
 			[this]() { priv.commandSet.picker->trigger(); } },
 		{ int(WolfWxID::PASTETILE),
@@ -3804,6 +3789,11 @@ void UwmfTool::updateFrame()
 	{
 		priv.yank.mode = YankMode::Trigger;
 		enqWxEvent(int(WolfWxID::YANKMODE_TRIGGER));
+	}
+	if (priv.commandSet.yankModeTexture->pending())
+	{
+		priv.yank.mode = YankMode::Texture;
+		enqWxEvent(int(WolfWxID::YANKMODE_TEXTURE));
 	}
 
 	if (priv.commandSet.tileModeEast->pending())
@@ -4565,6 +4555,8 @@ void UwmfTool::entered()
 		if (isActor(pickerObjType))
 		{
 			setYankMode(YankMode::Thing);
+			enqWxEvent(int(WolfWxID::YANKMODE_THING));
+
 			std::vector<UwmfDoc::Thing> things;
 			things.push_back(UwmfDoc::Thing());
 			auto &t = things.back();
@@ -4573,6 +4565,11 @@ void UwmfTool::entered()
 			t.y = 0.5;
 			t.z = 0.0;
 			priv.yank.things = things;
+		}
+		else if (isTexture(pickerObjType))
+		{
+			setYankMode(YankMode::Texture);
+			enqWxEvent(int(WolfWxID::YANKMODE_TEXTURE));
 		}
 	}
 }

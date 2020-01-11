@@ -44,6 +44,7 @@ namespace UwmfToolLib
 			TileBox,
 			Thing,
 			Trigger,
+			Texture,
 			Max,
 		};
 
@@ -89,6 +90,7 @@ namespace UwmfToolLib
 		lwlib::Command *yankModePreview;
 		lwlib::Command *yankModeThing;
 		lwlib::Command *yankModeTrigger;
+		lwlib::Command *yankModeTexture;
 		lwlib::Command *tileModeEast;
 		lwlib::Command *tileModeNorth;
 		lwlib::Command *tileModeSouth;
@@ -324,7 +326,7 @@ namespace UwmfToolLib
 
 		void copyTexture();
 
-		void insertPicked();
+		void insertTexture();
 
 		void pasteTileBox();
 
