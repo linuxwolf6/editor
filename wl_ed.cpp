@@ -1038,6 +1038,19 @@ lwlib::Tool& ED_GetActiveTool( ED_ToolID id )
 	return nullTool;
 }
 
+ED_ToolID ED_GetActiveToolID()
+{
+	lwlib_GetPrivAssert(ED_Priv_t, ed);
+
+	static const std::map< ED_ToolId_t, ED_ToolID > m = {
+		{ ED_ToolId_UwmfTool, ED_ToolID::UWMF },
+		{ ED_ToolId_UwefPicker, ED_ToolID::PICKER },
+	};
+
+	auto it = m.find( priv->activeTool );
+	return ( it != m.end() ? it->second : ED_ToolID::ACTIVE );
+}
+
 void ED_SendKeyEvents(ED_t ed)
 {
 	lwlib_GetPrivAssert(ED_Priv_t, ed);

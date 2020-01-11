@@ -215,6 +215,8 @@ Picker::Picker(
 			[this]() { priv.commandSet.prevPage->trigger(); } },
 		{ wxID_EXIT,
 			[this]() { priv.commandSet.uwmfToolPending->trigger(); } },
+		{ int(WolfWxID::PASTETILE),
+			[this]() { priv.commandSet.uwmfToolPending->trigger(); } },
 	};
 	m_wxCommandHandlers = m;
 }
@@ -418,6 +420,7 @@ void Picker::updateFrame()
 	if (priv.commandSet.uwmfToolPending->pending())
 	{
 		priv.uwmfToolPending = true;
+		enqWxEvent( int(WolfWxID::TILEMODE) );
 		enqWxEvent( {int(WolfWxID::PICKER),
 				     int(WolfWxID::YANKMODE),
 				     wxID_EXIT,

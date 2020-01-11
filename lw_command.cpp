@@ -1,3 +1,5 @@
+#include <string>
+#include <sstream>
 #include "lw_command.h"
 using namespace lwlib;
 
@@ -37,9 +39,24 @@ bool Command::pending()
 
 void Command::processEvents(lwlib_Keys_t keys, Mouse_t mouse)
 {
-	if (lwlib_Keys_CheckEvent(keys, priv.key, priv.event))
+	auto tokenise = []( const std::string& key ) {
+		std::vector< std::string > v;
+		std::stringstream ss( key );
+		std::string tok;
+		while( std::getline( ss, tok, '|' ) )
+		{
+			v.push_back( tok );
+		}
+		return v;
+	};
+	auto bindings = tokenise( priv.key );
+
+	for( auto key: bindings )
 	{
-		priv.go = true;
+		if (lwlib_Keys_CheckEvent(keys, key.c_str(), priv.event))
+		{
+			priv.go = true;
+		}
 	}
 
 	if (priv.mouseEnabled)

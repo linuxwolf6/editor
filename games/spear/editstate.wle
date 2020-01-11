@@ -2821,7 +2821,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [loadMaps]
                              [picker]
-""                               key
+"ctrl-t"                         key
 false                            go
 1                                event 1:Pressed
 false                            mouseEnabled
@@ -3645,7 +3645,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [actor]
                              [nextPage]
-"pgdn"                           key
+"pgdn|n"                         key
 false                            go
 3                                event 3:Repeat
 false                            mouseEnabled
@@ -3653,7 +3653,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [nextPage]
                              [prevPage]
-"pgup"                           key
+"pgup|b"                         key
 false                            go
 3                                event 3:Repeat
 false                            mouseEnabled
@@ -3701,7 +3701,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [moveUp]
                              [toggleTileNames]
-"n"                              key
+"i"                              key
 false                            go
 1                                event 1:Pressed
 false                            mouseEnabled

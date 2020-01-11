@@ -5,6 +5,16 @@
 #include <vector>
 #include "wx/glcanvas.h"
 
+// ----------------------------------------------------------------------------
+// forward declarations
+// ----------------------------------------------------------------------------
+
+enum class ED_ToolID: unsigned int;
+
+// ----------------------------------------------------------------------------
+// main header
+// ----------------------------------------------------------------------------
+
 // the rendering context used by all GL canvases
 class TestGLContext : public wxGLContext
 {
@@ -117,6 +127,8 @@ private:
 
     MyFrame& m_parent;
     bool& m_noidlefocus;
+    ED_ToolID m_last_click_toolid;
+
     wxDECLARE_EVENT_TABLE();
 };
 

@@ -711,7 +711,7 @@ void ED_QueueKeyEvent(WxKey wxKey);
 
 void ED_SendKeyEvents(ED_t ed);
 
-enum class ED_ToolID
+enum class ED_ToolID: unsigned int
 {
     UWMF,
     PICKER,
@@ -719,6 +719,8 @@ enum class ED_ToolID
 };
 
 lwlib::Tool& ED_GetActiveTool( ED_ToolID id = ED_ToolID::ACTIVE );
+
+ED_ToolID ED_GetActiveToolID();
 
 inline lwlib::Tool& ED_GetUwmfTool()
 {

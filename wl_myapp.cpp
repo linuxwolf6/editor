@@ -174,6 +174,7 @@ TestGLCanvas::TestGLCanvas(MyFrame *parent, int *attribList, bool& noidlefocus)
                  wxFULL_REPAINT_ON_RESIZE)
     , m_parent(*parent)
     , m_noidlefocus(noidlefocus)
+    , m_last_click_toolid( ED_ToolID::ACTIVE )
 {
 }
 
@@ -320,13 +321,16 @@ void TestGLCanvas::OnMouseMove(wxMouseEvent& event)
     if( !m_noidlefocus )
     {
         tool.handleWxMouseMove(pt.x, pt.y);
-        if (event.LeftIsDown())
+        if( m_last_click_toolid == ED_GetActiveToolID() )
         {
-            tool.handleWxEvent(int(WolfWxID::PASTETILE));
-        }
-        else if (event.RightIsDown())
-        {
-            tool.handleWxEvent(wxID_COPY);
+            if (event.LeftIsDown())
+            {
+                tool.handleWxEvent(int(WolfWxID::PASTETILE));
+            }
+            else if (event.RightIsDown())
+            {
+                tool.handleWxEvent(wxID_COPY);
+            }
         }
         Refresh(false);
         m_parent.FlushToolWxEvents();
@@ -339,6 +343,7 @@ void TestGLCanvas::OnMouseLeftDown(wxMouseEvent& event)
     if( !m_noidlefocus )
     {
         tool.handleWxEvent(int(WolfWxID::PASTETILE));
+        m_last_click_toolid = ED_GetActiveToolID();
         Refresh(false);
         m_parent.FlushToolWxEvents();
     }
@@ -351,6 +356,7 @@ void TestGLCanvas::OnMouseRightDown(wxMouseEvent& event)
     if( !m_noidlefocus )
     {
         tool.handleWxEvent(wxID_COPY);
+        m_last_click_toolid = ED_GetActiveToolID();
         Refresh(false);
         m_parent.FlushToolWxEvents();
     }
