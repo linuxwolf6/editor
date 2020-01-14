@@ -399,6 +399,21 @@ wxString glGetwxString(GLenum name)
 enum
 {
     ID_TOOLBAR = 1,
+
+    Menu_Help_About,
+
+    Menu_Popup_ToBeDeleted = 50,
+    Menu_Popup_ToBeGreyed,
+    Menu_Popup_ToBeChecked,
+    Menu_Popup_Submenu,
+
+    Menu_PopupChoice,
+
+    Menu_Dummy_First = 70,
+    Menu_Dummy_Second,
+    Menu_Dummy_Third,
+    Menu_Dummy_Fourth,
+    Menu_Dummy_Last,
 };
 
 wxBEGIN_EVENT_TABLE(MyFrame, wxFrame)
@@ -416,6 +431,7 @@ wxBEGIN_EVENT_TABLE(MyFrame, wxFrame)
     EVT_BUTTON(int(WolfWxID::PREV), MyFrame::OnPrevClick)
     EVT_PAINT(MyFrame::OnPaint)
     EVT_SIZE(MyFrame::OnResize)
+    EVT_CONTEXT_MENU(MyFrame::OnContextMenu)
 wxEND_EVENT_TABLE()
 
 MyFrame::MyFrame()
@@ -942,4 +958,75 @@ void MyFrame::OnResize(wxSizeEvent& event)
 {
     Refresh(false);
     event.Skip();
+}
+
+void MyFrame::OnContextMenu(wxContextMenuEvent& event)
+{
+    wxPoint point = event.GetPosition();
+    // If from keyboard
+    if (point.x == -1 && point.y == -1) {
+        wxSize size = GetSize();
+        point.x = size.x / 2;
+        point.y = size.y / 2;
+    } else {
+        point = ScreenToClient(point);
+    }
+    ShowContextMenu(point);
+}
+
+void MyFrame::ShowContextMenu(const wxPoint& pos)
+{
+    wxMenu menu;
+
+    if ( wxGetKeyState(WXK_SHIFT) )
+    {
+        // when Shift is pressed, demonstrate the use of a simple function
+        // returning the id of the item selected in the popup menu
+        menu.SetTitle("Choose one of:");
+        static const char *choices[] = { "Apple", "Banana", "Cherry" };
+        for ( size_t n = 0; n < WXSIZEOF(choices); n++ )
+            menu.Append(Menu_PopupChoice + n, choices[n]);
+
+        const int rc = GetPopupMenuSelectionFromUser(menu, pos);
+        if ( rc == wxID_NONE )
+        {
+            wxLogMessage("No selection");
+        }
+        else
+        {
+            wxLogMessage("You have selected \"%s\"",
+                         choices[rc - Menu_PopupChoice]);
+        }
+    }
+    else // normal case, shift not pressed
+    {
+        auto CreateDummyMenu = []( wxString* title ) {
+            wxMenu *menu = new wxMenu;
+            menu->Append(Menu_Dummy_First, wxT("&First item\tCtrl-F1"));
+            menu->AppendSeparator();
+            menu->AppendCheckItem(Menu_Dummy_Second, wxT("&Second item\tCtrl-F2"));
+
+            if ( title )
+            {
+                static size_t m_countDummy;
+                title->Printf(wxT("Dummy menu &%u"), (unsigned)++m_countDummy);
+            }
+
+            return menu;
+        };
+        menu.Append(Menu_Help_About, wxT("&About"));
+        menu.Append(Menu_Popup_Submenu, wxT("&Submenu"), CreateDummyMenu(NULL));
+        menu.Append(Menu_Popup_ToBeDeleted, wxT("To be &deleted"));
+        menu.AppendCheckItem(Menu_Popup_ToBeChecked, wxT("To be &checked"));
+        menu.Append(Menu_Popup_ToBeGreyed, wxT("To be &greyed"),
+                    wxT("This menu item should be initially greyed out"));
+        menu.AppendSeparator();
+        menu.Append(wxID_EXIT, wxT("E&xit"));
+
+        menu.Delete(Menu_Popup_ToBeDeleted);
+        menu.Check(Menu_Popup_ToBeChecked, true);
+        menu.Enable(Menu_Popup_ToBeGreyed, false);
+
+        PopupMenu(&menu, pos);
+    }
 }

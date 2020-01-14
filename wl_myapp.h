@@ -4,6 +4,7 @@
 #include <SDL.h>
 #include <vector>
 #include "wx/glcanvas.h"
+#include "wx/menu.h"
 
 // ----------------------------------------------------------------------------
 // forward declarations
@@ -75,9 +76,11 @@ private:
     void OnPrevClick(wxCommandEvent&);
     void OnPaint(wxPaintEvent&);
     void OnResize(wxSizeEvent& event);
+    void OnContextMenu(wxContextMenuEvent& event);
 
     void PopulateToolbar(wxToolBarBase* toolBar, int rows);
     void DrawCustomBitmap(wxDC& dc, lwlib::Img* p_img);
+    void ShowContextMenu(const wxPoint& pos);
 
     wxToggleButton *m_tilemode_tb_north;
     wxToggleButton *m_tilemode_tb_south;
