@@ -1002,13 +1002,13 @@ void MyFrame::ShowContextMenu(const wxPoint& pos)
     {
         auto CreateEditMenu = []( wxString* title ) {
             wxMenu *menu = new wxMenu;
-            menu->Append(int(WolfWxID::YANKMODE_TILE), wxT("Tile\tW"));
+            menu->Append(int(WolfWxID::YANKMODE_TILE), wxT("T&ile\tI"));
             menu->Append(int(WolfWxID::YANKMODE_SECTOR), wxT("&Sector\tS"));
             menu->Append(int(WolfWxID::YANKMODE_ZONE), wxT("&Zone\tZ"));
-            menu->Append(int(WolfWxID::YANKMODE_PREVIEW), wxT("Spot\tQ"));
+            menu->Append(int(WolfWxID::YANKMODE_PREVIEW), wxT("Sp&ot\tO"));
             menu->Append(int(WolfWxID::YANKMODE_THING), wxT("&Thing\tT"));
             menu->Append(int(WolfWxID::YANKMODE_TRIGGER), wxT("T&rigger\tR"));
-            menu->Append(int(WolfWxID::YANKMODE_TEXTURE), wxT("Texture\tF"));
+            menu->Append(int(WolfWxID::YANKMODE_TEXTURE), wxT("T&exture\tE"));
             //menu->AppendSeparator();
 
             if ( title )
@@ -1021,14 +1021,7 @@ void MyFrame::ShowContextMenu(const wxPoint& pos)
         };
         //menu.Append(Menu_Help_About, wxT("&About"));
         menu.Append(Menu_Popup_Edit, wxT("&Edit"), CreateEditMenu(NULL));
-        menu.AppendCheckItem(Menu_Popup_ToBeChecked, wxT("To be &checked"));
-        menu.Append(Menu_Popup_ToBeGreyed, wxT("To be &greyed"),
-                    wxT("This menu item should be initially greyed out"));
-        menu.AppendSeparator();
-        menu.Append(wxID_EXIT, wxT("E&xit"));
-
-        menu.Check(Menu_Popup_ToBeChecked, true);
-        menu.Enable(Menu_Popup_ToBeGreyed, false);
+        menu.Append(wxID_COPY, wxT("&Copy\tC"));
 
         PopupMenu(&menu, pos);
     }

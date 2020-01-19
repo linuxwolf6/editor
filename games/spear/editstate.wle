@@ -2965,7 +2965,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [panView]
                              [yankModeTile]
-"w"                              key
+"i"                              key
 false                            go
 1                                event 1:Pressed
 false                            mouseEnabled
@@ -2989,7 +2989,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [yankModeZone]
                              [yankModePreview]
-"q"                              key
+"o"                              key
 false                            go
 1                                event 1:Pressed
 false                            mouseEnabled
@@ -3013,7 +3013,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [yankModeTrigger]
                              [yankModeTexture]
-"f"                              key
+"e"                              key
 false                            go
 1                                event 1:Pressed
 false                            mouseEnabled
