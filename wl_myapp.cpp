@@ -159,7 +159,7 @@ wxBEGIN_EVENT_TABLE(TestGLCanvas, wxGLCanvas)
     EVT_KILL_FOCUS(TestGLCanvas::OnKillFocus)
     EVT_MOTION(TestGLCanvas::OnMouseMove)
     EVT_LEFT_DOWN(TestGLCanvas::OnMouseLeftDown)
-    EVT_RIGHT_DOWN(TestGLCanvas::OnMouseRightDown)
+    //EVT_RIGHT_DOWN(TestGLCanvas::OnMouseRightDown)
     EVT_MOUSEWHEEL(TestGLCanvas::OnMouseWheel)
     //EVT_CHAR(TestGLCanvas::OnChar)
 wxEND_EVENT_TABLE()
@@ -327,10 +327,10 @@ void TestGLCanvas::OnMouseMove(wxMouseEvent& event)
             {
                 tool.handleWxEvent(int(WolfWxID::PASTETILE));
             }
-            else if (event.RightIsDown())
-            {
-                tool.handleWxEvent(wxID_COPY);
-            }
+            //else if (event.RightIsDown())
+            //{
+            //    tool.handleWxEvent(wxID_COPY);
+            //}
         }
         Refresh(false);
         m_parent.FlushToolWxEvents();
@@ -405,15 +405,15 @@ enum
     Menu_Popup_ToBeDeleted = 50,
     Menu_Popup_ToBeGreyed,
     Menu_Popup_ToBeChecked,
-    Menu_Popup_Submenu,
+    Menu_Popup_Edit,
 
     Menu_PopupChoice,
 
-    Menu_Dummy_First = 70,
-    Menu_Dummy_Second,
-    Menu_Dummy_Third,
-    Menu_Dummy_Fourth,
-    Menu_Dummy_Last,
+    Menu_Edit_First = 70,
+    Menu_Edit_Second,
+    Menu_Edit_Third,
+    Menu_Edit_Fourth,
+    Menu_Edit_Last,
 };
 
 wxBEGIN_EVENT_TABLE(MyFrame, wxFrame)
@@ -1000,30 +1000,33 @@ void MyFrame::ShowContextMenu(const wxPoint& pos)
     }
     else // normal case, shift not pressed
     {
-        auto CreateDummyMenu = []( wxString* title ) {
+        auto CreateEditMenu = []( wxString* title ) {
             wxMenu *menu = new wxMenu;
-            menu->Append(Menu_Dummy_First, wxT("&First item\tCtrl-F1"));
-            menu->AppendSeparator();
-            menu->AppendCheckItem(Menu_Dummy_Second, wxT("&Second item\tCtrl-F2"));
+            menu->Append(int(WolfWxID::YANKMODE_TILE), wxT("Tile\tW"));
+            menu->Append(int(WolfWxID::YANKMODE_SECTOR), wxT("&Sector\tS"));
+            menu->Append(int(WolfWxID::YANKMODE_ZONE), wxT("&Zone\tZ"));
+            menu->Append(int(WolfWxID::YANKMODE_PREVIEW), wxT("Spot\tQ"));
+            menu->Append(int(WolfWxID::YANKMODE_THING), wxT("&Thing\tT"));
+            menu->Append(int(WolfWxID::YANKMODE_TRIGGER), wxT("T&rigger\tR"));
+            menu->Append(int(WolfWxID::YANKMODE_TEXTURE), wxT("Texture\tF"));
+            //menu->AppendSeparator();
 
             if ( title )
             {
                 static size_t m_countDummy;
-                title->Printf(wxT("Dummy menu &%u"), (unsigned)++m_countDummy);
+                title->Printf(wxT("Edit menu &%u"), (unsigned)++m_countDummy);
             }
 
             return menu;
         };
-        menu.Append(Menu_Help_About, wxT("&About"));
-        menu.Append(Menu_Popup_Submenu, wxT("&Submenu"), CreateDummyMenu(NULL));
-        menu.Append(Menu_Popup_ToBeDeleted, wxT("To be &deleted"));
+        //menu.Append(Menu_Help_About, wxT("&About"));
+        menu.Append(Menu_Popup_Edit, wxT("&Edit"), CreateEditMenu(NULL));
         menu.AppendCheckItem(Menu_Popup_ToBeChecked, wxT("To be &checked"));
         menu.Append(Menu_Popup_ToBeGreyed, wxT("To be &greyed"),
                     wxT("This menu item should be initially greyed out"));
         menu.AppendSeparator();
         menu.Append(wxID_EXIT, wxT("E&xit"));
 
-        menu.Delete(Menu_Popup_ToBeDeleted);
         menu.Check(Menu_Popup_ToBeChecked, true);
         menu.Enable(Menu_Popup_ToBeGreyed, false);
 
