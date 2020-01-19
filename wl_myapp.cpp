@@ -629,7 +629,7 @@ void MyFrame::PopulateToolbar(wxToolBarBase* toolBar, int rows)
     m_yankmode_choice->Append(wxT("Trigger"));
     m_yankmode_choice->Append(wxT("Texture"));
     toolBar->AddControl(m_yankmode_choice, wxT("Yank Mode"));
-    m_yankmode_choice->SetSelection(0);
+    m_yankmode_choice->SetSelection(1);
 
     toolBar->AddSeparator();
 
