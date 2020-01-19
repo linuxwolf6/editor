@@ -1019,9 +1019,10 @@ void MyFrame::ShowContextMenu(const wxPoint& pos)
 
             return menu;
         };
-        //menu.Append(Menu_Help_About, wxT("&About"));
-        menu.Append(Menu_Popup_Edit, wxT("&Edit"), CreateEditMenu(NULL));
+        menu.Append(int(WolfWxID::YANKMODE), wxT("&Edit"),
+                    CreateEditMenu(NULL));
         menu.Append(wxID_COPY, wxT("&Copy\tC"));
+        menu.Append(wxID_EXIT, wxT("E&xit\tCtrl-Q"));
 
         PopupMenu(&menu, pos);
     }
