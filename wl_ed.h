@@ -19,6 +19,11 @@ namespace lwlib
 	class Tool;
 }
 
+namespace UwmfToolLib
+{
+	class UwmfTool;
+}
+
 #define ED_SPR(name) ED_SpriteNum(ed, name)
 #define ED_STATINFO ED_GetStatInfos(ed)
 #define ED_STATE(name) (ED_State_t *)0
@@ -722,10 +727,7 @@ lwlib::Tool& ED_GetActiveTool( ED_ToolID id = ED_ToolID::ACTIVE );
 
 ED_ToolID ED_GetActiveToolID();
 
-inline lwlib::Tool& ED_GetUwmfTool()
-{
-    return ED_GetActiveTool( ED_ToolID::UWMF );
-}
+UwmfToolLib::UwmfTool& ED_GetUwmfTool();
 
 inline lwlib::Tool& ED_GetPickerTool()
 {

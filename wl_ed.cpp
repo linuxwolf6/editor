@@ -1051,6 +1051,12 @@ ED_ToolID ED_GetActiveToolID()
 	return ( it != m.end() ? it->second : ED_ToolID::ACTIVE );
 }
 
+UwmfToolLib::UwmfTool& ED_GetUwmfTool()
+{
+	lwlib_GetPrivAssert(ED_Priv_t, ed);
+	return *priv->uwmfTool;
+}
+
 void ED_SendKeyEvents(ED_t ed)
 {
 	lwlib_GetPrivAssert(ED_Priv_t, ed);

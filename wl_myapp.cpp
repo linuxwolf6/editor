@@ -5,6 +5,7 @@
 #include <map>
 #include <ctype.h>
 #include "lw_tool.h"
+#include "lw_uwmftool.h"
 
 // For compilers that support precompilation, includes "wx.h".
 #include "wx/wxprec.h"
@@ -412,7 +413,7 @@ DECLARE_CLASS(SettingsDialog)
 public:
     SettingsDialog(wxWindow* parent, int dialogType);
 
-    wxPanel* CreateGeneralSettingsPage(wxWindow* parent);
+    wxPanel* CreateThingSettingsPage(wxWindow* parent);
 
 protected:
 
@@ -453,15 +454,23 @@ SettingsDialog::SettingsDialog(wxWindow* win, int dialogType)
 
     wxBookCtrlBase* notebook = GetBookCtrl();
 
-    wxPanel* generalSettings = CreateGeneralSettingsPage(notebook);
+    const auto& tool = ED_GetUwmfTool();
+    const auto selThing = tool.selectedThing();
+    if (selThing.second)
+    {
+        wxPanel* thingSettings = CreateThingSettingsPage(notebook);
 
-    notebook->AddPage(generalSettings, _("General"), true, tabImage1);
+        notebook->AddPage(thingSettings, _("Thing"), true, tabImage1);
+    }
 
     LayoutDialog();
 }
 
-wxPanel* SettingsDialog::CreateGeneralSettingsPage(wxWindow* parent)
+wxPanel* SettingsDialog::CreateThingSettingsPage(wxWindow* parent)
 {
+    const auto& tool = ED_GetUwmfTool();
+    const auto thing = tool.selectedThing().first;
+
     wxPanel* panel = new wxPanel(parent, wxID_ANY);
 
     wxBoxSizer *topSizer = new wxBoxSizer( wxVERTICAL );
@@ -827,6 +836,7 @@ void MyFrame::OnPropertySheet(wxCommandEvent& event)
             break;
 
         default:
+            break;
     }
 }
 #endif // USE_SETTINGS_DIALOG

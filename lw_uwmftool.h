@@ -422,6 +422,8 @@ namespace UwmfToolLib
 		virtual void entered();
 
 		bool pickerPending();
+
+		std::pair< UwmfDoc::Thing, bool > selectedThing() const;
 	};
 }
 
