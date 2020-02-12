@@ -425,6 +425,11 @@ protected:
         ID_AUTO_SAVE,
         ID_AUTO_SAVE_MINS,
         ID_AMBUSH,
+        ID_PATROL,
+        ID_SKILL1,
+        ID_SKILL2,
+        ID_SKILL3,
+        ID_SKILL4,
 
         ID_APPLY_SETTINGS_TO,
         ID_BACKGROUND_STYLE,
@@ -482,10 +487,24 @@ wxPanel* SettingsDialog::CreateThingSettingsPage(wxWindow* parent)
 
     //// LOAD LAST FILE
 
-    wxBoxSizer* itemSizer3 = new wxBoxSizer( wxHORIZONTAL );
-    wxCheckBox* checkBox3 = new wxCheckBox(panel, ID_AMBUSH, _("&Ambush"), wxDefaultPosition, wxDefaultSize);
-    itemSizer3->Add(checkBox3, 0, wxALL|wxALIGN_CENTER_VERTICAL, 5);
-    item0->Add(itemSizer3, 0, wxGROW|wxALL, 0);
+    using TCheckBoxBinding = std::pair<wxCheckBox *, bool &>;
+    std::vector<TCheckBoxBinding> bindings;
+
+    auto add_checkbox = [item0,&bindings,panel](auto id, auto label, bool& prop) {
+        wxBoxSizer* itemSizer3 = new wxBoxSizer( wxHORIZONTAL );
+        wxCheckBox* checkBox3 = new wxCheckBox(panel, id, label, wxDefaultPosition, wxDefaultSize);
+        itemSizer3->Add(checkBox3, 0, wxALL|wxALIGN_CENTER_VERTICAL, 5);
+        item0->Add(itemSizer3, 0, wxGROW|wxALL, 0);
+
+        bindings.push_back(TCheckBoxBinding{checkBox3, prop});
+    };
+
+    add_checkbox(ID_AMBUSH, _("&Ambush"), thing.ambush);
+    add_checkbox(ID_PATROL, _("&Patrol"), thing.patrol);
+    add_checkbox(ID_SKILL1, _("&Skill 1"), thing.skill1);
+    add_checkbox(ID_SKILL2, _("&Skill 2"), thing.skill2);
+    add_checkbox(ID_SKILL3, _("&Skill 3"), thing.skill3);
+    add_checkbox(ID_SKILL4, _("&Skill 4"), thing.skill4);
 
     //// AUTOSAVE
 
@@ -518,11 +537,6 @@ wxPanel* SettingsDialog::CreateThingSettingsPage(wxWindow* parent)
 
     panel->SetSizerAndFit(topSizer);
 
-    using TCheckBoxBinding = std::pair<wxCheckBox *, bool &>;
-    std::vector<TCheckBoxBinding> bindings =
-    {
-        {checkBox3, thing.ambush},
-    };
     auto apply_binding_readcheckbox = [](auto binding) {
         binding.second = binding.first->GetValue();
     };
