@@ -309,7 +309,7 @@ cleanparser:
 
 $(BINARY): $(OBJS) $(ICORES)
 	@echo '===> LD $@'
-	$(Q)$(CXX) $(CFLAGS) $(OBJS) deps/glad.c $(LDFLAGS) -o $@ $(ICORES) `$(WX_CONFIG) $(WX_CONFIG_FLAGS) --libs gl,core,base`
+	$(Q)$(CXX) $(CFLAGS) $(OBJS) deps/glad.c $(LDFLAGS) -o $@ $(ICORES) `$(WX_CONFIG) $(WX_CONFIG_FLAGS) --libs gl,adv,core,base`
 
 ifeq ($(LEGACYENGINE_CROSSCOMPILE),y)
 ICO = $(EXENAME).rc

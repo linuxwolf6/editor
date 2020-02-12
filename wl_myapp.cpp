@@ -19,6 +19,9 @@
 
 #include "wx/image.h"
 #include "wx/tglbtn.h"
+#include "wx/bookctrl.h"
+#include "wx/spinctrl.h"
+#include "wx/propdlg.h"
 
 #if !wxUSE_GLCANVAS
     #error "OpenGL required: set wxUSE_GLCANVAS to 1 and rebuild the library"
@@ -391,6 +394,121 @@ wxString glGetwxString(GLenum name)
     return wxString((const char*)v);
 }
 
+#if wxUSE_BOOKCTRL
+    #define USE_SETTINGS_DIALOG 1
+#else
+    #define USE_SETTINGS_DIALOG 0
+#endif
+
+#if USE_SETTINGS_DIALOG
+// ----------------------------------------------------------------------------
+// SettingsDialog
+// ----------------------------------------------------------------------------
+
+// Property sheet dialog
+class SettingsDialog: public wxPropertySheetDialog
+{
+DECLARE_CLASS(SettingsDialog)
+public:
+    SettingsDialog(wxWindow* parent, int dialogType);
+
+    wxPanel* CreateGeneralSettingsPage(wxWindow* parent);
+
+protected:
+
+    enum {
+        ID_SHOW_TOOLTIPS = 300,
+        ID_AUTO_SAVE,
+        ID_AUTO_SAVE_MINS,
+        ID_LOAD_LAST_PROJECT,
+
+        ID_APPLY_SETTINGS_TO,
+        ID_BACKGROUND_STYLE,
+        ID_FONT_SIZE
+    };
+
+DECLARE_EVENT_TABLE()
+};
+
+IMPLEMENT_CLASS(SettingsDialog, wxPropertySheetDialog)
+
+wxBEGIN_EVENT_TABLE(SettingsDialog, wxPropertySheetDialog)
+wxEND_EVENT_TABLE()
+
+SettingsDialog::SettingsDialog(wxWindow* win, int dialogType)
+{
+    SetExtraStyle(wxDIALOG_EX_CONTEXTHELP|wxWS_EX_VALIDATE_RECURSIVELY);
+
+    int tabImage1 = -1;
+
+    int resizeBorder = wxRESIZE_BORDER;
+
+    Create(win, wxID_ANY, _("Preferences"), wxDefaultPosition, wxDefaultSize,
+        wxDEFAULT_DIALOG_STYLE| (int)wxPlatform::IfNot(wxOS_WINDOWS_CE, resizeBorder)
+    );
+
+    // If using a toolbook, also follow Mac style and don't create buttons
+    CreateButtons( wxOK | wxCANCEL |
+                   ( int ) wxPlatform::IfNot( wxOS_WINDOWS_CE, wxHELP ) );
+
+    wxBookCtrlBase* notebook = GetBookCtrl();
+
+    wxPanel* generalSettings = CreateGeneralSettingsPage(notebook);
+
+    notebook->AddPage(generalSettings, _("General"), true, tabImage1);
+
+    LayoutDialog();
+}
+
+wxPanel* SettingsDialog::CreateGeneralSettingsPage(wxWindow* parent)
+{
+    wxPanel* panel = new wxPanel(parent, wxID_ANY);
+
+    wxBoxSizer *topSizer = new wxBoxSizer( wxVERTICAL );
+    wxBoxSizer *item0 = new wxBoxSizer( wxVERTICAL );
+
+    //// LOAD LAST FILE
+
+    wxBoxSizer* itemSizer3 = new wxBoxSizer( wxHORIZONTAL );
+    wxCheckBox* checkBox3 = new wxCheckBox(panel, ID_LOAD_LAST_PROJECT, _("&Load last project on startup"), wxDefaultPosition, wxDefaultSize);
+    itemSizer3->Add(checkBox3, 0, wxALL|wxALIGN_CENTER_VERTICAL, 5);
+    item0->Add(itemSizer3, 0, wxGROW|wxALL, 0);
+
+    //// AUTOSAVE
+
+    wxString autoSaveLabel = _("&Auto-save every");
+    wxString minsLabel = _("mins");
+
+    wxBoxSizer* itemSizer12 = new wxBoxSizer( wxHORIZONTAL );
+    wxCheckBox* checkBox12 = new wxCheckBox(panel, ID_AUTO_SAVE, autoSaveLabel, wxDefaultPosition, wxDefaultSize);
+
+#if wxUSE_SPINCTRL
+    wxSpinCtrl* spinCtrl12 = new wxSpinCtrl(panel, ID_AUTO_SAVE_MINS, wxEmptyString,
+        wxDefaultPosition, wxSize(40, wxDefaultCoord), wxSP_ARROW_KEYS, 1, 60, 1);
+#endif
+
+    itemSizer12->Add(checkBox12, 0, wxALL|wxALIGN_CENTER_VERTICAL, 5);
+#if wxUSE_SPINCTRL
+    itemSizer12->Add(spinCtrl12, 0, wxALL|wxALIGN_CENTER_VERTICAL, 5);
+#endif
+    itemSizer12->Add(new wxStaticText(panel, wxID_STATIC, minsLabel), 0, wxALL|wxALIGN_CENTER_VERTICAL, 5);
+    item0->Add(itemSizer12, 0, wxGROW|wxALL, 0);
+
+    //// TOOLTIPS
+
+    wxBoxSizer* itemSizer8 = new wxBoxSizer( wxHORIZONTAL );
+    wxCheckBox* checkBox6 = new wxCheckBox(panel, ID_SHOW_TOOLTIPS, _("Show &tooltips"), wxDefaultPosition, wxDefaultSize);
+    itemSizer8->Add(checkBox6, 0, wxALL|wxALIGN_CENTER_VERTICAL, 5);
+    item0->Add(itemSizer8, 0, wxGROW|wxALL, 0);
+
+    topSizer->Add( item0, 1, wxGROW|wxALIGN_CENTRE|wxALL, 5 );
+
+    panel->SetSizerAndFit(topSizer);
+
+    return panel;
+}
+
+#endif // USE_SETTINGS_DIALOG
 
 // ----------------------------------------------------------------------------
 // MyFrame: main application window
@@ -414,11 +532,15 @@ enum
     Menu_Edit_Third,
     Menu_Edit_Fourth,
     Menu_Edit_Last,
+
+    Menu_SettingsDialog = 80,
 };
 
 wxBEGIN_EVENT_TABLE(MyFrame, wxFrame)
     EVT_MENU(wxID_NEW, MyFrame::OnNewWindow)
     EVT_MENU(wxID_CLOSE, MyFrame::OnClose)
+    EVT_MENU(Menu_SettingsDialog, MyFrame::OnPropertySheet)
+    EVT_MENU(wxID_ANY, MyFrame::OnToolLeftClick)
     EVT_MENU(wxID_ANY, MyFrame::OnToolLeftClick)
     EVT_TOGGLEBUTTON(int(WolfWxID::TILEMODE_NORTH), MyFrame::OnNorthToggle)
     EVT_TOGGLEBUTTON(int(WolfWxID::TILEMODE_SOUTH), MyFrame::OnSouthToggle)
@@ -526,6 +648,7 @@ MyFrame::MyFrame()
     // Make a menubar
     wxMenu *fileMenu = new wxMenu;
     fileMenu->Append(wxID_NEW);
+    fileMenu->Append(Menu_SettingsDialog, "Settings");
     fileMenu->AppendSeparator();
     fileMenu->Append(wxID_CLOSE);
     wxMenuBar *menuBar = new wxMenuBar;
@@ -689,6 +812,15 @@ void MyFrame::OnToolLeftClick(wxCommandEvent& event)
     Refresh(false);
     FlushToolWxEvents();
 }
+
+#if USE_SETTINGS_DIALOG
+void MyFrame::OnPropertySheet(wxCommandEvent& event)
+{
+    printf("foo\n");
+    SettingsDialog dialog(this, event.GetId());
+    dialog.ShowModal();
+}
+#endif // USE_SETTINGS_DIALOG
 
 void MyFrame::OnTileModeToggle(wxCommandEvent &event, int n)
 {
@@ -1021,6 +1153,7 @@ void MyFrame::ShowContextMenu(const wxPoint& pos)
         };
         menu.Append(int(WolfWxID::YANKMODE), wxT("&Edit"),
                     CreateEditMenu(NULL));
+        menu.Append(Menu_SettingsDialog, wxT("Edit &Thing"));
         menu.Append(wxID_COPY, wxT("&Copy\tC"));
         menu.Append(wxID_EXIT, wxT("E&xit\tCtrl-Q"));
 
