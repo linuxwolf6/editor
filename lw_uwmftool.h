@@ -427,9 +427,7 @@ namespace UwmfToolLib
 
 		bool pickerPending();
 
-		std::pair<UwmfDoc::Thing, bool> selectedThing() const;
-
-		void replaceSelectedThing(const UwmfDoc::Thing &thing);
+		std::pair<UwmfDoc::Thing &, bool> selectedThing();
 	};
 }
 

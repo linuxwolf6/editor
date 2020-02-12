@@ -4640,30 +4640,21 @@ auto UwmfTool::thingSelectedFunc() const -> TThingSelectedFn
 		};
 }
 
-std::pair<UwmfDoc::Thing, bool> UwmfTool::selectedThing() const
+std::pair<UwmfDoc::Thing &, bool> UwmfTool::selectedThing()
 {
 	auto mapIndex = (unsigned)priv.mapIndex;
     if (mapIndex < priv.maps.size())
 	{
-		const Map &map = priv.maps[mapIndex];
+		Map &map = priv.maps[mapIndex];
 
 		auto it = std::find_if(map.things.begin(), map.things.end(),
 			thingSelectedFunc());
 		if (it != map.things.end())
 		{
-			return std::make_pair(*it, true);
+			return std::pair<UwmfDoc::Thing &, bool>(*it, true);
 		}
 	}
 
-	return std::make_pair(UwmfDoc::Thing{}, false);
-}
-
-void UwmfTool::replaceSelectedThing(const UwmfDoc::Thing &thing)
-{
-	Map &map = getMap(priv.mapIndex);
-
-	map.things.erase(std::find_if(map.things.begin(), map.things.end(),
-		thingSelectedFunc()));
-	
-	map.things.push_back( thing );
+	static UwmfDoc::Thing dontuse;
+	return std::pair<UwmfDoc::Thing &, bool>(dontuse, false);
 }

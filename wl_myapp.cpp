@@ -415,9 +415,10 @@ public:
 
     wxPanel* CreateThingSettingsPage(wxWindow* parent);
 
-    void ApplyThingChanges(UwmfDoc::Thing &thing);
+    void ApplyThingChanges();
 
 protected:
+    using TApplyThingChanges = std::function<void()>;
 
     enum {
         ID_SHOW_TOOLTIPS = 300,
@@ -429,6 +430,8 @@ protected:
         ID_BACKGROUND_STYLE,
         ID_FONT_SIZE
     };
+
+    TApplyThingChanges m_apply_thing_changes;
 
 DECLARE_EVENT_TABLE()
 };
@@ -456,9 +459,8 @@ SettingsDialog::SettingsDialog(wxWindow* win, int dialogType)
 
     wxBookCtrlBase* notebook = GetBookCtrl();
 
-    const auto& tool = ED_GetUwmfTool();
-    const auto selThing = tool.selectedThing();
-    if (selThing.second)
+    auto& tool = ED_GetUwmfTool();
+    if (tool.selectedThing().second)
     {
         wxPanel* thingSettings = CreateThingSettingsPage(notebook);
 
@@ -470,8 +472,8 @@ SettingsDialog::SettingsDialog(wxWindow* win, int dialogType)
 
 wxPanel* SettingsDialog::CreateThingSettingsPage(wxWindow* parent)
 {
-    const auto& tool = ED_GetUwmfTool();
-    const auto thing = tool.selectedThing().first;
+    auto& tool = ED_GetUwmfTool();
+    auto &thing = tool.selectedThing().first;
 
     wxPanel* panel = new wxPanel(parent, wxID_ANY);
 
@@ -481,8 +483,8 @@ wxPanel* SettingsDialog::CreateThingSettingsPage(wxWindow* parent)
     //// LOAD LAST FILE
 
     wxBoxSizer* itemSizer3 = new wxBoxSizer( wxHORIZONTAL );
-    wxCheckBox* checkBoxAmbush = new wxCheckBox(panel, ID_AMBUSH, _("&Ambush"), wxDefaultPosition, wxDefaultSize);
-    itemSizer3->Add(checkBoxAmbush, 0, wxALL|wxALIGN_CENTER_VERTICAL, 5);
+    wxCheckBox* checkBox3 = new wxCheckBox(panel, ID_AMBUSH, _("&Ambush"), wxDefaultPosition, wxDefaultSize);
+    itemSizer3->Add(checkBox3, 0, wxALL|wxALIGN_CENTER_VERTICAL, 5);
     item0->Add(itemSizer3, 0, wxGROW|wxALL, 0);
 
     //// AUTOSAVE
@@ -516,12 +518,32 @@ wxPanel* SettingsDialog::CreateThingSettingsPage(wxWindow* parent)
 
     panel->SetSizerAndFit(topSizer);
 
+    using TCheckBoxBinding = std::pair<wxCheckBox *, bool &>;
+    std::vector<TCheckBoxBinding> bindings =
+    {
+        {checkBox3, thing.ambush},
+    };
+    auto apply_binding_readcheckbox = [](auto binding) {
+        binding.second = binding.first->GetValue();
+    };
+    auto apply_binding_writecheckbox = [](auto binding) {
+        binding.first->SetValue(binding.second);
+    };
+
+    m_apply_thing_changes = [bindings,apply_binding_readcheckbox]() {
+        std::for_each(std::begin(bindings), std::end(bindings),
+            apply_binding_readcheckbox);
+    };
+
+    std::for_each(std::begin(bindings), std::end(bindings),
+        apply_binding_writecheckbox);
+
     return panel;
 }
 
-void SettingsDialog::ApplyThingChanges(UwmfDoc::Thing &thing)
+void SettingsDialog::ApplyThingChanges()
 {
-    thing.ambush = true;
+    m_apply_thing_changes();
 }
 
 #endif // USE_SETTINGS_DIALOG
@@ -841,10 +863,7 @@ void MyFrame::OnPropertySheet(wxCommandEvent& event)
         auto thingSel = tool.selectedThing();
         if (thingSel.second)
         {
-            auto &thing = thingSel.first;
-            dialog.ApplyThingChanges(thing);
-
-            tool.replaceSelectedThing(thing);
+            dialog.ApplyThingChanges();
         }
     }
 }
