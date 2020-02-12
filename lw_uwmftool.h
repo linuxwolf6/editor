@@ -272,6 +272,8 @@ namespace UwmfToolLib
 
 	class UwmfTool : public lwlib::Tool
 	{
+		using TThingSelectedFn = std::function<bool(const UwmfDoc::Thing &)>;
+
 		UwmfToolData priv;
 		MapToolDisp disp;
 		ActiveView3DWindow activeView3DWindow;
@@ -386,6 +388,8 @@ namespace UwmfToolLib
 
 		void fillZoneSectors();
 
+		TThingSelectedFn thingSelectedFunc() const;
+
 	public:
 		UwmfTool(
 			lwlib::Gl *gl,
@@ -423,7 +427,9 @@ namespace UwmfToolLib
 
 		bool pickerPending();
 
-		std::pair< UwmfDoc::Thing, bool > selectedThing() const;
+		std::pair<UwmfDoc::Thing, bool> selectedThing() const;
+
+		void replaceSelectedThing(const UwmfDoc::Thing &thing);
 	};
 }
 

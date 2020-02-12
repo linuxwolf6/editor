@@ -4626,23 +4626,29 @@ bool UwmfTool::pickerPending()
 	return pending;
 }
 
-std::pair< UwmfDoc::Thing, bool > UwmfTool::selectedThing() const
+auto UwmfTool::thingSelectedFunc() const -> TThingSelectedFn
+{
+	const double actorgridtiles = (double)priv.actorGridTiles;
+	const auto tileMoveAdj = ((vec_double(vec_floorint(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
+	const auto pos = (vec_double(priv.tilePos) + tileMoveAdj) - ((1.0 / actorgridtiles) * 0.5);
+	const auto box = vec_pair(pos, pos + (1.0 / actorgridtiles));
+
+	return
+		[box,plane=priv.plane](const UwmfDoc::Thing &t) -> bool {
+			return box_test(box, lwlib::vec2f(t.x, t.y)) &&
+				t.z >= plane && t.z < plane + 1;
+		};
+}
+
+std::pair<UwmfDoc::Thing, bool> UwmfTool::selectedThing() const
 {
 	auto mapIndex = (unsigned)priv.mapIndex;
     if (mapIndex < priv.maps.size())
 	{
 		const Map &map = priv.maps[mapIndex];
 
-		const double actorgridtiles = (double)priv.actorGridTiles;
-		const auto tileMoveAdj = ((vec_double(vec_floorint(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
-		const auto pos = (vec_double(priv.tilePos) + tileMoveAdj) - ((1.0 / actorgridtiles) * 0.5);
-		const auto box = vec_pair(pos, pos + (1.0 / actorgridtiles));
-
 		auto it = std::find_if(map.things.begin(), map.things.end(),
-			[&](const UwmfDoc::Thing &t) -> bool {
-				return box_test(box, lwlib::vec2f(t.x, t.y)) &&
-					t.z >= priv.plane && t.z < priv.plane + 1;
-			});
+			thingSelectedFunc());
 		if (it != map.things.end())
 		{
 			return std::make_pair(*it, true);
@@ -4650,4 +4656,14 @@ std::pair< UwmfDoc::Thing, bool > UwmfTool::selectedThing() const
 	}
 
 	return std::make_pair(UwmfDoc::Thing{}, false);
+}
+
+void UwmfTool::replaceSelectedThing(const UwmfDoc::Thing &thing)
+{
+	Map &map = getMap(priv.mapIndex);
+
+	map.things.erase(std::find_if(map.things.begin(), map.things.end(),
+		thingSelectedFunc()));
+	
+	map.things.push_back( thing );
 }

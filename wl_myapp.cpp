@@ -415,6 +415,8 @@ public:
 
     wxPanel* CreateThingSettingsPage(wxWindow* parent);
 
+    void ApplyThingChanges(UwmfDoc::Thing &thing);
+
 protected:
 
     enum {
@@ -515,6 +517,11 @@ wxPanel* SettingsDialog::CreateThingSettingsPage(wxWindow* parent)
     panel->SetSizerAndFit(topSizer);
 
     return panel;
+}
+
+void SettingsDialog::ApplyThingChanges(UwmfDoc::Thing &thing)
+{
+    thing.ambush = true;
 }
 
 #endif // USE_SETTINGS_DIALOG
@@ -827,16 +834,18 @@ void MyFrame::OnPropertySheet(wxCommandEvent& event)
 {
     SettingsDialog dialog(this, event.GetId());
 
-    switch ( dialog.ShowModal() )
+    if(dialog.ShowModal() == wxID_OK)
     {
-        case wxID_OK:
-            break;
+        auto& tool = ED_GetUwmfTool();
 
-        case wxID_CANCEL:
-            break;
+        auto thingSel = tool.selectedThing();
+        if (thingSel.second)
+        {
+            auto &thing = thingSel.first;
+            dialog.ApplyThingChanges(thing);
 
-        default:
-            break;
+            tool.replaceSelectedThing(thing);
+        }
     }
 }
 #endif // USE_SETTINGS_DIALOG
