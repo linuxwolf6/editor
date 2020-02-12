@@ -420,7 +420,7 @@ protected:
         ID_SHOW_TOOLTIPS = 300,
         ID_AUTO_SAVE,
         ID_AUTO_SAVE_MINS,
-        ID_LOAD_LAST_PROJECT,
+        ID_AMBUSH,
 
         ID_APPLY_SETTINGS_TO,
         ID_BACKGROUND_STYLE,
@@ -470,8 +470,8 @@ wxPanel* SettingsDialog::CreateGeneralSettingsPage(wxWindow* parent)
     //// LOAD LAST FILE
 
     wxBoxSizer* itemSizer3 = new wxBoxSizer( wxHORIZONTAL );
-    wxCheckBox* checkBox3 = new wxCheckBox(panel, ID_LOAD_LAST_PROJECT, _("&Load last project on startup"), wxDefaultPosition, wxDefaultSize);
-    itemSizer3->Add(checkBox3, 0, wxALL|wxALIGN_CENTER_VERTICAL, 5);
+    wxCheckBox* checkBoxAmbush = new wxCheckBox(panel, ID_AMBUSH, _("&Ambush"), wxDefaultPosition, wxDefaultSize);
+    itemSizer3->Add(checkBoxAmbush, 0, wxALL|wxALIGN_CENTER_VERTICAL, 5);
     item0->Add(itemSizer3, 0, wxGROW|wxALL, 0);
 
     //// AUTOSAVE
@@ -816,9 +816,18 @@ void MyFrame::OnToolLeftClick(wxCommandEvent& event)
 #if USE_SETTINGS_DIALOG
 void MyFrame::OnPropertySheet(wxCommandEvent& event)
 {
-    printf("foo\n");
     SettingsDialog dialog(this, event.GetId());
-    dialog.ShowModal();
+
+    switch ( dialog.ShowModal() )
+    {
+        case wxID_OK:
+            break;
+
+        case wxID_CANCEL:
+            break;
+
+        default:
+    }
 }
 #endif // USE_SETTINGS_DIALOG
 
