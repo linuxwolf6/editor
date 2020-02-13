@@ -421,19 +421,14 @@ protected:
     using TApplyThingChanges = std::function<void()>;
 
     enum {
-        ID_SHOW_TOOLTIPS = 300,
-        ID_AUTO_SAVE,
-        ID_AUTO_SAVE_MINS,
+        ID_TYPE = 300,
         ID_AMBUSH,
         ID_PATROL,
         ID_SKILL1,
         ID_SKILL2,
         ID_SKILL3,
         ID_SKILL4,
-
-        ID_APPLY_SETTINGS_TO,
-        ID_BACKGROUND_STYLE,
-        ID_FONT_SIZE
+        ID_COMMENT,
     };
 
     TApplyThingChanges m_apply_thing_changes;
@@ -490,6 +485,9 @@ wxPanel* SettingsDialog::CreateThingSettingsPage(wxWindow* parent)
     using TCheckBoxBinding = std::pair<wxCheckBox *, bool &>;
     std::vector<TCheckBoxBinding> bindings;
 
+    using TTextCtrlBinding = std::pair<wxTextCtrl *, std::string &>;
+    std::vector<TTextCtrlBinding> textctrl_bindings;
+
     auto add_checkbox = [item0,&bindings,panel](auto id, auto label, bool& prop) {
         wxBoxSizer* itemSizer3 = new wxBoxSizer( wxHORIZONTAL );
         wxCheckBox* checkBox3 = new wxCheckBox(panel, id, label, wxDefaultPosition, wxDefaultSize);
@@ -499,39 +497,24 @@ wxPanel* SettingsDialog::CreateThingSettingsPage(wxWindow* parent)
         bindings.push_back(TCheckBoxBinding{checkBox3, prop});
     };
 
+    auto add_textctrl = [item0,&textctrl_bindings,panel](auto id, auto label, std::string& prop) {
+        wxBoxSizer* itemSizer3 = new wxBoxSizer( wxHORIZONTAL );
+        itemSizer3->Add(new wxStaticText(panel, wxID_ANY, label), 0, wxALL|wxALIGN_CENTER_VERTICAL, 5);
+        wxTextCtrl* textTitle = new wxTextCtrl(panel, wxID_ANY, prop);
+        itemSizer3->Add(textTitle, 0, wxALL|wxALIGN_CENTER_VERTICAL, 5);
+        item0->Add(itemSizer3, 0, wxGROW|wxALL, 0);
+
+        textctrl_bindings.push_back(TTextCtrlBinding{textTitle, prop});
+    };
+
+    add_textctrl(ID_TYPE, _("&Type"), thing.type);
     add_checkbox(ID_AMBUSH, _("&Ambush"), thing.ambush);
     add_checkbox(ID_PATROL, _("&Patrol"), thing.patrol);
     add_checkbox(ID_SKILL1, _("&Skill 1"), thing.skill1);
     add_checkbox(ID_SKILL2, _("&Skill 2"), thing.skill2);
     add_checkbox(ID_SKILL3, _("&Skill 3"), thing.skill3);
     add_checkbox(ID_SKILL4, _("&Skill 4"), thing.skill4);
-
-    //// AUTOSAVE
-
-    wxString autoSaveLabel = _("&Auto-save every");
-    wxString minsLabel = _("mins");
-
-    wxBoxSizer* itemSizer12 = new wxBoxSizer( wxHORIZONTAL );
-    wxCheckBox* checkBox12 = new wxCheckBox(panel, ID_AUTO_SAVE, autoSaveLabel, wxDefaultPosition, wxDefaultSize);
-
-#if wxUSE_SPINCTRL
-    wxSpinCtrl* spinCtrl12 = new wxSpinCtrl(panel, ID_AUTO_SAVE_MINS, wxEmptyString,
-        wxDefaultPosition, wxSize(40, wxDefaultCoord), wxSP_ARROW_KEYS, 1, 60, 1);
-#endif
-
-    itemSizer12->Add(checkBox12, 0, wxALL|wxALIGN_CENTER_VERTICAL, 5);
-#if wxUSE_SPINCTRL
-    itemSizer12->Add(spinCtrl12, 0, wxALL|wxALIGN_CENTER_VERTICAL, 5);
-#endif
-    itemSizer12->Add(new wxStaticText(panel, wxID_STATIC, minsLabel), 0, wxALL|wxALIGN_CENTER_VERTICAL, 5);
-    item0->Add(itemSizer12, 0, wxGROW|wxALL, 0);
-
-    //// TOOLTIPS
-
-    wxBoxSizer* itemSizer8 = new wxBoxSizer( wxHORIZONTAL );
-    wxCheckBox* checkBox6 = new wxCheckBox(panel, ID_SHOW_TOOLTIPS, _("Show &tooltips"), wxDefaultPosition, wxDefaultSize);
-    itemSizer8->Add(checkBox6, 0, wxALL|wxALIGN_CENTER_VERTICAL, 5);
-    item0->Add(itemSizer8, 0, wxGROW|wxALL, 0);
+    add_textctrl(ID_COMMENT, _("&Comment"), thing.comment);
 
     topSizer->Add( item0, 1, wxGROW|wxALIGN_CENTRE|wxALL, 5 );
 
@@ -544,9 +527,15 @@ wxPanel* SettingsDialog::CreateThingSettingsPage(wxWindow* parent)
         binding.first->SetValue(binding.second);
     };
 
-    m_apply_thing_changes = [bindings,apply_binding_readcheckbox]() {
+    auto apply_binding_readtextctrl = [](auto binding) {
+        binding.second = binding.first->GetLineText(0).ToStdString();
+    };
+
+    m_apply_thing_changes = [bindings,textctrl_bindings,apply_binding_readcheckbox,apply_binding_readtextctrl]() {
         std::for_each(std::begin(bindings), std::end(bindings),
             apply_binding_readcheckbox);
+        std::for_each(std::begin(textctrl_bindings), std::end(textctrl_bindings),
+            apply_binding_readtextctrl);
     };
 
     std::for_each(std::begin(bindings), std::end(bindings),
