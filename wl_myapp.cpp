@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <iterator>
 #include <map>
+#include <sstream>
 #include <ctype.h>
 #include "lw_tool.h"
 #include "lw_uwmftool.h"
@@ -422,6 +423,9 @@ protected:
 
     enum {
         ID_TYPE = 300,
+        ID_X,
+        ID_Y,
+        ID_Z,
         ID_ANGLE,
         ID_AMBUSH,
         ID_PATROL,
@@ -492,6 +496,9 @@ wxPanel* SettingsDialog::CreateThingSettingsPage(wxWindow* parent)
     using TSpinCtrlBinding = std::pair<wxSpinCtrl *, int &>;
     std::vector<TSpinCtrlBinding> spinctrl_bindings;
 
+    using TDoubleCtrlBinding = std::pair<wxTextCtrl *, double &>;
+    std::vector<TDoubleCtrlBinding> doublectrl_bindings;
+
     auto add_checkbox = [item0,&bindings,panel](auto id, auto label, bool& prop) {
         wxBoxSizer* itemSizer3 = new wxBoxSizer( wxHORIZONTAL );
         wxCheckBox* checkBox3 = new wxCheckBox(panel, id, label, wxDefaultPosition, wxDefaultSize);
@@ -521,7 +528,24 @@ wxPanel* SettingsDialog::CreateThingSettingsPage(wxWindow* parent)
         spinctrl_bindings.push_back(TSpinCtrlBinding{spinCtrl, prop});
     };
 
+    auto add_doublectrl = [item0,&doublectrl_bindings,panel](auto id, auto label, double& prop) {
+        std::stringstream ss;
+        ss << prop;
+        const auto prop_str = ss.str();
+
+        wxBoxSizer* itemSizer3 = new wxBoxSizer( wxHORIZONTAL );
+        itemSizer3->Add(new wxStaticText(panel, wxID_ANY, label), 0, wxALL|wxALIGN_CENTER_VERTICAL, 5);
+        wxTextCtrl* textTitle = new wxTextCtrl(panel, wxID_ANY, prop_str);
+        itemSizer3->Add(textTitle, 0, wxALL|wxALIGN_CENTER_VERTICAL, 5);
+        item0->Add(itemSizer3, 0, wxGROW|wxALL, 0);
+
+        doublectrl_bindings.push_back(TDoubleCtrlBinding{textTitle, prop});
+    };
+
     add_textctrl(ID_TYPE, _("&Type"), thing.type);
+    add_doublectrl(ID_X, _("&X"), thing.x);
+    add_doublectrl(ID_Y, _("&Y"), thing.y);
+    add_doublectrl(ID_Z, _("&Z"), thing.z);
     add_spinctrl(ID_ANGLE, _("A&ngle"), thing.angle, 0, 359);
     add_checkbox(ID_AMBUSH, _("&Ambush"), thing.ambush);
     add_checkbox(ID_PATROL, _("&Patrol"), thing.patrol);
@@ -546,13 +570,20 @@ wxPanel* SettingsDialog::CreateThingSettingsPage(wxWindow* parent)
         binding.second = binding.first->GetLineText(0).ToStdString();
     };
 
-    m_apply_thing_changes = [bindings,textctrl_bindings,spinctrl_bindings,apply_binding_read,apply_binding_readtextctrl]() {
+    auto apply_binding_readdoublectrl = [](auto binding) {
+        std::stringstream ss(binding.first->GetLineText(0).ToStdString());
+        ss >> binding.second;
+    };
+
+    m_apply_thing_changes = [bindings,textctrl_bindings,spinctrl_bindings,doublectrl_bindings,apply_binding_read,apply_binding_readtextctrl,apply_binding_readdoublectrl]() {
         std::for_each(std::begin(bindings), std::end(bindings),
             apply_binding_read);
         std::for_each(std::begin(spinctrl_bindings), std::end(spinctrl_bindings),
             apply_binding_read);
         std::for_each(std::begin(textctrl_bindings), std::end(textctrl_bindings),
             apply_binding_readtextctrl);
+        std::for_each(std::begin(doublectrl_bindings),
+            std::end(doublectrl_bindings), apply_binding_readdoublectrl);
     };
 
     std::for_each(std::begin(bindings), std::end(bindings),
