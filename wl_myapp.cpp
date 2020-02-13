@@ -422,6 +422,7 @@ protected:
 
     enum {
         ID_TYPE = 300,
+        ID_ANGLE,
         ID_AMBUSH,
         ID_PATROL,
         ID_SKILL1,
@@ -488,6 +489,9 @@ wxPanel* SettingsDialog::CreateThingSettingsPage(wxWindow* parent)
     using TTextCtrlBinding = std::pair<wxTextCtrl *, std::string &>;
     std::vector<TTextCtrlBinding> textctrl_bindings;
 
+    using TSpinCtrlBinding = std::pair<wxSpinCtrl *, int &>;
+    std::vector<TSpinCtrlBinding> spinctrl_bindings;
+
     auto add_checkbox = [item0,&bindings,panel](auto id, auto label, bool& prop) {
         wxBoxSizer* itemSizer3 = new wxBoxSizer( wxHORIZONTAL );
         wxCheckBox* checkBox3 = new wxCheckBox(panel, id, label, wxDefaultPosition, wxDefaultSize);
@@ -507,7 +511,18 @@ wxPanel* SettingsDialog::CreateThingSettingsPage(wxWindow* parent)
         textctrl_bindings.push_back(TTextCtrlBinding{textTitle, prop});
     };
 
+    auto add_spinctrl = [item0,&spinctrl_bindings,panel](auto id, auto label, int& prop, auto min, auto max) {
+        wxBoxSizer* itemSizer3 = new wxBoxSizer( wxHORIZONTAL );
+        itemSizer3->Add(new wxStaticText(panel, wxID_ANY, label), 0, wxALL|wxALIGN_CENTER_VERTICAL, 5);
+        wxSpinCtrl* spinCtrl = new wxSpinCtrl(panel, id, wxEmptyString, wxDefaultPosition, wxSize(80, wxDefaultCoord), wxSP_ARROW_KEYS, min, max);
+        itemSizer3->Add(spinCtrl, 0, wxALL|wxALIGN_CENTER_VERTICAL, 5);
+        item0->Add(itemSizer3, 0, wxGROW|wxALL, 0);
+
+        spinctrl_bindings.push_back(TSpinCtrlBinding{spinCtrl, prop});
+    };
+
     add_textctrl(ID_TYPE, _("&Type"), thing.type);
+    add_spinctrl(ID_ANGLE, _("A&ngle"), thing.angle, 0, 359);
     add_checkbox(ID_AMBUSH, _("&Ambush"), thing.ambush);
     add_checkbox(ID_PATROL, _("&Patrol"), thing.patrol);
     add_checkbox(ID_SKILL1, _("&Skill 1"), thing.skill1);
@@ -520,10 +535,10 @@ wxPanel* SettingsDialog::CreateThingSettingsPage(wxWindow* parent)
 
     panel->SetSizerAndFit(topSizer);
 
-    auto apply_binding_readcheckbox = [](auto binding) {
+    auto apply_binding_read = [](auto binding) {
         binding.second = binding.first->GetValue();
     };
-    auto apply_binding_writecheckbox = [](auto binding) {
+    auto apply_binding_write = [](auto binding) {
         binding.first->SetValue(binding.second);
     };
 
@@ -531,15 +546,19 @@ wxPanel* SettingsDialog::CreateThingSettingsPage(wxWindow* parent)
         binding.second = binding.first->GetLineText(0).ToStdString();
     };
 
-    m_apply_thing_changes = [bindings,textctrl_bindings,apply_binding_readcheckbox,apply_binding_readtextctrl]() {
+    m_apply_thing_changes = [bindings,textctrl_bindings,spinctrl_bindings,apply_binding_read,apply_binding_readtextctrl]() {
         std::for_each(std::begin(bindings), std::end(bindings),
-            apply_binding_readcheckbox);
+            apply_binding_read);
+        std::for_each(std::begin(spinctrl_bindings), std::end(spinctrl_bindings),
+            apply_binding_read);
         std::for_each(std::begin(textctrl_bindings), std::end(textctrl_bindings),
             apply_binding_readtextctrl);
     };
 
     std::for_each(std::begin(bindings), std::end(bindings),
-        apply_binding_writecheckbox);
+        apply_binding_write);
+    std::for_each(std::begin(spinctrl_bindings), std::end(spinctrl_bindings),
+        apply_binding_write);
 
     return panel;
 }
