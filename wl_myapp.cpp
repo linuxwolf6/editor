@@ -454,7 +454,7 @@ SettingsDialog::SettingsDialog(wxWindow* win, int dialogType)
 
     int resizeBorder = wxRESIZE_BORDER;
 
-    Create(win, wxID_ANY, _("Preferences"), wxDefaultPosition, wxDefaultSize,
+    Create(win, wxID_ANY, _("Properties"), wxDefaultPosition, wxDefaultSize,
         wxDEFAULT_DIALOG_STYLE| (int)wxPlatform::IfNot(wxOS_WINDOWS_CE, resizeBorder)
     );
 
@@ -1253,9 +1253,15 @@ void MyFrame::ShowContextMenu(const wxPoint& pos)
         };
         menu.Append(int(WolfWxID::YANKMODE), wxT("&Edit"),
                     CreateEditMenu(NULL));
-        menu.Append(Menu_SettingsDialog, wxT("Edit &Thing"));
+        menu.Append(Menu_SettingsDialog, wxT("&Thing"));
         menu.Append(wxID_COPY, wxT("&Copy\tC"));
         menu.Append(wxID_EXIT, wxT("E&xit\tCtrl-Q"));
+
+        auto& tool = ED_GetUwmfTool();
+        if (!tool.selectedThing().second)
+        {
+            menu.Enable(Menu_SettingsDialog, false);
+        }
 
         PopupMenu(&menu, pos);
     }
