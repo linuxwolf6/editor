@@ -483,7 +483,9 @@ wxPanel* SettingsDialog::CreateThingSettingsPage(wxWindow* parent)
     wxPanel* panel = new wxPanel(parent, wxID_ANY);
 
     wxBoxSizer *topSizer = new wxBoxSizer( wxVERTICAL );
-    wxBoxSizer *item0 = new wxBoxSizer( wxVERTICAL );
+    wxBoxSizer *itemH = new wxBoxSizer( wxHORIZONTAL );
+    wxBoxSizer *item0 = new wxStaticBoxSizer( wxVERTICAL, panel, wxEmptyString );
+    wxBoxSizer *item1 = new wxStaticBoxSizer( wxVERTICAL, panel, wxEmptyString );
 
     //// LOAD LAST FILE
 
@@ -499,7 +501,7 @@ wxPanel* SettingsDialog::CreateThingSettingsPage(wxWindow* parent)
     using TDoubleCtrlBinding = std::pair<wxTextCtrl *, double &>;
     std::vector<TDoubleCtrlBinding> doublectrl_bindings;
 
-    auto add_checkbox = [item0,&bindings,panel](auto id, auto label, bool& prop) {
+    auto add_checkbox = [&bindings,panel](auto* item0, auto id, auto label, bool& prop) {
         wxBoxSizer* itemSizer3 = new wxBoxSizer( wxHORIZONTAL );
         wxCheckBox* checkBox3 = new wxCheckBox(panel, id, label, wxDefaultPosition, wxDefaultSize);
         itemSizer3->Add(checkBox3, 0, wxALL|wxALIGN_CENTER_VERTICAL, 5);
@@ -508,7 +510,7 @@ wxPanel* SettingsDialog::CreateThingSettingsPage(wxWindow* parent)
         bindings.push_back(TCheckBoxBinding{checkBox3, prop});
     };
 
-    auto add_textctrl = [item0,&textctrl_bindings,panel](auto id, auto label, std::string& prop) {
+    auto add_textctrl = [&textctrl_bindings,panel](auto* item0, auto id, auto label, std::string& prop) {
         wxBoxSizer* itemSizer3 = new wxBoxSizer( wxHORIZONTAL );
         itemSizer3->Add(new wxStaticText(panel, wxID_ANY, label), 0, wxALL|wxALIGN_CENTER_VERTICAL, 5);
         wxTextCtrl* textTitle = new wxTextCtrl(panel, wxID_ANY, prop);
@@ -518,7 +520,7 @@ wxPanel* SettingsDialog::CreateThingSettingsPage(wxWindow* parent)
         textctrl_bindings.push_back(TTextCtrlBinding{textTitle, prop});
     };
 
-    auto add_spinctrl = [item0,&spinctrl_bindings,panel](auto id, auto label, int& prop, auto min, auto max) {
+    auto add_spinctrl = [&spinctrl_bindings,panel](auto* item0, auto id, auto label, int& prop, auto min, auto max) {
         wxBoxSizer* itemSizer3 = new wxBoxSizer( wxHORIZONTAL );
         itemSizer3->Add(new wxStaticText(panel, wxID_ANY, label), 0, wxALL|wxALIGN_CENTER_VERTICAL, 5);
         wxSpinCtrl* spinCtrl = new wxSpinCtrl(panel, id, wxEmptyString, wxDefaultPosition, wxSize(80, wxDefaultCoord), wxSP_ARROW_KEYS, min, max);
@@ -528,7 +530,7 @@ wxPanel* SettingsDialog::CreateThingSettingsPage(wxWindow* parent)
         spinctrl_bindings.push_back(TSpinCtrlBinding{spinCtrl, prop});
     };
 
-    auto add_doublectrl = [item0,&doublectrl_bindings,panel](auto id, auto label, double& prop) {
+    auto add_doublectrl = [&doublectrl_bindings,panel](auto* item0, auto id, auto label, double& prop) {
         std::stringstream ss;
         ss << prop;
         const auto prop_str = ss.str();
@@ -542,20 +544,22 @@ wxPanel* SettingsDialog::CreateThingSettingsPage(wxWindow* parent)
         doublectrl_bindings.push_back(TDoubleCtrlBinding{textTitle, prop});
     };
 
-    add_textctrl(ID_TYPE, _("&Type"), thing.type);
-    add_doublectrl(ID_X, _("&X"), thing.x);
-    add_doublectrl(ID_Y, _("&Y"), thing.y);
-    add_doublectrl(ID_Z, _("&Z"), thing.z);
-    add_spinctrl(ID_ANGLE, _("A&ngle"), thing.angle, 0, 359);
-    add_checkbox(ID_AMBUSH, _("&Ambush"), thing.ambush);
-    add_checkbox(ID_PATROL, _("&Patrol"), thing.patrol);
-    add_checkbox(ID_SKILL1, _("&Skill 1"), thing.skill1);
-    add_checkbox(ID_SKILL2, _("&Skill 2"), thing.skill2);
-    add_checkbox(ID_SKILL3, _("&Skill 3"), thing.skill3);
-    add_checkbox(ID_SKILL4, _("&Skill 4"), thing.skill4);
-    add_textctrl(ID_COMMENT, _("&Comment"), thing.comment);
+    add_textctrl(item0, ID_TYPE, _("&Type"), thing.type);
+    add_doublectrl(item0, ID_X, _("&X"), thing.x);
+    add_doublectrl(item0, ID_Y, _("&Y"), thing.y);
+    add_doublectrl(item0, ID_Z, _("&Z"), thing.z);
+    add_spinctrl(item0, ID_ANGLE, _("A&ngle"), thing.angle, 0, 359);
+    add_checkbox(item0, ID_AMBUSH, _("&Ambush"), thing.ambush);
+    add_checkbox(item0, ID_PATROL, _("&Patrol"), thing.patrol);
+    add_checkbox(item1, ID_SKILL1, _("&Skill 1"), thing.skill1);
+    add_checkbox(item1, ID_SKILL2, _("&Skill 2"), thing.skill2);
+    add_checkbox(item1, ID_SKILL3, _("&Skill 3"), thing.skill3);
+    add_checkbox(item1, ID_SKILL4, _("&Skill 4"), thing.skill4);
+    add_textctrl(item1, ID_COMMENT, _("&Comment"), thing.comment);
 
-    topSizer->Add( item0, 1, wxGROW|wxALIGN_CENTRE|wxALL, 5 );
+    itemH->Add( item0, 1, wxGROW|wxALIGN_CENTRE|wxALL, 5 );
+    itemH->Add( item1, 1, wxGROW|wxALIGN_CENTRE|wxALL, 5 );
+    topSizer->Add( itemH, 1, wxGROW|wxALIGN_CENTRE|wxALL, 5 );
 
     panel->SetSizerAndFit(topSizer);
 
@@ -749,7 +753,7 @@ MyFrame::MyFrame()
 
     CreateStatusBar();
 
-    SetClientSize(960, 600);
+    SetClientSize(640, 400);
     Show();
 
     m_glcanvas->SetFocus();
