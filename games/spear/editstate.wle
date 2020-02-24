@@ -2730,7 +2730,7 @@ false                            go
 1                                event 1:Pressed
 true                             mouseEnabled
 2                                mouseButton 2:Right
-0                                mouseEvent 0:Down
+1                                mouseEvent 1:Pressed
                              [yankTile]
                              [pasteTile]
 "space"                          key

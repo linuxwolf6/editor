@@ -272,7 +272,11 @@ namespace UwmfToolLib
 
 	class UwmfTool : public lwlib::Tool
 	{
-		using TThingSelectedFn = std::function<bool(const UwmfDoc::Thing &)>;
+		template <typename ThingType>
+		using TMultiThingSelectedFn = std::function<bool(const ThingType &)>;
+
+		using TThingSelectedFn = TMultiThingSelectedFn<UwmfDoc::Thing>;
+		using TTriggerSelectedFn = TMultiThingSelectedFn<UwmfDoc::Trigger>;
 
 		UwmfToolData priv;
 		MapToolDisp disp;
@@ -388,7 +392,18 @@ namespace UwmfToolLib
 
 		void fillZoneSectors();
 
-		TThingSelectedFn thingSelectedFunc() const;
+		template <typename ThingType>
+		TMultiThingSelectedFn<ThingType> multiThingSelectedFunc() const;
+
+		TThingSelectedFn thingSelectedFunc() const
+		{
+			return multiThingSelectedFunc<UwmfDoc::Thing>();
+		}
+
+		TTriggerSelectedFn triggerSelectedFunc() const
+		{
+			return multiThingSelectedFunc<UwmfDoc::Trigger>();
+		}
 
 	public:
 		UwmfTool(

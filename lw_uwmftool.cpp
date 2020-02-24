@@ -16,6 +16,7 @@
 *************************************************************************/
 
 #include <map>
+#include <set>
 #include <string>
 #include <sstream>
 #include <iomanip>
@@ -1240,6 +1241,48 @@ void UwmfTool::yankTile()
 
 	Map &map = getMap(priv.mapIndex);
 	yank = &priv.yank;
+
+	if ((yank->mode == YankMode::Thing && std::find_if(map.things.begin(),
+		map.things.end(), thingSelectedFunc()) == map.things.end()) ||
+		(yank->mode == YankMode::Trigger && std::find_if(map.triggers.begin(),
+		map.triggers.end(), triggerSelectedFunc()) == map.triggers.end()))
+	{
+		const MapSpot &spot = curMapSpot(map);
+		if ((unsigned)spot.tileind < map.tiles.size())
+		{
+			yank->mode = YankMode::Texture;
+			enqWxEvent(int(WolfWxID::YANKMODE_TEXTURE));
+		}
+		else
+		{
+			yank->mode = YankMode::Preview;
+			enqWxEvent(int(WolfWxID::YANKMODE_PREVIEW));
+		}
+	}
+	else
+	{
+		const std::set<YankMode::e> modes{
+			YankMode::Tile,
+			YankMode::Sector,
+			YankMode::Zone,
+			YankMode::Preview,
+			YankMode::Texture};
+		if (modes.find(yank->mode) != modes.end())
+		{
+			if (std::find_if(map.things.begin(), map.things.end(),
+				thingSelectedFunc()) != map.things.end())
+			{
+				yank->mode = YankMode::Thing;
+				enqWxEvent(int(WolfWxID::YANKMODE_THING));
+			}
+			else if (std::find_if(map.triggers.begin(), map.triggers.end(),
+				triggerSelectedFunc()) != map.triggers.end())
+			{
+				yank->mode = YankMode::Trigger;
+				enqWxEvent(int(WolfWxID::YANKMODE_TRIGGER));
+			}
+		}
+	}
 
 	if (yank->mode == YankMode::TileBox)
 	{
@@ -4626,7 +4669,8 @@ bool UwmfTool::pickerPending()
 	return pending;
 }
 
-auto UwmfTool::thingSelectedFunc() const -> TThingSelectedFn
+template <typename ThingType>
+auto UwmfTool::multiThingSelectedFunc() const -> TMultiThingSelectedFn<ThingType>
 {
 	const double actorgridtiles = (double)priv.actorGridTiles;
 	const auto tileMoveAdj = ((vec_double(vec_floorint(priv.tileMove * actorgridtiles)) + 0.5) / actorgridtiles);
@@ -4634,7 +4678,7 @@ auto UwmfTool::thingSelectedFunc() const -> TThingSelectedFn
 	const auto box = vec_pair(pos, pos + (1.0 / actorgridtiles));
 
 	return
-		[box,plane=priv.plane](const UwmfDoc::Thing &t) -> bool {
+		[box,plane=priv.plane](const ThingType &t) -> bool {
 			return box_test(box, lwlib::vec2f(t.x, t.y)) &&
 				t.z >= plane && t.z < plane + 1;
 		};
