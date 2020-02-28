@@ -114,6 +114,7 @@ boolean param_goodtimes = false;
 boolean param_ignorenumchunks = true;
 boolean param_editmode = true;
 boolean param_gl = false;
+char    param_gamedesc[PARAM_MAXSTRING] = "gamedesc.uwe";
 
 ED_t    ed;
 
@@ -1818,6 +1819,15 @@ void CheckParameters(int argc, char *argv[])
 			param_editmode = true;
 		else IFARG("--gl")
 			param_gl = true;
+        else IFARG("--gamedesc")
+        {
+            if(++i >= argc)
+            {
+                printf("The gamedesc option is missing an argument!\n");
+                hasError = true;
+            }
+            else snprintf(param_gamedesc, PARAM_MAXSTRING, "%s", argv[i]);
+        }
         else hasError = true;
     }
     if(hasError || showHelp)

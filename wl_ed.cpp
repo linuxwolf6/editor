@@ -19,7 +19,6 @@
 #else
 #define ED_STATEFILE "editstate.wle"
 #endif
-#define ED_GAMEDESC_UWEF "gamedesc.uwef"
 
 typedef enum ED_ToolId_e
 {
@@ -728,7 +727,7 @@ ED_t ED_New(void)
 		priv->commandSet.quit);
 
 	{
-		FILE *fp = fopen(ED_GAMEDESC_UWEF, "r");
+		FILE *fp = fopen(param_gamedesc, "r");
 		if (fp != NULL)
 		{
 			priv->uwefDoc = new UwefDoc::Document();

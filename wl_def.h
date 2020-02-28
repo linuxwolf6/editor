@@ -877,6 +877,9 @@ extern  boolean  param_editmode;
 extern  boolean  param_gl;
 extern  boolean  param_nosound;
 
+#define PARAM_MAXSTRING 80
+extern  char     param_gamedesc[PARAM_MAXSTRING];
+
 extern  ED_t     ed;
 
 #define SAVE_FIELD(x) \

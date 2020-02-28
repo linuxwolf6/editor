@@ -36,7 +36,7 @@ namespace UwefDoc
         Document();
     };
 
-    void parse(FILE *fp, Document &doc);
+    bool parse(FILE *fp, Document &doc);
 }
 
 #endif

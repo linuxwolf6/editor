@@ -109,6 +109,35 @@ TestGLContext::TestGLContext(wxGLCanvas *canvas)
 {
     SetCurrent(*canvas);
 
+    int tries = 0;
+    while (tries < 3)
+    {
+        FILE *fp = fopen(param_gamedesc, "r");
+
+        UwefDoc::Document uwefDoc;
+        if (fp == NULL || !parse(fp, uwefDoc))
+        {
+            if (fp != NULL)
+                fclose(fp);
+
+            wxLogError(wxT("Could not open or parse %s"), param_gamedesc);
+
+            auto path = wxLoadFileSelector("Game descriptor", "");
+            snprintf(param_gamedesc, PARAM_MAXSTRING, "%s",
+                static_cast<const char *>(path.c_str()));
+        }
+        else
+        {
+            fclose(fp);
+            break;
+        }
+        tries++;
+    }
+    if (tries >= 3)
+    {
+        wxLogError(wxT("Failed to init app"));
+    }
+
     WolfInit( wxTheApp->argc, wxTheApp->argv );
 
     CheckGLError();
