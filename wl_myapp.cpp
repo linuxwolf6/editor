@@ -164,7 +164,7 @@ bool MyApp::ValidateConfig()
 
             if (tries + 1 < maxtries)
             {
-                wxLogError(wxT("Could not open or parse file"));
+                wxLogError(wxT("Please locate your game descriptor file"));
 
                 auto path = wxLoadFileSelector("Game descriptor", "");
                 snprintf(gamedesc, MAX_CONF_GAMEDESC, "%s",
@@ -679,12 +679,14 @@ enum
     Menu_Edit_Last,
 
     Menu_SettingsDialog = 80,
+    Menu_ResetConfig,
 };
 
 wxBEGIN_EVENT_TABLE(MyFrame, wxFrame)
     EVT_MENU(wxID_NEW, MyFrame::OnNewWindow)
     EVT_MENU(wxID_CLOSE, MyFrame::OnClose)
     EVT_MENU(Menu_SettingsDialog, MyFrame::OnPropertySheet)
+    EVT_MENU(Menu_ResetConfig, MyFrame::OnResetConfig)
     EVT_MENU(wxID_ANY, MyFrame::OnToolLeftClick)
     EVT_MENU(wxID_ANY, MyFrame::OnToolLeftClick)
     EVT_TOGGLEBUTTON(int(WolfWxID::TILEMODE_NORTH), MyFrame::OnNorthToggle)
@@ -793,7 +795,7 @@ MyFrame::MyFrame()
     // Make a menubar
     wxMenu *fileMenu = new wxMenu;
     fileMenu->Append(wxID_NEW);
-    fileMenu->Append(Menu_SettingsDialog, "Settings");
+    fileMenu->Append(Menu_ResetConfig, wxT("&Reset Config"));
     fileMenu->AppendSeparator();
     fileMenu->Append(wxID_CLOSE);
     wxMenuBar *menuBar = new wxMenuBar;
@@ -975,6 +977,11 @@ void MyFrame::OnPropertySheet(wxCommandEvent& event)
     }
 }
 #endif // USE_SETTINGS_DIALOG
+
+void MyFrame::OnResetConfig(wxCommandEvent& event)
+{
+    gamedesc[0] = '\0';
+}
 
 void MyFrame::OnTileModeToggle(wxCommandEvent &event, int n)
 {
