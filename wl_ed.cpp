@@ -727,7 +727,7 @@ ED_t ED_New(void)
 		priv->commandSet.quit);
 
 	{
-		FILE *fp = fopen(param_gamedesc, "r");
+		FILE *fp = fopen(gamedesc, "r");
 		if (fp != NULL)
 		{
 			priv->uwefDoc = new UwefDoc::Document();

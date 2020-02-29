@@ -109,35 +109,6 @@ TestGLContext::TestGLContext(wxGLCanvas *canvas)
 {
     SetCurrent(*canvas);
 
-    int tries = 0;
-    while (tries < 3)
-    {
-        FILE *fp = fopen(param_gamedesc, "r");
-
-        UwefDoc::Document uwefDoc;
-        if (fp == NULL || !parse(fp, uwefDoc))
-        {
-            if (fp != NULL)
-                fclose(fp);
-
-            wxLogError(wxT("Could not open or parse %s"), param_gamedesc);
-
-            auto path = wxLoadFileSelector("Game descriptor", "");
-            snprintf(param_gamedesc, PARAM_MAXSTRING, "%s",
-                static_cast<const char *>(path.c_str()));
-        }
-        else
-        {
-            fclose(fp);
-            break;
-        }
-        tries++;
-    }
-    if (tries >= 3)
-    {
-        wxLogError(wxT("Failed to init app"));
-    }
-
     WolfInit( wxTheApp->argc, wxTheApp->argv );
 
     CheckGLError();
@@ -154,6 +125,14 @@ bool MyApp::OnInit()
     if ( !wxApp::OnInit() )
         return false;
 
+    ReadConfig ();
+
+    if (!ValidateConfig())
+    {
+        wxLogError(wxT("Failed to init app"));
+        return false;
+    }
+
     new MyFrame();
 
     return true;
@@ -161,9 +140,51 @@ bool MyApp::OnInit()
 
 int MyApp::OnExit()
 {
+    WriteConfig();
+
     delete m_glContext;
 
     return wxApp::OnExit();
+}
+
+bool MyApp::ValidateConfig()
+{
+    const auto maxtries = 2;
+
+    int tries = 0;
+    while (tries < maxtries)
+    {
+        FILE *fp = fopen(gamedesc, "r");
+
+        UwefDoc::Document uwefDoc;
+        if (fp == NULL || !parse(fp, uwefDoc))
+        {
+            if (fp != NULL)
+                fclose(fp);
+
+            if (tries + 1 < maxtries)
+            {
+                wxLogError(wxT("Could not open or parse file"));
+
+                auto path = wxLoadFileSelector("Game descriptor", "");
+                snprintf(gamedesc, MAX_CONF_GAMEDESC, "%s",
+                    static_cast<const char *>(path.c_str()));
+            }
+        }
+        else
+        {
+            fclose(fp);
+            break;
+        }
+        tries++;
+    }
+
+    if (tries >= maxtries)
+    {
+        return false;
+    }
+
+    return true;
 }
 
 TestGLContext& MyApp::GetContext(wxGLCanvas *canvas)

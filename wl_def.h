@@ -857,7 +857,10 @@ extern  unsigned screenofs;
 
 extern  boolean  startgame;
 extern  char     str[80];
-extern  char     configname[13];
+extern  char     configname[16];
+
+#define MAX_CONF_GAMEDESC 120
+extern  char     gamedesc[MAX_CONF_GAMEDESC];
 
 //
 // Command line parameter variables
@@ -876,9 +879,6 @@ extern  boolean  param_ignorenumchunks;
 extern  boolean  param_editmode;
 extern  boolean  param_gl;
 extern  boolean  param_nosound;
-
-#define PARAM_MAXSTRING 80
-extern  char     param_gamedesc[PARAM_MAXSTRING];
 
 extern  ED_t     ed;
 
@@ -934,6 +934,9 @@ boolean         SaveTheGame(FILE *file,int x,int y);
 void            ShowViewSize (int width);
 void            ShutdownId (void);
 int32_t         DoChecksum(byte *source,unsigned size,int32_t checksum);
+
+void            ReadConfig(void);
+void            WriteConfig(void);
 
 
 /*

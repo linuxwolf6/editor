@@ -4745,7 +4745,7 @@ CheckForEpisodesOriginal (void)
     {
         strcpy (extension, "wj6");
 #endif
-        strcat (configname, extension);
+        //strcat (configname, extension);
         strcat (SaveName, extension);
         strcat (demoname, extension);
         EpisodeSelect[1] =
@@ -4883,7 +4883,7 @@ CheckForEpisodes (void)
 {
     snprintf (extension, sizeof(extension), "%s", ED_GameExtension (ed));
     strcpy (graphext, extension);
-    strcat (configname, extension);
+    //strcat (configname, extension);
     strcat (SaveName, extension);
     strcat (demoname, extension);
 }

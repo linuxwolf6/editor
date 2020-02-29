@@ -83,8 +83,9 @@ int     mouseadjustment;
 byte    soundvol, musicvol;
 bool reversestereo;
 #endif
+char    gamedesc[MAX_CONF_GAMEDESC];
 
-char    configname[13]="config.";
+char    configname[16]="config.cfg";
 
 //
 // Command line parameter variables
@@ -114,7 +115,6 @@ boolean param_goodtimes = false;
 boolean param_ignorenumchunks = true;
 boolean param_editmode = true;
 boolean param_gl = false;
-char    param_gamedesc[PARAM_MAXSTRING] = "gamedesc.uwe";
 
 ED_t    ed;
 
@@ -191,6 +191,7 @@ void ReadConfig(void)
 #endif
         read(file,&alwaysrun,sizeof(alwaysrun));
         read(file,&aimassist,sizeof(aimassist));
+        read(file,&gamedesc,sizeof(gamedesc));
 
         close(file);
 
@@ -270,6 +271,7 @@ noconfig:
         musicvol = 100;
         reversestereo = false; 
 #endif
+        strcpy(gamedesc, "gamedesc.uwef");
     }
 
     SD_SetMusicMode (sm);
@@ -332,6 +334,7 @@ void WriteConfig(void)
 #endif
         write(file,&alwaysrun,sizeof(alwaysrun));
         write(file,&aimassist,sizeof(aimassist));
+        write(file,&gamedesc,sizeof(gamedesc));
 
         close(file);
     }
@@ -1453,7 +1456,7 @@ static void InitGame()
     InitDigiMap ();
 #endif
 
-    ReadConfig ();
+    //ReadConfig ();
 
     SetupSaveGames();
 
@@ -1819,15 +1822,6 @@ void CheckParameters(int argc, char *argv[])
 			param_editmode = true;
 		else IFARG("--gl")
 			param_gl = true;
-        else IFARG("--gamedesc")
-        {
-            if(++i >= argc)
-            {
-                printf("The gamedesc option is missing an argument!\n");
-                hasError = true;
-            }
-            else snprintf(param_gamedesc, PARAM_MAXSTRING, "%s", argv[i]);
-        }
         else hasError = true;
     }
     if(hasError || showHelp)
