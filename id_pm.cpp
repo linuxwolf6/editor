@@ -16,12 +16,9 @@ uint8_t **PMPages;
 
 void PM_Startup()
 {
-    char fname[13] = "vswap.";
-    strcat(fname,extension);
-
-    FILE *file = fopen(fname,"rb");
+    FILE *file = fopen(conf_gamepath,"rb");
     if(!file)
-        CA_CannotOpen(fname);
+        CA_CannotOpen(conf_gamepath);
 
     ChunksInFile = 0;
     fread(&ChunksInFile, sizeof(word), 1, file);

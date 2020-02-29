@@ -859,8 +859,9 @@ extern  boolean  startgame;
 extern  char     str[80];
 extern  char     configname[16];
 
-#define MAX_CONF_GAMEDESC 120
-extern  char     gamedesc[MAX_CONF_GAMEDESC];
+#define MAX_CONF_STR 120
+extern  char     conf_gamedesc[MAX_CONF_STR];
+extern  char     conf_gamepath[MAX_CONF_STR];
 
 //
 // Command line parameter variables

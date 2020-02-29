@@ -150,11 +150,12 @@ int MyApp::OnExit()
 bool MyApp::ValidateConfig()
 {
     const auto maxtries = 2;
+    std::string nativeGameExt;
 
     int tries = 0;
     while (tries < maxtries)
     {
-        FILE *fp = fopen(gamedesc, "r");
+        FILE *fp = fopen(conf_gamedesc, "r");
 
         UwefDoc::Document uwefDoc;
         if (fp == NULL || !parse(fp, uwefDoc))
@@ -164,10 +165,68 @@ bool MyApp::ValidateConfig()
 
             if (tries + 1 < maxtries)
             {
-                wxLogError(wxT("Please locate your game descriptor file"));
+                wxLogError(wxT("Locate your game descriptor file"));
 
                 auto path = wxLoadFileSelector("Game descriptor", "");
-                snprintf(gamedesc, MAX_CONF_GAMEDESC, "%s",
+                snprintf(conf_gamedesc, MAX_CONF_STR, "%s",
+                    static_cast<const char *>(path.c_str()));
+            }
+        }
+        else
+        {
+            nativeGameExt = uwefDoc.nativeGameExt;
+            fclose(fp);
+            break;
+        }
+        tries++;
+    }
+    if (tries >= maxtries)
+    {
+        return false;
+    }
+
+    auto path_uses_ext = [](auto path, auto ext) {
+        auto s = std::string(path);
+        auto name = std::string("vswap.") + ext;
+        return (s.length() >= name.length() &&
+            s.rfind(name) == s.length() - name.length());
+    };
+    if (!path_uses_ext(conf_gamepath, nativeGameExt))
+    {
+        strcpy(conf_gamepath, "vswap.???");
+        //snprintf(conf_gamepath, MAX_CONF_STR, "vswap.%s",
+        //    nativeGameExt.c_str());
+    }
+
+    tries = 0;
+    while (tries < maxtries)
+    {
+        if (!path_uses_ext(conf_gamepath, nativeGameExt))
+        {
+            if (tries + 1 < maxtries)
+            {
+                wxLogError(wxT("Locate game VSWAP with '%s' extension"),
+                    nativeGameExt.c_str());
+
+                auto path = wxLoadFileSelector("Game VSWAP", "");
+                snprintf(conf_gamepath, MAX_CONF_STR, "%s",
+                    static_cast<const char *>(path.c_str()));
+            }
+
+            tries++;
+            continue;
+        }
+
+        FILE *fp = fopen(conf_gamepath, "r");
+
+        if (fp == NULL)
+        {
+            if (tries + 1 < maxtries)
+            {
+                wxLogError(wxT("Locate your game VSWAP"));
+
+                auto path = wxLoadFileSelector("Game VSWAP", "");
+                snprintf(conf_gamepath, MAX_CONF_STR, "%s",
                     static_cast<const char *>(path.c_str()));
             }
         }
@@ -178,7 +237,6 @@ bool MyApp::ValidateConfig()
         }
         tries++;
     }
-
     if (tries >= maxtries)
     {
         return false;
@@ -980,7 +1038,8 @@ void MyFrame::OnPropertySheet(wxCommandEvent& event)
 
 void MyFrame::OnResetConfig(wxCommandEvent& event)
 {
-    gamedesc[0] = '\0';
+    conf_gamedesc[0] = '\0';
+    conf_gamepath[0] = '\0';
 }
 
 void MyFrame::OnTileModeToggle(wxCommandEvent &event, int n)

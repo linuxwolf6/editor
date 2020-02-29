@@ -1259,11 +1259,9 @@ void CA_CacheMap (int mapnum)
 
 void CA_CannotOpen(const char *string)
 {
-    char str[30];
+    char str[MAX_CONF_STR*2];
 
-    strcpy(str,"Can't open ");
-    strcat(str,string);
-    strcat(str,"!\n");
+    snprintf(str, MAX_CONF_STR, "Can't open %s!", string);
     Quit (str);
 }
 

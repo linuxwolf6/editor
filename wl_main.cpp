@@ -83,7 +83,8 @@ int     mouseadjustment;
 byte    soundvol, musicvol;
 bool reversestereo;
 #endif
-char    gamedesc[MAX_CONF_GAMEDESC];
+char    conf_gamedesc[MAX_CONF_STR];
+char    conf_gamepath[MAX_CONF_STR];
 
 char    configname[16]="config.cfg";
 
@@ -191,7 +192,8 @@ void ReadConfig(void)
 #endif
         read(file,&alwaysrun,sizeof(alwaysrun));
         read(file,&aimassist,sizeof(aimassist));
-        read(file,&gamedesc,sizeof(gamedesc));
+        read(file,&conf_gamedesc,sizeof(conf_gamedesc));
+        read(file,&conf_gamepath,sizeof(conf_gamepath));
 
         close(file);
 
@@ -271,7 +273,8 @@ noconfig:
         musicvol = 100;
         reversestereo = false; 
 #endif
-        strcpy(gamedesc, "gamedesc.uwef");
+        strcpy(conf_gamedesc, "gamedesc.uwef");
+        strcpy(conf_gamepath, "vswap.???");
     }
 
     SD_SetMusicMode (sm);
@@ -334,7 +337,8 @@ void WriteConfig(void)
 #endif
         write(file,&alwaysrun,sizeof(alwaysrun));
         write(file,&aimassist,sizeof(aimassist));
-        write(file,&gamedesc,sizeof(gamedesc));
+        write(file,&conf_gamedesc,sizeof(conf_gamedesc));
+        write(file,&conf_gamepath,sizeof(conf_gamepath));
 
         close(file);
     }
