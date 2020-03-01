@@ -179,7 +179,9 @@ LDFLAGS += $(LDFLAGS_SDL)
 
 LDFLAGS += -lSDL_mixer
 ifeq ($(USE_GLFW),)
+ifneq ($(LEGACYENGINE_CROSSCOMPILE),y)
 LDFLAGS += -lGL -lGLU
+endif
 endif
 ifeq ($(LEGACYENGINE_CROSSCOMPILE),y)
 LDFLAGS += -static-libgcc -static-libstdc++
@@ -248,6 +250,7 @@ DEPS = $(filter %.d, $(SRCS:.c=.d) $(SRCS:.cpp=.d))
 OBJS = $(filter %.o, $(SRCS:.c=.o) $(SRCS:.cpp=.o))
 ifeq ($(LEGACYENGINE_CROSSCOMPILE),y)
 #ICORES  = Legacy.res
+WINRESOBJ  = resources.o
 endif
 
 PARSERLANGS = uwmf uwef
@@ -307,9 +310,9 @@ endif
 cleanparser:
 	$(RM) $(PARSEROBJS) $(PARSERSRCS) $(PARSERSRCHEADERS) $(patsubst %,%parser,$(PARSERLANGS))
 
-$(BINARY): $(OBJS) $(ICORES)
+$(BINARY): $(OBJS) $(ICORES) $(WINRESOBJ)
 	@echo '===> LD $@'
-	$(Q)$(CXX) $(CFLAGS) $(OBJS) deps/glad.c $(LDFLAGS) -o $@ $(ICORES) `$(WX_CONFIG) $(WX_CONFIG_FLAGS) --libs gl,adv,core,base`
+	$(Q)$(CXX) $(CFLAGS) $(OBJS) $(WINRESOBJ) deps/glad.c $(LDFLAGS) -o $@ $(ICORES) `$(WX_CONFIG) $(WX_CONFIG_FLAGS) --libs gl,adv,core,base`
 
 ifeq ($(LEGACYENGINE_CROSSCOMPILE),y)
 ICO = $(EXENAME).rc
@@ -339,6 +342,11 @@ wl_myapp.o: wl_myapp.cpp
 	@echo '===> DEP $<'
 	$(Q)$(CXX) $(CXXFLAGS) -MM $< | sed 's#^$(@F:%.d=%.o):#$@ $(@:%.d=%.o):#' > $@
 
+ifeq ($(LEGACYENGINE_CROSSCOMPILE),y)
+$(WINRESOBJ): resources.rs
+	i686-w64-mingw32-windres -o $(WINRESOBJ) resources.rs
+endif
+
 clean distclean:
 	@echo '===> CLEAN'
 	$(Q)rm -fr $(DEPS) $(OBJS) $(BINARY) $(ICORES) $(PARSERSRCS) $(PARSERSRCHEADERS)
@@ -351,11 +359,20 @@ install: $(BINARY)
 run: $(BINARY)
 	( cd $(RUN_GAME_DIR); $(VALGRIND) $(shell pwd)/wolf3d $(RUN_GAME_ARGS) )
 
+ifeq ($(LEGACYENGINE_CROSSCOMPILE),y)
+debug-run: $(BINARY)
+	( cd $(RUN_GAME_DIR); wine $(shell pwd)/wolf3d $(RUN_GAME_ARGS) )
+else
 debug-run: $(BINARY)
 	( cd $(RUN_GAME_DIR); gdb --args $(shell pwd)/wolf3d $(RUN_GAME_ARGS) )
+endif
 
 # Location and arguments of wx-config script 
+ifeq ($(LEGACYENGINE_CROSSCOMPILE),y)
+WX_CONFIG ?= /usr/local/i686-w64-mingw32/bin/wx-config
+else
 WX_CONFIG ?= wx-config
+endif
 
 # Port of the wx library to build against [gtk1,gtk2,msw,x11,motif,osx_cocoa,osx_carbon,dfb]
 WX_PORT ?= $(shell $(WX_CONFIG) --query-toolkit)

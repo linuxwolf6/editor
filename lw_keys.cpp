@@ -419,9 +419,9 @@ static void RegisterAllButtons(lwlib_Keys_t keys)
 	RegKey("l-alt", SDLK_LALT, WxKey{});
 	RegKey("r-alt", SDLK_RALT, WxKey{});
 	// 9) enter, space, bksp, del, 
-	RegKey("enter", SDLK_RETURN, WxKey{WXK_RETURN,0});
-	RegKey("space", SDLK_SPACE, WxKey{WXK_SPACE,0});
-	RegKey("bksp", SDLK_BACKSPACE, WxKey{WXK_BACK,0});
+	RegKey("enter", SDLK_RETURN, WxKey{WXK_NONE,WXK_RETURN});
+	RegKey("space", SDLK_SPACE, WxKey{WXK_NONE,WXK_SPACE});
+	RegKey("bksp", SDLK_BACKSPACE, WxKey{WXK_NONE,WXK_BACK});
 	RegKey("del", SDLK_DELETE, WxKey{WXK_NONE,WXK_DELETE});
 	// 10) ins, pgup, pgdn, home, end, tab, esc
 	RegKey("ins", SDLK_INSERT, WxKey{WXK_NONE,WXK_INSERT});
@@ -429,8 +429,8 @@ static void RegisterAllButtons(lwlib_Keys_t keys)
 	RegKey("pgdn", SDLK_PAGEDOWN, WxKey{WXK_NONE,WXK_PAGEDOWN});
 	RegKey("home", SDLK_HOME, WxKey{WXK_NONE,WXK_HOME});
 	RegKey("end", SDLK_END, WxKey{WXK_NONE,WXK_END});
-	RegKey("tab", SDLK_TAB, WxKey{WXK_TAB,0});
-	RegKey("esc", SDLK_ESCAPE, WxKey{WXK_ESCAPE,0});
+	RegKey("tab", SDLK_TAB, WxKey{WXK_NONE,WXK_TAB});
+	RegKey("esc", SDLK_ESCAPE, WxKey{WXK_NONE,WXK_ESCAPE});
 	// 11) mouse1, mouse2, mouse3, mouse4, mouse5, mwheelup, mwheeldown
 	RegKey("mouse1", LWLIB_SDLK_MOUSE1, WxKey{});
 	RegKey("mouse3", LWLIB_SDLK_MOUSE3, WxKey{});

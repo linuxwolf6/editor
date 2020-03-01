@@ -1898,7 +1898,7 @@ void CheckParameters(int argc, char *argv[])
 void WolfInit (int argc, char *argv[])
 {
     CheckParameters(argc, argv);
-    ed = ED_New();
+    //ed = ED_New();
 
     CheckForEpisodes();
 

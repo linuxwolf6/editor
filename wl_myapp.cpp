@@ -133,6 +133,8 @@ bool MyApp::OnInit()
         return false;
     }
 
+    ed = ED_New();
+
     new MyFrame();
 
     return true;
@@ -399,7 +401,8 @@ void TestGLCanvas::OnKeyUp(wxKeyEvent& event)
 
 void TestGLCanvas::OnChar(wxKeyEvent& event)
 {
-    auto wxKey = std::make_pair(event.GetUnicodeKey(), event.GetKeyCode());
+    auto wxKey = std::make_pair(WXK_NONE/*event.GetUnicodeKey()*/,
+        event.GetKeyCode());
     if (!WolfProcessWxKey (wxKey))
         event.Skip();
     Refresh(false);
@@ -407,7 +410,7 @@ void TestGLCanvas::OnChar(wxKeyEvent& event)
 
 void TestGLCanvas::OnSetFocus(wxFocusEvent& event)
 {
-    printf("refocusing\n");
+    //printf("refocusing\n");
     m_noidlefocus = false;
 
     SDL_Event sdl_event;
@@ -422,13 +425,15 @@ void TestGLCanvas::OnSetFocus(wxFocusEvent& event)
 
 void TestGLCanvas::OnKillFocus(wxFocusEvent& event)
 {
-    printf("lost focus\n");
+    //printf("lost focus\n");
     event.Skip();
 }
 
 void TestGLCanvas::OnMouseMove(wxMouseEvent& event)
 {
-    wxPaintDC dc(this);
+    wxClientDC dc(this);
+    PrepareDC(dc);
+
     wxPoint pt = event.GetLogicalPosition(dc);
     auto& tool = ED_GetActiveTool();
     if( !m_noidlefocus )
