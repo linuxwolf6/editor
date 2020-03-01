@@ -361,7 +361,7 @@ run: $(BINARY)
 
 ifeq ($(LEGACYENGINE_CROSSCOMPILE),y)
 debug-run: $(BINARY)
-	( cd $(RUN_GAME_DIR); wine $(shell pwd)/wolf3d $(RUN_GAME_ARGS) )
+	( cd $(RUN_GAME_DIR); wine $(shell pwd)/$(BINARY) $(RUN_GAME_ARGS) )
 else
 debug-run: $(BINARY)
 	( cd $(RUN_GAME_DIR); gdb --args $(shell pwd)/wolf3d $(RUN_GAME_ARGS) )
