@@ -187,11 +187,18 @@ bool MyApp::ValidateConfig()
         return false;
     }
 
-    auto path_uses_ext = [](auto path, auto ext) {
-        auto s = std::string(path);
-        auto name = std::string("vswap.") + ext;
-        return (s.length() >= name.length() &&
-            s.rfind(name) == s.length() - name.length());
+    auto to_lower = []( const auto s ) {
+        std::string t;
+        t.resize( s.size() );
+        std::transform( s.begin(), s.end(), t.begin(), ::tolower );
+        return t;
+    };
+
+    auto path_uses_ext = [to_lower]( auto path, auto ext ) {
+        auto s = to_lower( std::string( path ) );
+        auto name = to_lower( std::string( "vswap." ) + ext );
+        return ( s.length() >= name.length() &&
+                 s.rfind( name ) == s.length() - name.length() );
     };
     if (!path_uses_ext(conf_gamepath, nativeGameExt))
     {
@@ -207,8 +214,11 @@ bool MyApp::ValidateConfig()
         {
             if (tries + 1 < maxtries)
             {
-                wxLogError(wxT("Locate game VSWAP with '%s' extension"),
-                    nativeGameExt.c_str());
+                if( strcmp( conf_gamepath, "vswap.???" ) != 0 )
+                {
+                    wxLogError( wxT( "Locate game VSWAP with '%s' extension" ),
+                                nativeGameExt.c_str() );
+                }
 
                 auto path = wxLoadFileSelector("Game VSWAP", "");
                 snprintf(conf_gamepath, MAX_CONF_STR, "%s",

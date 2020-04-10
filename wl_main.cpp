@@ -347,6 +347,27 @@ void WriteConfig(void)
 #endif
 }
 
+/*
+====================
+=
+= ConfGameRoot
+=
+====================
+*/
+
+std::string ConfGameRoot(void)
+{
+    auto p = strrchr( conf_gamepath, '/' );
+    if( p == NULL )
+    {
+        p = strrchr( conf_gamepath, '\\' );
+    }
+    if( p != NULL )
+    {
+        return std::string( conf_gamepath, p - conf_gamepath ) + *p;
+    }
+    return std::string{};
+}
 
 //===========================================================================
 

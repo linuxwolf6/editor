@@ -501,7 +501,7 @@ void CA_RLEWexpand (word *source, word *dest, int32_t length, word rlewtag)
 
 void CAL_SetupGrFile (void)
 {
-    char fname[13];
+    char fname[MAX_CONF_STR];
     int handle;
     byte *compseg;
 
@@ -516,8 +516,8 @@ void CAL_SetupGrFile (void)
 // load ???dict.ext (huffman dictionary for graphics files)
 //
 
-    strcpy(fname,gdictname);
-    strcat(fname,graphext);
+    snprintf( fname, MAX_CONF_STR, "%s%s%s", ConfGameRoot().c_str(), gdictname,
+              graphext );
 
     handle = open(fname, O_RDONLY | O_BINARY);
     if (handle == -1)
@@ -527,8 +527,8 @@ void CAL_SetupGrFile (void)
     close(handle);
 
     // load the data offsets from ???head.ext
-    strcpy(fname,gheadname);
-    strcat(fname,graphext);
+    snprintf( fname, MAX_CONF_STR, "%s%s%s", ConfGameRoot().c_str(), gheadname,
+              graphext );
 
     handle = open(fname, O_RDONLY | O_BINARY);
     if (handle == -1)
@@ -560,8 +560,8 @@ void CAL_SetupGrFile (void)
 //
 // Open the graphics file, leaving it open until the game is finished
 //
-    strcpy(fname,gfilename);
-    strcat(fname,graphext);
+    snprintf( fname, MAX_CONF_STR, "%s%s%s", ConfGameRoot().c_str(), gfilename,
+              graphext );
 
     grhandle = open(fname, O_RDONLY | O_BINARY);
     if (grhandle == -1)
@@ -597,13 +597,13 @@ void CAL_SetupMapFile (void)
     int     i;
     int handle;
     int32_t length,pos;
-    char fname[13];
+    char fname[MAX_CONF_STR];
 
 //
 // load maphead.ext (offsets and tileinfo for map file)
 //
-    strcpy(fname,mheadname);
-    strcat(fname,extension);
+    snprintf( fname, MAX_CONF_STR, "%s%s%s", ConfGameRoot().c_str(), mheadname,
+              extension );
 
     handle = open(fname, O_RDONLY | O_BINARY);
     if (handle == -1)
@@ -622,8 +622,8 @@ void CAL_SetupMapFile (void)
 // open the data file
 //
 #ifdef CARMACIZED
-    strcpy(fname, "gamemaps.");
-    strcat(fname, extension);
+    snprintf( fname, MAX_CONF_STR, "%s%s%s", ConfGameRoot().c_str(),
+              "gamemaps.", extension );
 
     maphandle = open(fname, O_RDONLY | O_BINARY);
     if (maphandle == -1)

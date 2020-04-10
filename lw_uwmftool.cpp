@@ -760,7 +760,8 @@ namespace UwmfToolLib
 	std::string MapFilePath(std::string dirPath, int mapind)
 	{
 		std::stringstream ss;
-		ss << dirPath << "map" << std::hex << std::setw(2) << std::setfill('0') << (mapind + 1) << ".uwmf";
+		ss << ConfGameRoot() << dirPath << "map" << std::hex <<
+            std::setw(2) << std::setfill('0') << (mapind + 1) << ".uwmf";
 		return ss.str();
 	}
 

@@ -938,7 +938,7 @@ int32_t         DoChecksum(byte *source,unsigned size,int32_t checksum);
 
 void            ReadConfig(void);
 void            WriteConfig(void);
-
+std::string     ConfGameRoot(void);
 
 /*
 =============================================================================
