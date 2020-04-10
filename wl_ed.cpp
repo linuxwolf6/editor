@@ -993,6 +993,7 @@ ED_t ED_Free(ED_t ed)
 
 void ED_QueueKeyEvent(SDL_Event sdl_event)
 {
+    printf("queue key sdl\n");
 	lwlib_GetPrivAssert(ED_Priv_t, ed);
 	
 	auto &keyEvents = *(priv->keyEvents);
@@ -1001,6 +1002,7 @@ void ED_QueueKeyEvent(SDL_Event sdl_event)
 
 void ED_QueueKeyEvent(WxKey wxKey)
 {
+    printf("queue key wx\n");
 	lwlib_GetPrivAssert(ED_Priv_t, ed);
 	
 	auto &keyEvents = *(priv->wxKeyEvents);

@@ -2151,6 +2151,7 @@ void UwmfTool::tileManip()
 
 	if (priv.commandSet.yankTile->pending())
 	{
+		printf("yanking\n");
 		yankTile();
 	}
 	if (priv.commandSet.pasteTile->pending())

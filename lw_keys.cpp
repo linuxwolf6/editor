@@ -806,22 +806,22 @@ static void FeedButtonEvent(lwlib_Keys_t keys, lwlib_Keys_Button_t *button, WxKe
 	}
 }
 
-static SDLKey FilterDualKey(lwlib_Keys_t keys, SDLKey sdlKeySym, 
-	bool isDown, SDLKey modKeyLeft, SDLKey modKeyRight)
-{
-	lwlib_GetPrivAssert(lwlib_Keys_Priv_t, keys);
-	lwlib_Keys_FilterDualKey_t *fdk;
-
-	fdk = &priv->filterDualKey[ModKeyIndex(modKeyLeft)];
-	FilterDualKeyEvents(keys, sdlKeySym, isDown,
-		modKeyLeft, modKeyRight, fdk);
-	if (fdk->ignoreEvent)
-	{
-		return SDLK_LAST;
-	}
-
-	return fdk->sdlKeySym;
-}
+//static SDLKey FilterDualKey(lwlib_Keys_t keys, SDLKey sdlKeySym, 
+//	bool isDown, SDLKey modKeyLeft, SDLKey modKeyRight)
+//{
+//	lwlib_GetPrivAssert(lwlib_Keys_Priv_t, keys);
+//	lwlib_Keys_FilterDualKey_t *fdk;
+//
+//	fdk = &priv->filterDualKey[ModKeyIndex(modKeyLeft)];
+//	FilterDualKeyEvents(keys, sdlKeySym, isDown,
+//		modKeyLeft, modKeyRight, fdk);
+//	if (fdk->ignoreEvent)
+//	{
+//		return SDLK_LAST;
+//	}
+//
+//	return fdk->sdlKeySym;
+//}
 
 lwlib_Keys_t lwlib_Keys_New(void)
 {
@@ -880,26 +880,26 @@ void lwlib_Keys_ProcessEvent(lwlib_Keys_t keys, SDLKey sdlKeySym, bool isDown)
 	lwlib_GetPrivAssert(lwlib_Keys_Priv_t, keys);
 	lwlib_StrMapIterDecl(s);
 
-	sdlKeySym = FilterDualKey(keys, sdlKeySym, isDown,
-		SDLK_LSHIFT, SDLK_RSHIFT);
-	if (sdlKeySym == SDLK_LAST)
-	{
-		return;
-	}
+	//sdlKeySym = FilterDualKey(keys, sdlKeySym, isDown,
+	//	SDLK_LSHIFT, SDLK_RSHIFT);
+	//if (sdlKeySym == SDLK_LAST)
+	//{
+	//	return;
+	//}
 
-	sdlKeySym = FilterDualKey(keys, sdlKeySym, isDown,
-		SDLK_LCTRL, SDLK_RCTRL);
-	if (sdlKeySym == SDLK_LAST)
-	{
-		return;
-	}
+	//sdlKeySym = FilterDualKey(keys, sdlKeySym, isDown,
+	//	SDLK_LCTRL, SDLK_RCTRL);
+	//if (sdlKeySym == SDLK_LAST)
+	//{
+	//	return;
+	//}
 
-	sdlKeySym = FilterDualKey(keys, sdlKeySym, isDown,
-		SDLK_LALT, SDLK_RALT);
-	if (sdlKeySym == SDLK_LAST)
-	{
-		return;
-	}
+	//sdlKeySym = FilterDualKey(keys, sdlKeySym, isDown,
+	//	SDLK_LALT, SDLK_RALT);
+	//if (sdlKeySym == SDLK_LAST)
+	//{
+	//	return;
+	//}
 
 	#if lwlib_Keys_Debug && lwlib_Keys_DebugGotKey
 	if (sdlKeySym != SDLK_UNKNOWN)

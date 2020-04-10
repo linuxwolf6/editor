@@ -337,8 +337,8 @@ void TestGLCanvas::OnKeyChange(wxKeyEvent& event, KeyDir dir)
             { WXK_RIGHT, SDLK_RIGHT },
             { WXK_DOWN, SDLK_DOWN },
             { WXK_SHIFT, SDLK_LSHIFT },
-            { WXK_ALT, SDLK_LALT },
-            { WXK_CONTROL, SDLK_LCTRL },
+            //{ WXK_ALT, SDLK_LALT },
+            //{ WXK_CONTROL, SDLK_LCTRL },
             { WXK_END, SDLK_END },
             { WXK_HOME, SDLK_HOME },
             { WXK_MULTIPLY, SDLK_ASTERISK },
@@ -378,7 +378,7 @@ void TestGLCanvas::OnKeyChange(wxKeyEvent& event, KeyDir dir)
     // allow escaping the glcanvas via tab key
     if( sdl_ev.key.keysym.sym == SDLK_TAB )
     {
-        m_noidlefocus = true;
+        //m_noidlefocus = true;
         event.Skip();
         return;
     }
@@ -410,7 +410,7 @@ void TestGLCanvas::OnChar(wxKeyEvent& event)
 
 void TestGLCanvas::OnSetFocus(wxFocusEvent& event)
 {
-    //printf("refocusing\n");
+    printf("refocusing\n");
     m_noidlefocus = false;
 
     SDL_Event sdl_event;
@@ -425,7 +425,7 @@ void TestGLCanvas::OnSetFocus(wxFocusEvent& event)
 
 void TestGLCanvas::OnKillFocus(wxFocusEvent& event)
 {
-    //printf("lost focus\n");
+    printf("lost focus\n");
     event.Skip();
 }
 
@@ -438,7 +438,7 @@ void TestGLCanvas::OnMouseMove(wxMouseEvent& event)
     auto& tool = ED_GetActiveTool();
     if( !m_noidlefocus )
     {
-        tool.handleWxMouseMove(pt.x, pt.y);
+        tool.handleWxMouseMove( pt.x, pt.y );
         if( m_last_click_toolid == ED_GetActiveToolID() )
         {
             if (event.LeftIsDown())
@@ -789,7 +789,7 @@ MyFrame::MyFrame()
     style |= wxTB_TOP;
     style &= ~wxTB_NO_TOOLTIPS;
     m_toolbar = CreateToolBar(style, ID_TOOLBAR);
-    PopulateToolbar(m_toolbar, 2);
+    PopulateToolbar(m_toolbar, 1);
 
     wxBoxSizer *leftsizer = new wxBoxSizer( wxHORIZONTAL );
 
@@ -835,13 +835,16 @@ MyFrame::MyFrame()
 
     auto make_side_pane_sizer = [p=this,make_tile_mode_sizer]() {
         wxBoxSizer *topsizer = new wxBoxSizer( wxVERTICAL );
-        topsizer->Add(
-            make_tile_mode_sizer(),
-            wxSizerFlags().Border(wxDOWN|wxUP, 5));
+
+        //topsizer->Add(
+        //    make_tile_mode_sizer(),
+        //    wxSizerFlags().Border(wxDOWN|wxUP, 5));
+        make_tile_mode_sizer();
+
         auto szflags = wxSizerFlags().Align(wxALIGN_CENTER).Border(wxALL,1);
         p->m_tilename_st = new wxStaticText(p, wxID_ANY, wxT(" "));
         topsizer->Add( p->m_tilename_st, szflags );
-        p->m_image_spacer = topsizer->Add( 0, 0, 1, wxALL|wxEXPAND, 10 );
+        p->m_image_spacer = topsizer->Add( 150, 150, 1, wxALL|wxEXPAND, 10 );
         return topsizer;
     };
 
@@ -868,10 +871,10 @@ MyFrame::MyFrame()
 
     CreateStatusBar();
 
-    SetClientSize(640, 400);
+    SetClientSize(960, 600);
     Show();
 
-    m_glcanvas->SetFocus();
+    //m_glcanvas->SetFocus();
 
     // test IsDisplaySupported() function:
     static const int attribs[] = { WX_GL_RGBA, WX_GL_DOUBLEBUFFER, 0 };
@@ -952,17 +955,17 @@ void MyFrame::PopulateToolbar(wxToolBarBase* toolBar, int rows)
                      wxT("Access the picker"),
                      wxT("The picker allows you to select an object or texture"));
 
-    m_yankmode_choice = new wxChoice(toolBar, int(WolfWxID::YANKMODE), wxDefaultPosition, wxSize(100,-1) );
-    m_yankmode_choice->Append(wxT("<Edit>"));
-    m_yankmode_choice->Append(wxT("Tile"));
-    m_yankmode_choice->Append(wxT("Sector"));
-    m_yankmode_choice->Append(wxT("Zone"));
-    m_yankmode_choice->Append(wxT("Spot"));
-    m_yankmode_choice->Append(wxT("Thing"));
-    m_yankmode_choice->Append(wxT("Trigger"));
-    m_yankmode_choice->Append(wxT("Texture"));
-    toolBar->AddControl(m_yankmode_choice, wxT("Yank Mode"));
-    m_yankmode_choice->SetSelection(1);
+    //m_yankmode_choice = new wxChoice(toolBar, int(WolfWxID::YANKMODE), wxDefaultPosition, wxSize(100,-1) );
+    //m_yankmode_choice->Append(wxT("<Edit>"));
+    //m_yankmode_choice->Append(wxT("Tile"));
+    //m_yankmode_choice->Append(wxT("Sector"));
+    //m_yankmode_choice->Append(wxT("Zone"));
+    //m_yankmode_choice->Append(wxT("Spot"));
+    //m_yankmode_choice->Append(wxT("Thing"));
+    //m_yankmode_choice->Append(wxT("Trigger"));
+    //m_yankmode_choice->Append(wxT("Texture"));
+    //toolBar->AddControl(m_yankmode_choice, wxT("Yank Mode"));
+    //m_yankmode_choice->SetSelection(1);
 
     toolBar->AddSeparator();
 
@@ -1092,7 +1095,7 @@ void MyFrame::OnIdle(wxIdleEvent& WXUNUSED(event))
     // but only if user did not issue request to release focus
     if( !m_glcanvas_noidlefocus )
     {
-        m_glcanvas->SetFocus();
+        //m_glcanvas->SetFocus();
     }
 }
 
@@ -1202,7 +1205,7 @@ void MyFrame::HandleToolWxEvent(int id)
             {
                 n = 0;
             }
-            m_yankmode_choice->SetSelection(n);
+            //m_yankmode_choice->SetSelection(n);
         }
     };
     auto tilemode_val_update = [&]() {
