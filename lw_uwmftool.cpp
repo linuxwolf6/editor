@@ -1056,6 +1056,48 @@ void UwmfTool::saveMaps()
 {
 	typedef std::vector<Map> MapVec;
 
+	auto save_out_wad = []( auto mapnum, const auto& map, const auto wad_path,
+	                        auto mapfilesize ) {
+		std::fstream fs;
+		fs.open(wad_path, std::ios::out | std::ios::trunc);
+
+		auto write_wadinfo = [&fs]( uint32_t numlumps ) {
+			fs.write( "PWAD", 4 );
+			fs.write( reinterpret_cast< char* >( &numlumps ), 4 );
+
+			uint32_t tableoffs = 12;
+			fs.write( reinterpret_cast< char* >( &tableoffs ), 4 );
+		};
+
+		auto write_wadlump = [&fs]( uint32_t filepos, 
+		                            uint32_t size, std::string name ) {
+			fs.write( reinterpret_cast< char* >( &filepos ), 4 );
+			fs.write( reinterpret_cast< char* >( &size ), 4 );
+
+			char out_name[8];
+			memset( out_name, 0, 8 );
+			snprintf( out_name, 8, "%s", name.c_str() );
+			fs.write( out_name, 8 );
+		};
+
+		auto get_map_label = [mapnum]() {
+			std::stringstream ss;
+			ss << "MAP" << std::hex << std::setw(2) << std::setfill('0') <<
+				(mapnum + 1);
+			return ss.str();
+		};
+
+		if (fs)
+		{
+			write_wadinfo( 3 );
+			write_wadlump( 12+(16*3), 0, get_map_label() );
+			write_wadlump( 12+(16*3), mapfilesize, "TEXTMAP" );
+			write_wadlump( 12+(16*3) + mapfilesize, 0, "ENDMAP" );
+			EmitToPlainText::Emit(map, fs);
+			fs.close();
+		}
+	};
+
 	for (MapVec::const_iterator it = priv.maps.begin(); it != priv.maps.end(); ++it)
 	{
 		const Map &map = *it;
@@ -1067,7 +1109,12 @@ void UwmfTool::saveMaps()
 		if (fs)
 		{
 			EmitToPlainText::Emit(map, fs);
+			const auto mapfilesize = fs.tellp();
 			fs.close();
+
+			auto wad_path = path.substr(0, path.length() - 5) + ".wad";
+			const auto mapnum = it - priv.maps.begin();
+			save_out_wad( mapnum, map, wad_path, mapfilesize );
 		}
 	}
 }

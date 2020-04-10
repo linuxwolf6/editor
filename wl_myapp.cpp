@@ -348,7 +348,7 @@ void TestGLCanvas::OnKeyChange(wxKeyEvent& event, KeyDir dir)
             { WXK_DOWN, SDLK_DOWN },
             { WXK_SHIFT, SDLK_LSHIFT },
             //{ WXK_ALT, SDLK_LALT },
-            //{ WXK_CONTROL, SDLK_LCTRL },
+            { WXK_CONTROL, SDLK_LCTRL },
             { WXK_END, SDLK_END },
             { WXK_HOME, SDLK_HOME },
             { WXK_MULTIPLY, SDLK_ASTERISK },
