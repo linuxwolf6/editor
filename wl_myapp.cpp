@@ -852,7 +852,9 @@ MyFrame::MyFrame()
         make_tile_mode_sizer();
 
         auto szflags = wxSizerFlags().Align(wxALIGN_CENTER).Border(wxALL,1);
-        p->m_tilename_st = new wxStaticText(p, wxID_ANY, wxT(" "));
+        p->m_tilename_st =
+            new wxStaticText( p, wxID_ANY, wxT( " " ), wxDefaultPosition,
+                              wxSize( 150, -1 ), wxALIGN_CENTRE_HORIZONTAL );
         topsizer->Add( p->m_tilename_st, szflags );
         p->m_image_spacer = topsizer->Add( 150, 150, 1, wxALL|wxEXPAND, 10 );
         return topsizer;
@@ -1172,6 +1174,7 @@ void MyFrame::FlushToolWxEvents()
 void MyFrame::DrawCustomBitmap(wxDC& dc, lwlib::Img* p_img)
 {
     auto rect = m_image_spacer->GetRect();
+    rect.y = 65; // hardcoding!!
 
     wxImage image;
     p_img->toWx( image );
