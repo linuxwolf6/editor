@@ -1056,8 +1056,12 @@ void UwmfTool::saveMaps()
 {
 	typedef std::vector<Map> MapVec;
 
+	std::cout << "saving maps" << std::endl;
+
 	auto save_out_wad = []( auto mapnum, const auto& map, const auto wad_path,
 	                        auto mapfilesize ) {
+		std::cout << "saving out wad file " << wad_path << std::endl;
+
 		std::fstream fs;
 		fs.open(wad_path, std::ios::out | std::ios::trunc);
 
@@ -3288,6 +3292,8 @@ UwmfTool::UwmfTool(
 			[this]() { priv.commandSet.tileModeEast->trigger(); } },
 		{ int(WolfWxID::TILEMODE_WEST),
 			[this]() { priv.commandSet.tileModeWest->trigger(); } },
+		{ int(WolfWxID::SAVEMAPS),
+			[this]() { saveMaps(); } },
 	};
 	m_wxCommandHandlers = m;
 }

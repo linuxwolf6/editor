@@ -753,12 +753,14 @@ enum
 
     Menu_SettingsDialog = 80,
     Menu_ResetConfig,
+    Menu_SaveMaps,
 };
 
 wxBEGIN_EVENT_TABLE(MyFrame, wxFrame)
     EVT_MENU(wxID_NEW, MyFrame::OnNewWindow)
     EVT_MENU(wxID_CLOSE, MyFrame::OnClose)
     EVT_MENU(Menu_SettingsDialog, MyFrame::OnPropertySheet)
+    EVT_MENU(Menu_SaveMaps, MyFrame::OnSaveMaps)
     EVT_MENU(Menu_ResetConfig, MyFrame::OnResetConfig)
     EVT_MENU(wxID_ANY, MyFrame::OnToolLeftClick)
     EVT_MENU(wxID_ANY, MyFrame::OnToolLeftClick)
@@ -872,7 +874,7 @@ MyFrame::MyFrame()
 
     // Make a menubar
     wxMenu *fileMenu = new wxMenu;
-    fileMenu->Append(wxID_NEW);
+    fileMenu->Append(Menu_SaveMaps, wxT("&Save Maps"));
     fileMenu->Append(Menu_ResetConfig, wxT("&Reset Config"));
     fileMenu->AppendSeparator();
     fileMenu->Append(wxID_CLOSE);
@@ -1055,6 +1057,12 @@ void MyFrame::OnPropertySheet(wxCommandEvent& event)
     }
 }
 #endif // USE_SETTINGS_DIALOG
+
+void MyFrame::OnSaveMaps(wxCommandEvent& event)
+{
+    auto& tool = ED_GetUwmfTool();
+    tool.handleWxEvent(int(WolfWxID::SAVEMAPS));
+}
 
 void MyFrame::OnResetConfig(wxCommandEvent& event)
 {

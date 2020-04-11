@@ -919,6 +919,7 @@ enum class WolfWxID
     TILEMODE_WEST,
     NEXT,
     PREV,
+    SAVEMAPS,
 };
 
 void            WolfInit (int argc, char *argv[]);
