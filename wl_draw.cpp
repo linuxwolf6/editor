@@ -496,14 +496,13 @@ void HitVertWall (void)
 
     if (doortile & 0x80)
     {
-        //doornum = doortile & 0x7f;
-        //doorobj = doorobjlist[doornum];
-
-        //doorpage = (doorobj.lock * 2) + (int)dr_face_side;
-        //wallpic = DOORPAGE_ABSOLUTE(doorpage) + dr_orient_vert;
-        wallpic = DOORWALL+3;
-
-        animatedpatchhit = 0;
+        const int doornum = doortile & 0x7f;
+        postsource =
+            configOf(doorobjlist[doornum].lock).sidePage(1);
+        postsource += texture;
+        patchsource = DefaultPatchSource() + texture;
+        patchglow = false;
+        return;
     }
     else
         wallpic = vertwall[animatedtilehit];
@@ -606,14 +605,13 @@ void HitHorizWall (void)
 
     if (doortile & 0x80)
     {
-        //doornum = doortile & 0x7f;
-        //doorobj = doorobjlist[doornum];
-
-        //doorpage = (doorobj.lock * 2) + dr_face_side;
-        //wallpic = DOORPAGE_ABSOLUTE(doorpage) + dr_orient_horz;
-        wallpic = DOORWALL+2;
-
-        animatedpatchhit = 0;
+        const int doornum = doortile & 0x7f;
+        postsource =
+            configOf(doorobjlist[doornum].lock).sidePage(0);
+        postsource += texture;
+        patchsource = DefaultPatchSource() + texture;
+        patchglow = false;
+        return;
     }
     else
         wallpic = horizwall[animatedtilehit];
@@ -689,30 +687,7 @@ void HitHorizDoor (void)
     postwidth = 1;
     postdarkshade = darkshadehit;
 
-    doorobj = doorobjlist[doornum];
-    if (doorobj.lock < dr_max)
-    {
-        //doorpage = (doorobj.lock * 2) + dr_face_front;
-        //doorpage = DOORPAGE_ABSOLUTE(doorpage) + dr_orient_horz;
-        doorpage = DOORWALL;
-        switch(doorobjlist[doornum].lock)
-        {
-            case dr_normal:
-                doorpage = DOORWALL;
-                break;
-            case dr_lock1:
-            case dr_lock2:
-            case dr_lock3:
-            case dr_lock4:
-                doorpage = DOORWALL+6;
-                break;
-            case dr_elevator:
-                doorpage = DOORWALL+4;
-                break;
-        }
-    }
-
-    postsource = PM_GetTexture(doorpage) + texture;
+    postsource = configOf(doorobjlist[doornum].lock).frontPage(0) + texture;
 
     if (patchhit != 0)
     {
@@ -783,30 +758,7 @@ void HitVertDoor (void)
     postwidth = 1;
     postdarkshade = darkshadehit;
 
-    doorobj = doorobjlist[doornum];
-    if (doorobj.lock < dr_max)
-    {
-        //doorpage = (doorobj.lock * 2) + dr_face_front;
-        //doorpage = DOORPAGE_ABSOLUTE(doorpage) + dr_orient_vert;
-        doorpage = DOORWALL+1;
-        switch(doorobjlist[doornum].lock)
-        {
-            case dr_normal:
-                doorpage = DOORWALL+1;
-                break;
-            case dr_lock1:
-            case dr_lock2:
-            case dr_lock3:
-            case dr_lock4:
-                doorpage = DOORWALL+7;
-                break;
-            case dr_elevator:
-                doorpage = DOORWALL+5;
-                break;
-        }
-    }
-
-    postsource = PM_GetTexture(doorpage) + texture;
+    postsource = configOf(doorobjlist[doornum].lock).frontPage(1) + texture;
 
     if (patchhit != 0)
     {

@@ -269,7 +269,7 @@ void InitDoorList (void)
 ===============
 */
 
-void SpawnDoor (int tilex, int tiley, boolean vertical, int lock)
+void SpawnDoor (int tilex, int tiley, boolean vertical, door_t lock)
 {
     word *map;
 
@@ -472,22 +472,6 @@ boolean CheckLock (int door)
             {
                 PlayDoorSound(ED_SND("DOORLOCKEDSND"),door);
                 GetMessageDisp("You need the Turquois Key to open this door");
-                return false;
-            }
-            break;
-        case dr_lock_fw:
-            if (player->tilex < tilex || player->tiley < tiley)
-            {
-                PlayDoorSound(ED_SND("NOWAYSND"),door);
-                GetMessageDisp("This door is locked from the other side");
-                return false;
-            }
-            break;
-        case dr_lock_bw:
-            if (player->tilex > tilex || player->tiley > tiley)
-            {
-                PlayDoorSound(ED_SND("NOWAYSND"),door);
-                GetMessageDisp("This door is locked from the other side");
                 return false;
             }
             break;
@@ -893,5 +877,213 @@ void DestroyWall(int x, int y)
         actorat[x][y] = NULL;
         tileflags[x][y] |= TILEFLAGS_DESTROYED;
         tilemap[x][y] = 0;
+    }
+}
+
+
+/*
+=============================================================================
+
+                                  DOOR
+
+=============================================================================
+*/
+
+namespace Door
+{
+    const char *strs[] =
+    {
+        "normal",
+        "lock1",
+        "lock2",
+        "lock3",
+        "lock4",
+        "elevator",
+        "enemy",
+        "player",
+    };
+
+    static std::vector<const char *> strsVec;
+    static std::vector<std::string> customStrs;
+
+    typedef std::map<std::string, enum e> StrToMap;
+    static StrToMap strToMap;
+
+    int count(void)
+    {
+        return strsVec.size();
+    }
+
+    std::string strof(enum e x)
+    {
+        return strsVec[x];
+    }
+
+    bool strfound(std::string s)
+    {
+        StrToMap::const_iterator it = strToMap.find(s);
+        return (it != strToMap.end());
+    }
+
+    enum e strto(std::string s)
+    {
+        StrToMap::const_iterator it = strToMap.find(s);
+        if (it != strToMap.end())
+        {
+            return it->second;
+        }
+
+        throw lwlib::StreamExceptionFactory().cannotParse(s);
+    }
+
+    void serialize(lwlib::Stream &stream, enum e &x)
+    {
+        std::string s = strof(x);
+        stream & s;
+        x = strto(s);
+    }
+
+    void loadCustom(void)
+    {
+        std::stringstream ss;
+        ss << METADIR << "door.xml" << ":" << GAMEPAKDIR "ee.pak";
+
+        lwlib::Stream *pstream2 = nullptr;
+        if( param_metagame.size() )
+        {
+            std::stringstream ss2;
+            ss2 << METADIR << "door." << param_metagame << ".xml"
+                << ":" << GAMEPAKDIR "ee.pak";
+
+            pstream2 = new lwlib::Stream( ss2.str().c_str(),
+                                          lwlib::StreamDirection::in,
+                                          lwlib::StreamFormat::text );
+        }
+
+        typedef std::vector<std::string> Vec;
+        Vec &v = customStrs;
+
+        lwlib::Stream stream(ss.str().c_str(), lwlib::StreamDirection::in,
+            lwlib::StreamFormat::text);
+        if (stream.fp != NULL)
+        {
+            stream & v;
+        }
+
+        if (pstream2 && (*pstream2).fp != NULL)
+        {
+            Vec v2;
+            *pstream2 & v2;
+            std::copy(v2.begin(), v2.end(), std::back_inserter(v));
+        }
+
+        {
+            strsVec = std::vector<const char *>(&strs[0], &strs[max]);
+            for (Vec::size_type i = 0; i < v.size(); i++)
+                strsVec.push_back(v[i].c_str());
+        }
+
+        for (int i = 0; i < count(); i++)
+            strToMap[strsVec[i]] = (enum e)i;
+
+        Config::initDefaults();
+        Config::load(stream);
+        if( pstream2 )
+        {
+            Config::load( *pstream2 );
+        }
+    }
+
+    namespace Config
+    {
+        typedef std::map<enum e, Obj> Map;
+        static Map m;
+
+        Obj::Obj() : start(-8), front(0), side(2), pkgKey{}, playerOnly(false),
+            enemyOnly(false), reqKey(0), cannotOpenMsg{},
+            enemyRespectsKey(false)
+        {
+        }
+
+        int Obj::themeOffset(void) const
+        {
+            return 0;
+        }
+
+        byte *Obj::frontPage(int vert) const
+        {
+            return PM_GetPage(
+                (start ? PMSpriteStart + start : themeOffset()) + front + vert);
+        }
+
+        byte *Obj::sidePage(int vert) const
+        {
+            return PM_GetPage(
+                (start ? PMSpriteStart + start : themeOffset()) + side + vert);
+        }
+
+        int Obj::frontPageNum(int vert) const
+        {
+            return (start ? PMSpriteStart + start : themeOffset()) + front + vert;
+        }
+
+        void serialize(lwlib::Stream &stream, Obj &x)
+        {
+            stream & lwlib::makenvp("start", x.start);
+            stream & lwlib::makenvp("front", x.front);
+            stream & lwlib::makenvp("side", x.side);
+            stream & lwlib::makenvp("pkgKey", x.pkgKey);
+            stream & lwlib::makenvp("playerOnly", x.playerOnly);
+            stream & lwlib::makenvp("enemyOnly", x.enemyOnly);
+            stream & lwlib::makenvp("reqKey", x.reqKey);
+            stream & lwlib::makenvp("cannotOpenMsg", x.cannotOpenMsg);
+            stream & lwlib::makenvp("enemyRespectsKey", x.enemyRespectsKey);
+        }
+
+        void initDefaults(void)
+        {
+            for (int i = 0; i <= max; i++)
+            {
+                Obj &x = m[(enum e)i];
+
+                switch ((enum e)i)
+                {
+                case normal:
+                    x.front = 0;
+                    break;
+                case enemy:
+                    x.front = 0;
+                    x.enemyOnly = true;
+                    break;
+                case lock1:
+                case lock2:
+                case lock3:
+                case lock4:
+                    x.front = 6;
+                    x.reqKey = 1 << (i - lock1);
+                    break;
+                case elevator:
+                    x.front = 4;
+                    break;
+                }
+            }
+        }
+
+        void load(lwlib::Stream &stream)
+        {
+            if (stream.fp != NULL)
+            {
+                Map m2;
+                stream & m2;
+
+                for (Map::const_iterator it = m2.begin(); it != m2.end(); ++it)
+                    m[it->first] = it->second;
+            }
+        }
+    }
+
+    const Config::Obj &configOf(enum e x)
+    {
+        return Config::m[x];
     }
 }

@@ -1219,7 +1219,7 @@ void MapTool::drawTiles()
 {
 	int type;
 	int tile;
-	int lock;
+	door_t lock;
 	word maptile;
 	bool vertical;
 	int x, y;
@@ -1353,36 +1353,11 @@ void MapTool::drawTiles()
 			if (maptile >= DOORTILE_FIRST && maptile <= DOORTILE_LAST)
 			{
 				vertical = (maptile % 2 == 0);
-				lock = (maptile - DOORTILE_FIRST) / 2;
+				lock = (door_t)((maptile - DOORTILE_FIRST) / 2);
 
 				img = NULL;
 
-				if (ED_GetTileInfo(ed)->enableDoorThemes)
-				{
-					tile=MAPSPOT(MAPSIZE-1,MAPSIZE-1,0);
-					tile=tile?tile:185;
-					tile += lock*4; // a little bit hardcode-ish
-					tile += vertical;
-				}
-				else
-				{
-					tile = DOORWALL;
-					if (lock >= 1 && lock <= 4)
-						tile += 6;
-					else if (lock == 5)
-						tile += 4;
-					else if (lock == 6)
-					{
-						img = ED_ExtSprImg(ed, vertical ? "SPR_ENEMYDOOR_VERT" :
-							"SPR_ENEMYDOOR_HORZ");
-					}
-					else if (lock == 7)
-					{
-						img = ED_ExtSprImg(ed, vertical ? "T2KSPR_INCINDOOR_VERT" :
-							"T2KSPR_INCINDOOR_HORZ");
-					}
-					tile += vertical;
-				}
+				tile = configOf(lock).frontPageNum(vertical ? 1 : 0);
 
 				if (img == NULL)
 				{

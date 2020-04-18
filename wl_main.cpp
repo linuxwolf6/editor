@@ -1448,6 +1448,7 @@ static void InitGame()
         SprDef::loadCustom();
         SprFile::loadCustom();
         DarkShade::loadCustom();
+        Door::loadCustom();
     }
     catch (lwlib::StreamException &e)
     {

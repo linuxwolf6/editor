@@ -512,12 +512,12 @@ void SetupGameLevel (void)
             {
                 if (tile % 2 == 0)
                 {
-                    SpawnDoor (x, y, 1, (tile - DOORTILE_FIRST) / 2);
+                    SpawnDoor (x, y, 1, (door_t)((tile - DOORTILE_FIRST) / 2));
                 }
                 else
                 {
                     SpawnDoor (x, y, 0,
-                        (tile - DOORTILE_FIRST - 1) / 2);
+                        (door_t)((tile - DOORTILE_FIRST - 1) / 2));
                 }
             }
         }

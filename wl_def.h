@@ -382,17 +382,75 @@ static inline controldir_t cdir_reverse(controldir_t cdir)
     return (controldir_t)(((int)cdir + 2) % 4);
 }
 
-typedef enum {
-    dr_normal,
-    dr_lock1,
-    dr_lock2,
-    dr_lock3,
-    dr_lock4,
-    dr_elevator,
-    dr_lock_fw,
-    dr_lock_bw,
-    dr_max,
-} door_t;
+namespace Door
+{
+    enum e
+    {
+        normal,
+        lock1,
+        lock2,
+        lock3,
+        lock4,
+        elevator,
+        enemy,
+        max,
+    };
+
+    extern int count(void);
+    extern std::string strof(enum e x);
+    bool strfound(std::string s);
+    extern enum e strto(std::string s);
+    extern void serialize(lwlib::Stream &stream, enum e &x);
+    extern void loadCustom(void);
+
+    namespace Config
+    {
+        class Obj
+        {
+        public:
+            int start; // backwards from PMSpriteStart
+            int front;
+            int side;
+            std::string pkgKey;
+            bool playerOnly;
+            bool enemyOnly;
+            int reqKey;
+            std::string cannotOpenMsg;
+            bool enemyRespectsKey;
+
+            Obj();
+
+            int themeOffset(void) const;
+
+            byte *frontPage(int vert) const;
+
+            byte *sidePage(int vert) const;
+
+            int frontPageNum(int vert) const;
+        };
+
+        void initDefaults(void);
+
+        void load(lwlib::Stream &stream);
+    }
+
+    extern const Config::Obj &configOf(enum e x);
+}
+
+inline void serialize(lwlib::Stream &stream, Door::e &x)
+{
+    Door::serialize(stream, x);
+}
+
+#define dr_normal Door::normal
+#define dr_lock1 Door::lock1
+#define dr_lock2 Door::lock2
+#define dr_lock3 Door::lock3
+#define dr_lock4 Door::lock4
+#define dr_elevator Door::elevator
+#define dr_enemy Door::enemy
+
+typedef Door::e door_t;
 
 typedef enum {
   dr_orient_horz,
@@ -462,7 +520,7 @@ typedef struct doorstruct
 {
     byte     tilex,tiley;
     boolean  vertical;
-    byte     lock;
+    door_t   lock;
     doortype action;
     short    ticcount;
 } doorobj_t;
@@ -1452,7 +1510,7 @@ void SpawnSpecialStatic (int tilex, int tiley, int type, short picnum,
     int statInfoNum, bool fullbright);
 #define SpawnSimpleStatic(x,y,picnum) SpawnSpecialStatic(x,y,none,picnum,0,0,"",-1,false)
 void RemoveStaticObj(statobj_t *check);
-void SpawnDoor (int tilex, int tiley, boolean vertical, int lock);
+void SpawnDoor (int tilex, int tiley, boolean vertical, door_t lock);
 void MoveDoors (void);
 void MovePWalls (void);
 void OpenDoor (int door);

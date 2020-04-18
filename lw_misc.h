@@ -58,7 +58,7 @@ do { \
 	int indexname; \
 	for (indexname = 0; (size_t)indexname < count; indexname++) \
 	{ \
-		typeof((array)[0]) elemname = (array)[indexname]; \
+		decltype((array)[0]) elemname = (array)[indexname]; \
 		(void)elemname; \
 		stmts; \
 		(array)[indexname] = elemname; \
