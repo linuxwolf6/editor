@@ -11,7 +11,10 @@
 static int GetParallaxStartTexture()
 {
     int startTex = ffDataBottomLeft;
-    assert(startTex >= 0 && startTex < PMSpriteStart);
+    if(!(startTex >= 0 && startTex < PMSpriteStart))
+    {
+        startTex = 0;
+    }
     return startTex;
 }
 

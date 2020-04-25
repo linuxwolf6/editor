@@ -1001,13 +1001,15 @@ namespace Door
 
         Obj::Obj() : start(-8), front(0), side(2), pkgKey{}, playerOnly(false),
             enemyOnly(false), reqKey(0), cannotOpenMsg{},
-            enemyRespectsKey(false)
+            enemyRespectsKey(false), themed(false)
         {
         }
 
         int Obj::themeOffset(void) const
         {
-            return 0;
+            return themed ?
+                (ffDataBottomRight != 0 ? ffDataBottomRight : 185) :
+                0;
         }
 
         byte *Obj::frontPage(int vert) const
@@ -1038,6 +1040,7 @@ namespace Door
             stream & lwlib::makenvp("reqKey", x.reqKey);
             stream & lwlib::makenvp("cannotOpenMsg", x.cannotOpenMsg);
             stream & lwlib::makenvp("enemyRespectsKey", x.enemyRespectsKey);
+            stream & lwlib::makenvp("?themed", x.themed);
         }
 
         void initDefaults(void)

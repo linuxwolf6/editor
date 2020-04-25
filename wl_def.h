@@ -417,6 +417,7 @@ namespace Door
             int reqKey;
             std::string cannotOpenMsg;
             bool enemyRespectsKey;
+            bool themed;
 
             Obj();
 
