@@ -1445,7 +1445,6 @@ static void InitGame()
 
     try
     {
-        SprDef::loadCustom();
         SprFile::loadCustom();
         DarkShade::loadCustom();
         Door::loadCustom();
@@ -2129,6 +2128,19 @@ void CheckParameters(int argc, char *argv[])
 #endif
 }
 
+void LoadSprDef( void )
+{
+    try
+    {
+        SprDef::loadCustom();
+    }
+    catch (lwlib::StreamException &e)
+    {
+        printf("Stream exception %s\n", e.s.c_str() );
+        exit(1);
+    }
+}
+
 /*
 ==========================
 =
@@ -2147,6 +2159,8 @@ int main (int argc, char *argv[])
 #else
     CheckParameters(argc, argv);
 #endif
+    LoadSprDef();
+
 	ed = ED_New();
 
     CheckForEpisodes();

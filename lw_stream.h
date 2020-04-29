@@ -10,6 +10,7 @@
 #include <set>
 #include <list>
 #include <iostream>
+#include <memory>
 #include "lw_smartptr.h"
 #include "pak.h"
 
@@ -109,12 +110,13 @@ namespace lwlib
 		StreamTagOpt::e optional;
 		StreamTagResetValue::e resetValue;
 		StreamTagNoop::e noop;
+		bool *pOptionalFieldAbsent = nullptr;
 
 		StreamNvp(std::string name_, T &val_, StreamFormat::Permitted perm_,
 			StreamTagOpt::e optional_, StreamTagResetValue::e resetValue_,
 			StreamTagNoop::e noop_) :
 			name(name_), val(val_), perm(perm_), optional(optional_),
-			resetValue(resetValue_), noop(noop_)
+			resetValue(resetValue_), noop(noop_), pOptionalFieldAbsent(nullptr)
 		{
 		}
 	};
@@ -309,6 +311,11 @@ namespace lwlib
 		}
 	};
 
+	inline bool isBinaryFormat(Stream &stream)
+	{
+		return stream.format == StreamFormat::binary;
+	}
+
 	template <typename T>
 	void serialize(Stream &stream, StreamNvp<T> nvp)
 	{
@@ -340,6 +347,8 @@ namespace lwlib
 				stream.tagss.clear();
 				if (nvp.resetValue)
 					nvp.val = T();
+				if (nvp.pOptionalFieldAbsent != nullptr)
+					*(nvp.pOptionalFieldAbsent) = true;
 				return;
 			}
 
@@ -403,7 +412,39 @@ namespace lwlib
 		size_type count = x.size();
 		stream & makenvp("count", count);
 
-		if (stream.isIn())
+		// this case handles variable list without a matching count
+		if (stream.isIn() && stream.format == StreamFormat::text)
+		{
+			x.clear();
+			while (1)
+			{
+				T y = T();
+				auto nvp = makenvp("?item", y);
+
+				bool absent = false;
+				nvp.pOptionalFieldAbsent = &absent;
+				stream & nvp;
+				if (absent)
+				{
+					int skipto = 0;
+					auto nvp = makenvp("?skipto", skipto);
+
+					bool absent = false;
+					nvp.pOptionalFieldAbsent = &absent;
+					serialize(stream, nvp);
+					if (absent)
+					{
+						break;
+					}
+
+					x.resize(skipto);
+					continue;
+				}
+
+				x.push_back(y);
+			}
+		}
+		else if (stream.isIn())
 		{
 			x.clear();
 			for (size_type i = 0; i < count; i++)
@@ -442,7 +483,27 @@ namespace lwlib
 		size_type count = x.size();
 		stream & makenvp("count", count);
 
-		if (stream.isIn())
+		// this case handles variable list without a matching count
+		if (stream.isIn() && stream.format == StreamFormat::text)
+		{
+			x.clear();
+			while (1)
+			{
+				std::pair<K, T> y;
+				auto nvp = makenvp("?first", y.first);
+
+				bool absent = false;
+				nvp.pOptionalFieldAbsent = &absent;
+				stream & nvp;
+				if (absent)
+					break;
+
+				stream & makenvp("second", y.second);
+
+				x.insert(x.begin(), y);
+			}
+		}
+		else if (stream.isIn())
 		{
 			x.clear();
 			for (size_type i = 0; i < count; i++)
@@ -616,6 +677,13 @@ namespace lwlib
 			fprintf(stream.fp, "null");
 			stream.jsonCancelNest ();
 		}
+	}
+
+	template <typename T>
+	void serialize(lwlib::Stream &stream, typename std::shared_ptr<T> &x)
+	{
+		// TODO: throw if x is unset
+		stream & *x;
 	}
 }
 

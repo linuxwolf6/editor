@@ -671,6 +671,20 @@ ED_t ED_New(void)
 	ED_Load(ed);
 	ED_RefreshEditItems(ed);
 
+	if (SprDef::count() > 0)
+	{
+		vec_clear(priv->sprites);
+		for (i = 0; i < SprDef::count(); i++)
+		{
+			auto spr = static_cast<enum Spr>( i );
+			ED_Sprite_t sprite;
+			memset(&sprite, 0, sizeof(sprite));
+			snprintf(sprite.name, sizeof(sprite.name), "%s",
+				SprDef::strof(spr).c_str());
+			vec_push(priv->sprites, ED_Sprite_t, sprite);
+		}
+	}
+
 	for (i = 0; (size_t)i < vec_size(priv->sprites); i++)
 	{
 		sprite = &vec_at(priv->sprites, i);

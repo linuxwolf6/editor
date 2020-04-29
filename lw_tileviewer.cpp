@@ -103,9 +103,20 @@ void TileViewer::drawTileInfo()
 	lwlib_String_t tmpStr;
 
 	sprite = selectedSprite();
-	if (sprite != NULL)
+	if (priv.tileSelector >= PMSpriteStart && priv.tileSelector < PMSoundStart)
 	{
-		lwlib_Snprintf(tmpStr, "%d: \"%s\"", priv.tileSelector - PMSpriteStart, sprite->name);
+		auto sprites = ED_Sprites(ed);
+		auto spriteNum = priv.tileSelector - PMSpriteStart;
+
+		std::stringstream ss;
+		ss << spriteNum;
+		if ((size_t)spriteNum < vec_size(*sprites))
+		{
+			auto sprite = &vec_at(*sprites, spriteNum);
+			ss << ": \"" << sprite->name << "\"";
+		}
+
+		lwlib_Snprintf(tmpStr, "%s", ss.str().c_str());
 	}
 	else
 	{
