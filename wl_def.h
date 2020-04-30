@@ -1527,6 +1527,31 @@ boolean AreaByArea (int area1, int area2);
 word GetMapSpot(int x, int y, int plane);
 void DestroyWall(int x, int y);
 
+namespace StatInfoDef
+{
+    struct Anim
+    {
+        int32_t tics;
+        int len;
+    };
+
+    struct Obj
+    {
+        typedef std::vector<Obj> Vec;
+
+        enum Spr picnum;
+        std::string type;
+        uint32_t specialFlags;
+        int actor;
+        Anim anim;
+        std::string desc;
+    };
+
+    extern int count(void);
+    const std::vector<Obj> &getObjs(void);
+    extern void loadCustom(void);
+}
+
 /*
 =============================================================================
 

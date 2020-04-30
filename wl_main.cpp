@@ -2133,6 +2133,7 @@ void LoadSprDef( void )
     try
     {
         SprDef::loadCustom();
+        StatInfoDef::loadCustom();
     }
     catch (lwlib::StreamException &e)
     {
@@ -2161,7 +2162,7 @@ int main (int argc, char *argv[])
 #endif
     LoadSprDef();
 
-	ed = ED_New();
+    ed = ED_New();
 
     CheckForEpisodes();
 

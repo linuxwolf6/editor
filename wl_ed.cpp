@@ -685,6 +685,24 @@ ED_t ED_New(void)
 		}
 	}
 
+	if (StatInfoDef::count() > 0)
+	{
+		vec_clear(priv->statInfos);
+		auto objs = StatInfoDef::getObjs();
+		for (auto obj : objs)
+		{
+			ED_StatInfo_t statInfo;
+			memset(&statInfo, 0, sizeof(statInfo));
+			snprintf(statInfo.name, sizeof(statInfo.name), "%s",
+				obj.desc.c_str());
+			snprintf(statInfo.picnum, sizeof(statInfo.picnum), "%s",
+				SprDef::strof(obj.picnum).c_str());
+			statInfo.actor = obj.actor;
+			statInfo.fullbright = !!(obj.specialFlags & FL_FULLBRIGHT);
+			vec_push(priv->statInfos, ED_StatInfo_t, statInfo);
+		}
+	}
+
 	for (i = 0; (size_t)i < vec_size(priv->sprites); i++)
 	{
 		sprite = &vec_at(priv->sprites, i);

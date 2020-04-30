@@ -1090,3 +1090,60 @@ namespace Door
         return Config::m[x];
     }
 }
+
+
+/*
+=============================================================================
+
+                         STATIC SCENERY  
+
+=============================================================================
+*/
+
+namespace StatInfoDef
+{
+    typedef int Actor;
+
+    Obj::Vec v;
+
+    int count(void)
+    {
+        return v.size();
+    }
+
+    const std::vector<Obj> &getObjs(void)
+    {
+        return v;
+    }
+
+    void serialize(lwlib::Stream &stream, Anim &x)
+    {
+        stream & lwlib::makenvp("tics", x.tics);
+        stream & lwlib::makenvp("len", x.len);
+    }
+
+    void serialize(lwlib::Stream &stream, Obj &x)
+    {
+        stream & lwlib::makenvp("picnum", x.picnum);
+        stream & lwlib::makenvp("type", x.type);
+        stream & lwlib::makenvp("specialFlags", x.specialFlags);
+        stream & lwlib::makenvp("?actor", x.actor);
+        stream & lwlib::makenvp("?anim", x.anim);
+        stream & lwlib::makenvp("?desc", x.desc);
+    }
+
+    void loadCustom(void)
+    {
+        std::stringstream ss;
+        if (param_metagame.size())
+            ss << METADIR << param_metagame << "/" << "statinfodef.xml" << ";";
+        ss << METADIR << "statinfodef.xml" << ":" << GAMEPAKDIR "ee.pak";
+
+        lwlib::Stream stream(ss.str().c_str(), lwlib::StreamDirection::in,
+            lwlib::StreamFormat::text);
+        if (stream.fp != NULL)
+        {
+            stream & v;
+        }
+    }
+}
