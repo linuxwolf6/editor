@@ -703,6 +703,28 @@ ED_t ED_New(void)
 		}
 	}
 
+	if (Enemy::count() > 0)
+	{
+		//vec_clear(priv->spawns);
+		auto spawnInfos = Enemy::getSpawnInfos();
+		for (auto spawnInfo : spawnInfos)
+		{
+			ED_Spawn_t spawn;
+			memset(&spawn, 0, sizeof(spawn));
+			snprintf(spawn.enemyName, sizeof(spawn.enemyName), "%s",
+				spawnInfo.name.c_str());
+			snprintf(spawn.startState, sizeof(spawn.startState), "%s",
+				SprDef::strof(spawnInfo.editor.sprId).c_str());
+			spawn.actor = spawnInfo.actor;
+			spawn.rotate = spawnInfo.editor.rotate ? 1 : 0;
+			spawn.skill = std::max( 1, spawnInfo.spawn.difficulty );
+			//spawn.patrol
+			spawn.dir = spawnInfo.spawn.dir;
+			spawn.patrol = spawnInfo.spawn.patrol;
+			vec_push(priv->spawns, ED_Spawn_t, spawn);
+		}
+	}
+
 	for (i = 0; (size_t)i < vec_size(priv->sprites); i++)
 	{
 		sprite = &vec_at(priv->sprites, i);

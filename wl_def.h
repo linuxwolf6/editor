@@ -344,6 +344,8 @@ do { \
 enum Spr
 {
     SPR_ALL,
+
+    SPR_DEMO=SPR_ALL,
 };
 
 namespace SprDef
@@ -1884,6 +1886,87 @@ static inline fixed OB_GetX(objtype *ob)
 static inline fixed OB_GetY(objtype *ob)
 {
     return ob->y;
+}
+
+namespace Enemy
+{
+    namespace Name
+    {
+        typedef std::vector<std::string> Vec;
+        typedef Vec::size_type Ind;
+        typedef std::vector<Vec::size_type> IndVec;
+        typedef std::set<Vec::size_type> IndSet;
+
+        Vec &get(void);
+
+        namespace IndFrom
+        {
+            typedef std::map<std::string, Ind> Map;
+
+            const Map &get(void);
+        }
+    }
+
+    enum e
+    {
+        max,
+    };
+
+    namespace SpawnConfig
+    {
+        class Editor
+        {
+        public:
+            enum Spr sprStand = SPR_DEMO;
+            enum Spr sprPatrol = SPR_DEMO;
+            bool rotate = false;
+
+            Editor() = default;
+        };
+
+        class Spawn
+        {
+        public:
+            bool patrol = false;
+            int dir = 0;
+            int difficulty = gd_baby;
+            bool allowOthers = false;
+            std::string action;
+            int chancePerc = 0;
+            int chance = 0;
+            bool requiresSnow = false;
+
+            Spawn() = default;
+        };
+    }
+
+    extern int count(void);
+    extern std::string strof(enum e x);
+    extern enum e strto(std::string s);
+    extern void serialize(lwlib::Stream &stream, enum e &x);
+
+    void loadCustom(void);
+
+    void loadConfigs(void);
+
+    class SpawnInfo
+    {
+    public:
+        struct Editor
+        {
+            enum Spr sprId = SPR_DEMO;
+            bool rotate = false;
+        };
+
+        std::string name;
+        int actor = 0;
+        SpawnConfig::Spawn spawn;
+        Editor editor;
+
+        SpawnInfo() = default;
+    };
+
+    std::vector< SpawnInfo > getSpawnInfos();
 }
 
 /*

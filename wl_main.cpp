@@ -2134,6 +2134,8 @@ void LoadSprDef( void )
     {
         SprDef::loadCustom();
         StatInfoDef::loadCustom();
+        Enemy::loadCustom();
+        Enemy::loadConfigs();
     }
     catch (lwlib::StreamException &e)
     {

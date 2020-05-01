@@ -3828,3 +3828,224 @@ const lwlib::Ray3f OB_GetViewRay(objtype *ob)
 
     return ray;
 }
+
+namespace Enemy
+{
+    const char *strs[] =
+    {
+        "",
+    };
+
+    static std::vector<const char *> strsVec;
+    static std::vector<std::string> customStrs;
+
+    typedef std::map<std::string, enum e> StrToMap;
+    static StrToMap strToMap;
+
+    int count(void)
+    {
+        return strsVec.size();
+    }
+
+    std::string strof(enum e x)
+    {
+        return strsVec[x];
+    }
+
+    enum e strto(std::string s)
+    {
+        StrToMap::const_iterator it = strToMap.find(s);
+        if (it != strToMap.end())
+        {
+            return it->second;
+        }
+
+        throw lwlib::StreamExceptionFactory().cannotParse(s);
+    }
+
+    void serialize(lwlib::Stream &stream, enum e &x)
+    {
+        std::string s = strof(x);
+        stream & s;
+        x = strto(s);
+    }
+
+    namespace Name
+    {
+        Vec &get(void)
+        {
+            static Vec v;
+
+            if (v.empty())
+            {
+                std::stringstream ss;
+                ss << METADIR << param_metagame << "/enemies/names.xml"
+                   << ":" << GAMEPAKDIR "ee.pak";
+
+                lwlib::Stream stream(ss.str().c_str(), lwlib::StreamDirection::in,
+                    lwlib::StreamFormat::text);
+                if (stream.fp != NULL)
+                {
+                    stream & v;
+                }
+            }
+
+            return v;
+        }
+
+        namespace IndFrom
+        {
+            static Map m;
+
+            const Map &get(void)
+            {
+                Name::Vec &v = Name::get();
+                if (!v.empty())
+                {
+                    for (Name::Ind i = 0; i < v.size(); i++)
+                        m[v[i]] = i;
+                }
+
+                return m;
+            }
+        }
+    }
+
+    namespace SpawnConfig
+    {
+        typedef std::multimap<int, Spawn> SpawnFromTileMap;
+
+        class Obj
+        {
+        public:
+            typedef SpawnFromTileMap Spawns;
+
+            Spawns spawns;
+            Editor editor;
+        };
+        typedef std::map<Name::Ind, Obj> FromNameIndMap;
+
+        void serialize(lwlib::Stream &stream, Editor &x)
+        {
+            stream & lwlib::makenvp("sprStand", x.sprStand);
+            stream & lwlib::makenvp("sprPatrol", x.sprPatrol);
+            stream & lwlib::makenvp("rotate", x.rotate);
+        }
+
+        void serialize(lwlib::Stream &stream, Spawn &x)
+        {
+            stream & lwlib::makenvp("patrol", x.patrol);
+            stream & lwlib::makenvp("dir", x.dir);
+            stream & lwlib::makenvp("difficulty", x.difficulty);
+            stream & lwlib::makenvp("?allowOthers", x.allowOthers);
+            stream & lwlib::makenvp("?action", x.action);
+            stream & lwlib::makenvp("?chancePerc", x.chancePerc);
+            x.chance = x.chancePerc * 256 / 100;
+            stream & lwlib::makenvp("?requiresSnow", x.requiresSnow);
+        }
+
+        void serialize(lwlib::Stream &stream, Obj &x)
+        {
+            stream & x.spawns;
+            stream & lwlib::makenvp("?editor", x.editor);
+        }
+
+        void load(Obj &obj, Name::Ind nameInd)
+        {
+            Name::Vec &names = Name::get();
+
+            std::stringstream ss;
+            ss << METADIR "enemies/" << names[ nameInd ] << "/actors.xml"
+               << ":" << GAMEPAKDIR "ee.pak";
+
+            lwlib::Stream stream(ss.str().c_str(), lwlib::StreamDirection::in,
+                lwlib::StreamFormat::text);
+            if (stream.fp != NULL)
+            {
+                stream & obj;
+            }
+        }
+
+        bool load(FromNameIndMap &m, Name::Ind nameInd)
+        {
+            if (m.find(nameInd) == m.end())
+            {
+                Obj obj;
+                load(obj, nameInd);
+                m[nameInd] = obj;
+            }
+
+            return (m.find(nameInd) != m.end());
+        }
+
+        static FromNameIndMap fromNameIndMap;
+    }
+
+    void loadCustom(void)
+    {
+        std::stringstream ss;
+        ss << METADIR << param_metagame << "/enemies/names.xml"
+           << ":" << GAMEPAKDIR "ee.pak";
+
+        typedef std::vector<std::string> Vec;
+        Vec &v = customStrs;
+
+        lwlib::Stream stream(ss.str().c_str(), lwlib::StreamDirection::in,
+            lwlib::StreamFormat::text);
+        if (stream.fp != NULL)
+        {
+            stream & v;
+        }
+
+        {
+            strsVec = std::vector<const char *>(&strs[0], &strs[max]);
+            for (Vec::size_type i = 0; i < v.size(); i++)
+                strsVec.push_back(v[i].c_str());
+        }
+
+        for (int i = 0; i < count(); i++)
+            strToMap[strsVec[i]] = (enum e)i;
+    }
+
+    void loadConfigs (void)
+    {
+        SpawnConfig::FromNameIndMap &spawnConfigs = SpawnConfig::fromNameIndMap;
+        for (Name::Ind i = 0; i < Name::get().size(); i++)
+            load(spawnConfigs, i);
+    }
+
+    std::vector< SpawnInfo > getSpawnInfos()
+    {
+        std::vector< SpawnInfo > spawnInfos;
+
+        const SpawnConfig::FromNameIndMap& spawnConfigs =
+            SpawnConfig::fromNameIndMap;
+        for( auto namedSpawnConfig : spawnConfigs )
+        {
+            const auto nameInd = namedSpawnConfig.first;
+            const auto spawnConfig = namedSpawnConfig.second;
+
+            SpawnInfo spawnInfo;
+            spawnInfo.name = Name::get()[nameInd];
+
+            for( auto spawnByTile : spawnConfig.spawns )
+            {
+                const auto actor = spawnByTile.first;
+                const auto spawn = spawnByTile.second;
+
+                spawnInfo.editor.sprId =
+                    ( spawn.patrol ? spawnConfig.editor.sprPatrol
+                                   : spawnConfig.editor.sprStand );
+
+                if( !spawn.allowOthers && spawnInfo.editor.sprId != SPR_DEMO )
+                {
+                    spawnInfo.actor = actor;
+                    spawnInfo.spawn = spawn;
+                    spawnInfos.push_back( spawnInfo );
+                }
+            }
+        }
+
+        return spawnInfos;
+    }
+}
