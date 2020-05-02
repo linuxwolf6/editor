@@ -4036,6 +4036,7 @@ namespace Enemy
                 spawnInfo.editor.sprId =
                     ( spawn.patrol ? spawnConfig.editor.sprPatrol
                                    : spawnConfig.editor.sprStand );
+                spawnInfo.editor.rotate = spawnConfig.editor.rotate;
 
                 if( !spawn.allowOthers && spawnInfo.editor.sprId != SPR_DEMO )
                 {
