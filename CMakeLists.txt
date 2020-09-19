@@ -69,8 +69,10 @@ set(SOURCE_FILES
 	lw_resourcelib.cpp
 	uwefdoc.cpp
 	uwef.tab.cc
+	uwef.yy.cc
 	uwmfdoc.cpp
 	uwmf.tab.cc
+	uwmf.yy.cc
 )
 
 add_executable(Editor ${SOURCE_FILES})
