@@ -6,7 +6,51 @@ BY GERARD 'ALUMIUN' WATSON
 #ifndef _VIEASM_H_
 #define _VIEASM_H_
 
+#ifndef DISABLE_MIXER
 #include <SDL_mixer.h> // Duh.
+#else
+#include <SDL.h>
+struct Mix_Chunk
+{
+};
+struct Mix_Music
+{
+};
+#define Mix_HaltMusic() do{}while(0)
+#define Mix_PauseSound(x) do{}while(0)
+#define Mix_ResumeSound(x) do{}while(0)
+#define Mix_PauseMusic() do{}while(0)
+#define Mix_ResumeMusic() do{}while(0)
+#define Mix_Playing(x) false
+#define Mix_ChannelFinished(x) do{}while(0)
+#define Mix_PlayingMusic() false
+#define Mix_SetPanning(x,y,z) do{}while(0)
+#define Mix_SetDistance(x,y) do{}while(0)
+#define Mix_AllocateChannels(x) do{}while(0)
+#define Mix_OpenAudio(x,y,z,w) (0)
+#define Mix_CloseAudio() do{}while(0)
+#define Mix_HaltChannel(x) do{}while(0)
+#define Mix_Pause(x) do{}while(0)
+#define Mix_Resume(x) do{}while(0)
+#define Mix_LoadMUS(x) nullptr
+#define Mix_FreeMusic(x) do{}while(0)
+#define Mix_VolumeMusic(x) do{}while(0)
+#define Mix_PlayMusic(x,y) (0)
+#define Mix_Volume(x,y) do{}while(0)
+#define Mix_VolumeMusic(x) do{}while(0)
+#define Mix_FadeOutMusic(x) do{}while(0)
+#define Mix_FadeInMusic(x,y,z) do{}while(0)
+#define Mix_LoadWAV(x) nullptr
+#define Mix_LoadWAV_RW(x,y) nullptr
+#define Mix_FreeChunk(x) do{}while(0)
+#define Mix_FadeInChannel(x,y,z,w) (-1)
+#define Mix_FadeOutChannel(x,y) do{}while(0)
+#define Mix_PlayChannel(x,y,z) (0)
+#define Mix_SetReverseStereo(x,y) do{}while(0)
+#define MIX_CHANNELS 16
+#define MIX_MAX_VOLUME 128
+#endif
+
 #include <string.h>    // For memset
 #include <stdio.h>     // For printf
 #include "fixedptc.h"

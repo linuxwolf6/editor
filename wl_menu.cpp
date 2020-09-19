@@ -606,7 +606,7 @@ void DrawVersion (void)
     SETFONTCOLOR (TEXTCOLOR,BKGDCOLOR);
 
     {
-        const char *s = VERSION_DISPLAY;
+        const char *s = "Editor";
         word	w,h;
 
         USL_MeasureString(s,&w,&h);

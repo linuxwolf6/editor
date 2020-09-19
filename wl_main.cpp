@@ -1832,11 +1832,11 @@ void CheckParameters(int argc, char *argv[])
     {
         if(hasError) printf("\n");
         printf(
-            "Legacy " VERSION_DISPLAY "\n"
+            "Editor\n"
             "Based on Wolf4SDL v1.6\n"
             "Ported by Chaos-Software (http://www.chaos-software.de.vu)\n"
             "Original Wolfenstein 3D by id Software\n\n"
-            "Usage: " EXENAME " [options]\n"
+            "Usage: Editor [options]\n"
             "Options:\n"
             " --help                 This help page\n"
             " --tedlevel <level>     Starts the game in the given level\n"

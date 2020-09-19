@@ -2097,7 +2097,7 @@ lwlib::Img_t ED_ExtSprImg(ED_t ed, std::string name)
 		static std::map<std::string, lwlib::Img_t> m;
 		if (m.find(name) == m.end())
 		{
-			path = GAMESPRDIR "sprites/" + path;
+			path = "sprites/" + path;
 			SDL_Surface *surf = SDL_LoadBMP(path.c_str());
 			if (surf != NULL)
 			{
