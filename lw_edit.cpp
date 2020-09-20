@@ -311,13 +311,13 @@ void Edit::item_DisplayString(Edit_Item_t *item,
 		else if (item->groupType == Edit_ItemGroupType::TPoint2f)
 		{
 			lwlib_VaString(groupValueStr, "(%.2f, %.2f)", 
-				lwlib_ExpandVector(lwlib_Edit_AccessItem(item, tPoint2f)));
+				lwlib_ExpandVector2(lwlib_Edit_AccessItem(item, tPoint2f)));
 			lwlib_VaString(dispStr, "%s %s", item->name, groupValueStr);
 		}
 		else if (item->groupType == Edit_ItemGroupType::TPoint2i)
 		{
 			lwlib_VaString(groupValueStr, "(%d, %d)", 
-				lwlib_ExpandVector(lwlib_Edit_AccessItem(item, tPoint2i)));
+				lwlib_ExpandVector2(lwlib_Edit_AccessItem(item, tPoint2i)));
 			lwlib_VaString(dispStr, "%s %s", item->name, groupValueStr);
 		}
 		else if (item->groupType == Edit_ItemGroupType::TPlane3f)

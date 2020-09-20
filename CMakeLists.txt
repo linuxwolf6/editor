@@ -76,7 +76,7 @@ set(SOURCE_FILES
 )
 
 add_executable(Editor ${SOURCE_FILES})
-target_link_libraries(Editor ${SDL_LIBRARIES} ${wxWidgets_LIBRARIES} GL)
+target_link_libraries(Editor ${SDL_LIBRARIES} ${wxWidgets_LIBRARIES})
 
 #include_directories(deps)
 

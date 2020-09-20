@@ -121,11 +121,13 @@ static inline int lwlib_BitCount(unsigned int n)
 	type *privEx = (type *)(obj).priv; \
 	assert(privEx != NULL); \
 
-#define lwlib_StrCopy(dest, src) \
+#define lwlib_StrCopyEx(dest, src, lim) \
 do { \
-	strncpy(dest, src, sizeof(dest) - 1); \
-	(dest)[sizeof(dest) - 1] = '\0'; \
+	strncpy(dest, src, (lim) - 1); \
+	(dest)[(lim) - 1] = '\0'; \
 } while(0)
+
+#define lwlib_StrCopy(dest, src) lwlib_StrCopyEx(dest,src,lwlib_StringSize)
 
 #define lwlib_Snprintf(dest, fmt, ...) \
 do { \

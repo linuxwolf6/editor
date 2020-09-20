@@ -20,10 +20,6 @@
 #ifdef USE_GLFW
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
-#else
-#include <GL/gl.h>
-#include <GL/glu.h>
-#include <GL/glext.h>
 #endif
 #include "lw_glfw.h"
 #include "lw_gl.h"
