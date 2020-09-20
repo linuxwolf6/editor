@@ -34,6 +34,7 @@
 #include "lw_timer.h"
 #include "lw_command.h"
 #include "wl_def.h"
+#include "wl_appdef.h"
 using namespace UwmfToolLib;
 using namespace lwlib;
 

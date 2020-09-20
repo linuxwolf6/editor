@@ -21,6 +21,7 @@
 #include "lw_command.h"
 #include "uwefdoc.h"
 #include "wl_def.h"
+#include "wl_appdef.h"
 using namespace lwlib;
 using namespace UwefPickerLib;
 

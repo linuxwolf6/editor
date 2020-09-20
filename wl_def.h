@@ -21,7 +21,6 @@
 #	include <stdarg.h>
 #endif
 #include <SDL.h>
-#include "wx/defs.h"
 
 #if !defined O_BINARY
 #	define O_BINARY 0
@@ -895,37 +894,7 @@ do { \
     checksum = DoChecksum((byte *)&(x),sizeof(x),checksum); \
 } while (0)
 
-enum class WolfWxID
-{
-    YANKMODE = 100,
-    YANKMODE_TILE,
-    YANKMODE_SECTOR,
-    YANKMODE_ZONE,
-    YANKMODE_PREVIEW,
-    YANKMODE_THING,
-    YANKMODE_TRIGGER,
-    YANKMODE_TEXTURE,
-    YANKMODE_PICKER,
-    PICKER,
-    PICKER_ACTOR,
-    PICKER_TEXTURE,
-    PASTETILE,
-    ZOOMIN,
-    ZOOMOUT,
-    TILEMODE,
-    TILEMODE_NORTH,
-    TILEMODE_SOUTH,
-    TILEMODE_EAST,
-    TILEMODE_WEST,
-    NEXT,
-    PREV,
-};
-
-void            WolfInit (int argc, char *argv[]);
-void            WolfPaint ();
-void            WolfResizeCanvas ( int x, int y );
 bool            WolfProcessSDLEvent (const SDL_Event& sdl_event);
-bool            WolfProcessWxKey (std::pair<wxChar, int> wxKey);
 void            NewGame (int difficulty,int episode);
 void            CalcProjection (int32_t focal);
 void            NewViewSize (int width);
