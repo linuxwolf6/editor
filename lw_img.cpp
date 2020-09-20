@@ -23,7 +23,27 @@
 #ifdef LWLIB_ENABLE_JPEG
 #include <jpeglib.h>
 #endif
+#include <climits>
 using namespace lwlib;
+
+template <typename T>
+T swap_endian(T u)
+{
+    static_assert (CHAR_BIT == 8, "CHAR_BIT != 8");
+
+    union
+    {
+        T u;
+        unsigned char u8[sizeof(T)];
+    } source, dest;
+
+    source.u = u;
+
+    for (size_t k = 0; k < sizeof(T); k++)
+        dest.u8[k] = source.u8[sizeof(T) - k - 1];
+
+    return dest.u;
+}
 
 #define byte lwlib_Byte_t
 #define Img_MaxOsPath 128
@@ -59,6 +79,15 @@ bool Img::readTGA(char *name)
 
 	raw = fs->getData();
 	header = (tga_t *)raw;
+
+#if defined(__APPLE__)
+	//header->colormap_index = swap_endian<uint16_t>(header->colormap_index);
+	//header->colormap_length = swap_endian<uint16_t>(header->colormap_length);
+	//header->x_origin = swap_endian<uint16_t>(header->x_origin);
+	//header->y_origin = swap_endian<uint16_t>(header->y_origin);
+	//header->width = swap_endian<uint16_t>(header->width);
+	//header->height = swap_endian<uint16_t>(header->height);
+#endif
 
 	// check image type
 	if ((header->type != 2 && header->type != 10) ||
