@@ -63,6 +63,11 @@
 // classes
 // ----------------------------------------------------------------------------
 
+namespace lwlib
+{
+    class Img;
+}
+
 // Define a new frame type
 class MyFrame : public wxFrame
 {
@@ -93,7 +98,7 @@ private:
     void OnContextMenu(wxContextMenuEvent& event);
 
     void PopulateToolbar(wxToolBarBase* toolBar, int rows);
-    //void DrawCustomBitmap(wxDC& dc, lwlib::Img* p_img);
+    void DrawCustomBitmap(wxDC& dc, lwlib::Img* p_img);
     void ShowContextMenu(const wxPoint& pos);
 
     wxToggleButton *m_tilemode_tb_north;
@@ -111,7 +116,7 @@ private:
     bool m_glcanvas_noidlefocus;
     std::map< int, wxToolBarToolBase * > m_tb_tools;
     wxSizerItem* m_image_spacer;
-    //lwlib::Img* m_custom_img;
+    lwlib::Img* m_custom_img;
     wxStaticText* m_tilename_st;
 
     wxDECLARE_EVENT_TABLE();
@@ -493,7 +498,7 @@ MyFrame::MyFrame()
        , m_tbar(nullptr)
        , m_glcanvas_noidlefocus(false)
        , m_image_spacer(nullptr)
-       //, m_custom_img(nullptr)
+       , m_custom_img(nullptr)
        , m_tilename_st(nullptr)
 {
     m_glcanvas = new TestGLCanvas(this, NULL, m_glcanvas_noidlefocus);
@@ -1081,10 +1086,10 @@ void MyFrame::FlushToolWxEvents()
     if( Tool::flushEventedProperty( p_img ) && p_img )
     {
         printf( "%p\n", p_img );
-        //m_custom_img = p_img;
+        m_custom_img = p_img;
 
         wxClientDC dc( this );
-        //DrawCustomBitmap( dc, p_img );
+        DrawCustomBitmap( dc, p_img );
     }
 
     ToolProperty::TileName tilename;
@@ -1096,27 +1101,27 @@ void MyFrame::FlushToolWxEvents()
     }
 }
 
-//void MyFrame::DrawCustomBitmap(wxDC& dc, lwlib::Img* p_img)
-//{
-//    auto rect = m_image_spacer->GetRect();
-//
-//    wxImage image;
-//    p_img->toWx( image );
-//
-//    wxBitmap bmp( image.Scale( rect.width,
-//        rect.width, wxIMAGE_QUALITY_NORMAL ) );
-//
-//    image.Destroy();
-//
-//    if (bmp.IsOk())
-//    {
-//        dc.SetBrush( *wxGREY_BRUSH );
-//        rect.height = rect.width;  
-//        dc.DrawRectangle( rect );
-//
-//        dc.DrawBitmap( bmp, rect.x, rect.y );
-//    }
-//}
+void MyFrame::DrawCustomBitmap(wxDC& dc, lwlib::Img* p_img)
+{
+    auto rect = m_image_spacer->GetRect();
+
+    wxImage image;
+    p_img->toWx( image );
+
+    wxBitmap bmp( image.Scale( rect.width,
+        rect.width, wxIMAGE_QUALITY_NORMAL ) );
+
+    image.Destroy();
+
+    if (bmp.IsOk())
+    {
+        dc.SetBrush( *wxGREY_BRUSH );
+        rect.height = rect.width;  
+        dc.DrawRectangle( rect );
+
+        dc.DrawBitmap( bmp, rect.x, rect.y );
+    }
+}
 
 void MyFrame::HandleToolWxEvent(int id)
 {
@@ -1229,11 +1234,11 @@ void MyFrame::OnPrevClick(wxCommandEvent& event)
 
 void MyFrame::OnPaint(wxPaintEvent& WXUNUSED(event))
 {
-    //if( m_custom_img )
-    //{
-    //    wxPaintDC dc(this);
-    //    DrawCustomBitmap( dc, m_custom_img );
-    //}
+    if( m_custom_img )
+    {
+        wxPaintDC dc(this);
+        DrawCustomBitmap( dc, m_custom_img );
+    }
 }
 
 void MyFrame::ShowContextMenu(const wxPoint& pos)
