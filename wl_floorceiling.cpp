@@ -7,19 +7,55 @@
 #include "wl_shade.h"
 #include "fixedptc.h"
 
-static inline unsigned GetFlatMapTile(int curx, int cury, int ceil)
+static inline byte *GetFlatMapTexUwmf(int curx, int cury, int ceil)
 {
-#ifdef USE_UWMFMAP
-    return uwmfmap.flatmap[curx*mapheighttm+cury];
-#else
-    return (flatmap[curx][cury] >> (ceil ? 8 : 0)) & 0xff;
-#endif
+    unsigned curtex;
+    curtex = uwmfmap.flatmap[curx*mapheighttm+cury];
+    if(curtex)
+        tex = uwmfmap.flattexpages[ceil][curtex];
+    else
+        tex = NULL;
+    return tex;
+}
+
+static inline byte *GetFlatMapTexNative(int curx, int cury, int ceil)
+{
+    unsigned curtex;
+    curtex = (flatmap[curx][cury] >> (ceil ? 8 : 0)) & 0xff;
+    if(curtex)
+        tex = PM_GetTexture(curtex);
+    else
+        tex = NULL;
+    return tex;
+}
+
+struct MapFormatUwmf
+{
+};
+struct MapFormatNative
+{
+};
+
+template <typename MapFormat>
+byte *GetFlatMapTex(int curx, int cury, int ceil);
+
+template <>
+byte *GetFlatMapTex<MapFormatUwmf>(int curx, int cury, int ceil)
+{
+    return GetFlatMapTexUwmf(curx, cury, ceil);
+}
+
+template <>
+byte *GetFlatMapTex<MapFormatNative>(int curx, int cury, int ceil)
+{
+    return GetFlatMapTexNative(curx, cury, ceil);
 }
 
 // Textured Floor and Ceiling by DarkOne
 // With multi-textured floors and ceilings stored in lower and upper bytes of
 // according tile in third mapplane, respectively.
-void DrawFloorAndCeiling(byte *vbuf, unsigned vbufPitch, int min_wallheight)
+template <typename MapFormat>
+void DrawFloorAndCeiling(byte *vbuf, unsigned vbufPitch, int min_wallheight, MapFormat mapformat)
 {
     int x, i;
     fixed dist;                                // distance to row projection
@@ -83,17 +119,8 @@ void DrawFloorAndCeiling(byte *vbuf, unsigned vbufPitch, int min_wallheight)
 
                     if(curx != oldmapx || cury != oldmapy)
                     {
-                        unsigned curtex = GetFlatMapTile(oldmapx%mapwidthtm, oldmapy%mapheighttm, i);
-                        if(curtex)
-                        {
-#ifdef USE_UWMFMAP
-                            tex = uwmfmap.flattexpages[i][curtex];
-#else
-                            tex = PM_GetTexture(curtex);
-#endif
-                        }
-                        else
-                            tex = NULL;
+                        tex = GetFlatMapTex<MapFormat>(oldmapx%mapwidthtm,
+                                oldmapy%mapheighttm, i);
                     }
 
                     if (tex)
@@ -117,6 +144,18 @@ void DrawFloorAndCeiling(byte *vbuf, unsigned vbufPitch, int min_wallheight)
                 gv += dv;
             }
         }
+    }
+}
+
+void DrawFloorAndCeiling(byte *vbuf, unsigned vbufPitch, int min_wallheight)
+{
+    if(mapformat_useuwmf)
+    {
+        DrawFloorAndCeiling(vbuf, vbufPitch, min_wallheight, MapFormatUwmf{});
+    }
+    else
+    {
+        DrawFloorAndCeiling(vbuf, vbufPitch, min_wallheight, MapFormatNative{});
     }
 }
 

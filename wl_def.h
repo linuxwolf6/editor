@@ -295,11 +295,11 @@ do { \
 #define objlisttm       uwmfmap.objlist
 
 #ifdef USE_UWMFMAP
-#define mapheighttm     uwmfmap.height
-#define mapwidthtm      uwmfmap.width
+#define mapheighttm     (mapformat_useuwmf ? uwmfmap.height : MAPSIZE)
+#define mapwidthtm      (mapformat_useuwmf ? uwmfmap.width : MAPSIZE)
 
-#define DOORTILEENB     0x8000
-#define DOORTILEMASK    0x7fff
+#define DOORTILEENB     (mapformat_useuwmf ? 0x8000 : 0x80)
+#define DOORTILEMASK    (mapformat_useuwmf ? 0x7fff : 0x7f)
 #else
 #define mapheighttm     MAPSIZE
 #define mapwidthtm      MAPSIZE

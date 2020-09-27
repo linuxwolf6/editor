@@ -89,6 +89,7 @@ static const char mfilename[] = "maptemp.";
 static const char aheadname[] = "audiohed.";
 static const char afilename[] = "audiot.";
 #endif
+bool mapformat_useuwmf = true;
 int mapformat_planelim = 2;
 
 void CA_CannotOpen(const char *string);

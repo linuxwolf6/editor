@@ -426,10 +426,8 @@ byte *DefaultPatchSource(void)
 
 void HitVertWall (void)
 {
-#ifndef USE_UWMFMAP
     int patchpic;
     int wallpic;
-#endif
     int texture;
     int doortile;
 
@@ -441,11 +439,9 @@ void HitVertWall (void)
     }
 
     ytile = (short)(yintercept>>TILESHIFT);
-#ifdef USE_UWMFMAP
-    doortile = tilemaptm[(xtile-xtilestep)*mapheighttm+ytile];
-#else
-    doortile = tilemap[xtile-xtilestep][ytile];
-#endif
+    doortile = (mapformat_useuwmf
+            ? tilemaptm[(xtile-xtilestep)*mapheighttm+ytile]
+            : tilemap[xtile-xtilestep][ytile]);
 
     if (lastside==1 && lastintercept==xtile && lasttilehit==tilehit && 
         lastpatchhit==patchhit && lastdoortile == doortile)
@@ -479,37 +475,41 @@ void HitVertWall (void)
     postx = pixx;
     postwidth = 1;
 
-#ifdef USE_UWMFMAP
-    postsource = uwmfmap.tiletexpages[xtilestep < 0 ? 0 : 3][tilehit] + texture;
-#else
-    if (doortile & 0x80)
+    if (mapformat_useuwmf)
     {
-        //doornum = doortile & 0x7f;
-        //doorobj = doorobjlist[doornum];
-
-        //doorpage = (doorobj.lock * 2) + (int)dr_face_side;
-        //wallpic = DOORPAGE_ABSOLUTE(doorpage) + dr_orient_vert;
-        wallpic = DOORWALL+3;
-
-        patchhit = 0;
-    }
-    else
-        wallpic = vertwall[tilehit];
-
-    if (patchhit != 0)
-    {
-        patchpic = vertwall[patchhit];
-        patchsource = PM_GetTexture(patchpic) + texture;
-        patchglow = ED_PatchPicIsGlow(patchpic);
+        postsource = uwmfmap.tiletexpages[xtilestep < 0 ? 0 : 3][tilehit]
+            + texture;
     }
     else
     {
-        patchsource = DefaultPatchSource() + texture;
-        patchglow = false;
-    }
+        if (doortile & 0x80)
+        {
+            //doornum = doortile & 0x7f;
+            //doorobj = doorobjlist[doornum];
 
-    postsource = PM_GetTexture(wallpic) + texture;
-#endif
+            //doorpage = (doorobj.lock * 2) + (int)dr_face_side;
+            //wallpic = DOORPAGE_ABSOLUTE(doorpage) + dr_orient_vert;
+            wallpic = DOORWALL+3;
+
+            patchhit = 0;
+        }
+        else
+            wallpic = vertwall[tilehit];
+
+        if (patchhit != 0)
+        {
+            patchpic = vertwall[patchhit];
+            patchsource = PM_GetTexture(patchpic) + texture;
+            patchglow = ED_PatchPicIsGlow(patchpic);
+        }
+        else
+        {
+            patchsource = DefaultPatchSource() + texture;
+            patchglow = false;
+        }
+
+        postsource = PM_GetTexture(wallpic) + texture;
+    }
 }
 
 
@@ -526,10 +526,7 @@ void HitVertWall (void)
 
 void HitHorizWall (void)
 {
-#ifndef USE_UWMFMAP
-    int patchpic;
     int wallpic;
-#endif
     int texture;
     //int doornum;
     int doortile;
@@ -541,11 +538,9 @@ void HitHorizWall (void)
         yintercept += TILEGLOBAL;
 
     xtile = (short)(xintercept>>TILESHIFT);
-#ifdef USE_UWMFMAP
-    doortile = tilemaptm[xtile*mapheighttm+(ytile-ytilestep)];
-#else
-    doortile = tilemap[xtile][ytile-ytilestep];
-#endif
+    doortile = (mapformat_useuwmf
+            ? tilemaptm[xtile*mapheighttm+(ytile-ytilestep)]
+            : tilemap[xtile][ytile-ytilestep]);
 
     if(lastside==0 && lastintercept==ytile && lasttilehit==tilehit && 
         lastpatchhit==patchhit && lastdoortile==doortile)
@@ -579,37 +574,31 @@ void HitHorizWall (void)
     postx = pixx;
     postwidth = 1;
 
-#ifdef USE_UWMFMAP
-    postsource = uwmfmap.tiletexpages[ytilestep < 0 ? 2 : 1][tilehit] + texture;
-#else
-    if (doortile & 0x80)
+    if (mapformat_useuwmf)
     {
-        //doornum = doortile & 0x7f;
-        //doorobj = doorobjlist[doornum];
-
-        //doorpage = (doorobj.lock * 2) + dr_face_side;
-        //wallpic = DOORPAGE_ABSOLUTE(doorpage) + dr_orient_horz;
-        wallpic = DOORWALL+2;
-
-        patchhit = 0;
-    }
-    else
-        wallpic = horizwall[tilehit];
-
-    if (animatedpatchhit != 0)
-    {
-        patchpic = horizwall[patchhit];
-        patchsource = PM_GetTexture(patchpic) + texture;
-        patchglow = ED_PatchPicIsGlow(patchpic);
+        postsource = uwmfmap.tiletexpages[ytilestep < 0 ? 2 : 1][tilehit] + texture;
     }
     else
     {
+        if (doortile & 0x80)
+        {
+            //doornum = doortile & 0x7f;
+            //doorobj = doorobjlist[doornum];
+
+            //doorpage = (doorobj.lock * 2) + dr_face_side;
+            //wallpic = DOORPAGE_ABSOLUTE(doorpage) + dr_orient_horz;
+            wallpic = DOORWALL+2;
+
+            patchhit = 0;
+        }
+        else
+            wallpic = horizwall[tilehit];
+
         patchsource = DefaultPatchSource() + texture;
         patchglow = false;
-    }
 
-    postsource = PM_GetTexture(wallpic) + texture;
-#endif
+        postsource = PM_GetTexture(wallpic) + texture;
+    }
 }
 
 //==========================================================================
@@ -627,10 +616,8 @@ void HitHorizDoor (void)
     int patchpic;
     int doornum;
     int texture;
-#ifndef USE_UWMFMAP
     doorobj_t doorobj;
     int doorpage;
-#endif
 
     doornum = tilehit&DOORTILEMASK;
     texture = (xintercept>>TEXTUREFROMFIXEDSHIFT)&TEXTUREMASK;
@@ -663,34 +650,37 @@ void HitHorizDoor (void)
     postx = pixx;
     postwidth = 1;
 
-#ifdef USE_UWMFMAP
-    postsource = uwmfmap.tiletexpages[ytilestep < 0 ? 2 : 1][doornum] + texture;
-#else
-    doorobj = doorobjlist[doornum];
-    if (doorobj.lock < dr_max)
+    if (mapformat_useuwmf)
     {
-        //doorpage = (doorobj.lock * 2) + dr_face_front;
-        //doorpage = DOORPAGE_ABSOLUTE(doorpage) + dr_orient_horz;
-        doorpage = DOORWALL;
-        switch(doorobjlist[doornum].lock)
-        {
-            case dr_normal:
-                doorpage = DOORWALL;
-                break;
-            case dr_lock1:
-            case dr_lock2:
-            case dr_lock3:
-            case dr_lock4:
-                doorpage = DOORWALL+6;
-                break;
-            case dr_elevator:
-                doorpage = DOORWALL+4;
-                break;
-        }
+        postsource = uwmfmap.tiletexpages[ytilestep < 0 ? 2 : 1][doornum] + texture;
     }
+    else
+    {
+        doorobj = doorobjlist[doornum];
+        if (doorobj.lock < dr_max)
+        {
+            //doorpage = (doorobj.lock * 2) + dr_face_front;
+            //doorpage = DOORPAGE_ABSOLUTE(doorpage) + dr_orient_horz;
+            doorpage = DOORWALL;
+            switch(doorobjlist[doornum].lock)
+            {
+                case dr_normal:
+                    doorpage = DOORWALL;
+                    break;
+                case dr_lock1:
+                case dr_lock2:
+                case dr_lock3:
+                case dr_lock4:
+                    doorpage = DOORWALL+6;
+                    break;
+                case dr_elevator:
+                    doorpage = DOORWALL+4;
+                    break;
+            }
+        }
 
-    postsource = PM_GetTexture(doorpage) + texture;
-#endif
+        postsource = PM_GetTexture(doorpage) + texture;
+    }
 
     if (patchhit != 0)
     {
@@ -720,10 +710,8 @@ void HitVertDoor (void)
     int patchpic;
     int doornum;
     int texture;
-#ifndef USE_UWMFMAP
     int doorpage;
     doorobj_t doorobj;
-#endif
 
     doornum = tilehit&DOORTILEMASK;
     texture = (yintercept>>TEXTUREFROMFIXEDSHIFT)&TEXTUREMASK;
@@ -756,34 +744,37 @@ void HitVertDoor (void)
     postx = pixx;
     postwidth = 1;
 
-#ifdef USE_UWMFMAP
-    postsource = uwmfmap.tiletexpages[xtilestep < 0 ? 0 : 3][doornum] + texture;
-#else
-    doorobj = doorobjlist[doornum];
-    if (doorobj.lock < dr_max)
+    if (mapformat_useuwmf)
     {
-        //doorpage = (doorobj.lock * 2) + dr_face_front;
-        //doorpage = DOORPAGE_ABSOLUTE(doorpage) + dr_orient_vert;
-        doorpage = DOORWALL+1;
-        switch(doorobjlist[doornum].lock)
-        {
-            case dr_normal:
-                doorpage = DOORWALL+1;
-                break;
-            case dr_lock1:
-            case dr_lock2:
-            case dr_lock3:
-            case dr_lock4:
-                doorpage = DOORWALL+7;
-                break;
-            case dr_elevator:
-                doorpage = DOORWALL+5;
-                break;
-        }
+        postsource = uwmfmap.tiletexpages[xtilestep < 0 ? 0 : 3][doornum] + texture;
     }
+    else
+    {
+        doorobj = doorobjlist[doornum];
+        if (doorobj.lock < dr_max)
+        {
+            //doorpage = (doorobj.lock * 2) + dr_face_front;
+            //doorpage = DOORPAGE_ABSOLUTE(doorpage) + dr_orient_vert;
+            doorpage = DOORWALL+1;
+            switch(doorobjlist[doornum].lock)
+            {
+                case dr_normal:
+                    doorpage = DOORWALL+1;
+                    break;
+                case dr_lock1:
+                case dr_lock2:
+                case dr_lock3:
+                case dr_lock4:
+                    doorpage = DOORWALL+7;
+                    break;
+                case dr_elevator:
+                    doorpage = DOORWALL+5;
+                    break;
+            }
+        }
 
-    postsource = PM_GetTexture(doorpage) + texture;
-#endif
+        postsource = PM_GetTexture(doorpage) + texture;
+    }
 
     if (patchhit != 0)
     {
@@ -922,11 +913,9 @@ void ScaleShape (int xcenter, int shapenum, unsigned height,
         curshades = shadetable[ShadeGlow::off][GetShade(height)];
 #endif
 
-#ifdef USE_UWMFMAP
-    shape = (t_compshape *) uwmfmap.GetShapeTex((unsigned)shapenum);
-#else
-    shape = (t_compshape *) PM_GetSprite(shapenum);
-#endif
+    shape = (mapformat_useuwmf
+            ? (t_compshape *) uwmfmap.GetShapeTex((unsigned)shapenum)
+            : (t_compshape *) PM_GetSprite(shapenum));
 
     scale=height>>3;                 // low three bits are fractional
     if(!scale) return;   // too close or far away
@@ -1094,13 +1083,10 @@ void SimpleScaleShape (int xcenter, int shapenum, unsigned height)
 =====================
 */
 
-boolean CheckVisTile (short tilex, short tiley)
+template <typename TileSpot>
+boolean CheckVisTile (short tilex, short tiley, byte *spotvis, TileSpot *tilemap)
 {
-#ifdef USE_UWMFMAP
-    word     *tilespot;
-#else
-    byte     *tilespot;
-#endif
+    TileSpot *tilespot;
     byte     *visspot;
     unsigned spotloc;
 
@@ -1108,13 +1094,8 @@ boolean CheckVisTile (short tilex, short tiley)
         return false;
 
     spotloc = (tilex*mapheighttm)+tiley;   // optimize: keep in struct?
-#ifdef USE_UWMFMAP
-    visspot = spotvistm+spotloc;
-    tilespot = tilemaptm+spotloc;
-#else
-    visspot = &spotvis[0][0]+spotloc;
-    tilespot = &tilemap[0][0]+spotloc;
-#endif
+    visspot = spotvis+spotloc;
+    tilespot = tilemap+spotloc;
 
     //
     // could be in any of the nine surrounding tiles
@@ -1122,15 +1103,22 @@ boolean CheckVisTile (short tilex, short tiley)
     if (*visspot
         || ( *(visspot-1) && !*(tilespot-1) )
         || ( *(visspot+1) && !*(tilespot+1) )
-        || ( *(visspot-65) && !*(tilespot-65) )
-        || ( *(visspot-64) && !*(tilespot-64) )
-        || ( *(visspot-63) && !*(tilespot-63) )
-        || ( *(visspot+65) && !*(tilespot+65) )
-        || ( *(visspot+64) && !*(tilespot+64) )
-        || ( *(visspot+63) && !*(tilespot+63) ) )
+        || ( *(visspot-(mapwidthtm+1)) && !*(tilespot-(mapwidthtm+1)) )
+        || ( *(visspot-(mapwidthtm)) && !*(tilespot-(mapwidthtm)) )
+        || ( *(visspot-(mapwidthtm-1)) && !*(tilespot-(mapwidthtm-1)) )
+        || ( *(visspot+(mapwidthtm+1)) && !*(tilespot+(mapwidthtm+1)) )
+        || ( *(visspot+(mapwidthtm)) && !*(tilespot+(mapwidthtm)) )
+        || ( *(visspot+(mapwidthtm-1)) && !*(tilespot+(mapwidthtm-1)) ) )
         return true;
 
     return false;
+}
+
+boolean CheckVisTile (short tilex, short tiley)
+{
+    return (mapformat_useuwmf
+            ? CheckVisTile(tilex, tiley, spotvistm, tilemaptm)
+            : CheckVisTile(tilex, tiley, &spotvis[0][0], &tilemap[0][0]));
 }
 
 /*
@@ -1622,13 +1610,16 @@ vertentry:
                 break;
             }
             if(xspot>=mapareatm) break;
-#ifdef USE_UWMFMAP
-            tilehit=uwmfmap.tilemap[xspot];
-            patchhit=0;
-#else
-            tilehit=((byte *)tilemap)[xspot];
-            patchhit=((byte *)wallpatch)[xspot];
-#endif
+            if(mapformat_useuwmf)
+            {
+                tilehit=uwmfmap.tilemap[xspot];
+                patchhit=0;
+            }
+            else
+            {
+                tilehit=((byte *)tilemap)[xspot];
+                patchhit=((byte *)wallpatch)[xspot];
+            }
             if(tilehit)
             {
                 if(tilehit&DOORTILEENB)
@@ -1653,11 +1644,14 @@ passvert:
 #ifdef USE_SHADING
             shadex=xtile;
 #endif
-#ifdef USE_UWMFMAP
-            *(spotvistm+xspot)=1;
-#else
-            *((byte *)spotvis+xspot)=1;
-#endif
+            if(mapformat_useuwmf)
+            {
+                *(spotvistm+xspot)=1;
+            }
+            else
+            {
+                *((byte *)spotvis+xspot)=1;
+            }
             xtile+=xtilestep;
             yintercept+=ystep;
             xspot=(word)((xtile*mapheighttm)+((uint32_t)yintercept>>16));
@@ -1684,13 +1678,16 @@ horizentry:
                 break;
             }
             if(yspot>=mapareatm) break;
-#ifdef USE_UWMFMAP
-            tilehit=uwmfmap.tilemap[yspot];
-            patchhit=0;
-#else
-            tilehit=((byte *)tilemap)[yspot];
-            patchhit=((byte *)wallpatch)[yspot];
-#endif
+            if(mapformat_useuwmf)
+            {
+                tilehit=uwmfmap.tilemap[yspot];
+                patchhit=0;
+            }
+            else
+            {
+                tilehit=((byte *)tilemap)[yspot];
+                patchhit=((byte *)wallpatch)[yspot];
+            }
             if(tilehit)
             {
                 if(tilehit&DOORTILEENB)
@@ -1715,11 +1712,14 @@ passhoriz:
 #ifdef USE_SHADING
             shadey=ytile;
 #endif
-#ifdef USE_UWMFMAP
-            *(spotvistm+yspot)=1;
-#else
+            if(mapformat_useuwmf)
+            {
+                *(spotvistm+yspot)=1;
+            }
+            else
+            {
             *((byte *)spotvis+yspot)=1;
-#endif
+            }
             ytile+=ytilestep;
             xintercept+=xstep;
             yspot=(word)((((uint32_t)xintercept>>16)*mapheighttm)+ytile);
@@ -1798,19 +1798,16 @@ void    ThreeDRefresh (void)
 //
 // clear out the traced array
 //
-#ifdef USE_UWMFMAP
-    memset(spotvistm,0,mapareatm);
-#else
-    memset(spotvis,0,maparea);
-#endif
-
-    // Detect all sprites over player fix
-
-#ifdef USE_UWMFMAP
-    spotvistm[Player_CamGetTileX()*mapheighttm+Player_CamGetTileY()] = 1;
-#else
-    spotvis[Player_CamGetTileX()][Player_CamGetTileY()] = 1;
-#endif
+    if(mapformat_useuwmf)
+    {
+        memset(spotvistm,0,mapareatm);
+        spotvistm[Player_CamGetTileX()*mapheighttm+Player_CamGetTileY()] = 1;
+    }
+    else
+    {
+        memset(spotvis,0,maparea);
+        spotvis[Player_CamGetTileX()][Player_CamGetTileY()] = 1;
+    }
 
     vbuf = VL_LockSurface(screenBuffer);
     vbuf+=screenofs;

@@ -51,6 +51,7 @@ extern  char  graphext[5];
 #ifndef VIEASM
 extern  char  audioext[5];
 #endif
+extern  bool  mapformat_useuwmf;
 extern  int   mapformat_planelim;
 
 extern const char mheadname[];

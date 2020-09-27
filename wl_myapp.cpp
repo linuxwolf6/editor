@@ -134,6 +134,7 @@ bool MyApp::OnInit()
         return false;
     }
     snprintf(extension, sizeof(extension), "%s", uwefDoc.nativeGameExt.c_str());
+    mapformat_useuwmf = (uwefDoc.numMaps > 0);
     mapformat_planelim = uwefDoc.nativePlaneLim;
 
     ed = ED_New();
@@ -873,7 +874,7 @@ MyFrame::MyFrame()
 
     CreateStatusBar();
 
-    SetClientSize(960, 600);
+    SetClientSize(1280, 800);
     Show();
 
     m_glcanvas->SetFocus();
