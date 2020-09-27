@@ -1546,6 +1546,7 @@ namespace StatInfoDef
         uint32_t specialFlags;
         int actor;
         Anim anim;
+        lwlib::Point<int32_t,2> partialxy;
         std::string desc;
     };
 

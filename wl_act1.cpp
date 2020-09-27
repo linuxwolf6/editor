@@ -1129,6 +1129,7 @@ namespace StatInfoDef
         stream & lwlib::makenvp("specialFlags", x.specialFlags);
         stream & lwlib::makenvp("?actor", x.actor);
         stream & lwlib::makenvp("?anim", x.anim);
+        stream & lwlib::makenvp("?partialxy", x.partialxy);
         stream & lwlib::makenvp("?desc", x.desc);
     }
 

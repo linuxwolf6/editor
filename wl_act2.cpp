@@ -3920,6 +3920,7 @@ namespace Enemy
         public:
             typedef SpawnFromTileMap Spawns;
 
+			std::map<std::string, std::string> animFuncTable;
             Spawns spawns;
             Editor editor;
         };
@@ -3946,6 +3947,7 @@ namespace Enemy
 
         void serialize(lwlib::Stream &stream, Obj &x)
         {
+            stream & lwlib::makenvp("?animFuncTable", x.animFuncTable);
             stream & x.spawns;
             stream & lwlib::makenvp("?editor", x.editor);
         }
