@@ -3,6 +3,7 @@ using namespace UwefDoc;
 
 Document::Document() :
     nativeGameExt("-"),
+    nativePlaneLim(2),
     extSpritePath("sprites/"),
     extTexturePath("textures/"),
     mapPath("maps/"),

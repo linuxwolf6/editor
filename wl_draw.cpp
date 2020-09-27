@@ -2015,7 +2015,7 @@ do { \
     {
         for (y = 0; y < h; y++)
         {
-            for (i = 0; i < MAPPLANES; i++)
+            for (i = 0; i < PLANELIM(MAPPLANES); i++)
             {
                 dst[i][(dy + y) * MAPSIZE + (dx + x)] = 
                     src[i][(sy + y) * MAPSIZE + (sx + x)];
@@ -2034,7 +2034,7 @@ void CA_FlipXyPlanes(word dst[MAPPLANES][maparea], int w, int h)
     {
         for (y = 0; y < x; y++)
         {
-            for (i = 0; i < MAPPLANES; i++)
+            for (i = 0; i < PLANELIM(MAPPLANES); i++)
                 std::swap(dst[i][y * MAPSIZE + x], dst[i][x * MAPSIZE + y]);
         }
     }

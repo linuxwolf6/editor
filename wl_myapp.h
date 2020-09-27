@@ -5,6 +5,7 @@
 #include <vector>
 #include "wx/glcanvas.h"
 #include "wx/menu.h"
+#include "uwefdoc.h"
 
 // ----------------------------------------------------------------------------
 // forward declarations
@@ -45,7 +46,7 @@ public:
     virtual int OnExit();
 
 private:
-    bool ValidateConfig();
+    bool ValidateConfig(UwefDoc::Document &res);
 
     // the GL context we use for all our mono rendering windows
     TestGLContext *m_glContext;

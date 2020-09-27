@@ -57,11 +57,7 @@ namespace lwlib
 		{
 			// these must match wl_def.h
 			MaxTitleChars = 16, // MAXTITLECHARS
-#ifdef USE_FLOORCEILINGTEX
 			MapPlanes = 3, // MAPPLANES
-#else
-			MapPlanes = 2, // MAPPLANES
-#endif
 #ifdef USE_BIGMAPS
 			MapShift = 7, // mapshift
 #else
@@ -375,6 +371,8 @@ namespace lwlib
 		bool pickerPending();
 
 		int getPickerDoorTile(int lock);
+
+		void handleWxMouseMove(int x, int y) override;
 	};
 }
 

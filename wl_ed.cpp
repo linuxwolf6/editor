@@ -915,6 +915,7 @@ ED_t ED_New(void)
 			break;
 		}
 	}
+	priv->lastActiveTool = priv->activeTool;
 
 	priv->keyEvents = new std::vector<SDL_Event>;
 	priv->wxKeyEvents = new std::vector<WxKey>;

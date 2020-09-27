@@ -93,7 +93,7 @@ void MapTool::map_UpdateEdit(Edit *edit)
 	edit->addItem_int("mapX", &lwlib_X(priv.tilePos));
 	edit->addItem_int("mapY", &lwlib_Y(priv.tilePos));
 
-	for (i = 0; i < MAPPLANES; i++)
+	for (i = 0; i < PLANELIM(MAPPLANES); i++)
 	{
 		lwlib_Snprintf(tmpStr, "tile[%d]", i);
 		edit->addItem_short(tmpStr, (short *)&CURMAPSPOT(i));
@@ -177,7 +177,7 @@ void MapTool::loadMaps_FileFormatGame()
 		lwlib_Copy(map->name, mapheader->name);
 
 		CA_CacheMap(i);
-		for (j=0; j < MAPPLANES; j++)
+		for (j=0; j < PLANELIM(MAPPLANES); j++)
 		{
 			memcpy(map->planes[j], mapsegs[j], maparea * 2);
 		}
@@ -206,7 +206,7 @@ void MapTool::loadMaps_FileFormatRaw()
 		fread(&map->width, sizeof(map->width), 1, fp);
 		fread(&map->height, sizeof(map->height), 1, fp);
 		fread(map->name, sizeof(map->name), 1, fp);
-		for (j = 0; j < MAPPLANES; j++)
+		for (j = 0; j < PLANELIM(MAPPLANES); j++)
 		{
 			fread(tmpStr, 32, 1, fp);
 			fread(map->planes[j], sizeof(map->planes[j]), 1, fp);
@@ -447,7 +447,7 @@ void MapTool::saveMaps_FileFormatRaw()
 		fwrite(&map->width, sizeof(map->width), 1, fp);
 		fwrite(&map->height, sizeof(map->height), 1, fp);
 		fwrite(map->name, sizeof(map->name), 1, fp);
-		for (j = 0; j < MAPPLANES; j++)
+		for (j = 0; j < PLANELIM(MAPPLANES); j++)
 		{
 			#if 0
 			if (j == 2)
@@ -494,7 +494,8 @@ void MapTool::tilePosMotion()
 	bool panning;
 	Point2i mouseMove;
 
-	panning = priv.commandSet.panView->pending();
+	//panning = priv.commandSet.panView->pending();
+	panning = false;
 
 	mouseMove = priv.mouse->getMove();
 	for (i = 0; i < 2; i++)
@@ -1233,6 +1234,7 @@ void MapTool::drawTiles()
 	map = &priv.drawCache;
 	yank = &priv.yank;
 
+	//printf("%d %d\n", (int)sizeof(map->planes), (int)sizeof(priv.maps[priv.mapIndex].planes));
 	lwlib_Copy(map->planes, priv.maps[priv.mapIndex].planes);
 
 	if (yank->mode == MapTool_YankMode::TileBox && 
@@ -2557,7 +2559,7 @@ void MapTool::drawView3D(Gl *gl)
 
 	gamestate.mapon=priv.mapIndex;
 	CA_CacheMap (gamestate.mapon);
-	for (i=0; i < MAPPLANES; i++)
+	for (i=0; i < PLANELIM(MAPPLANES); i++)
 	{
 		memcpy(mapsegs[i], map->planes[i], maparea * 2);
 	}
@@ -2650,3 +2652,32 @@ int MapTool::getPickerDoorTile(int lock)
 	return MAPSPOT(MAPSIZE - 1, MAPSIZE - 1, 0) + 
 		(((lock * 2) + dr_face_front) * 2) + dr_orient_horz;
 }
+
+void MapTool::handleWxMouseMove(int x, int y)
+{
+	auto to_tilepos = [&]( auto pt )
+	{
+		priv.tilePos = pt / priv.grid;
+		priv.tileMove = (lwlib::vec2f(pt.v[0] % priv.grid, pt.v[1] % priv.grid) / (double)priv.grid);
+	};
+
+	auto panning = priv.commandSet.panView->pending();
+	if (panning)
+	{
+		const auto oldpt = (vec_double(priv.tilePos) + priv.tileMove) *
+			double(priv.grid);
+		const auto newpt = vec_double(lwlib::vec2i(x,y) -
+			vec_int(vec2(priv.pan)));
+		const auto move = newpt - oldpt;
+
+		priv.pan += vec3(move);
+		const auto newpt2 = vec_double(lwlib::vec2i(x,y) -
+			vec_int(vec2(priv.pan)));
+		to_tilepos(vec_int(newpt2));
+		return;
+	}
+
+	const auto pt = lwlib::vec2i(x,y) - vec_int(vec2(priv.pan));
+	to_tilepos(pt);
+}
+

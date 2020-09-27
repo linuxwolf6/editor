@@ -23,6 +23,7 @@ namespace UwefDoc
     {
     public:
         std::string nativeGameExt;
+        int nativePlaneLim;
         std::string extSpritePath;
         std::string extTexturePath;
         std::string mapPath;

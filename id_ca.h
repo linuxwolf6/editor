@@ -4,11 +4,8 @@
 //===========================================================================
 
 #define NUMMAPS         60
-#ifdef USE_FLOORCEILINGTEX
-    #define MAPPLANES       3
-#else
-    #define MAPPLANES       2
-#endif
+#define MAPPLANES       3
+#define PLANELIM(x)     mapformat_planelim
 
 #define UNCACHEGRCHUNK(chunk) {if(grsegs[chunk]) {free(grsegs[chunk]); grsegs[chunk]=NULL;}}
 #ifndef VIEASM
@@ -54,6 +51,7 @@ extern  char  graphext[5];
 #ifndef VIEASM
 extern  char  audioext[5];
 #endif
+extern  int   mapformat_planelim;
 
 extern const char mheadname[];
 

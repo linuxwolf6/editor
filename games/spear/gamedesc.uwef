@@ -6,10 +6,11 @@
 //
 
 nativeGameExt = "sod";
+nativePlaneLim = 2;
 //extSpritePath = "sprites/";
 //extTexturePath = "textures/";
 //mapPath = "maps/";
-numMaps = 1;
+numMaps = 0;
 
 nativeSprites
 {

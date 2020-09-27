@@ -27,6 +27,7 @@ namespace UwefDoc
 %token <enabled> TOK_BOOL
 %token <dnum> TOK_DOUBLE
 %token TOK_NATIVEGAMEEXT
+%token TOK_NATIVEPLANELIM
 %token TOK_EXTSPRITEPATH
 %token TOK_EXTTEXTUREPATH
 %token TOK_MAPPATH
@@ -89,6 +90,7 @@ sprite:          TOK_STRING                            { UwefDoc::sprites->push_
                ;
 
 globprop:        TOK_NATIVEGAMEEXT '=' TOK_STRING ';'  { UwefDoc::doc->nativeGameExt = $3; }
+               | TOK_NATIVEPLANELIM '=' TOK_NUM ';'    { UwefDoc::doc->nativePlaneLim = $3; }
                | TOK_EXTSPRITEPATH '=' TOK_STRING ';'  { UwefDoc::doc->extSpritePath = $3; }
                | TOK_EXTTEXTUREPATH '=' TOK_STRING ';' { UwefDoc::doc->extTexturePath = $3; }
                | TOK_MAPPATH '=' TOK_STRING ';'        { UwefDoc::doc->mapPath = $3; }

@@ -127,11 +127,14 @@ bool MyApp::OnInit()
 
     ReadConfig ();
 
-    if (!ValidateConfig())
+    UwefDoc::Document uwefDoc;
+    if (!ValidateConfig(uwefDoc))
     {
         wxLogError(wxT("Failed to init app"));
         return false;
     }
+    snprintf(extension, sizeof(extension), "%s", uwefDoc.nativeGameExt.c_str());
+    mapformat_planelim = uwefDoc.nativePlaneLim;
 
     ed = ED_New();
 
@@ -149,7 +152,7 @@ int MyApp::OnExit()
     return wxApp::OnExit();
 }
 
-bool MyApp::ValidateConfig()
+bool MyApp::ValidateConfig(UwefDoc::Document &res)
 {
     const auto maxtries = 2;
     std::string nativeGameExt;
@@ -178,6 +181,8 @@ bool MyApp::ValidateConfig()
         {
             nativeGameExt = uwefDoc.nativeGameExt;
             fclose(fp);
+
+            res = uwefDoc;
             break;
         }
         tries++;
@@ -868,7 +873,7 @@ MyFrame::MyFrame()
 
     CreateStatusBar();
 
-    SetClientSize(640, 400);
+    SetClientSize(960, 600);
     Show();
 
     m_glcanvas->SetFocus();
