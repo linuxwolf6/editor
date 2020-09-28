@@ -112,6 +112,10 @@ namespace lwlib
 		Command *moveViewRight;
 		Command *moveViewUp;
 		Command *moveViewDown;
+		Command *view3dLeft;
+		Command *view3dRight;
+		Command *view3dUp;
+		Command *view3dDown;
 		Command *shiftTileLeft;
 		Command *shiftTileRight;
 		Command *shiftTileUp;

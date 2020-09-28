@@ -1682,6 +1682,14 @@ void MapTool::commandSet_AddToEdit(Edit *edit)
 		priv.commandSet.moveViewUp->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "moveViewDown",
 		priv.commandSet.moveViewDown->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "view3dLeft",
+		priv.commandSet.view3dLeft->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "view3dRight",
+		priv.commandSet.view3dRight->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "view3dUp",
+		priv.commandSet.view3dUp->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "view3dDown",
+		priv.commandSet.view3dDown->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "shiftTileLeft",
 		priv.commandSet.shiftTileLeft->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "shiftTileRight",
@@ -1954,6 +1962,18 @@ MapTool::MapTool(
 	priv.commandSet.moveViewDown = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.moveViewDown);
+	priv.commandSet.view3dLeft = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.view3dLeft);
+	priv.commandSet.view3dRight = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.view3dRight);
+	priv.commandSet.view3dUp = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.view3dUp);
+	priv.commandSet.view3dDown = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.view3dDown);
 	priv.commandSet.shiftTileLeft = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.shiftTileLeft);
@@ -2000,13 +2020,13 @@ MapTool::MapTool(
 	const WxCommandHandlerMap m =
 	{
 		{ int(WolfWxID::VIEW3D_NORTH),
-			[this]() { Thrust(player->fineangle, TILEGLOBAL); } },
+			[this]() { priv.commandSet.view3dUp->trigger(); } },
 		{ int(WolfWxID::VIEW3D_SOUTH),
-			[this]() { Thrust(player->fineangle, -TILEGLOBAL); } },
+			[this]() { priv.commandSet.view3dDown->trigger(); } },
 		{ int(WolfWxID::VIEW3D_WEST),
-			[this]() { player->fineangle = (player->fineangle + ANG90) % FINEANGLES; } },
+			[this]() { priv.commandSet.view3dLeft->trigger(); } },
 		{ int(WolfWxID::VIEW3D_EAST),
-			[this]() { player->fineangle = (player->fineangle + ANG270) % FINEANGLES; } },
+			[this]() { priv.commandSet.view3dRight->trigger(); } },
 	};
 	m_wxCommandHandlers = m;
 }
@@ -2271,11 +2291,11 @@ void MapTool::updateFrame()
 		std::vector<Mouse_Button::e> ignoreMButtons;
 		if (view3DHasFocus())
 		{
-			ignoreScansView3D(ignoreScans);
-			lwlib_Keys_SetIgnoreScans(priv.keys, &ignoreScans);
+			//ignoreScansView3D(ignoreScans);
+			//lwlib_Keys_SetIgnoreScans(priv.keys, &ignoreScans);
 
-			ignoreMButtonsView3D(ignoreMButtons);
-			priv.mouse->setIgnoreMButtons(&ignoreMButtons);
+			//ignoreMButtonsView3D(ignoreMButtons);
+			//priv.mouse->setIgnoreMButtons(&ignoreMButtons);
 		}
 
 		vec_repeat(priv.commandSet.all, CommandPtr_t,
@@ -2461,6 +2481,26 @@ void MapTool::updateFrame()
 	{
 		lwlib_Y(priv.pan) -= priv.grid;
 		lwlib_Y(priv.tilePos)++;
+	}
+
+	if(player)
+	{
+		if (priv.commandSet.view3dLeft->pending())
+		{
+			player->fineangle = (player->fineangle + (ANG90/2)) % FINEANGLES;
+		}
+		if (priv.commandSet.view3dRight->pending())
+		{
+			player->fineangle = (player->fineangle + (FINEANGLES - (ANG90/2))) % FINEANGLES;
+		}
+		if (priv.commandSet.view3dUp->pending())
+		{
+			Thrust(player->fineangle, TILEGLOBAL);
+		}
+		if (priv.commandSet.view3dDown->pending())
+		{
+			Thrust(player->fineangle, -TILEGLOBAL);
+		}
 	}
 
 	if (priv.commandSet.shiftTileLeft->pending())

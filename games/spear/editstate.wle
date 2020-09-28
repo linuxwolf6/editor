@@ -3163,7 +3163,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [pushWall]
                              [ambush]
-"a"                              key
+"m"                              key
 false                            go
 1                                event 1:Pressed
 false                            mouseEnabled
@@ -3203,7 +3203,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [picker]
                              [removeTile]
-"d"                              key
+"r"                              key
 false                            go
 0                                event 0:Down
 false                            mouseEnabled
@@ -3330,6 +3330,38 @@ false                            mouseEnabled
 0                                mouseButton 0:Left
 0                                mouseEvent 0:Down
                              [moveViewDown]
+                             [view3dLeft]
+"a"                              key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [view3dLeft]
+                             [view3dRight]
+"d"                              key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [view3dRight]
+                             [view3dUp]
+"w"                              key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [view3dUp]
+                             [view3dDown]
+"s"                              key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [view3dDown]
                              [shiftTileLeft]
 "shift-left-arrow"               key
 false                            go
