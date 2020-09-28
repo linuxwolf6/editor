@@ -1057,6 +1057,12 @@ UwmfToolLib::UwmfTool& ED_GetUwmfTool()
 	return *priv->uwmfTool;
 }
 
+lwlib::MapTool& ED_GetMapTool()
+{
+	lwlib_GetPrivAssert(ED_Priv_t, ed);
+	return *priv->mapTool;
+}
+
 void ED_SendKeyEvents(ED_t ed)
 {
 	lwlib_GetPrivAssert(ED_Priv_t, ed);

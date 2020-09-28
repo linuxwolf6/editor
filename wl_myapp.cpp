@@ -7,6 +7,7 @@
 #include <ctype.h>
 #include "lw_tool.h"
 #include "lw_uwmftool.h"
+#include "lw_maptool.h"
 
 // For compilers that support precompilation, includes "wx.h".
 #include "wx/wxprec.h"
@@ -762,6 +763,10 @@ wxBEGIN_EVENT_TABLE(MyFrame, wxFrame)
     EVT_TOGGLEBUTTON(int(WolfWxID::TILEMODE_SOUTH), MyFrame::OnSouthToggle)
     EVT_TOGGLEBUTTON(int(WolfWxID::TILEMODE_EAST), MyFrame::OnEastToggle)
     EVT_TOGGLEBUTTON(int(WolfWxID::TILEMODE_WEST), MyFrame::OnWestToggle)
+    EVT_BUTTON(int(WolfWxID::VIEW3D_NORTH), MyFrame::OnView3DNorth)
+    EVT_BUTTON(int(WolfWxID::VIEW3D_SOUTH), MyFrame::OnView3DSouth)
+    EVT_BUTTON(int(WolfWxID::VIEW3D_EAST), MyFrame::OnView3DEast)
+    EVT_BUTTON(int(WolfWxID::VIEW3D_WEST), MyFrame::OnView3DWest)
     EVT_IDLE(MyFrame::OnIdle)
     EVT_CHOICE(int(WolfWxID::YANKMODE), MyFrame::OnYankmodeChoice)
     EVT_UPDATE_UI(wxID_ANY, MyFrame::OnUpdateUI)
@@ -781,6 +786,7 @@ MyFrame::MyFrame()
        , m_toolbar(nullptr)
        , m_yankmode_tb_tool(nullptr)
        , m_tilemode_staticbox(nullptr)
+       , m_view3d_staticbox(nullptr)
        , m_tbar(nullptr)
        , m_glcanvas_noidlefocus(false)
        , m_image_spacer(nullptr)
@@ -839,10 +845,40 @@ MyFrame::MyFrame()
         return statsizer;
     };
 
-    auto make_side_pane_sizer = [p=this,make_tile_mode_sizer]() {
+    auto make_view3d_control_sizer = [p=this]() {
+        p->m_view3d_staticbox = new wxStaticBox(p, wxID_ANY, wxT("3D View"));
+        wxBoxSizer *statsizer = new wxStaticBoxSizer( p->m_view3d_staticbox,
+                                                      wxVERTICAL );
+        auto tbN = new wxButton(p, int(WolfWxID::VIEW3D_NORTH), wxT("N"),
+                                wxDefaultPosition, wxSize(30,30) );
+        auto tbS = new wxButton(p, int(WolfWxID::VIEW3D_SOUTH), wxT("S"),
+                                wxDefaultPosition, wxSize(30,30) );
+        auto tbW = new wxButton(p, int(WolfWxID::VIEW3D_WEST), wxT("W"),
+                                wxDefaultPosition, wxSize(30,30) );
+        auto tbE = new wxButton(p, int(WolfWxID::VIEW3D_EAST), wxT("E"),
+                                wxDefaultPosition, wxSize(30,30) );
+        wxGridSizer *gridsizer = new wxGridSizer(3, 1, 1);
+        auto szflags = wxSizerFlags().Align(wxALIGN_CENTER).Border(wxALL,1);
+        gridsizer->Add(new wxStaticText(p, wxID_ANY, wxT(" ")), szflags);
+        gridsizer->Add(tbN, szflags);
+        gridsizer->Add(new wxStaticText(p, wxID_ANY, wxT(" ")), szflags);
+        gridsizer->Add(tbW, szflags);
+        gridsizer->Add(new wxStaticText(p, wxID_ANY, wxT(" ")), szflags);
+        gridsizer->Add(tbE, szflags);
+        gridsizer->Add(new wxStaticText(p, wxID_ANY, wxT(" ")), szflags);
+        gridsizer->Add(tbS, szflags);
+        gridsizer->Add(new wxStaticText(p, wxID_ANY, wxT(" ")), szflags);
+        statsizer->Add(
+            gridsizer,
+            wxSizerFlags().Border(wxALL, 10));
+        return statsizer;
+    };
+
+    auto make_side_pane_sizer = [p=this,make_tile_mode_sizer,make_view3d_control_sizer]() {
         wxBoxSizer *topsizer = new wxBoxSizer( wxVERTICAL );
         topsizer->Add(
-            make_tile_mode_sizer(),
+            mapformat_useuwmf ? make_tile_mode_sizer() :
+                make_view3d_control_sizer(),
             wxSizerFlags().Border(wxDOWN|wxUP, 5));
         auto szflags = wxSizerFlags().Align(wxALIGN_CENTER).Border(wxALL,1);
         p->m_tilename_st = new wxStaticText(p, wxID_ANY, wxT(" "));
@@ -1064,8 +1100,7 @@ void MyFrame::OnTileModeToggle(wxCommandEvent &event, int n)
     };
     if (event.GetInt() > 0)
     {
-        auto& tool = ED_GetUwmfTool();
-        tool.handleWxEvent(events[n]);
+        ED_GetUwmfTool().handleWxEvent(events[n]);
         Refresh(false);
         HandleToolWxEvent(events[n]);
     }
@@ -1089,6 +1124,40 @@ void MyFrame::OnEastToggle(wxCommandEvent &event)
 void MyFrame::OnWestToggle(wxCommandEvent &event)
 {
     OnTileModeToggle(event, 3);
+}
+
+void MyFrame::OnView3DControl(int n)
+{
+    static const std::vector<int> events =
+    {
+        int(WolfWxID::VIEW3D_NORTH),
+        int(WolfWxID::VIEW3D_SOUTH),
+        int(WolfWxID::VIEW3D_EAST),
+        int(WolfWxID::VIEW3D_WEST),
+    };
+    ED_GetMapTool().handleWxEvent(events[n]);
+    Refresh(false);
+    HandleToolWxEvent(events[n]);
+}
+
+void MyFrame::OnView3DNorth(wxCommandEvent &event)
+{
+    OnView3DControl(0);
+}
+
+void MyFrame::OnView3DSouth(wxCommandEvent &event)
+{
+    OnView3DControl(1);
+}
+
+void MyFrame::OnView3DEast(wxCommandEvent &event)
+{
+    OnView3DControl(2);
+}
+
+void MyFrame::OnView3DWest(wxCommandEvent &event)
+{
+    OnView3DControl(3);
 }
 
 void MyFrame::OnIdle(wxIdleEvent& WXUNUSED(event))
@@ -1233,7 +1302,8 @@ void MyFrame::HandleToolWxEvent(int id)
             };
             for (int i = 0; i < 4; i++)
             {
-                buttons[i]->SetValue(i == n);
+                if (buttons[i])
+                    buttons[i]->SetValue(i == n);
             }
         }
     };

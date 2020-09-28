@@ -1996,6 +1996,19 @@ MapTool::MapTool(
 	priv.commandSet.toggle3DViewCaptureInput = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.toggle3DViewCaptureInput);
+
+	const WxCommandHandlerMap m =
+	{
+		{ int(WolfWxID::VIEW3D_NORTH),
+			[this]() { Thrust(player->fineangle, TILEGLOBAL); } },
+		{ int(WolfWxID::VIEW3D_SOUTH),
+			[this]() { Thrust(player->fineangle, -TILEGLOBAL); } },
+		{ int(WolfWxID::VIEW3D_WEST),
+			[this]() { player->fineangle = (player->fineangle + ANG90) % FINEANGLES; } },
+		{ int(WolfWxID::VIEW3D_EAST),
+			[this]() { player->fineangle = (player->fineangle + ANG270) % FINEANGLES; } },
+	};
+	m_wxCommandHandlers = m;
 }
 
 MapTool::~MapTool()
@@ -2180,8 +2193,8 @@ void MapTool::prepare3DView()
 
 void MapTool::updateView3D()
 {
-	PollControls ();
-	ControlMovement (player);
+	//PollControls ();
+	//ControlMovement (player);
 
 	player->tilex = (short)(OB_GetX(player) >> TILESHIFT);
 	player->tiley = (short)(OB_GetY(player) >> TILESHIFT);
@@ -2655,6 +2668,11 @@ int MapTool::getPickerDoorTile(int lock)
 
 void MapTool::handleWxMouseMove(int x, int y)
 {
+	if (view3DHasFocus())
+	{
+		return;
+	}
+
 	auto to_tilepos = [&]( auto pt )
 	{
 		priv.tilePos = pt / priv.grid;
@@ -2680,4 +2698,3 @@ void MapTool::handleWxMouseMove(int x, int y)
 	const auto pt = lwlib::vec2i(x,y) - vec_int(vec2(priv.pan));
 	to_tilepos(pt);
 }
-

@@ -282,10 +282,6 @@ namespace UwmfToolLib
 		MapToolDisp disp;
 		ActiveView3DWindow activeView3DWindow;
 
-		using WxCommandHandler = std::function<void()>;
-		using WxCommandHandlerMap = std::map<int, WxCommandHandler>;
-		WxCommandHandlerMap m_wxCommandHandlers;
-
 		bool curTileInMap(Map &map);
 
 		MapSpot &curMapSpot(Map &map);
@@ -433,8 +429,6 @@ namespace UwmfToolLib
 		virtual bool requestsDefaultRun() const;
 
 		virtual void handleEditActivation(lwlib::Edit *edit);
-
-		virtual void handleWxEvent(int id);
 
 		virtual void handleWxMouseMove(int x, int y);
 

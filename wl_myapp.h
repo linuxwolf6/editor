@@ -74,6 +74,11 @@ private:
     void OnSouthToggle(wxCommandEvent &event);
     void OnEastToggle(wxCommandEvent &event);
     void OnWestToggle(wxCommandEvent &event);
+    void OnView3DControl(int n);
+    void OnView3DNorth(wxCommandEvent &event);
+    void OnView3DSouth(wxCommandEvent &event);
+    void OnView3DEast(wxCommandEvent &event);
+    void OnView3DWest(wxCommandEvent &event);
     void OnIdle(wxIdleEvent &event);
     void OnYankmodeChoice(wxCommandEvent& event);
     void OnUpdateUI(wxUpdateUIEvent& event);
@@ -98,6 +103,7 @@ private:
     wxToolBar* m_toolbar;
     wxToolBarToolBase *m_yankmode_tb_tool;
     wxStaticBox* m_tilemode_staticbox;
+    wxStaticBox* m_view3d_staticbox;
     wxToolBar *m_tbar;
     bool m_glcanvas_noidlefocus;
     std::map< int, wxToolBarToolBase * > m_tb_tools;

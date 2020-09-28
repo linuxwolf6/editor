@@ -17,6 +17,7 @@
 namespace lwlib
 {
 	class Tool;
+	class MapTool;
 }
 
 namespace UwmfToolLib
@@ -728,6 +729,8 @@ lwlib::Tool& ED_GetActiveTool( ED_ToolID id = ED_ToolID::ACTIVE );
 ED_ToolID ED_GetActiveToolID();
 
 UwmfToolLib::UwmfTool& ED_GetUwmfTool();
+
+lwlib::MapTool& ED_GetMapTool();
 
 inline lwlib::Tool& ED_GetPickerTool()
 {

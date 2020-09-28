@@ -91,10 +91,6 @@ namespace UwefPickerLib
 	{
 		PickerData priv;
 
-		using WxCommandHandler = std::function<void()>;
-		using WxCommandHandlerMap = std::map<int, WxCommandHandler>;
-		WxCommandHandlerMap m_wxCommandHandlers;
-
 		std::map< ObjType::e, int > m_lastTileSelectorMap;
 		int m_lastEventedActiveTile;
 
@@ -130,8 +126,6 @@ namespace UwefPickerLib
 		virtual void updateFrame();
 
 		virtual void draw(lwlib::Gl *gl);
-
-		virtual void handleWxEvent(int id);
 
 		virtual void handleWxMouseMove(int x, int y);
 

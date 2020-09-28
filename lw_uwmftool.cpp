@@ -4590,16 +4590,6 @@ void UwmfTool::handleEditActivation(lwlib::Edit *edit)
 	}
 }
 
-void UwmfTool::handleWxEvent(int id)
-{
-	const auto &m = m_wxCommandHandlers;
-	auto it = m.find(id);
-	if (it != m.end())
-	{
-		it->second();
-	}
-}
-
 void UwmfTool::handleWxMouseMove(int x, int y)
 {
 	auto to_tilepos = [&]( auto pt )

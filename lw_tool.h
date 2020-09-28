@@ -62,7 +62,15 @@ namespace lwlib
 
 		virtual void handleEditActivation(Edit *edit) { }
 
-		virtual void handleWxEvent(int id) { }
+		virtual void handleWxEvent(int id)
+		{
+			const auto &m = m_wxCommandHandlers;
+			auto it = m.find(id);
+			if (it != m.end())
+			{
+				it->second();
+			}
+		}
 
 		virtual void handleWxMouseMove(int x, int y) { }
 
@@ -145,6 +153,10 @@ namespace lwlib
 				enqWxEvent( id, category );
 			}
 		}
+
+		using WxCommandHandler = std::function<void()>;
+		using WxCommandHandlerMap = std::map<int, WxCommandHandler>;
+		WxCommandHandlerMap m_wxCommandHandlers;
 
 	private:
 		bool mStarted;

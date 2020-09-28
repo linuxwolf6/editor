@@ -613,14 +613,3 @@ void Picker::setObjType(ObjType::e objType, const std::string &name)
 		// not implemented
 	}
 }
-
-void Picker::handleWxEvent(int id)
-{
-	const auto &m = m_wxCommandHandlers;
-	auto it = m.find(id);
-	if (it != m.end())
-	{
-		it->second();
-	}
-}
-

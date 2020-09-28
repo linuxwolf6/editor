@@ -919,6 +919,10 @@ enum class WolfWxID
     TILEMODE_WEST,
     NEXT,
     PREV,
+    VIEW3D_NORTH,
+    VIEW3D_SOUTH,
+    VIEW3D_EAST,
+    VIEW3D_WEST,
 };
 
 void            WolfInit (int argc, char *argv[]);
