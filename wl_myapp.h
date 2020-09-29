@@ -64,6 +64,7 @@ public:
     void HandleToolWxEvent(int id);
 
 private:
+    void OnWolfRefresh(wxCommandEvent& event);
     void OnClose(wxCommandEvent& event);
     void OnNewWindow(wxCommandEvent& event);
     void OnToolLeftClick(wxCommandEvent& event);

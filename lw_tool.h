@@ -125,6 +125,11 @@ namespace lwlib
 			return false;
 		}
 
+		void registerWolfRefreshCb( std::function<void()> cb )
+		{
+			mWolfRefreshCb = cb;
+		}
+
 	protected:
 		static constexpr auto MAXWXEVENTS = 30;
 
@@ -154,6 +159,12 @@ namespace lwlib
 			}
 		}
 
+		void wxRefresh()
+		{
+			if(mWolfRefreshCb)
+				mWolfRefreshCb();
+		}
+
 		using WxCommandHandler = std::function<void()>;
 		using WxCommandHandlerMap = std::map<int, WxCommandHandler>;
 		WxCommandHandlerMap m_wxCommandHandlers;
@@ -161,6 +172,7 @@ namespace lwlib
 	private:
 		bool mStarted;
 		std::map< WxEventCategory, std::vector<int> > mPendingWxEvents;
+		std::function<void()> mWolfRefreshCb;
 	};
 
 	typedef Tool *ToolPtr_t;

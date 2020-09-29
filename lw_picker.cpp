@@ -512,46 +512,55 @@ void Picker::updateFrame()
 	{
 		priv.objType = Picker_ObjType::Wall;
 		enqWxEvent(int(WolfWxID::PICKERMODE_WALL));
+		wxRefresh();
 	}
 	if (priv.commandSet.floor->pending())
 	{
 		priv.objType = Picker_ObjType::Floor;
 		enqWxEvent(int(WolfWxID::PICKERMODE_FLOOR));
+		wxRefresh();
 	}
 	if (priv.commandSet.ceiling->pending())
 	{
 		priv.objType = Picker_ObjType::Ceiling;
 		enqWxEvent(int(WolfWxID::PICKERMODE_CEILING));
+		wxRefresh();
 	}
 	if (priv.commandSet.wallPatch->pending())
 	{
 		priv.objType = Picker_ObjType::WallPatch;
 		enqWxEvent(int(WolfWxID::PICKERMODE_WALLPATCH));
+		wxRefresh();
 	}
 	if (priv.commandSet.statActor->pending())
 	{
 		priv.objType = Picker_ObjType::StatActor;
 		enqWxEvent(int(WolfWxID::PICKERMODE_STATACTOR));
+		wxRefresh();
 	}
 	if (priv.commandSet.enemyActor->pending())
 	{
 		priv.objType = Picker_ObjType::EnemyActor;
 		enqWxEvent(int(WolfWxID::PICKERMODE_ENEMYACTOR));
+		wxRefresh();
 	}
 	if (priv.commandSet.door->pending())
 	{
 		priv.objType = Picker_ObjType::Door;
 		enqWxEvent(int(WolfWxID::PICKERMODE_DOOR));
+		wxRefresh();
 	}
 	if (priv.commandSet.area->pending())
 	{
 		priv.objType = Picker_ObjType::Area;
 		enqWxEvent(int(WolfWxID::PICKERMODE_AREA));
+		wxRefresh();
 	}
 	if (priv.commandSet.colorIndex->pending())
 	{
 		priv.objType = Picker_ObjType::ColorIndex;
 		enqWxEvent(int(WolfWxID::PICKERMODE_COLORINDEX));
+		wxRefresh();
 	}
 
 	if (!priv.edit->isActive())

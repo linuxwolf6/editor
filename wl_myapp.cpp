@@ -752,6 +752,9 @@ enum
     Menu_ResetConfig,
 };
 
+wxDECLARE_EVENT(WOLF_REFRESH_EVENT, wxCommandEvent);
+wxDEFINE_EVENT(WOLF_REFRESH_EVENT, wxCommandEvent);
+
 wxBEGIN_EVENT_TABLE(MyFrame, wxFrame)
     EVT_MENU(wxID_NEW, MyFrame::OnNewWindow)
     EVT_MENU(wxID_CLOSE, MyFrame::OnClose)
@@ -778,6 +781,12 @@ wxBEGIN_EVENT_TABLE(MyFrame, wxFrame)
     EVT_CONTEXT_MENU(MyFrame::OnContextMenu)
 wxEND_EVENT_TABLE()
 
+void MyFrame::OnWolfRefresh(wxCommandEvent& event)
+{
+    Refresh(false);
+    FlushToolWxEvents();
+}
+
 MyFrame::MyFrame()
        : wxFrame(NULL, wxID_ANY, wxT("EisenEdit"))
        , m_tilemode_tb_north(nullptr)
@@ -795,6 +804,14 @@ MyFrame::MyFrame()
        , m_custom_img(nullptr)
        , m_tilename_st(nullptr)
 {
+    Bind(WOLF_REFRESH_EVENT, &MyFrame::OnWolfRefresh, this);
+
+    ED_GetPicker().registerWolfRefreshCb( [this]() {
+        wxCommandEvent event( WOLF_REFRESH_EVENT, this->GetId() );
+        event.SetEventObject( this );
+        this->ProcessWindowEvent( event );
+    } );
+
     m_glcanvas = new TestGLCanvas(this, NULL, m_glcanvas_noidlefocus);
 
     static const long TOOLBAR_STYLE = wxTB_FLAT | wxTB_DOCKABLE | wxTB_TEXT;
