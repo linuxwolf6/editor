@@ -1025,6 +1025,10 @@ lwlib::Tool& ED_GetActiveTool( ED_ToolID id )
 		return *priv->uwmfTool;
 	else if (id == ED_ToolID::PICKER)
 		return *priv->uwefPicker;
+	else if (id == ED_ToolID::MAPTOOL)
+		return *priv->mapTool;
+	else if (id == ED_ToolID::W3DPICKER)
+		return *priv->picker;
 
 	class NullTool : public lwlib::Tool
 	{
@@ -1045,6 +1049,8 @@ ED_ToolID ED_GetActiveToolID()
 	static const std::map< ED_ToolId_t, ED_ToolID > m = {
 		{ ED_ToolId_UwmfTool, ED_ToolID::UWMF },
 		{ ED_ToolId_UwefPicker, ED_ToolID::PICKER },
+		{ ED_ToolId_MapTool, ED_ToolID::MAPTOOL },
+		{ ED_ToolId_Picker, ED_ToolID::W3DPICKER },
 	};
 
 	auto it = m.find( priv->activeTool );

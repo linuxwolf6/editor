@@ -1302,8 +1302,7 @@ void MyFrame::HandleToolWxEvent(int id)
             };
             for (int i = 0; i < 4; i++)
             {
-                if (buttons[i])
-                    buttons[i]->SetValue(i == n);
+                buttons[i]->SetValue(i == n);
             }
         }
     };
@@ -1344,9 +1343,11 @@ void MyFrame::HandleToolWxEvent(int id)
         }
     };
     yankmode_sel_update();
-    tilemode_val_update();
+    if (mapformat_useuwmf)
+        tilemode_val_update();
     picker_category_update();
-    tilemode_update();
+    if (mapformat_useuwmf)
+        tilemode_update();
 }
 
 void MyFrame::OnUpdateUI(wxUpdateUIEvent& event)

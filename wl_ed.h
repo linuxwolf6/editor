@@ -721,6 +721,8 @@ enum class ED_ToolID: unsigned int
 {
     UWMF,
     PICKER,
+    MAPTOOL,
+    W3DPICKER,
     ACTIVE,
 };
 
@@ -731,11 +733,6 @@ ED_ToolID ED_GetActiveToolID();
 UwmfToolLib::UwmfTool& ED_GetUwmfTool();
 
 lwlib::MapTool& ED_GetMapTool();
-
-inline lwlib::Tool& ED_GetPickerTool()
-{
-    return ED_GetActiveTool( ED_ToolID::PICKER );
-}
 
 void ED_DarkenBackdrop(ED_t ed);
 

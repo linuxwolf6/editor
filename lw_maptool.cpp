@@ -541,7 +541,7 @@ void MapTool::panMotion()
 	Point2i glDims;
 
 	glDims = priv.gl->getDims();
-	if (activeView3DWindow.activeDisplay)
+	if (view3DHasFocus())
 		glDims.v[0] -= activeView3DWindow.renderSurf->w;
 
 	if (view3DHasFocus())
@@ -1261,7 +1261,7 @@ void MapTool::drawTiles()
 		pan = vec_neg(pan);
 
 		glDims = priv.gl->getDims();
-		if (activeView3DWindow.activeDisplay)
+		if (view3DHasFocus())
 			glDims.v[0] -= activeView3DWindow.renderSurf->w;
 
 		p1 = pan;
@@ -2027,6 +2027,8 @@ MapTool::MapTool(
 			[this]() { priv.commandSet.view3dLeft->trigger(); } },
 		{ int(WolfWxID::VIEW3D_EAST),
 			[this]() { priv.commandSet.view3dRight->trigger(); } },
+		{ int(WolfWxID::PICKER),
+			[this]() { priv.commandSet.picker->trigger(); } },
 	};
 	m_wxCommandHandlers = m;
 }
@@ -2336,6 +2338,16 @@ void MapTool::updateFrame()
 	{
 		priv.pickerPending = true;
 		setYankMode(MapTool_YankMode::Picker);
+		enqWxEvent( int(WolfWxID::YANKMODE_PICKER) );
+		enqWxEvent( {int(WolfWxID::PICKER),
+				     int(WolfWxID::YANKMODE),
+				     wxID_EXIT,
+					 int(WolfWxID::PICKER_TEXTURE),
+					 int(WolfWxID::PICKER_ACTOR),
+					 int(WolfWxID::NEXT),
+					 int(WolfWxID::PREV)},
+			        Tool::UI_ENABLED_EVT );
+		enqWxEvent( int(WolfWxID::TILEMODE) );
 	}
 
 	if (priv.commandSet.removeTile->pending())

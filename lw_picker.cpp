@@ -361,7 +361,8 @@ Picker::Picker(
 	Mouse_t mouse,
 	SDL_Color *palette,
 	Picker_DelegateAPI_t delegateAPI
-	)
+	) :
+	m_lastEventedActiveTile(-1)
 {
 	lwlib_Zero(priv);
 
@@ -425,6 +426,23 @@ Picker::Picker(
 	priv.commandSet.moveUp = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.moveUp);
+
+	const WxCommandHandlerMap m =
+	{
+		//{ int(WolfWxID::PICKER_ACTOR),
+		//	[this]() { priv.commandSet.actor->trigger(); } },
+		//{ int(WolfWxID::PICKER_TEXTURE),
+		//	[this]() { priv.commandSet.texture->trigger(); } },
+		{ int(WolfWxID::NEXT),
+			[this]() { priv.commandSet.nextPage->trigger(); } },
+		{ int(WolfWxID::PREV),
+			[this]() { priv.commandSet.prevPage->trigger(); } },
+		{ wxID_EXIT,
+			[this]() { priv.commandSet.mapToolPending->trigger(); } },
+		{ int(WolfWxID::PASTETILE),
+			[this]() { priv.commandSet.mapToolPending->trigger(); } },
+	};
+	m_wxCommandHandlers = m;
 }
 
 Picker::~Picker()
@@ -642,6 +660,15 @@ void Picker::updateFrame()
 	if (priv.commandSet.mapToolPending->pending())
 	{
 		priv.mapToolPending = true;
+		enqWxEvent( int(WolfWxID::TILEMODE) );
+		enqWxEvent( {int(WolfWxID::PICKER),
+				     int(WolfWxID::YANKMODE),
+				     wxID_EXIT,
+					 int(WolfWxID::PICKER_TEXTURE),
+					 int(WolfWxID::PICKER_ACTOR),
+					 int(WolfWxID::NEXT),
+					 int(WolfWxID::PREV)},
+			        Tool::UI_ENABLED_EVT );
 	}
 
 	//Img_t img = getTileImg(tileSelector);
@@ -649,6 +676,54 @@ void Picker::updateFrame()
 	if (tileSelector >= 0)
 	{
 		priv.tileSelector = tileSelector;
+	}
+}
+
+void Picker::handleWxMouseMove(int mx, int my)
+{
+	int x, y;
+	int sw, sh, cx, cy;
+	int nw, nh;
+	int bw, bh;
+	int px, py;
+	int tileStart;
+
+	nw = lwlib_CLIP(priv.tilesAcross, 1, LWLIB_PICKER_MAXACROSS - 1);
+	nh = lwlib_CLIP(priv.tilesDown, 1, LWLIB_PICKER_MAXDOWN - 1);
+
+	sw = priv.gl->getWidth();
+	sh = priv.gl->getHeight();
+
+	bw = (int)(LWLIB_PICKER_BORDER * (double)sw);
+	bh = (int)(LWLIB_PICKER_BORDER * (double)sh);
+
+	cx = (sw / 2);
+	cy = (sh / 2);
+
+	sw = TEXTURESIZE;
+	cx = cx - (sw + 2 * bw) * nw / 2;
+
+	sh = TEXTURESIZE;
+	cy = cy - (sh + 2 * bh) * nh / 2;
+
+	tileStart = (priv.tileSelector / (nw * nh)) * (nw * nh);
+
+	for (x = 0; x < nw; x++)
+	{
+		for (y = 0; y < nh; y++)
+		{
+			px = cx + (sw + 2 * bw) * x + bw;
+			py = cy + (sh + 2 * bh) * y + bh;
+
+			if (mx >= px && mx < px + sw &&
+				my >= py && my < py + sh)
+			{
+				priv.tileSelector = tileStart + y * nw + x;
+				priv.tileMove.v[0] = (mx - px) / double(sw);
+				priv.tileMove.v[1] = (my - py) / double(sh);
+				return;
+			}
+		}
 	}
 }
 
@@ -694,6 +769,8 @@ void Picker::draw(Gl *gl)
 				priv.gl->drawBox(px - bw, 
 					py - bh, sw + 2 * bw, 
 					sh + 2 * bh, GAMEPAL_RGBA(LWLIB_PICKER_RED, 0), false);
+
+				eventActiveTile(tileStart + tileRem);
 			}
 
 			drawTile(tileStart + y * nw + x, px, py, sw, sh);
@@ -713,6 +790,20 @@ void Picker::draw(Gl *gl)
 
 	if (!priv.edit->isActive())
 	{
+	}
+}
+
+void Picker::eventActiveTile(int tile)
+{
+	if (tile != m_lastEventedActiveTile)
+	{
+		m_lastEventedActiveTile = tile;
+		auto img = getTileImg(tile);
+
+		updateEventedProperty( img );
+
+		//auto name = nameForTile(tile);
+		//updateEventedProperty( ToolProperty::TileName{ name } );
 	}
 }
 

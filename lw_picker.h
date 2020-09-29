@@ -106,6 +106,7 @@ namespace lwlib
 			bool mapToolPending;
 			Img_t colorIndexImgs[256];
 		} priv;
+		int m_lastEventedActiveTile;
 
 		Img_t captionImg(const std::string &str);
 
@@ -114,6 +115,8 @@ namespace lwlib
 		void drawTile(int tile, int cx, int cy, int sw, int sh);
 
 		void drawTileInfo();
+
+		void eventActiveTile(int tile);
 
 		void handleObjMove();
 
@@ -138,6 +141,8 @@ namespace lwlib
 		virtual void updateFrame();
 
 		virtual void draw(Gl *gl);
+
+		virtual void handleWxMouseMove(int x, int y);
 
 		bool mapToolPending();
 
