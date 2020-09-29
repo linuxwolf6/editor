@@ -18,6 +18,7 @@ namespace lwlib
 {
 	class Tool;
 	class MapTool;
+	class Picker;
 }
 
 namespace UwmfToolLib
@@ -733,6 +734,8 @@ ED_ToolID ED_GetActiveToolID();
 UwmfToolLib::UwmfTool& ED_GetUwmfTool();
 
 lwlib::MapTool& ED_GetMapTool();
+
+lwlib::Picker& ED_GetPicker();
 
 void ED_DarkenBackdrop(ED_t ed);
 

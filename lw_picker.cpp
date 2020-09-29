@@ -429,10 +429,24 @@ Picker::Picker(
 
 	const WxCommandHandlerMap m =
 	{
-		//{ int(WolfWxID::PICKER_ACTOR),
-		//	[this]() { priv.commandSet.actor->trigger(); } },
-		//{ int(WolfWxID::PICKER_TEXTURE),
-		//	[this]() { priv.commandSet.texture->trigger(); } },
+		{ int(WolfWxID::PICKERMODE_WALL),
+			[this]() { priv.commandSet.wall->trigger(); } },
+		{ int(WolfWxID::PICKERMODE_FLOOR),
+			[this]() { priv.commandSet.floor->trigger(); } },
+		{ int(WolfWxID::PICKERMODE_CEILING),
+			[this]() { priv.commandSet.ceiling->trigger(); } },
+		{ int(WolfWxID::PICKERMODE_WALLPATCH),
+			[this]() { priv.commandSet.wallPatch->trigger(); } },
+		{ int(WolfWxID::PICKERMODE_STATACTOR),
+			[this]() { priv.commandSet.statActor->trigger(); } },
+		{ int(WolfWxID::PICKERMODE_ENEMYACTOR),
+			[this]() { priv.commandSet.enemyActor->trigger(); } },
+		{ int(WolfWxID::PICKERMODE_DOOR),
+			[this]() { priv.commandSet.door->trigger(); } },
+		{ int(WolfWxID::PICKERMODE_AREA),
+			[this]() { priv.commandSet.area->trigger(); } },
+		{ int(WolfWxID::PICKERMODE_COLORINDEX),
+			[this]() { priv.commandSet.colorIndex->trigger(); } },
 		{ int(WolfWxID::NEXT),
 			[this]() { priv.commandSet.nextPage->trigger(); } },
 		{ int(WolfWxID::PREV),
@@ -497,38 +511,47 @@ void Picker::updateFrame()
 	if (priv.commandSet.wall->pending())
 	{
 		priv.objType = Picker_ObjType::Wall;
+		enqWxEvent(int(WolfWxID::PICKERMODE_WALL));
 	}
 	if (priv.commandSet.floor->pending())
 	{
 		priv.objType = Picker_ObjType::Floor;
+		enqWxEvent(int(WolfWxID::PICKERMODE_FLOOR));
 	}
 	if (priv.commandSet.ceiling->pending())
 	{
 		priv.objType = Picker_ObjType::Ceiling;
+		enqWxEvent(int(WolfWxID::PICKERMODE_CEILING));
 	}
 	if (priv.commandSet.wallPatch->pending())
 	{
 		priv.objType = Picker_ObjType::WallPatch;
+		enqWxEvent(int(WolfWxID::PICKERMODE_WALLPATCH));
 	}
 	if (priv.commandSet.statActor->pending())
 	{
 		priv.objType = Picker_ObjType::StatActor;
+		enqWxEvent(int(WolfWxID::PICKERMODE_STATACTOR));
 	}
 	if (priv.commandSet.enemyActor->pending())
 	{
 		priv.objType = Picker_ObjType::EnemyActor;
+		enqWxEvent(int(WolfWxID::PICKERMODE_ENEMYACTOR));
 	}
 	if (priv.commandSet.door->pending())
 	{
 		priv.objType = Picker_ObjType::Door;
+		enqWxEvent(int(WolfWxID::PICKERMODE_DOOR));
 	}
 	if (priv.commandSet.area->pending())
 	{
 		priv.objType = Picker_ObjType::Area;
+		enqWxEvent(int(WolfWxID::PICKERMODE_AREA));
 	}
 	if (priv.commandSet.colorIndex->pending())
 	{
 		priv.objType = Picker_ObjType::ColorIndex;
+		enqWxEvent(int(WolfWxID::PICKERMODE_COLORINDEX));
 	}
 
 	if (!priv.edit->isActive())
@@ -662,10 +685,8 @@ void Picker::updateFrame()
 		priv.mapToolPending = true;
 		enqWxEvent( int(WolfWxID::TILEMODE) );
 		enqWxEvent( {int(WolfWxID::PICKER),
-				     int(WolfWxID::YANKMODE),
+				     int(WolfWxID::PICKERMODE),
 				     wxID_EXIT,
-					 int(WolfWxID::PICKER_TEXTURE),
-					 int(WolfWxID::PICKER_ACTOR),
 					 int(WolfWxID::NEXT),
 					 int(WolfWxID::PREV)},
 			        Tool::UI_ENABLED_EVT );

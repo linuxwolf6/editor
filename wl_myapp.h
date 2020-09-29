@@ -81,6 +81,7 @@ private:
     void OnView3DWest(wxCommandEvent &event);
     void OnIdle(wxIdleEvent &event);
     void OnYankmodeChoice(wxCommandEvent& event);
+    void OnPickermodeChoice(wxCommandEvent& event);
     void OnUpdateUI(wxUpdateUIEvent& event);
     void OnNextClick(wxCommandEvent&);
     void OnPrevClick(wxCommandEvent&);
@@ -98,6 +99,7 @@ private:
     wxToggleButton *m_tilemode_tb_west;
     TestGLCanvas *m_glcanvas;
     wxChoice *m_yankmode_choice;
+    wxChoice *m_pickermode_choice;
     std::map< int, bool > m_ui_enabled;
     std::map< int, bool > m_ui_toggled;
     wxToolBar* m_toolbar;

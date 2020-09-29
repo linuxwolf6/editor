@@ -2338,12 +2338,9 @@ void MapTool::updateFrame()
 	{
 		priv.pickerPending = true;
 		setYankMode(MapTool_YankMode::Picker);
-		enqWxEvent( int(WolfWxID::YANKMODE_PICKER) );
 		enqWxEvent( {int(WolfWxID::PICKER),
-				     int(WolfWxID::YANKMODE),
+				     int(WolfWxID::PICKERMODE),
 				     wxID_EXIT,
-					 int(WolfWxID::PICKER_TEXTURE),
-					 int(WolfWxID::PICKER_ACTOR),
 					 int(WolfWxID::NEXT),
 					 int(WolfWxID::PREV)},
 			        Tool::UI_ENABLED_EVT );

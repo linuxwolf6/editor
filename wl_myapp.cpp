@@ -769,6 +769,7 @@ wxBEGIN_EVENT_TABLE(MyFrame, wxFrame)
     EVT_BUTTON(int(WolfWxID::VIEW3D_WEST), MyFrame::OnView3DWest)
     EVT_IDLE(MyFrame::OnIdle)
     EVT_CHOICE(int(WolfWxID::YANKMODE), MyFrame::OnYankmodeChoice)
+    EVT_CHOICE(int(WolfWxID::PICKERMODE), MyFrame::OnPickermodeChoice)
     EVT_UPDATE_UI(wxID_ANY, MyFrame::OnUpdateUI)
     EVT_BUTTON(int(WolfWxID::NEXT), MyFrame::OnNextClick)
     EVT_BUTTON(int(WolfWxID::PREV), MyFrame::OnPrevClick)
@@ -783,6 +784,7 @@ MyFrame::MyFrame()
        , m_tilemode_tb_south(nullptr)
        , m_glcanvas(nullptr)
        , m_yankmode_choice(nullptr)
+       , m_pickermode_choice(nullptr)
        , m_toolbar(nullptr)
        , m_yankmode_tb_tool(nullptr)
        , m_tilemode_staticbox(nullptr)
@@ -924,6 +926,7 @@ MyFrame::MyFrame()
         std::map< int, bool > m;
         m[int(WolfWxID::PICKER)] = true;
         m[int(WolfWxID::YANKMODE)] = true;
+        m[int(WolfWxID::PICKERMODE)] = false;
         m[int(WolfWxID::TILEMODE)] = true;
         m[wxID_EXIT] = false;
         m[int(WolfWxID::PICKER_TEXTURE)] = false;
@@ -994,17 +997,36 @@ void MyFrame::PopulateToolbar(wxToolBarBase* toolBar, int rows)
                      wxT("Access the picker"),
                      wxT("The picker allows you to select an object or texture"));
 
-    m_yankmode_choice = new wxChoice(toolBar, int(WolfWxID::YANKMODE), wxDefaultPosition, wxSize(100,-1) );
-    m_yankmode_choice->Append(wxT("<Edit>"));
-    m_yankmode_choice->Append(wxT("Tile"));
-    m_yankmode_choice->Append(wxT("Sector"));
-    m_yankmode_choice->Append(wxT("Zone"));
-    m_yankmode_choice->Append(wxT("Spot"));
-    m_yankmode_choice->Append(wxT("Thing"));
-    m_yankmode_choice->Append(wxT("Trigger"));
-    m_yankmode_choice->Append(wxT("Texture"));
-    toolBar->AddControl(m_yankmode_choice, wxT("Yank Mode"));
-    m_yankmode_choice->SetSelection(1);
+    if (mapformat_useuwmf)
+    {
+        m_yankmode_choice = new wxChoice(toolBar, int(WolfWxID::YANKMODE), wxDefaultPosition, wxSize(100,-1) );
+        m_yankmode_choice->Append(wxT("<Edit>"));
+        m_yankmode_choice->Append(wxT("Tile"));
+        m_yankmode_choice->Append(wxT("Sector"));
+        m_yankmode_choice->Append(wxT("Zone"));
+        m_yankmode_choice->Append(wxT("Spot"));
+        m_yankmode_choice->Append(wxT("Thing"));
+        m_yankmode_choice->Append(wxT("Trigger"));
+        m_yankmode_choice->Append(wxT("Texture"));
+        toolBar->AddControl(m_yankmode_choice, wxT("Yank Mode"));
+        m_yankmode_choice->SetSelection(1);
+    }
+    else
+    {
+        m_pickermode_choice = new wxChoice(toolBar, int(WolfWxID::PICKERMODE), wxDefaultPosition, wxSize(100,-1) );
+        m_pickermode_choice->Append(wxT("<Edit>"));
+        m_pickermode_choice->Append(wxT("Wall"));
+        m_pickermode_choice->Append(wxT("Floor"));
+        m_pickermode_choice->Append(wxT("Ceiling"));
+        m_pickermode_choice->Append(wxT("WallPatch"));
+        m_pickermode_choice->Append(wxT("StatActor"));
+        m_pickermode_choice->Append(wxT("EnemyActor"));
+        m_pickermode_choice->Append(wxT("Door"));
+        m_pickermode_choice->Append(wxT("Area"));
+        m_pickermode_choice->Append(wxT("ColorIndex"));
+        toolBar->AddControl(m_pickermode_choice, wxT("Picker Mode"));
+        m_pickermode_choice->SetSelection(1);
+    }
 
     toolBar->AddSeparator();
 
@@ -1193,6 +1215,30 @@ void MyFrame::OnYankmodeChoice(wxCommandEvent& event)
     Refresh(false);
 }
 
+void MyFrame::OnPickermodeChoice(wxCommandEvent& event)
+{
+    static const std::vector<int> events =
+    {
+        wxNOT_FOUND,
+        int(WolfWxID::PICKERMODE_WALL),
+        int(WolfWxID::PICKERMODE_FLOOR),
+        int(WolfWxID::PICKERMODE_CEILING),
+        int(WolfWxID::PICKERMODE_WALLPATCH),
+        int(WolfWxID::PICKERMODE_STATACTOR),
+        int(WolfWxID::PICKERMODE_ENEMYACTOR),
+        int(WolfWxID::PICKERMODE_DOOR),
+        int(WolfWxID::PICKERMODE_AREA),
+        int(WolfWxID::PICKERMODE_COLORINDEX),
+    };
+    auto sel = event.GetSelection();
+    if (sel != wxNOT_FOUND && events[sel] != wxNOT_FOUND)
+    {
+        auto& tool = ED_GetPicker();
+        tool.handleWxEvent(events[sel]);
+    }
+    Refresh(false);
+}
+
 void MyFrame::FlushToolWxEvents()
 {
     for (int i = 0; i < int(ED_ToolID::ACTIVE); i++)
@@ -1280,6 +1326,28 @@ void MyFrame::HandleToolWxEvent(int id)
             m_yankmode_choice->SetSelection(n);
         }
     };
+    auto pickermode_sel_update = [&]() {
+        static const std::vector<int> events =
+        {
+            wxNOT_FOUND,
+            int(WolfWxID::PICKERMODE_WALL),
+            int(WolfWxID::PICKERMODE_FLOOR),
+            int(WolfWxID::PICKERMODE_CEILING),
+            int(WolfWxID::PICKERMODE_WALLPATCH),
+            int(WolfWxID::PICKERMODE_STATACTOR),
+            int(WolfWxID::PICKERMODE_ENEMYACTOR),
+            int(WolfWxID::PICKERMODE_DOOR),
+            int(WolfWxID::PICKERMODE_AREA),
+            int(WolfWxID::PICKERMODE_COLORINDEX),
+        };
+        auto it = std::find(std::begin(events),
+                            std::end(events), id);
+        if (it != events.end())
+        {
+            auto n = it - std::begin(events);
+            m_pickermode_choice->SetSelection(n);
+        }
+    };
     auto tilemode_val_update = [&]() {
         static const std::vector<int> events =
         {
@@ -1342,7 +1410,10 @@ void MyFrame::HandleToolWxEvent(int id)
             m_tilemode_staticbox->Enable( enable );
         }
     };
-    yankmode_sel_update();
+    if (mapformat_useuwmf)
+        yankmode_sel_update();
+    else
+        pickermode_sel_update();
     if (mapformat_useuwmf)
         tilemode_val_update();
     picker_category_update();

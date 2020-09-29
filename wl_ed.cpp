@@ -1069,6 +1069,12 @@ lwlib::MapTool& ED_GetMapTool()
 	return *priv->mapTool;
 }
 
+lwlib::Picker& ED_GetPicker()
+{
+	lwlib_GetPrivAssert(ED_Priv_t, ed);
+	return *priv->picker;
+}
+
 void ED_SendKeyEvents(ED_t ed)
 {
 	lwlib_GetPrivAssert(ED_Priv_t, ed);

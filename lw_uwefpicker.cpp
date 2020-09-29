@@ -38,7 +38,7 @@ lwlib_EnumStr(
 	"Actor",
 );
 
-std::string Picker::texNameForTile(int tile)
+std::string UwefPickerLib::Picker::texNameForTile(int tile)
 {
 	std::string texname;
 	switch (priv.curObjType)
@@ -64,7 +64,7 @@ std::string Picker::texNameForTile(int tile)
 	return texname;
 }
 
-std::string Picker::nameForTile(int tile)
+std::string UwefPickerLib::Picker::nameForTile(int tile)
 {
 	std::string name;
 	switch (priv.curObjType)
@@ -82,9 +82,9 @@ std::string Picker::nameForTile(int tile)
 	return name;
 }
 
-Img_t Picker::getTileImg(int tile)
+Img_t UwefPickerLib::Picker::getTileImg(int tile)
 {
-	Img_t img;
+    Img_t img;
 
 	lwlib_Zero(img);
 	if (tile < 0)
@@ -101,10 +101,10 @@ Img_t Picker::getTileImg(int tile)
 	return img;
 }
 
-void Picker::drawTile(int tile, int cx, int cy, int sw, int sh)
+void UwefPickerLib::Picker::drawTile(int tile, int cx, int cy, int sw, int sh)
 {
-	Gl *gl;
-	Img_t img;
+    Gl *gl;
+    Img_t img;
 
 	gl = priv.gl;
 
@@ -148,7 +148,7 @@ PickerData::PickerData() :
 	lwlib_Zero(keys);
 }
 
-Picker::Picker(
+UwefPickerLib::Picker::Picker(
 	lwlib_Keys_t keys,
 	Gl *gl,
 	Font *font,
@@ -221,13 +221,13 @@ Picker::Picker(
 	m_wxCommandHandlers = m;
 }
 
-Picker::~Picker()
+UwefPickerLib::Picker::~Picker()
 {
 	vec_repeat(priv.commandSet.all, CommandPtr_t, delete x);
 	vec_free(priv.commandSet.all, CommandPtr_t);
 }
 
-void Picker::addToEdit(Edit *edit)
+void UwefPickerLib::Picker::addToEdit(Edit *edit)
 {
 
 	edit->addItem_int("tileSelector", &priv.tileSelector);
@@ -259,11 +259,11 @@ void Picker::addToEdit(Edit *edit)
 	edit->navigateBack();
 }
 
-void Picker::updateEdit(Edit *edit)
+void UwefPickerLib::Picker::updateEdit(Edit *edit)
 {
 }
 
-void Picker::updateFrame()
+void UwefPickerLib::Picker::updateFrame()
 {
 	int i;
 	int goRight, goLeft, goUp, goDown;
@@ -445,7 +445,7 @@ void Picker::updateFrame()
 
 }
 
-void Picker::handleWxMouseMove(int mx, int my)
+void UwefPickerLib::Picker::handleWxMouseMove(int mx, int my)
 {
 	int x, y;
 	int sw, sh, cx, cy;
@@ -493,7 +493,7 @@ void Picker::handleWxMouseMove(int mx, int my)
 	}
 }
 
-void Picker::draw(Gl *gl)
+void UwefPickerLib::Picker::draw(Gl *gl)
 {
 	int x, y;
 	int sw, sh, cx, cy;
@@ -553,7 +553,7 @@ void Picker::draw(Gl *gl)
 	}
 }
 
-void Picker::eventActiveTile(int tile)
+void UwefPickerLib::Picker::eventActiveTile(int tile)
 {
 	if (tile != m_lastEventedActiveTile)
 	{
@@ -567,7 +567,7 @@ void Picker::eventActiveTile(int tile)
 	}
 }
 
-bool Picker::uwmfToolPending()
+bool UwefPickerLib::Picker::uwmfToolPending()
 {
 	bool pending;
 
@@ -580,13 +580,13 @@ bool Picker::uwmfToolPending()
 	return pending;
 }
 
-ObjType::e Picker::getObjType(std::string &name)
+ObjType::e UwefPickerLib::Picker::getObjType(std::string &name)
 {
 	name = nameForTile(priv.tileSelector);
 	return priv.curObjType;
 }
 
-void Picker::setObjType(ObjType::e objType, const std::string &name)
+void UwefPickerLib::Picker::setObjType(ObjType::e objType, const std::string &name)
 {
 	if (objType == ObjType::Texture)
 	{
