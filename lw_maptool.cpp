@@ -1357,7 +1357,8 @@ void MapTool::drawTiles()
 
 				img = NULL;
 
-				tile = configOf(lock).frontPageNum(vertical ? 1 : 0);
+				tile = configOf(lock).frontPageNum(vertical ? 1 : 0,
+						MAPSPOT(MAPSIZE-1, MAPSIZE-1, 0));
 
 				if (img == NULL)
 				{

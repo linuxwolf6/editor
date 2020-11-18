@@ -1005,28 +1005,28 @@ namespace Door
         {
         }
 
-        int Obj::themeOffset(void) const
+        int Obj::themeOffset(int botright) const
         {
             return themed ?
-                (ffDataBottomRight != 0 ? ffDataBottomRight : 185) :
+                (botright != 0 ? botright : 185) :
                 0;
         }
 
-        byte *Obj::frontPage(int vert) const
+        byte *Obj::frontPage(int vert, int botright) const
         {
             return PM_GetPage(
-                (start ? PMSpriteStart + start : themeOffset()) + front + vert);
+                (start ? PMSpriteStart + start : themeOffset(botright)) + front + vert);
         }
 
-        byte *Obj::sidePage(int vert) const
+        byte *Obj::sidePage(int vert, int botright) const
         {
             return PM_GetPage(
-                (start ? PMSpriteStart + start : themeOffset()) + side + vert);
+                (start ? PMSpriteStart + start : themeOffset(botright)) + side + vert);
         }
 
-        int Obj::frontPageNum(int vert) const
+        int Obj::frontPageNum(int vert, int botright) const
         {
-            return (start ? PMSpriteStart + start : themeOffset()) + front + vert;
+            return (start ? PMSpriteStart + start : themeOffset(botright)) + front + vert;
         }
 
         void serialize(lwlib::Stream &stream, Obj &x)

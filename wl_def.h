@@ -423,13 +423,13 @@ namespace Door
 
             Obj();
 
-            int themeOffset(void) const;
+            int themeOffset(int botright) const;
 
-            byte *frontPage(int vert) const;
+            byte *frontPage(int vert, int botright) const;
 
-            byte *sidePage(int vert) const;
+            byte *sidePage(int vert, int botright) const;
 
-            int frontPageNum(int vert) const;
+            int frontPageNum(int vert, int botright) const;
         };
 
         void initDefaults(void);

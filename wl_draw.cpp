@@ -498,7 +498,7 @@ void HitVertWall (void)
     {
         const int doornum = doortile & 0x7f;
         postsource =
-            configOf(doorobjlist[doornum].lock).sidePage(1);
+            configOf(doorobjlist[doornum].lock).sidePage(1, ffDataBottomRight);
         postsource += texture;
         patchsource = DefaultPatchSource() + texture;
         patchglow = false;
@@ -607,7 +607,7 @@ void HitHorizWall (void)
     {
         const int doornum = doortile & 0x7f;
         postsource =
-            configOf(doorobjlist[doornum].lock).sidePage(0);
+            configOf(doorobjlist[doornum].lock).sidePage(0, ffDataBottomRight);
         postsource += texture;
         patchsource = DefaultPatchSource() + texture;
         patchglow = false;
@@ -687,7 +687,7 @@ void HitHorizDoor (void)
     postwidth = 1;
     postdarkshade = darkshadehit;
 
-    postsource = configOf(doorobjlist[doornum].lock).frontPage(0) + texture;
+    postsource = configOf(doorobjlist[doornum].lock).frontPage(0, ffDataBottomRight) + texture;
 
     if (patchhit != 0)
     {
@@ -758,7 +758,7 @@ void HitVertDoor (void)
     postwidth = 1;
     postdarkshade = darkshadehit;
 
-    postsource = configOf(doorobjlist[doornum].lock).frontPage(1) + texture;
+    postsource = configOf(doorobjlist[doornum].lock).frontPage(1, ffDataBottomRight) + texture;
 
     if (patchhit != 0)
     {
