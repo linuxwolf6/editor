@@ -167,7 +167,7 @@ CXXFLAGS += -std=c++11
 
 LDFLAGS += $(LDFLAGS_SDL)
 
-LDFLAGS += -lSDL_mixer -lpng
+LDFLAGS += -lSDL_mixer -lpng -lpthread
 ifeq ($(USE_GLFW),)
 LDFLAGS += -lGL -lGLU
 endif

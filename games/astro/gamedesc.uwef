@@ -483,6 +483,42 @@ actor
 
 actor
 {
+	name = "Clip";
+	standSprite = "CLIPA0";
+}
+
+actor
+{
+	name = "ClipBox";
+	standSprite = "AMMOA0";
+}
+
+actor
+{
+	name = "Medikit";
+	standSprite = "MEDIA0";
+}
+
+actor
+{
+	name = "Food";
+	standSprite = "FOODA0";
+}
+
+actor
+{
+	name = "DogFood";
+	standSprite = "ALPOA0";
+}
+
+actor
+{
+	name = "OneUp";
+	standSprite = "ONUPA0";
+}
+
+actor
+{
 	name = "PlasmaTank";
 	standSprite = "PTNKA0";
 }
