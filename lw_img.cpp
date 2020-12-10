@@ -934,7 +934,7 @@ void Img::subImage(Img_t subImg, int ix, int iy, int iw, int ih)
 	subImg->priv.sub.data = priv.data + (((iy * priv.pitch) + ix) * priv.bpp);
 }
 
-void Img::expandPalette(bool transparent)
+void Img::expandPalette(bool transparent, byte transcol)
 {
 	int x, y, w, h, srcp, size;
 	//byte *ssrc;
@@ -961,7 +961,7 @@ void Img::expandPalette(bool transparent)
 		for (x = 0; x < w; x++)
 		{
 			srcp = *src++;
-			if (transparent && srcp == 255)
+			if (transparent && srcp == transcol)
 			{
 				//int i;
 				int r, g, b, c;

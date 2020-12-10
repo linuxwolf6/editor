@@ -123,7 +123,7 @@ ifeq ($(USE_SPEARPAL),y)
 CFLAGS += -DUSE_SPEARPAL
 endif
 
-RUN_GAME_DIR  ?= games/spear
+RUN_GAME_DIR  ?= games/astro
 CEW3D_DIR ?= chaosedit/mapobjects/Wolfenstein 3D
 
 ifneq ($(LEGACYENGINE_CROSSCOMPILE),y)
@@ -167,7 +167,7 @@ CXXFLAGS += -std=c++11
 
 LDFLAGS += $(LDFLAGS_SDL)
 
-LDFLAGS += -lSDL_mixer
+LDFLAGS += -lSDL_mixer -lpng
 ifeq ($(USE_GLFW),)
 LDFLAGS += -lGL -lGLU
 endif

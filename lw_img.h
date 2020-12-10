@@ -149,7 +149,7 @@ namespace lwlib
 
 		void subImage(Img_t subImg, int ix, int iy, int iw, int ih);
 
-		void expandPalette(bool transparent);
+		void expandPalette(bool transparent, lwlib_Byte_t transcol = 255);
 
 		void refreshTex(Gl *gl);
 
