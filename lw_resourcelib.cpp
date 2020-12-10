@@ -112,7 +112,8 @@ lwlib::Img_t read_png_file(const char* file_name)
 			png_byte* row = row_pointers[y];
 			for (x=0; x<width; x++) {
 				png_byte* ptr = &(row[x]);
-				source[y*TEXTURESIZE + x] = ptr[0];
+				// the pngs in astrostein use blue '1' for transparency
+				source[x*TEXTURESIZE + y] = (ptr[0] == 1 ? 255 : ptr[0]);
 			}
 		}
 
@@ -262,8 +263,10 @@ Img_t ResourceMgr::getTexture(const std::string &name, TexFormat::e texFormat)
 
 					if (img != NULL)
 					{
+						if (!isNoTranspose(texFormat))
+							img->transpose();
 						if (isTrueColor(texFormat))
-							img->expandPalette(true, 1);
+							img->expandPalette(true);
 					}
 				}
 			}

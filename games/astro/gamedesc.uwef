@@ -438,21 +438,338 @@ actor
 }
 
 //
+// treasure items
+//
+
+actor 
+{
+	name = "MacCross2";
+	standSprite = "BNS1A0";
+}
+
+actor 
+{
+	name = "MacChalice2";
+	standSprite = "BNS2A0";
+}
+
+actor
+{
+	name = "MacChestofJewels2";
+	standSprite = "BNS3A0";
+}
+
+actor
+{
+	name = "MacCrown2";
+	standSprite = "BNS4A0";
+}
+
+actor
+{
+	name = "AstroDoll";
+	standSprite = "DOLLA0";
+}
+
+actor
+{
+	name = "AstroMap";
+	standSprite = "PMAPA0";
+}
+
+//
+// weapons and ammo
+//
+
+actor
+{
+	name = "PlasmaTank";
+	standSprite = "PTNKA0";
+}
+
+actor
+{
+	name = "PlasmaThrower";
+	standSprite = "PLGNA0";
+}
+
+actor
+{
+	name = "Photons";
+	standSprite = "PHBXA0";
+}
+
+actor
+{
+	name = "PhotonCannon";
+	standSprite = "PHGNA0";
+}
+
+//
 // enemies
 //
 
 actor
 {
-	name = "Guard";
+	name = "AstroGuard";
 	rotations = 8;
-	standSprite = "GARDA1";
-	patrolSprite = "GARDB1";
+	standSprite = "AG01A1";
+	patrolSprite = "AG01B1";
 }
 
 actor
 {
-	name = "Skeleton";
-	standSprite = "SKELA0";
+	name = "AstroGuard2";
+	rotations = 8;
+	standSprite = "AG02A1";
+	patrolSprite = "AG02A1";
+}
+
+actor
+{
+	name = "RoboDog";
+	rotations = 8;
+	standSprite = "ROG1A1";
+	patrolSprite = "ROG1A1";
+}
+
+actor
+{
+	name = "RoboDog2";
+	rotations = 8;
+	standSprite = "ROG2A1";
+	patrolSprite = "ROG2A1";
+}
+
+actor
+{
+	name = "AstroSS";
+	rotations = 8;
+	standSprite = "ASSSA1";
+	patrolSprite = "ASSSA1";
+}
+
+actor
+{
+	name = "SuperSS";
+	standSprite = "SUPSA0";
+	patrolSprite = "SUPSA0";
+}
+
+actor
+{
+	name = "AstroMech1";
+	standSprite = "ASM1A0";
+	patrolSprite = "ASM1A0";
+}
+
+actor
+{
+	name = "AstroMech2";
+	standSprite = "ASM2A0";
+	patrolSprite = "ASM2A0";
+}
+
+actor
+{
+	name = "AstroVehicle1";
+	standSprite = "ASV1A0";
+	patrolSprite = "ASV1A0";
+}
+
+actor
+{
+	name = "AstroVehicle2";
+	standSprite = "ASV3A0";
+	patrolSprite = "ASV3A0";
+}
+
+actor
+{
+	name = "BlueCommander";
+	standSprite = "BOS1A0";
+	patrolSprite = "BOS1A0";
+}
+
+actor
+{
+	name = "BlueCommanderGK";
+	standSprite = "BOS1A0";
+	patrolSprite = "BOS1A0";
+}
+
+actor
+{
+	name = "RedCommander";
+	standSprite = "BOS2A0";
+	patrolSprite = "BOS2A0";
+}
+
+actor
+{
+	name = "RedCommanderGK";
+	standSprite = "BOS2A0";
+	patrolSprite = "BOS2A0";
+}
+
+actor
+{
+	name = "Franz";
+	standSprite = "BOS4A0";
+	patrolSprite = "BOS4A0";
+}
+
+actor
+{
+	name = "RoboSchabbs";
+	standSprite = "RSCBA0";
+	patrolSprite = "RSCBA0";
+}
+
+actor
+{
+	name = "CrusherTrap";
+	standSprite = "VPSTA0";
+	patrolSprite = "VPSTA0";
+}
+
+actor
+{
+	name = "CrusherBlock";
+	standSprite = "VPSTA0";
+	patrolSprite = "VPSTA0";
+}
+
+actor
+{
+	name = "RepeatingCrusher";
+	standSprite = "VPSTA0";
+	patrolSprite = "VPSTA0";
+}
+
+actor
+{
+	name = "PlasmaJet";
+	standSprite = "FJDNA0";
+	patrolSprite = "FJDNA0";
+}
+
+actor
+{
+	name = "AstroHitler";
+	standSprite = "AHITA0";
+	patrolSprite = "AHITA0";
+}
+
+actor
+{
+	name = "RoboHitler";
+	standSprite = "RHT5A0";
+	patrolSprite = "RHT5A0";
+}
+
+actor
+{
+	name = "Welder1";
+	standSprite = "CWD1A0";
+	patrolSprite = "CWD1A0";
+}
+
+actor
+{
+	name = "Welder2";
+	standSprite = "CWD2A0";
+	patrolSprite = "CWD2A0";
+}
+
+actor
+{
+	name = "BlueOfficer";
+	rotations = 8;
+	standSprite = "AOC1A1";
+	patrolSprite = "AOC1A1";
+}
+
+actor
+{
+	name = "BlueOfficerH";
+	rotations = 8;
+	standSprite = "AOC1A1";
+	patrolSprite = "AOC1A1";
+}
+
+actor
+{
+	name = "BrownOfficer";
+	rotations = 8;
+	standSprite = "AOC2A1";
+	patrolSprite = "AOC2A1";
+}
+
+actor
+{
+	name = "BrownOfficerH";
+	rotations = 8;
+	standSprite = "AOC2A1";
+	patrolSprite = "AOC2A1";
+}
+
+actor
+{
+	name = "RedOfficer";
+	rotations = 8;
+	standSprite = "AOC3A1";
+	patrolSprite = "AOC3A1";
+}
+
+actor
+{
+	name = "RedOfficerH";
+	rotations = 8;
+	standSprite = "AOC3A1";
+	patrolSprite = "AOC3A1";
+}
+
+actor
+{
+	name = "RoboHans";
+	standSprite = "ROB1A0";
+}
+
+actor
+{
+	name = "RoboGretel";
+	standSprite = "ROB2A0";
+}
+
+actor
+{
+	name = "RoboBoss3";
+	standSprite = "ROB3A0";
+}
+
+actor
+{
+	name = "SuicideDrone";
+	standSprite = "SURBB0";
+}
+
+actor
+{
+	name = "AlarmDrone";
+	standSprite = "DRO2A0";
+}
+
+actor
+{
+	name = "Turret";
+	standSprite = "TUR1A0";
+}
+
+actor
+{
+	name = "Turret2";
+	standSprite = "TUR1A0";
 }
 
 actor

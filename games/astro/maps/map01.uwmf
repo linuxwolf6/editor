@@ -6,350 +6,722 @@ height = 20;
 
 tile
 {
-    textureEast = "GSTONEA2";
-    textureNorth = "GSTONEA1";
-    textureSouth = "GSTONEA1";
-    textureWest = "GSTONEA2";
+    textureEast = "ASTR0002";
+    textureNorth = "ASTR0001";
+    textureSouth = "ASTR0001";
+    textureWest = "ASTR0002";
 }
 tile
 {
-    textureEast = "GSTONEA2";
-    textureNorth = "ELEV1_2";
-    textureSouth = "GSTONEA1";
-    textureWest = "GSTONEA2";
+    textureEast = "ASTR0004";
+    textureNorth = "ASTR0003";
+    textureSouth = "ASTR0003";
+    textureWest = "ASTR0004";
 }
 tile
 {
-    textureEast = "DOOR1_2";
-    textureNorth = "SLOT1_1";
-    textureSouth = "SLOT1_1";
-    textureWest = "DOOR1_2";
+    textureEast = "ASTR0084";
+    textureNorth = "ASTR0083";
+    textureSouth = "SLOT0065";
+    textureWest = "ASTR0084";
+}
+tile
+{
+    textureEast = "ASTR0008";
+    textureNorth = "ASTR0007";
+    textureSouth = "ASTR0007";
+    textureWest = "ASTR0008";
+}
+tile
+{
+    textureEast = "ASTR0010";
+    textureNorth = "ASTR0009";
+    textureSouth = "ASTR0009";
+    textureWest = "ASTR0010";
+}
+tile
+{
+    textureEast = "ASTR0012";
+    textureNorth = "ASTR0011";
+    textureSouth = "ASTR0011";
+    textureWest = "ASTR0012";
+}
+tile
+{
+    textureEast = "ASTR0014";
+    textureNorth = "ASTR0013";
+    textureSouth = "ASTR0013";
+    textureWest = "ASTR0014";
+}
+tile
+{
+    textureEast = "ASTR0016";
+    textureNorth = "ASTR0015";
+    textureSouth = "ASTR0015";
+    textureWest = "ASTR0016";
+}
+tile
+{
+    textureEast = "ASTR0018";
+    textureNorth = "ASTR0017";
+    textureSouth = "ASTR0017";
+    textureWest = "ASTR0018";
+}
+tile
+{
+    textureEast = "ASTR0020";
+    textureNorth = "ASTR0019";
+    textureSouth = "ASTR0019";
+    textureWest = "ASTR0020";
+}
+tile
+{
+    textureEast = "ASTR0022";
+    textureNorth = "ASTR0021";
+    textureSouth = "ASTR0021";
+    textureWest = "ASTR0022";
+}
+tile
+{
+    textureEast = "ASTR0024";
+    textureNorth = "ASTR0023";
+    textureSouth = "ASTR0023";
+    textureWest = "ASTR0024";
+}
+tile
+{
+    textureEast = "ASTR0026";
+    textureNorth = "ASTR0025";
+    textureSouth = "ASTR0025";
+    textureWest = "ASTR0026";
+}
+tile
+{
+    textureEast = "ASTR0028";
+    textureNorth = "ASTR0027";
+    textureSouth = "ASTR0027";
+    textureWest = "ASTR0028";
+}
+tile
+{
+    textureEast = "ZSTR0029";
+    textureNorth = "ASTR0029";
+    textureSouth = "ASTR0029";
+    textureWest = "ZSTR0029";
+}
+tile
+{
+    textureEast = "ASTR0032";
+    textureNorth = "ASTR0031";
+    textureSouth = "ASTR0031";
+    textureWest = "ASTR0032";
+}
+tile
+{
+    textureEast = "ASTR0034";
+    textureNorth = "ASTR0033";
+    textureSouth = "ASTR0033";
+    textureWest = "ASTR0034";
+}
+tile
+{
+    textureEast = "ASTR0035";
+    textureNorth = "ASTR0035";
+    textureSouth = "ASTR0035";
+    textureWest = "ASTR0035";
+}
+tile
+{
+    textureEast = "ZSTR0037";
+    textureNorth = "ASTR0037";
+    textureSouth = "ASTR0037";
+    textureWest = "ZSTR0037";
+}
+tile
+{
+    textureEast = "ASTR0041";
+    textureNorth = "ASTR0040";
+    textureSouth = "ASTR0040";
+    textureWest = "ASTR0041";
+}
+tile
+{
+    textureEast = "ZSTR0036";
+    textureNorth = "ASTR0036";
+    textureSouth = "ASTR0036";
+    textureWest = "ZSTR0036";
+}
+tile
+{
+    textureEast = "ZSTR0036";
+    textureNorth = "ASTR0036";
+    textureSouth = "ASTR0036";
+    textureWest = "ZSTR0036";
+}
+tile
+{
+    textureEast = "ASTR0043";
+    textureNorth = "ASTR0042";
+    textureSouth = "ASTR0042";
+    textureWest = "ASTR0043";
+}
+tile
+{
+    textureEast = "ASTR0044";
+    textureNorth = "ASTR0044";
+    textureSouth = "ASTR0044";
+    textureWest = "ASTR0044";
+}
+tile
+{
+    textureEast = "ASTR0047";
+    textureNorth = "ASTR0046";
+    textureSouth = "ASTR0046";
+    textureWest = "ASTR0047";
+}
+tile
+{
+    textureEast = "ASTR0049";
+    textureNorth = "ASTR0048";
+    textureSouth = "ASTR0048";
+    textureWest = "ASTR0049";
+}
+tile
+{
+    textureEast = "ASTR0052";
+    textureNorth = "ASTR0050";
+    textureSouth = "ASTR0050";
+    textureWest = "ASTR0052";
+}
+tile
+{
+    textureEast = "ZSTR0053";
+    textureNorth = "ASTR0053";
+    textureSouth = "ASTR0053";
+    textureWest = "ZSTR0053";
+}
+tile
+{
+    textureEast = "ASTR0054";
+    textureNorth = "ASTR0054";
+    textureSouth = "ASTR0054";
+    textureWest = "ASTR0054";
+}
+tile
+{
+    textureEast = "ASTR0068";
+    textureNorth = "ASTR0067";
+    textureSouth = "ASTR0067";
+    textureWest = "ASTR0068";
+}
+tile
+{
+    textureEast = "ASTR0070";
+    textureNorth = "ASTR0069";
+    textureSouth = "ASTR0069";
+    textureWest = "ASTR0070";
+}
+tile
+{
+    textureEast = "ASTR0074";
+    textureNorth = "ASTR0073";
+    textureSouth = "ASTR0073";
+    textureWest = "ASTR0074";
+}
+tile
+{
+    textureEast = "ASTR0076";
+    textureNorth = "ASTR0075";
+    textureSouth = "ASTR0075";
+    textureWest = "ASTR0076";
+}
+tile
+{
+    textureEast = "ASTR0078";
+    textureNorth = "ASTR0077";
+    textureSouth = "ASTR0077";
+    textureWest = "ASTR0078";
+}
+tile
+{
+    textureEast = "ASTR0080";
+    textureNorth = "ASTR0079";
+    textureSouth = "ASTR0079";
+    textureWest = "ASTR0080";
+}
+tile
+{
+    textureEast = "ASTR0082";
+    textureNorth = "SLOT0065";
+    textureSouth = "ASTR0081";
+    textureWest = "ASTR0082";
+}
+tile
+{
+    textureEast = "ASTR0084";
+    textureNorth = "ASTR0083";
+    textureSouth = "ASTR0083";
+    textureWest = "ASTR0084";
+}
+tile
+{
+    textureEast = "ASTR0086";
+    textureNorth = "ASTR0085";
+    textureSouth = "ASTR0085";
+    textureWest = "ASTR0086";
+}
+tile
+{
+    textureEast = "ASTR0088";
+    textureNorth = "ASTR0087";
+    textureSouth = "ASTR0087";
+    textureWest = "ASTR0088";
+}
+tile
+{
+    textureEast = "ASTR0096";
+    textureNorth = "ASTR0095";
+    textureSouth = "ASTR0095";
+    textureWest = "ASTR0096";
+}
+tile
+{
+    textureEast = "ASTR0098";
+    textureNorth = "ASTR0097";
+    textureSouth = "ASTR0097";
+    textureWest = "ASTR0098";
+}
+tile
+{
+    textureEast = "ASTR0100";
+    textureNorth = "ASTR0099";
+    textureSouth = "ASTR0099";
+    textureWest = "ASTR0100";
+}
+tile
+{
+    textureEast = "ASTR0102";
+    textureNorth = "ASTR0101";
+    textureSouth = "ASTR0101";
+    textureWest = "ASTR0102";
+}
+tile
+{
+    textureEast = "ASTR0103";
+    textureNorth = "ASTR0103";
+    textureSouth = "ASTR0103";
+    textureWest = "ASTR0103";
+}
+tile
+{
+    textureEast = "ASTR0105";
+    textureNorth = "ASTR0105";
+    textureSouth = "ASTR0105";
+    textureWest = "ASTR0105";
+}
+tile
+{
+    textureEast = "ASTR0107";
+    textureNorth = "ASTR0107";
+    textureSouth = "ASTR0107";
+    textureWest = "ASTR0107";
+}
+tile
+{
+    textureEast = "ASTR0112";
+    textureNorth = "ASTR0111";
+    textureSouth = "ASTR0111";
+    textureWest = "ASTR0112";
+}
+tile
+{
+    textureEast = "ASTR0126";
+    textureNorth = "ASTR0125";
+    textureSouth = "ASTR0125";
+    textureWest = "ASTR0126";
+}
+tile
+{
+    textureEast = "ASTR0128";
+    textureNorth = "ASTR0127";
+    textureSouth = "ASTR0127";
+    textureWest = "ASTR0128";
+}
+tile
+{
+    textureEast = "ASTR0130";
+    textureNorth = "ASTR0129";
+    textureSouth = "ASTR0129";
+    textureWest = "ASTR0130";
+}
+tile
+{
+    textureEast = "ASTR0132";
+    textureNorth = "ASTR0131";
+    textureSouth = "ASTR0131";
+    textureWest = "ASTR0132";
+}
+tile
+{
+    textureEast = "ASTR0134";
+    textureNorth = "ASTR0133";
+    textureSouth = "ASTR0133";
+    textureWest = "ASTR0134";
+}
+tile
+{
+    textureEast = "ASTR0136";
+    textureNorth = "ASTR0135";
+    textureSouth = "ASTR0135";
+    textureWest = "ASTR0136";
+}
+tile
+{
+    textureEast = "ASTR0138";
+    textureNorth = "ASTR0137";
+    textureSouth = "ASTR0137";
+    textureWest = "ASTR0138";
+}
+tile
+{
+    textureEast = "ASTR0140";
+    textureNorth = "ASTR0139";
+    textureSouth = "ASTR0139";
+    textureWest = "ASTR0140";
+}
+tile
+{
+    textureEast = "ASTR0142";
+    textureNorth = "ASTR0141";
+    textureSouth = "ASTR0141";
+    textureWest = "ASTR0142";
+}
+tile
+{
+    textureEast = "ASTR0144";
+    textureNorth = "ASTR0143";
+    textureSouth = "ASTR0143";
+    textureWest = "ASTR0144";
+}
+tile
+{
+    textureEast = "ASTR0146";
+    textureNorth = "ASTR0145";
+    textureSouth = "ASTR0145";
+    textureWest = "ASTR0146";
+}
+tile
+{
+    textureEast = "ASTR0154";
+    textureNorth = "ASTR0153";
+    textureSouth = "ASTR0153";
+    textureWest = "ASTR0154";
+}
+tile
+{
+    textureEast = "ASTR0156";
+    textureNorth = "ASTR0155";
+    textureSouth = "ASTR0155";
+    textureWest = "ASTR0156";
+}
+tile
+{
+    textureEast = "ASTR0158";
+    textureNorth = "ASTR0157";
+    textureSouth = "ASTR0157";
+    textureWest = "ASTR0158";
+}
+tile
+{
+    textureEast = "ASTR0160";
+    textureNorth = "ASTR0159";
+    textureSouth = "ASTR0159";
+    textureWest = "ASTR0160";
+}
+tile
+{
+    textureEast = "ASTR0162";
+    textureNorth = "ASTR0161";
+    textureSouth = "ASTR0161";
+    textureWest = "ASTR0162";
+}
+tile
+{
+    textureEast = "ASTR0164";
+    textureNorth = "ASTR0163";
+    textureSouth = "ASTR0163";
+    textureWest = "ASTR0164";
+}
+tile
+{
+    textureEast = "ASTR0170";
+    textureNorth = "ASTR0169";
+    textureSouth = "ASTR0169";
+    textureWest = "ASTR0170";
+}
+tile
+{
+    textureEast = "ASTR0172";
+    textureNorth = "ASTR0171";
+    textureSouth = "ASTR0171";
+    textureWest = "ASTR0172";
+}
+tile
+{
+    textureEast = "ASTR0174";
+    textureNorth = "ASTR0173";
+    textureSouth = "ASTR0173";
+    textureWest = "ASTR0174";
+}
+tile
+{
+    textureEast = "ASTR0177";
+    textureNorth = "ASTR0176";
+    textureSouth = "ASTR0176";
+    textureWest = "ASTR0177";
+}
+tile
+{
+    textureEast = "SWTCH1B1";
+    textureNorth = "SWTCH1A1";
+    textureSouth = "SWTCH1A1";
+    textureWest = "SWTCH1B1";
+}
+tile
+{
+    textureEast = "SWTCH2B1";
+    textureNorth = "SWTCH2A1";
+    textureSouth = "SWTCH2A1";
+    textureWest = "SWTCH2B1";
+}
+tile
+{
+    textureEast = "SWTCH3B1";
+    textureNorth = "SWTCH3A1";
+    textureSouth = "SWTCH3A1";
+    textureWest = "SWTCH3B1";
+}
+tile
+{
+    textureEast = "SWTCH4B1";
+    textureNorth = "SWTCH4A1";
+    textureSouth = "SWTCH4A1";
+    textureWest = "SWTCH4B1";
+}
+tile
+{
+    textureEast = "ZSTR0030";
+    textureNorth = "ASTR0030";
+    textureSouth = "ASTR0030";
+    textureWest = "ZSTR0030";
+}
+tile
+{
+    textureEast = "DOOR0058";
+    textureNorth = "SLOT0065";
+    textureSouth = "SLOT0065";
+    textureWest = "DOOR0058";
     offsetVertical = true;
 }
 tile
 {
-    textureEast = "SLOT1_1";
-    textureNorth = "GSTONEA1";
-    textureSouth = "GSTONEA1";
-    textureWest = "GSTONEA2";
-}
-tile
-{
-    textureEast = "GSTONEA2";
-    textureNorth = "GSTONEA1";
-    textureSouth = "GSTHTLR1";
-    textureWest = "GSTONEA2";
-}
-tile
-{
-    textureEast = "GSTONEA2";
-    textureNorth = "GSTONEA1";
-    textureSouth = "GSTONEA1";
-    textureWest = "SLOT1_1";
-}
-tile
-{
-    textureEast = "WOOD2";
-    textureNorth = "WOOD1";
-    textureSouth = "WOOD1";
-    textureWest = "GSTONEA2";
-}
-tile
-{
-    textureEast = "GSTONEA2";
-    textureNorth = "GSTONEA1";
-    textureSouth = "WODEAGL1";
-    textureWest = "SLOT1_1";
-}
-tile
-{
-    textureEast = "ELEV1_1";
-    textureNorth = "GSTONEA1";
-    textureSouth = "GSTONEA1";
-    textureWest = "ELEV1_1";
-}
-tile
-{
-    textureEast = "SLOT1_2";
-    textureNorth = "DOOR2_1";
-    textureSouth = "DOOR2_1";
-    textureWest = "SLOT1_2";
+    textureEast = "SLOT0066";
+    textureNorth = "DOOR0057";
+    textureSouth = "DOOR0057";
+    textureWest = "SLOT0066";
     offsetHorizontal = true;
 }
 tile
 {
-    textureEast = "GSTFLAG2";
-    textureNorth = "GSTONEA1";
-    textureSouth = "GSTONEA1";
-    textureWest = "GSTONEA2";
+    textureEast = "DOOR0060";
+    textureNorth = "SLOT0065";
+    textureSouth = "SLOT0065";
+    textureWest = "DOOR0060";
+    offsetVertical = true;
 }
 tile
 {
-    textureEast = "GSTONEA2";
-    textureNorth = "SLOT1_1";
-    textureSouth = "GSTONEA1";
-    textureWest = "GSTFLAG2";
-}
-tile
-{
-    textureEast = "GSTONEA2";
-    textureNorth = "GSTONEA1";
-    textureSouth = "SLOT1_1";
-    textureWest = "GSTFLAG2";
-}
-tile
-{
-    textureEast = "GSTONEA2";
-    textureNorth = "GSTFLAG1";
-    textureSouth = "GSTONEA1";
-    textureWest = "GSTONEA2";
-}
-tile
-{
-    textureEast = "GSTONEA2";
-    textureNorth = "GSTONEA1";
-    textureSouth = "GSTFLAG1";
-    textureWest = "GSTONEA2";
-}
-tile
-{
-    textureEast = "SLOT1_2";
-    textureNorth = "DOOR1_1";
-    textureSouth = "DOOR1_1";
-    textureWest = "SLOT1_2";
+    textureEast = "SLOT0066";
+    textureNorth = "DOOR0059";
+    textureSouth = "DOOR0059";
+    textureWest = "SLOT0066";
     offsetHorizontal = true;
 }
 tile
 {
-    textureEast = "SLOT1_1";
-    textureNorth = "GSTONEA1";
-    textureSouth = "WODEAGL1";
-    textureWest = "GSTONEA2";
+    textureEast = "DOOR0062";
+    textureNorth = "SLOT0065";
+    textureSouth = "SLOT0065";
+    textureWest = "DOOR0062";
+    offsetVertical = true;
 }
 tile
 {
-    textureEast = "GSTEAGL2";
-    textureNorth = "GSTONEA1";
-    textureSouth = "GSTONEA1";
-    textureWest = "GSTEAGL1";
-}
-tile
-{
-    textureEast = "GSTONEA2";
-    textureNorth = "GSTONEA1";
-    textureSouth = "SLOT1_1";
-    textureWest = "WODEAGL2";
-}
-tile
-{
-    textureEast = "GSTONEA2";
-    textureNorth = "GSTONEA1";
-    textureSouth = "GSTONEC1";
-    textureWest = "GSTONEA2";
-}
-tile
-{
-    textureEast = "GSTONEA2";
-    textureNorth = "GSTONEC1";
-    textureSouth = "GSTONEA1";
-    textureWest = "GSTONEA2";
-}
-tile
-{
-    textureEast = "GSTONEC2";
-    textureNorth = "GSTONEA1";
-    textureSouth = "GSTONEA1";
-    textureWest = "GSTONEA2";
-}
-tile
-{
-    textureEast = "GSTONEA2";
-    textureNorth = "GSTONEA1";
-    textureSouth = "GSTONEA1";
-    textureWest = "GSTONEC2";
-}
-tile
-{
-    textureEast = "GSTONEA2";
-    textureNorth = "GSTONEA1";
-    textureSouth = "GSTONEA1";
-    textureWest = "GSTSIGN2";
-}
-tile
-{
-    textureEast = "GSTONEA2";
-    textureNorth = "GSTEAGL1";
-    textureSouth = "GSTONEA1";
-    textureWest = "GSTONEA2";
-}
-tile
-{
-    textureEast = "GSTSIGN2";
-    textureNorth = "GSTONEA1";
-    textureSouth = "GSTONEA1";
-    textureWest = "GSTONEA2";
-}
-tile
-{
-    textureEast = "WOOD2";
-    textureNorth = "WOOD1";
-    textureSouth = "WOOD1";
-    textureWest = "WOOD2";
-}
-tile
-{
-    textureEast = "GSTONEA2";
-    textureNorth = "SLOT1_1";
-    textureSouth = "GSTONEA1";
-    textureWest = "WODEAGL2";
-}
-tile
-{
-    textureEast = "METAL2";
-    textureNorth = "METAL1";
-    textureSouth = "METAL1";
-    textureWest = "METAL2";
-}
-tile
-{
-    textureEast = "GSTONEA2";
-    textureNorth = "SLOT1_1";
-    textureSouth = "GSTONEA1";
-    textureWest = "GRAYCAV2";
-}
-tile
-{
-    textureEast = "GSTONEA2";
-    textureNorth = "GSTONEA1";
-    textureSouth = "SLOT1_1";
-    textureWest = "GRAYCAV2";
-}
-tile
-{
-    textureEast = "GRAYCAV2";
-    textureNorth = "GSTONEA1";
-    textureSouth = "SLOT1_1";
-    textureWest = "GSTFLAG2";
-}
-tile
-{
-    textureEast = "WODCROS2";
-    textureNorth = "WODCROS1";
-    textureSouth = "WODCROS1";
-    textureWest = "WODCROS2";
-}
-tile
-{
-    textureEast = "GRAYCAV2";
-    textureNorth = "GRAYCAV1";
-    textureSouth = "GRAYCAV1";
-    textureWest = "GRAYCAV2";
-}
-tile
-{
-    textureEast = "GRAYCAV2";
-    textureNorth = "SLOT1_1";
-    textureSouth = "GSTONEA1";
-    textureWest = "GSTFLAG2";
-}
-tile
-{
-    textureEast = "WOOD2";
-    textureNorth = "SLOT1_1";
-    textureSouth = "GSTONEA1";
-    textureWest = "WOOD2";
-}
-tile
-{
-    textureEast = "WOOD2";
-    textureNorth = "GSTONEA1";
-    textureSouth = "SLOT1_1";
-    textureWest = "WOOD2";
-}
-tile
-{
-    textureEast = "GSTONEA2";
-    textureNorth = "GSTONEA1";
-    textureSouth = "PURPLE1";
-    textureWest = "GSTONEA2";
-}
-tile
-{
-    textureEast = "SLOT1_2";
-    textureNorth = "DOOR3_1";
-    textureSouth = "DOOR3_1";
-    textureWest = "SLOT1_2";
+    textureEast = "SLOT0066";
+    textureNorth = "DOOR0061";
+    textureSouth = "DOOR0061";
+    textureWest = "SLOT0066";
     offsetHorizontal = true;
 }
 tile
 {
-    textureEast = "GSTONEA2";
-    textureNorth = "GRAYCAV1";
-    textureSouth = "GRAYCAV1";
-    textureWest = "GRAYCAV2";
+    textureEast = "DOOR0118";
+    textureNorth = "SLOT0123";
+    textureSouth = "SLOT0123";
+    textureWest = "DOOR0118";
+    offsetVertical = true;
 }
 tile
 {
-    textureEast = "GSTONEA2";
-    textureNorth = "GSTONEC1";
-    textureSouth = "PURPLE1";
-    textureWest = "GSTONEA2";
+    textureEast = "SLOT0124";
+    textureNorth = "DOOR0117";
+    textureSouth = "DOOR0117";
+    textureWest = "SLOT0124";
+    offsetHorizontal = true;
 }
 tile
 {
-    textureEast = "SLOT1_1";
-    textureNorth = "GSTONEA1";
-    textureSouth = "PURPLE1";
-    textureWest = "GSTONEA2";
+    textureEast = "DOOR0120";
+    textureNorth = "SLOT0123";
+    textureSouth = "SLOT0123";
+    textureWest = "DOOR0120";
+    offsetVertical = true;
 }
 tile
 {
-    textureEast = "PURPLE2";
-    textureNorth = "PURPLE1";
-    textureSouth = "PURPLE1";
-    textureWest = "PURPLE2";
+    textureEast = "SLOT0124";
+    textureNorth = "DOOR0119";
+    textureSouth = "DOOR0119";
+    textureWest = "SLOT0124";
+    offsetHorizontal = true;
 }
 tile
 {
-    textureEast = "GSTONEA2";
-    textureNorth = "GSTONEA1";
-    textureSouth = "PURPLE1";
-    textureWest = "SLOT1_1";
+    textureEast = "DOOR0064";
+    textureNorth = "SLOT0065";
+    textureSouth = "SLOT0065";
+    textureWest = "DOOR0064";
+    offsetVertical = true;
 }
 tile
 {
-    textureEast = "GSTONEA2";
-    textureNorth = "GSTONEA1";
-    textureSouth = "GSTONEC1";
-    textureWest = "GSTFLAG2";
+    textureEast = "SLOT0066";
+    textureNorth = "DOOR0063";
+    textureSouth = "DOOR0063";
+    textureWest = "SLOT0066";
+    offsetHorizontal = true;
 }
 tile
 {
-    textureEast = "GSTFLAG2";
-    textureNorth = "GSTONEA1";
-    textureSouth = "GSTONEC1";
-    textureWest = "GSTFLAG2";
+    textureEast = "REMODOOR";
+    textureNorth = "SLOT0065";
+    textureSouth = "SLOT0065";
+    textureWest = "REMODOOR";
+    offsetVertical = true;
 }
 tile
 {
-    textureEast = "GSTONEA2";
-    textureNorth = "GSTONEB1";
-    textureSouth = "GSTONEB1";
-    textureWest = "GSTONEB2";
+    textureEast = "SLOT0066";
+    textureNorth = "REMODOOR";
+    textureSouth = "REMODOOR";
+    textureWest = "SLOT0066";
+    offsetHorizontal = true;
 }
 tile
 {
-    textureEast = "GSTFLAG2";
-    textureNorth = "GSTONEC1";
-    textureSouth = "GSTONEA1";
-    textureWest = "GSTONEA2";
+    textureEast = "DOOR0116";
+    textureNorth = "SLOT0123";
+    textureSouth = "SLOT0123";
+    textureWest = "DOOR0116";
+    offsetVertical = true;
 }
 tile
 {
-    textureEast = "GSTFLAG2";
-    textureNorth = "GSTONEC1";
-    textureSouth = "GSTONEA1";
-    textureWest = "GSTFLAG2";
+    textureEast = "SLOT0124";
+    textureNorth = "DOOR0115";
+    textureSouth = "DOOR0115";
+    textureWest = "SLOT0124";
+    offsetHorizontal = true;
+}
+tile
+{
+    textureEast = "DOOR0121";
+    textureNorth = "SLOT0123";
+    textureSouth = "SLOT0123";
+    textureWest = "DOOR0121";
+    offsetVertical = true;
+}
+tile
+{
+    textureEast = "SLOT0124";
+    textureNorth = "DOOR0122";
+    textureSouth = "DOOR0122";
+    textureWest = "SLOT0124";
+    offsetHorizontal = true;
+}
+tile
+{
+    textureEast = "DOOR0179";
+    textureNorth = "SLOT0186";
+    textureSouth = "SLOT0186";
+    textureWest = "DOOR0179";
+    offsetVertical = true;
+}
+tile
+{
+    textureEast = "SLOT0187";
+    textureNorth = "DOOR0178";
+    textureSouth = "DOOR0178";
+    textureWest = "SLOT0187";
+    offsetHorizontal = true;
+}
+tile
+{
+    textureEast = "DOOR0185";
+    textureNorth = "SLOT0186";
+    textureSouth = "SLOT0186";
+    textureWest = "DOOR0185";
+    offsetVertical = true;
+}
+tile
+{
+    textureEast = "SLOT0187";
+    textureNorth = "DOOR0184";
+    textureSouth = "DOOR0184";
+    textureWest = "SLOT0187";
+    offsetHorizontal = true;
+}
+tile
+{
+    textureEast = "DOOR0181";
+    textureNorth = "SLOT0186";
+    textureSouth = "SLOT0186";
+    textureWest = "DOOR0181";
+    offsetVertical = true;
+}
+tile
+{
+    textureEast = "SLOT0187";
+    textureNorth = "DOOR0180";
+    textureSouth = "DOOR0180";
+    textureWest = "SLOT0187";
+    offsetHorizontal = true;
+}
+tile
+{
+    textureEast = "DOOR0183";
+    textureNorth = "SLOT0186";
+    textureSouth = "SLOT0186";
+    textureWest = "DOOR0183";
+    offsetVertical = true;
+}
+tile
+{
+    textureEast = "SLOT0187";
+    textureNorth = "DOOR0182";
+    textureSouth = "DOOR0182";
+    textureWest = "SLOT0187";
+    offsetHorizontal = true;
 }
 
 sector
@@ -509,7 +881,7 @@ planeMap
     {-1,0,2},
     {-1,0,2},
     {23,0,-1},
-    {36,0,-1},
+    {2,0,-1},
     {-1,0,4},
     {-1,0,4},
     {-1,0,4},
@@ -580,7 +952,7 @@ planeMap
     {-1,0,0},
     {-1,0,0},
     {-1,0,0},
-    {2,0,-1},
+    {73,0,-1},
     {-1,0,1},
     {-1,0,1},
     {-1,0,1},
@@ -595,7 +967,7 @@ planeMap
     {-1,0,2},
     {-1,0,2},
     {-1,0,2},
-    {2,0,-1},
+    {73,0,-1},
     {-1,0,4},
     {-1,0,4},
     {-1,0,4},
@@ -624,7 +996,7 @@ planeMap
     {-1,0,5},
     {-1,0,5},
     {-1,0,5},
-    {2,0,-1},
+    {73,0,-1},
     {-1,0,6},
     {-1,0,6},
     {-1,0,6},
@@ -641,7 +1013,7 @@ planeMap
     {-1,0,7},
     {-1,0,7},
     {-1,0,7},
-    {2,0,-1},
+    {73,0,-1},
     {-1,0,8},
     {-1,0,8},
     {-1,0,8},
@@ -1323,7 +1695,7 @@ planeMap
     {-1,0,6},
     {-1,0,6},
     {-1,0,6},
-    {2,0,-1},
+    {73,0,-1},
     {-1,0,7},
     {-1,0,7},
     {-1,0,7},
@@ -1531,7 +1903,7 @@ planeMap
     {-1,0,1},
     {-1,0,1},
     {-1,0,1},
-    {2,0,-1},
+    {73,0,-1},
     {-1,0,2},
     {-1,0,2},
     {-1,0,2},
@@ -1549,7 +1921,7 @@ planeMap
     {-1,0,4},
     {-1,0,4},
     {-1,0,4},
-    {2,0,-1},
+    {73,0,-1},
     {-1,0,5},
     {-1,0,5},
     {-1,0,5},
@@ -1559,11 +1931,11 @@ planeMap
     {-1,0,5},
     {-1,0,5},
     {-1,0,5},
-    {2,0,-1},
+    {73,0,-1},
     {-1,0,5},
     {-1,0,5},
     {-1,0,5},
-    {2,0,-1},
+    {73,0,-1},
     {-1,0,5},
     {-1,0,5},
     {-1,0,5},
