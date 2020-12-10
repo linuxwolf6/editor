@@ -1,0 +1,492 @@
+//
+// Universal Wolfenstein Editor Format (UWEF)
+// Game: ASTROSTEIN
+//
+// Actor names are consistent with Decorate in ECWolf.
+//
+
+nativeGameExt = "wl6";
+extSpritePath = "sprites/";
+extTexturePath = "textures/";
+//mapPath = "maps/";
+numMaps = 1;
+
+nativeSprites
+{
+}
+
+extSprites
+{
+	"AG01A1", "AG01A2A8", "AG01A3A7", "AG01A4A6", "AG01A5", "AG01B1", "AG01B2B8", "AG01B3B7",
+	"AG01B4B6", "AG01B5", "AG01C1", "AG01C2C8", "AG01C3C7", "AG01C4C6", "AG01C5", "AG01D1",
+	"AG01D2D8", "AG01D3D7", "AG01D4D6", "AG01D5", "AG01E1", "AG01E2E8", "AG01E3E7", "AG01E4E6",
+	"AG01E5", "AG01F0", "AG01G0", "AG01H0", "AG01I0", "AG01J0", "AG01K0", "AG01L0",
+	"AG01M0", "AG01N0", "AG01O0", "AG02A1", "AG02A2A8", "AG02A3A7", "AG02A4A6", "AG02A5",
+	"AG02B1", "AG02B2B8", "AG02B3B7", "AG02B4B6", "AG02B5", "AG02C1", "AG02C2C8", "AG02C3C7",
+	"AG02C4C6", "AG02C5", "AG02D1", "AG02D2D8", "AG02D3D7", "AG02D4D6", "AG02D5", "AG02E0",
+	"AG02F0", "AG02G0", "AG02H0", "AG02I0", "AG02J0", "AG02K0", "AG02L0", "AG02M0",
+	"AG02N0", "AHITA0", "AHITB0", "AHITC0", "AHITD0", "AHITE0", "AHITF0", "AHITG0",
+	"AHITH0", "AHITI0", "AHITJ0", "AHITK0", "AHITL0", "AHITM0", "AHITN0", "AHITO0",
+	"AHITP0", "ALPOA0", "AMMOA0", "AOC1A1", "AOC1A2", "AOC1A3", "AOC1A4", "AOC1A5",
+	"AOC1A6", "AOC1A7", "AOC1A8", "AOC1B1", "AOC1B2", "AOC1B3", "AOC1B4", "AOC1B5",
+	"AOC1B6", "AOC1B7", "AOC1B8", "AOC1C1", "AOC1C2", "AOC1C3", "AOC1C4", "AOC1C5",
+	"AOC1C6", "AOC1C7", "AOC1C8", "AOC1D1", "AOC1D2", "AOC1D3", "AOC1D4", "AOC1D5",
+	"AOC1D6", "AOC1D7", "AOC1D8", "AOC1E0", "AOC1F0", "AOC1G0", "AOC1H0", "AOC1I0",
+	"AOC1J0", "AOC1K0", "AOC1L0", "AOC1M0", "AOC1N0", "AOC2A1", "AOC2A2", "AOC2A3",
+	"AOC2A4", "AOC2A5", "AOC2A6", "AOC2A7", "AOC2A8", "AOC2B1", "AOC2B2", "AOC2B3",
+	"AOC2B4", "AOC2B5", "AOC2B6", "AOC2B7", "AOC2B8", "AOC2C1", "AOC2C2", "AOC2C3",
+	"AOC2C4", "AOC2C5", "AOC2C6", "AOC2C7", "AOC2C8", "AOC2D1", "AOC2D2", "AOC2D3",
+	"AOC2D4", "AOC2D5", "AOC2D6", "AOC2D7", "AOC2D8", "AOC2E0", "AOC2F0", "AOC2G0",
+	"AOC2H0", "AOC2I0", "AOC2J0", "AOC2K0", "AOC2L0", "AOC2M0", "AOC2N0", "AOC3A1",
+	"AOC3A2", "AOC3A3", "AOC3A4", "AOC3A5", "AOC3A6", "AOC3A7", "AOC3A8", "AOC3B1",
+	"AOC3B2", "AOC3B3", "AOC3B4", "AOC3B5", "AOC3B6", "AOC3B7", "AOC3B8", "AOC3C1",
+	"AOC3C2", "AOC3C3", "AOC3C4", "AOC3C5", "AOC3C6", "AOC3C7", "AOC3C8", "AOC3D1",
+	"AOC3D2", "AOC3D3", "AOC3D4", "AOC3D5", "AOC3D6", "AOC3D7", "AOC3D8", "AOC3E0",
+	"AOC3F0", "AOC3G0", "AOC3H0", "AOC3I0", "AOC3J0", "AOC3K0", "AOC3L0", "AOC3M0",
+	"AOC3N0", "AOP1E0", "AOP1F0", "AOP1G0", "AOP2E0", "AOP2F0", "AOP3E0", "AOP3F0",
+	"AOP3G0", "APULA0", "APULB0", "APULC0", "APULD0", "ASM1A0", "ASM1B0", "ASM1C0",
+	"ASM1D0", "ASM1E0", "ASM1F0", "ASM1G0", "ASM1H0", "ASM1I0", "ASM1J0", "ASM1K0",
+	"ASM1L0", "ASM2A0", "ASM2B0", "ASM2C0", "ASM2D0", "ASM2E0", "ASM2F0", "ASM2G0",
+	"ASM2H0", "ASM2I0", "ASM2J0", "ASM2K0", "ASM2L0", "ASM2M0", "ASM2N0", "ASMPA0",
+	"ASMPB0", "ASSSA1", "ASSSA2", "ASSSA3", "ASSSA4", "ASSSA5", "ASSSA6", "ASSSA7",
+	"ASSSA8", "ASSSB1", "ASSSB2", "ASSSB3", "ASSSB4", "ASSSB5", "ASSSB6", "ASSSB7",
+	"ASSSB8", "ASSSC1", "ASSSC2", "ASSSC3", "ASSSC4", "ASSSC5", "ASSSC6", "ASSSC7",
+	"ASSSC8", "ASSSD1", "ASSSD2", "ASSSD3", "ASSSD4", "ASSSD5", "ASSSD6", "ASSSD7",
+	"ASSSD8", "ASSSE0", "ASSSF0", "ASSSG0", "ASSSH0", "ASSSI0", "ASSSJ0", "ASSSK0",
+	"ASSSL0", "ASSSM0", "ASSSN0", "ASV1A0", "ASV1B0", "ASV1C0", "ASV1D0", "ASV1E0",
+	"ASV1F0", "ASV1G0", "ASV1H0", "ASV1I0", "ASV1J0", "ASV1K0", "ASV1L0", "ASV3A0",
+	"ASV3B0", "ASV3C0", "ASV3D0", "ASV3E0", "ASV3F0", "ASV3G0", "BNS1A0", "BNS2A0",
+	"BNS3A0", "BNS4A0", "BOS1A0", "BOS1B0", "BOS1C0", "BOS1D0", "BOS1E0", "BOS1F0",
+	"BOS1G0", "BOS1H0", "BOS1I0", "BOS1J0", "BOS1K0", "BOS1L0", "BOS1M0", "BOS1N0",
+	"BOS1O0", "BOS1P0", "BOS1Q0", "BOS1R0", "BOS1S0", "BOS2A0", "BOS2B0", "BOS2C0",
+	"BOS2D0", "BOS2E0", "BOS2F0", "BOS2G0", "BOS2H0", "BOS2I0", "BOS2J0", "BOS2K0",
+	"BOS2L0", "BOS2M0", "BOS2N0", "BOS2O0", "BOS2P0", "BOS2Q0", "BOS2R0", "BOS2S0",
+	"BOS4A0", "BOS4B0", "BOS4C0", "BOS4D0", "BOS4E0", "BOS4F0", "BOS4G0", "BOS4H0",
+	"BOS4I0", "BOS4J0", "BOS4K0", "BOS4L0", "BOS4M0", "BOS4N0", "BOS4O0", "BOS4P0",
+	"BOS4Q0", "BOX1A0", "BOX2A0", "BPAKA0", "BPLSA0", "BPLSB0", "BPLSC0", "BPLSD0",
+	"CAS1A0", "CGUNA0", "CHGGA0", "CHGGB0", "CHGGC0", "CHGGD0", "CHGGE0", "CHR1A0",
+	"CHR2A0", "CHR3A0", "CHR4A0", "CLIPA0", "COL1A0", "COL2A0", "CPU1A0", "CPU2A0",
+	"CWD1A0", "CWD1B0", "CWD1C0", "CWD1D0", "CWD1E0", "CWD1H0", "CWD1I0", "CWD1J0",
+	"CWD1K0", "CWD2A0", "CWD2B0", "CWD2C0", "CWD2D0", "CWD2E0", "CWD2F0", "CWD2G0",
+	"CWD2H0", "CWD2I0", "CWD2J0", "CWD2K0", "CWD2L0", "CWD2M0", "CWD2N0", "CWD2O0",
+	"DOLLA0", "DRINA0", "DRINB0", "DRINC0", "DRIND0", "DRM1A0", "DRM2A0", "DRM2B0",
+	"DRO2A0", "DRO2B0", "DRO2C0", "DRO2D0", "DRO2E0", "DRO2F0", "DRO2G0", "elcka0",
+	"elckb0", "elckc0", "ELCKD0", "FJDNA0", "FJDNB0", "FJDNC0", "FJDND0", "FJDNE0",
+	"FJDNF0", "FJDNG0", "FJDNH0", "FJDNI0", "FJDNJ0", "FJDNK0", "FJDNL0", "FJDNM0",
+	"FJDNN0", "FJDNO0", "FJDNP0", "FJDNQ0", "FJDNR0", "FJDNS0", "FJDNT0", "FJDNU0",
+	"FJDNV0", "FJDNW0", "FOODA0", "FOR2A0", "FOR2B0", "FOR2C0", "FOR2D0", "FORCA0",
+	"GKEYA0", "GLSSA0", "GPLSA0", "GPLSB0", "GPLSC0", "GPLSD0", "GWERA0", "GWERB0",
+	"GWERC0", "IPLEA0", "IPLEB0", "IPLEC0", "IPLED0", "IPLEE0", "JNK1A0", "JNK2A0",
+	"JNK3A0", "KGPKA0", "KNIFA0", "KNIFB0", "KNIFC0", "KNIFD0", "KNIFE0", "LIT1A0",
+	"LIT2A0", "LIT3A0", "LIT4A0", "LIT5A0", "LMP1A0", "LPISA0", "LPISB0", "LPISC0",
+	"LPISD0", "LPISE0", "LUGRA0", "LZAMA0", "LZBLA0", "LZBLB0", "LZBLC0", "MCHGA0",
+	"MCHGB0", "MCHGC0", "MCHGD0", "MCHGE0", "MEC1A0", "MEC2A0", "MEDIA0", "MGUNA0",
+	"MON1A0", "MON2A0", "MON3A0", "MON4A0", "ONUPA0", "PCLPA0", "PHBXA0", "PHCNA0",
+	"PHCNB0", "PHCNC0", "PHCND0", "PHGNA0", "PHOCA0", "PHOCB0", "PHOCC0", "PHOCD0",
+	"PHOCE0", "PHOTA0", "PHOTB0", "PHOTC0", "PHOTD0", "PHOTE0", "PISGA0", "PISGB0",
+	"PISGC0", "PISGD0", "PISGE0", "PLASA0", "PLASB0", "PLASC0", "PLASD0", "PLGNA0",
+	"PLSGA0", "PLSGB0", "PLSGC0", "PLSGD0", "PLT2A0", "PLT3A0", "PMAPA0", "PMAPB0",
+	"PMAPC0", "PMAPD0", "PNZPA0", "PNZRA0", "PNZRB0", "PNZRC0", "PNZRD0", "PNZRE0",
+	"PPISA0", "PPISB0", "PPISC0", "PPISD0", "PPISE0", "PSTLA0", "PSTLB0", "PSTLC0",
+	"PTNKA0", "PZCGA0", "PZCGB0", "PZCGC0", "PZPKA0", "RHITA0", "RHITB0", "RHITC0",
+	"RHITD0", "RHITE0", "RHITF0", "RHITG0", "RHITH0", "RHITI0", "RHITJ0", "RHITK0",
+	"RHITL0", "RHITM0", "RHITN0", "RHITO0", "RHITP0", "RHT2A0", "RHT2B0", "RHT2C0",
+	"RHT2D0", "RHT2E0", "RHT2F0", "RHT2G0", "RHT2H0", "RHT2I0", "RHT2J0", "RHT2K0",
+	"RHT2L0", "RHT2M0", "RHT3A0", "RHT3B0", "RHT3C0", "RHT3D0", "RHT3E0", "RHT3F0",
+	"RHT4A0", "RHT4B0", "RHT4C0", "RHT4D0", "RHT5A0", "RHT5B0", "RHT5C0", "RHT5D0",
+	"RHT5E0", "RHT5F0", "RHT5G0", "RINGA0", "RINGB0", "RINGC0", "RINGD0", "ROB1A0",
+	"ROB1B0", "ROB1C0", "ROB1D0", "ROB1E0", "ROB1F0", "ROB1G0", "ROB1H0", "ROB1I0",
+	"ROB1J0", "ROB1K0", "ROB2A0", "ROB2B0", "ROB2C0", "ROB2D0", "ROB2E0", "ROB2F0",
+	"ROB2G0", "ROB2H0", "ROB2I0", "ROB2J0", "ROB2K0", "ROB2L0", "ROB2M0", "ROB2N0",
+	"ROB2O0", "ROB3A0", "ROB3B0", "ROB3C0", "ROB3D0", "ROB3E0", "ROB3F0", "ROB3G0",
+	"ROB3H0", "ROB3I0", "ROB3J0", "ROB3K0", "ROB3L0", "ROB3M0", "ROG1A1", "ROG1A2A8",
+	"ROG1A3A7", "ROG1A4A6", "ROG1A5", "ROG1B1", "ROG1B2B8", "ROG1B3B7", "ROG1B4B6", "ROG1B5",
+	"ROG1C1", "ROG1C2C8", "ROG1C3C7", "ROG1C4C6", "ROG1C5", "ROG1D1", "ROG1D2D8", "ROG1D3D7",
+	"ROG1D4D6", "ROG1D5", "ROG1E1", "ROG1E2E8", "ROG1E3E7", "ROG1E4E6", "ROG1E5", "ROG1F1",
+	"ROG1F2F8", "ROG1F3F7", "ROG1F4F6", "ROG1F5", "ROG1G1", "ROG1G2G8", "ROG1G3G7", "ROG1G4G6",
+	"ROG1G5", "ROG1H0", "ROG1I0", "ROG1J0", "ROG1K0", "ROG2A1", "ROG2A2A8", "ROG2A3A7",
+	"ROG2A4A6", "ROG2A5", "ROG2B1", "ROG2B2B8", "ROG2B3B7", "ROG2B4B6", "ROG2B5", "ROG2C1",
+	"ROG2C2C8", "ROG2C3C7", "ROG2C4C6", "ROG2C5", "ROG2D1", "ROG2D2D8", "ROG2D3D7", "ROG2D4D6",
+	"ROG2D5", "ROG2E1", "ROG2E2E8", "ROG2E3E7", "ROG2E4E6", "ROG2E5", "ROG2F1", "ROG2F2F8",
+	"ROG2F3F7", "ROG2F4F6", "ROG2F5", "ROG2G1", "ROG2G2G8", "ROG2G3G7", "ROG2G4G6", "ROG2G5",
+	"ROG2H1", "ROG2H2H8", "ROG2H3H7", "ROG2H4H6", "ROG2H5", "ROG2I0", "ROG2J0", "ROG2K0",
+	"ROG2L0", "ROG2M0", "ROJAA0", "ROJAB0", "ROJAC0", "ROJAD0", "RSCBA0", "RSCBB0",
+	"RSCBC0", "RSCBD0", "RSCBE0", "RSCBF0", "RSCBG0", "RSCBH0", "RSCBI0", "RSCBJ0",
+	"SHP1A0", "SHP2A0", "SHP3A0", "SKEYA0", "SSP1A0", "SSP1B0", "SSP2A0", "SSP2B0",
+	"SSP3A0", "SSP3B0", "SUITA0", "SUPSA0", "SUPSB0", "SUPSC0", "SUPSD0", "SUPSE0",
+	"SUPSF0", "SUPSG0", "SUPSH0", "SUPSI0", "SUPSJ0", "SUPSK0", "SUPSL0", "SUPSM0",
+	"SUPSN0", "SUPSO0", "SUPSP0", "SUPSQ0", "SURBA0", "SURBB0", "SURBC0", "SURBD0",
+	"SURBE0", "SURBF0", "SURBG0", "SURBH0", "TBL1A0", "TNK1A0", "TUR1A0", "TUR1B0",
+	"TUR1C0", "TUR1D0", "TUR1E0", "TUR1F0", "TUR1G0", "TUR1H0", "TUR1I0", "TUR1J0",
+	"TUR1K0", "VPSTA0", "VPSTB0", "VPSTC0", "VPSTD0", "VPSTE0", "VPSTF0", "VPSTG0",
+	"VPSTH0", "WPLZA0", "WPLZB0", "WPLZC0", "WPLZD0", "WPLZE0", "XP40A0", "XP40B0",
+	"XP40C0", "XP40D0", "XPPKA0"
+}
+
+nativeTextures
+{
+}
+
+extTextures
+{
+	"ASTR0001", "ASTR0002", "ASTR0003", "ASTR0004", "ASTR0005", "ASTR0006", "ASTR0007", "ASTR0008",
+	"ASTR0009", "ASTR0010", "ASTR0011", "ASTR0012", "ASTR0013", "ASTR0014", "ASTR0015", "ASTR0016",
+	"ASTR0017", "ASTR0018", "ASTR0019", "ASTR0020", "ASTR0021", "ASTR0022", "ASTR0023", "ASTR0024",
+	"ASTR0025", "ASTR0026", "ASTR0027", "ASTR0028", "ASTR0029", "ASTR0030", "ASTR0031", "ASTR0032",
+	"ASTR0033", "ASTR0034", "ASTR0035", "ASTR0036", "ASTR0037", "ASTR0040", "ASTR0041", "ASTR0042",
+	"ASTR0043", "ASTR0044", "ASTR0046", "ASTR0047", "ASTR0048", "ASTR0049", "ASTR0050", "ASTR0052",
+	"ASTR0053", "ASTR0054", "ASTR0067", "ASTR0068", "ASTR0069", "ASTR0070", "ASTR0073", "ASTR0074",
+	"ASTR0075", "ASTR0076", "ASTR0077", "ASTR0078", "ASTR0079", "ASTR0080", "ASTR0081", "ASTR0082",
+	"ASTR0083", "ASTR0084", "ASTR0085", "ASTR0086", "ASTR0087", "ASTR0088", "ASTR0095", "ASTR0096",
+	"ASTR0097", "ASTR0098", "ASTR0099", "ASTR0100", "ASTR0101", "ASTR0102", "ASTR0103", "ASTR0105",
+	"ASTR0107", "ASTR0111", "ASTR0112", "ASTR0125", "ASTR0126", "ASTR0127", "ASTR0128", "ASTR0129",
+	"ASTR0130", "ASTR0131", "ASTR0132", "ASTR0133", "ASTR0134", "ASTR0135", "ASTR0136", "ASTR0137",
+	"ASTR0138", "ASTR0139", "ASTR0140", "ASTR0141", "ASTR0142", "ASTR0143", "ASTR0144", "ASTR0145",
+	"ASTR0146", "ASTR0153", "ASTR0154", "ASTR0155", "ASTR0156", "ASTR0157", "ASTR0158", "ASTR0159",
+	"ASTR0160", "ASTR0161", "ASTR0162", "ASTR0163", "ASTR0164", "ASTR0169", "ASTR0170", "ASTR0171",
+	"ASTR0172", "ASTR0173", "ASTR0174", "ASTR0176", "ASTR0177", "DOOR0057", "DOOR0058", "DOOR0059",
+	"DOOR0060", "DOOR0061", "DOOR0062", "DOOR0063", "DOOR0064", "DOOR0115", "DOOR0116", "DOOR0117",
+	"DOOR0118", "DOOR0119", "DOOR0120", "DOOR0121", "DOOR0122", "DOOR0178", "DOOR0179", "DOOR0180",
+	"DOOR0181", "DOOR0182", "DOOR0183", "DOOR0184", "DOOR0185", "REMODOOR", "SLOT0065", "SLOT0066",
+	"SLOT0123", "SLOT0124", "SLOT0186", "SLOT0187", "SWTCH1A1", "SWTCH1A2", "SWTCH1B1", "SWTCH1B2",
+	"SWTCH2A1", "SWTCH2A2", "SWTCH2B1", "SWTCH2B2", "SWTCH3A1", "SWTCH3A2", "SWTCH3B1", "SWTCH3B2",
+	"SWTCH4A1", "SWTCH4A2", "SWTCH4B1", "SWTCH4B2", "ZSTR0005", "ZSTR0006", "ZSTR0025", "ZSTR0026",
+	"ZSTR0029", "ZSTR0030", "ZSTR0036", "ZSTR0037", "ZSTR0042", "ZSTR0043", "ZSTR0053", "ZSTR0073",
+	"ZSTR0074", "ZSTR0081", "ZSTR0082", "ZSTR0133", "ZSTR0134", "ZSTR0135", "ZSTR0136",
+
+	"TMODE_E",         // Tile Mode East
+	"TMODE_N",         // Tile Mode North
+	"TMODE_S",         // Tile Mode South
+	"TMODE_W",         // Tile Mode West
+
+	"YMODE_TILE",      // Yank Mode Tile
+	"YMODE_SECTOR",    // Yank Mode Sector
+	"YMODE_ZONE",      // Yank Mode Zone
+	"YMODE_PREVIEW",   // Yank Mode Preview
+	"YMODE_PICKER",    // Yank Mode Picker
+	"YMODE_TILEBOX",   // Yank Mode TileBox
+	"YMODE_THING",     // Yank Mode Thing
+	"YMODE_TRIGGER"    // Yank Mode Trigger
+}
+
+//
+// scenery
+//
+
+actor 
+{
+	name = "Box1";
+	standSprite = "BOX1A0";
+}
+
+actor 
+{
+	name = "Box2";
+	standSprite = "BOX2A0";
+}
+
+actor 
+{
+	name = "Chair1";
+	standSprite = "CHR1A0";
+}
+
+actor 
+{
+	name = "Chair2";
+	standSprite = "CHR2A0";
+}
+
+actor 
+{
+	name = "Column1";
+	standSprite = "COL1A0";
+}
+
+actor 
+{
+	name = "Column2";
+	standSprite = "COL2A0";
+}
+
+actor 
+{
+	name = "CPU1";
+	standSprite = "CPU1A0";
+}
+
+actor 
+{
+	name = "CPU2";
+	standSprite = "CPU2A0";
+}
+
+actor 
+{
+	name = "Drum1";
+	standSprite = "DRM1A0";
+}
+
+actor 
+{
+	name = "Drum2";
+	standSprite = "DRM2A0";
+}
+
+actor 
+{
+	name = "ForceField1";
+	standSprite = "FORCA0";
+}
+
+actor 
+{
+	name = "ForceField2";
+	standSprite = "FORCA0";
+}
+
+actor 
+{
+	name = "ForceField3";
+	standSprite = "FOR2A0";
+}
+
+actor 
+{
+	name = "Glass1";
+	standSprite = "GLSSA0";
+}
+
+actor 
+{
+	name = "Glass2";
+	standSprite = "GLSSA0";
+}
+
+actor 
+{
+	name = "AstLight1";
+	standSprite = "LIT1A0";
+}
+
+actor 
+{
+	name = "AstLight2";
+	standSprite = "LIT2A0";
+}
+
+actor 
+{
+	name = "AstLight3";
+	standSprite = "LIT3A0";
+}
+
+actor 
+{
+	name = "AstLight4";
+	standSprite = "LIT4A0";
+}
+
+actor 
+{
+	name = "AstLight5";
+	standSprite = "LIT5A0";
+}
+
+actor 
+{
+	name = "AstLamp1";
+	standSprite = "LMP1A0";
+}
+
+actor 
+{
+	name = "EmptyMech1";
+	standSprite = "MEC1A0";
+}
+
+actor 
+{
+	name = "EmptyMech2";
+	standSprite = "MEC2A0";
+}
+
+actor 
+{
+	name = "Monitor1";
+	standSprite = "MON1A0";
+}
+
+actor 
+{
+	name = "Monitor2";
+	standSprite = "MON2A0";
+}
+
+actor 
+{
+	name = "Monitor3";
+	standSprite = "MON3A0";
+}
+
+actor 
+{
+	name = "Monitor4";
+	standSprite = "MON4A0";
+}
+
+actor 
+{
+	name = "ShipSide";
+	standSprite = "SHP1A0";
+}
+
+actor 
+{
+	name = "ShipFront";
+	standSprite = "SHP2A0";
+}
+
+actor 
+{
+	name = "EmptyShip";
+	standSprite = "SHP3A0";
+}
+
+actor 
+{
+	name = "SpaceSuit";
+	standSprite = "SUITA0";
+}
+
+actor 
+{
+	name = "Table1";
+	standSprite = "TBL1A0";
+}
+
+actor 
+{
+	name = "Rings";
+	standSprite = "RINGA0";
+}
+
+actor 
+{
+	name = "DoubleRings";
+	standSprite = "DRINA0";
+}
+
+actor 
+{
+	name = "Junk1";
+	standSprite = "JNK1A0";
+}
+
+actor 
+{
+	name = "Junk2";
+	standSprite = "JNK2A0";
+}
+
+actor 
+{
+	name = "BluePlasmaBall";
+	standSprite = "BPLSA0";
+}
+
+actor 
+{
+	name = "GreenPlasmaBall";
+	standSprite = "GPLSA0";
+}
+
+actor 
+{
+	name = "TankThing";
+	standSprite = "TNK1A0";
+}
+
+actor 
+{
+	name = "Box3";
+	standSprite = "CAS1A0";
+}
+
+actor 
+{
+	name = "Chair3";
+	standSprite = "CHR3A0";
+}
+
+actor 
+{
+	name = "Chair4";
+	standSprite = "CHR4A0";
+}
+
+actor 
+{
+	name = "Plant1";
+	standSprite = "PLT2A0";
+}
+
+actor 
+{
+	name = "Plant2";
+	standSprite = "PLT3A0";
+}
+
+//
+// enemies
+//
+
+actor
+{
+	name = "Guard";
+	rotations = 8;
+	standSprite = "GARDA1";
+	patrolSprite = "GARDB1";
+}
+
+actor
+{
+	name = "Skeleton";
+	standSprite = "SKELA0";
+}
+
+actor
+{
+	name = "$Player1Start";
+	standSprite = "PISGA0";
+}
+
+// elements to display in side pane
+sidePane
+{
+	tileMode
+	{
+		textureEast = "TMODE_E";
+		textureNorth = "TMODE_N";
+		textureSouth = "TMODE_S";
+		textureWest = "TMODE_W";
+	}
+
+	yankMode
+	{
+		textureTile = "YMODE_TILE";
+		textureSector = "YMODE_SECTOR";
+		textureZone = "YMODE_ZONE";
+		texturePreview = "YMODE_PREVIEW";
+		texturePicker = "YMODE_PICKER";
+		textureTileBox = "YMODE_TILEBOX";
+		textureThing = "YMODE_THING";
+		textureTrigger = "YMODE_TRIGGER";
+	}
+
+	floorCeilingToggle
+	{
+		textureFloor = "FCTOG_FLOOR";
+		textureCeiling = "FCTOG_CEILING";
+	}
+}
