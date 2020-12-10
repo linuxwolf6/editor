@@ -242,7 +242,8 @@ Img_t ResourceMgr::getTexture(const std::string &name, TexFormat::e texFormat)
 		{
 			if (resourceInfo.nativeInd == -1 && !resourceInfo.path.empty())
 			{
-				const auto extpath = resourceInfo.path + ".bmp";
+				const auto extpath = std::string(conf_basepath) +
+					resourceInfo.path + ".bmp";
 				SDL_Surface *surf = SDL_LoadBMP(extpath.c_str());
 				if (surf != NULL)
 				{
@@ -258,7 +259,8 @@ Img_t ResourceMgr::getTexture(const std::string &name, TexFormat::e texFormat)
 				}
 				else
 				{
-					const auto extpath = resourceInfo.path + ".png";
+					const auto extpath = std::string(conf_basepath) +
+						resourceInfo.path + ".png";
 					img = LoadPng::read_png_file(extpath.c_str());
 
 					if (img != NULL)

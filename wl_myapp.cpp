@@ -200,6 +200,21 @@ bool MyApp::ValidateConfig()
         //    nativeGameExt.c_str());
     }
 
+    auto update_gamepath = []( const auto& wxpath )
+    {
+        std::stringstream ss;
+        ss << wxpath;
+        auto path = ss.str();
+        snprintf(conf_gamepath, MAX_CONF_STR, "%s", path.c_str());
+
+        std::string base = std::string(conf_gamepath);
+        const auto pos = base.rfind('/');
+        if(pos != std::string::npos)
+            base = base.substr(0, pos + 1);
+        snprintf(conf_basepath, MAX_CONF_STR, "%s", 
+            base.c_str());
+    };
+
     tries = 0;
     while (tries < maxtries)
     {
@@ -211,8 +226,7 @@ bool MyApp::ValidateConfig()
                     nativeGameExt.c_str());
 
                 auto path = wxLoadFileSelector("Game VSWAP", "");
-                snprintf(conf_gamepath, MAX_CONF_STR, "%s",
-                    static_cast<const char *>(path.c_str()));
+                update_gamepath(path);
             }
 
             tries++;
@@ -228,8 +242,7 @@ bool MyApp::ValidateConfig()
                 wxLogError(wxT("Locate your game VSWAP"));
 
                 auto path = wxLoadFileSelector("Game VSWAP", "");
-                snprintf(conf_gamepath, MAX_CONF_STR, "%s",
-                    static_cast<const char *>(path.c_str()));
+                update_gamepath(path);
             }
         }
         else
@@ -1045,6 +1058,7 @@ void MyFrame::OnResetConfig(wxCommandEvent& event)
 {
     conf_gamedesc[0] = '\0';
     conf_gamepath[0] = '\0';
+    conf_basepath[0] = '\0';
 }
 
 void MyFrame::OnTileModeToggle(wxCommandEvent &event, int n)

@@ -3042,6 +3042,7 @@ UwmfToolData::UwmfToolData(
 	tileMode(TileMode::east)
 {
 	lwlib_Zero(keys);
+	lwlib_Zero(commandSet);
 
 	for (const auto &actor : uwefDoc->actors)
 		uwefActorMap[actor.name] = actor;

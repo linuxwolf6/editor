@@ -862,6 +862,7 @@ extern  char     configname[16];
 #define MAX_CONF_STR 120
 extern  char     conf_gamedesc[MAX_CONF_STR];
 extern  char     conf_gamepath[MAX_CONF_STR];
+extern  char     conf_basepath[MAX_CONF_STR];
 
 //
 // Command line parameter variables

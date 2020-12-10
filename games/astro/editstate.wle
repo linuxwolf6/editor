@@ -38,7 +38,7 @@ false                            go
 1                                event 1:Pressed
 true                             mouseEnabled
 2                                mouseButton 2:Right
-0                                mouseEvent 0:Down
+1                                mouseEvent 1:Pressed
                              [yankTile]
                              [pasteTile]
 "space"                          key
@@ -129,7 +129,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [loadMaps]
                              [picker]
-"tab"                            key
+"ctrl-t"                         key
 false                            go
 1                                event 1:Pressed
 false                            mouseEnabled
@@ -273,7 +273,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [panView]
                              [yankModeTile]
-"w"                              key
+"i"                              key
 false                            go
 1                                event 1:Pressed
 false                            mouseEnabled
@@ -297,7 +297,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [yankModeZone]
                              [yankModePreview]
-"q"                              key
+"o"                              key
 false                            go
 1                                event 1:Pressed
 false                            mouseEnabled
@@ -320,6 +320,14 @@ false                            mouseEnabled
 0                                mouseButton 0:Left
 0                                mouseEvent 0:Down
                              [yankModeTrigger]
+                             [yankModeTexture]
+"e"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [yankModeTexture]
                              [tileModeEast]
 "1"                              key
 false                            go
@@ -388,10 +396,6 @@ false                            mouseEnabled
 false                    showGrid
 0                        tileMode 0:east
 0                        yankMode 0:Tile
-                         [sidePane]
-true                         active
-10                           percentWidth
-                         [sidePane]
                          [view3D]
 false                        activeDisplay
 false                        captureInput
@@ -935,8 +939,8 @@ false                            mouseEnabled
                      [picker]
                      [uwefPicker]
 0                        tileSelector
-8                        tilesAcross
-8                        tilesDown
+4                        tilesAcross
+3                        tilesDown
 true                     showTileNames
 0                        objType 0:Texture
                          [commandSet]
@@ -957,7 +961,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [actor]
                              [nextPage]
-"pgdn"                           key
+"pgdn|n"                         key
 false                            go
 3                                event 3:Repeat
 false                            mouseEnabled
@@ -965,7 +969,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [nextPage]
                              [prevPage]
-"pgup"                           key
+"pgup|b"                         key
 false                            go
 3                                event 3:Repeat
 false                            mouseEnabled
@@ -973,7 +977,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [prevPage]
                              [uwmfToolPending]
-"tab"                            key
+"ctrl-q"                         key
 false                            go
 1                                event 1:Pressed
 true                             mouseEnabled
@@ -981,7 +985,7 @@ true                             mouseEnabled
 1                                mouseEvent 1:Pressed
                              [uwmfToolPending]
                              [moveLeft]
-"left-arrow"                     key
+"shift-left-arrow"               key
 false                            go
 3                                event 3:Repeat
 false                            mouseEnabled
@@ -989,7 +993,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [moveLeft]
                              [moveRight]
-"right-arrow"                    key
+"shift-right-arrow"              key
 false                            go
 3                                event 3:Repeat
 false                            mouseEnabled
@@ -997,7 +1001,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [moveRight]
                              [moveDown]
-"down-arrow"                     key
+"shift-down-arrow"               key
 false                            go
 3                                event 3:Repeat
 false                            mouseEnabled
@@ -1005,7 +1009,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [moveDown]
                              [moveUp]
-"up-arrow"                       key
+"shift-up-arrow"                 key
 false                            go
 3                                event 3:Repeat
 false                            mouseEnabled
@@ -1013,7 +1017,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [moveUp]
                              [toggleTileNames]
-"n"                              key
+"i"                              key
 false                            go
 1                                event 1:Pressed
 false                            mouseEnabled

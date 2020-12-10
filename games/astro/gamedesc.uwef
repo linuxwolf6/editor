@@ -813,33 +813,3 @@ actor
 	name = "$Player1Start";
 	standSprite = "PISGA0";
 }
-
-// elements to display in side pane
-sidePane
-{
-	tileMode
-	{
-		textureEast = "TMODE_E";
-		textureNorth = "TMODE_N";
-		textureSouth = "TMODE_S";
-		textureWest = "TMODE_W";
-	}
-
-	yankMode
-	{
-		textureTile = "YMODE_TILE";
-		textureSector = "YMODE_SECTOR";
-		textureZone = "YMODE_ZONE";
-		texturePreview = "YMODE_PREVIEW";
-		texturePicker = "YMODE_PICKER";
-		textureTileBox = "YMODE_TILEBOX";
-		textureThing = "YMODE_THING";
-		textureTrigger = "YMODE_TRIGGER";
-	}
-
-	floorCeilingToggle
-	{
-		textureFloor = "FCTOG_FLOOR";
-		textureCeiling = "FCTOG_CEILING";
-	}
-}

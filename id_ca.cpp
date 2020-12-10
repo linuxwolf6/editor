@@ -501,7 +501,6 @@ void CA_RLEWexpand (word *source, word *dest, int32_t length, word rlewtag)
 
 void CAL_SetupGrFile (void)
 {
-    char fname[13];
     int handle;
     byte *compseg;
 
@@ -516,23 +515,27 @@ void CAL_SetupGrFile (void)
 // load ???dict.ext (huffman dictionary for graphics files)
 //
 
-    strcpy(fname,gdictname);
-    strcat(fname,graphext);
+    std::string fname;
+    fname += conf_basepath;
+    fname += gdictname;
+    fname += graphext;
 
-    handle = open(fname, O_RDONLY | O_BINARY);
+    handle = open(fname.c_str(), O_RDONLY | O_BINARY);
     if (handle == -1)
-        CA_CannotOpen(fname);
+        CA_CannotOpen(fname.c_str());
 
     read(handle, grhuffman, sizeof(grhuffman));
     close(handle);
 
     // load the data offsets from ???head.ext
-    strcpy(fname,gheadname);
-    strcat(fname,graphext);
+    fname.clear();
+    fname += conf_basepath;
+    fname += gheadname;
+    fname += graphext;
 
-    handle = open(fname, O_RDONLY | O_BINARY);
+    handle = open(fname.c_str(), O_RDONLY | O_BINARY);
     if (handle == -1)
-        CA_CannotOpen(fname);
+        CA_CannotOpen(fname.c_str());
 
     long headersize = lseek(handle, 0, SEEK_END);
     lseek(handle, 0, SEEK_SET);
@@ -560,12 +563,14 @@ void CAL_SetupGrFile (void)
 //
 // Open the graphics file, leaving it open until the game is finished
 //
-    strcpy(fname,gfilename);
-    strcat(fname,graphext);
+    fname.clear();
+    fname += conf_basepath;
+    fname += gfilename;
+    fname += graphext;
 
-    grhandle = open(fname, O_RDONLY | O_BINARY);
+    grhandle = open(fname.c_str(), O_RDONLY | O_BINARY);
     if (grhandle == -1)
-        CA_CannotOpen(fname);
+        CA_CannotOpen(fname.c_str());
 
 
 //
@@ -597,17 +602,18 @@ void CAL_SetupMapFile (void)
     int     i;
     int handle;
     int32_t length,pos;
-    char fname[13];
 
 //
 // load maphead.ext (offsets and tileinfo for map file)
 //
-    strcpy(fname,mheadname);
-    strcat(fname,extension);
+    std::string fname;
+    fname += conf_basepath;
+    fname += mheadname;
+    fname += extension;
 
-    handle = open(fname, O_RDONLY | O_BINARY);
+    handle = open(fname.c_str(), O_RDONLY | O_BINARY);
     if (handle == -1)
-        CA_CannotOpen(fname);
+        CA_CannotOpen(fname.c_str());
 
     length = NUMMAPS*4+2; // used to be "filelength(handle);"
     length += NUMMAPS*4; // mapchecksums
@@ -622,17 +628,21 @@ void CAL_SetupMapFile (void)
 // open the data file
 //
 #ifdef CARMACIZED
-    strcpy(fname, "gamemaps.");
-    strcat(fname, extension);
+    fname.clear();
+    fname += conf_basepath;
+    fname += "gamemaps.";
+    fname += extension;
 
-    maphandle = open(fname, O_RDONLY | O_BINARY);
+    maphandle = open(fname.c_str(), O_RDONLY | O_BINARY);
     if (maphandle == -1)
-        CA_CannotOpen(fname);
+        CA_CannotOpen(fname.c_str());
 #else
-    strcpy(fname,mfilename);
-    strcat(fname,extension);
+    fname.clear();
+    fname += conf_basepath;
+    fname += mfilename;
+    fname += extension;
 
-    maphandle = open(fname, O_RDONLY | O_BINARY);
+    maphandle = open(fname.c_str(), O_RDONLY | O_BINARY);
     if (maphandle == -1)
         CA_CannotOpen(fname);
 #endif
@@ -679,15 +689,16 @@ void CAL_SetupMapFile (void)
 bool CAL_MapFilePresent (void)
 {
     int handle;
-    char fname[13];
 
 //
 // load maphead.ext (offsets and tileinfo for map file)
 //
-    strcpy(fname,mheadname);
-    strcat(fname,extension);
+    std::string fname;
+    fname += conf_basepath;
+    fname += mheadname;
+    fname += extension;
 
-    handle = open(fname, O_RDONLY | O_BINARY);
+    handle = open(fname.c_str(), O_RDONLY | O_BINARY);
     if (handle == -1)
         return false;
     close(handle);
@@ -696,18 +707,22 @@ bool CAL_MapFilePresent (void)
 // open the data file
 //
 #ifdef CARMACIZED
-    strcpy(fname, "gamemaps.");
-    strcat(fname, extension);
+    fname.clear();
+    fname += conf_basepath;
+    fname += "gamemaps.";
+    fname += extension;
 
-    maphandle = open(fname, O_RDONLY | O_BINARY);
+    maphandle = open(fname.c_str(), O_RDONLY | O_BINARY);
     if (maphandle == -1)
         return false;
     close(maphandle);
 #else
-    strcpy(fname,mfilename);
-    strcat(fname,extension);
+    fname.clear();
+    fname += conf_basepath;
+    fname += mfilename;
+    fname += extension;
 
-    maphandle = open(fname, O_RDONLY | O_BINARY);
+    maphandle = open(fname.c_str(), O_RDONLY | O_BINARY);
     if (maphandle == -1)
         return false;
     close(maphandle);

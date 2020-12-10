@@ -85,6 +85,7 @@ bool reversestereo;
 #endif
 char    conf_gamedesc[MAX_CONF_STR];
 char    conf_gamepath[MAX_CONF_STR];
+char    conf_basepath[MAX_CONF_STR];
 
 char    configname[16]="config.cfg";
 
@@ -194,6 +195,7 @@ void ReadConfig(void)
         read(file,&aimassist,sizeof(aimassist));
         read(file,&conf_gamedesc,sizeof(conf_gamedesc));
         read(file,&conf_gamepath,sizeof(conf_gamepath));
+        read(file,&conf_basepath,sizeof(conf_basepath));
 
         close(file);
 
@@ -339,6 +341,7 @@ void WriteConfig(void)
         write(file,&aimassist,sizeof(aimassist));
         write(file,&conf_gamedesc,sizeof(conf_gamedesc));
         write(file,&conf_gamepath,sizeof(conf_gamepath));
+        write(file,&conf_basepath,sizeof(conf_basepath));
 
         close(file);
     }
