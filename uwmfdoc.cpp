@@ -22,6 +22,8 @@ Tile::Tile() :
     offsetVertical(false),
     offsetHorizontal(false),
     dontOverlay(false),
+    bright(false),
+    decal(false),
     mapped(),
     comment(),
     soundSequence(),

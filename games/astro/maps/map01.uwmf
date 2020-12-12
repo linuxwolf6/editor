@@ -48,17 +48,19 @@ tile
 }
 tile
 {
-    textureEast = "ASTR0014";
-    textureNorth = "ASTR0013";
-    textureSouth = "ASTR0013";
-    textureWest = "ASTR0014";
+    textureEast = "ASTL0016";
+    textureNorth = "ASTR0001";
+    textureSouth = "ASTR0001";
+    textureWest = "ASTR0002";
+    decal = true;
 }
 tile
 {
-    textureEast = "ASTR0032";
-    textureNorth = "ASTR0040";
-    textureSouth = "ASTR0040";
-    textureWest = "ASTR0041";
+    textureEast = "ASTL0014";
+    textureNorth = "ASTR0001";
+    textureSouth = "ASTR0001";
+    textureWest = "ASTR0002";
+    decal = true;
 }
 tile
 {
@@ -118,10 +120,10 @@ tile
 }
 tile
 {
-    textureEast = "ASTR0032";
-    textureNorth = "ASTR0040";
-    textureSouth = "ASTR0040";
-    textureWest = "ASTR0032";
+    textureEast = "ASTL0016";
+    textureNorth = "ASTR0001";
+    textureSouth = "ASTR0001";
+    textureWest = "ASTR0002";
 }
 tile
 {
@@ -132,10 +134,10 @@ tile
 }
 tile
 {
-    textureEast = "ASTR0032";
-    textureNorth = "ASTR0031";
-    textureSouth = "ASTR0040";
-    textureWest = "ASTR0032";
+    textureEast = "ASTL0018";
+    textureNorth = "ASTR0001";
+    textureSouth = "ASTR0001";
+    textureWest = "ASTR0002";
 }
 tile
 {
@@ -195,10 +197,11 @@ tile
 }
 tile
 {
-    textureEast = "ZSTR0053";
-    textureNorth = "ASTR0053";
-    textureSouth = "ASTR0053";
-    textureWest = "ZSTR0053";
+    textureEast = "ASTL0018";
+    textureNorth = "ASTR0001";
+    textureSouth = "ASTR0001";
+    textureWest = "ASTR0002";
+    decal = true;
 }
 tile
 {
@@ -1721,7 +1724,7 @@ planeMap
     {19,0,-1},
     {-1,-1,-1},
     {-1,-1,-1},
-    {0,0,-1},
+    {27,0,-1},
     {-1,0,0},
     {-1,0,0},
     {-1,0,0},
@@ -1807,7 +1810,7 @@ planeMap
     {19,0,-1},
     {-1,-1,-1},
     {-1,-1,-1},
-    {0,0,-1},
+    {6,0,-1},
     {-1,0,0},
     {-1,0,0},
     {-1,0,0},
@@ -1893,7 +1896,7 @@ planeMap
     {19,0,-1},
     {-1,-1,-1},
     {-1,-1,-1},
-    {0,0,-1},
+    {6,0,-1},
     {-1,0,0},
     {-1,0,0},
     {-1,0,0},
@@ -1979,7 +1982,7 @@ planeMap
     {19,0,-1},
     {-1,-1,-1},
     {-1,-1,-1},
-    {0,0,-1},
+    {7,0,-1},
     {-1,0,0},
     {-1,0,0},
     {-1,0,0},

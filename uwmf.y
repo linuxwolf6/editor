@@ -54,6 +54,8 @@ namespace UwmfDoc
 %token TOK_OFFSETVERTICAL
 %token TOK_OFFSETHORIZONTAL
 %token TOK_DONTOVERLAY
+%token TOK_BRIGHT
+%token TOK_DECAL
 %token TOK_MAPPED
 %token TOK_COMMENT
 %token TOK_SOUNDSEQUENCE
@@ -138,6 +140,8 @@ tileprop:       TOK_TEXTUREEAST '=' TOK_STRING ';'     { UwmfDoc::tile->textureE
               | TOK_OFFSETVERTICAL '=' TOK_BOOL ';'    { UwmfDoc::tile->offsetVertical = $3; }
               | TOK_OFFSETHORIZONTAL '=' TOK_BOOL ';'  { UwmfDoc::tile->offsetHorizontal = $3; }
               | TOK_DONTOVERLAY '=' TOK_BOOL ';'       { UwmfDoc::tile->dontOverlay = $3; }
+              | TOK_BRIGHT '=' TOK_BOOL ';'            { UwmfDoc::tile->bright = $3; }
+              | TOK_DECAL '=' TOK_BOOL ';'             { UwmfDoc::tile->decal = $3; }
               | TOK_MAPPED '=' TOK_NUM ';'             { UwmfDoc::tile->mapped.val() = $3; }
               | TOK_COMMENT '=' TOK_STRING ';'         { UwmfDoc::tile->comment = $3; }
               | TOK_SOUNDSEQUENCE '=' TOK_STRING ';'   { UwmfDoc::tile->soundSequence.val() = $3; }

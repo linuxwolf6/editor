@@ -36,6 +36,8 @@ blockingWest      { return TOK_BLOCKINGWEST; }
 offsetVertical    { return TOK_OFFSETVERTICAL; }
 offsetHorizontal  { return TOK_OFFSETHORIZONTAL; }
 dontOverlay       { return TOK_DONTOVERLAY; }
+bright            { return TOK_BRIGHT; }
+decal             { return TOK_DECAL; }
 mapped            { return TOK_MAPPED; }
 comment           { return TOK_COMMENT; }
 soundSequence     { return TOK_SOUNDSEQUENCE; }

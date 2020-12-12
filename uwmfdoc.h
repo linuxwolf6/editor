@@ -78,6 +78,8 @@ namespace UwmfDoc
         bool offsetVertical;
         bool offsetHorizontal;
         bool dontOverlay;
+        bool bright;
+        bool decal;
         OptionalProperty<int> mapped;
         std::string comment;
         OptionalProperty<std::string> soundSequence;

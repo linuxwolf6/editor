@@ -154,6 +154,8 @@ extTextures
 	"ZSTR0029", "ZSTR0030", "ZSTR0036", "ZSTR0037", "ZSTR0042", "ZSTR0043", "ZSTR0053", "ZSTR0073",
 	"ZSTR0074", "ZSTR0081", "ZSTR0082", "ZSTR0133", "ZSTR0134", "ZSTR0135", "ZSTR0136",
 
+	"ASTL0013", "ASTL0014", "ASTL0015", "ASTL0016", "ASTL0017", "ASTL0018",
+
 	"TMODE_E",         // Tile Mode East
 	"TMODE_N",         // Tile Mode North
 	"TMODE_S",         // Tile Mode South

@@ -585,6 +585,8 @@ namespace UwmfToolLib
 		edit->addItem_bool("offsetVertical", &tile.offsetVertical);
 		edit->addItem_bool("offsetHorizontal", &tile.offsetHorizontal);
 		edit->addItem_bool("dontOverlay", &tile.dontOverlay);
+		edit->addItem_bool("bright", &tile.bright);
+		edit->addItem_bool("decal", &tile.decal);
 		addPropertyToEdit("mapped", tile.mapped, edit);
 		edit->addItem_string("comment", &tile.comment);
 		addPropertyToEdit("soundSequence", tile.soundSequence, edit);
@@ -947,6 +949,8 @@ namespace UwmfToolLib
 				os << MakeProperty("offsetVertical", tile.offsetVertical, dftTile.offsetVertical);
 				os << MakeProperty("offsetHorizontal", tile.offsetHorizontal, dftTile.offsetHorizontal);
 				os << MakeProperty("dontOverlay", tile.dontOverlay, dftTile.dontOverlay);
+				os << MakeProperty("bright", tile.bright, dftTile.bright);
+				os << MakeProperty("decal", tile.decal, dftTile.decal);
 				os << MakeProperty("mapped", tile.mapped, dftTile.mapped);
 				os << MakeProperty("comment", tile.comment, dftTile.comment);
 				os << MakeProperty("soundSequence", tile.soundSequence, dftTile.soundSequence);
@@ -1406,6 +1410,8 @@ namespace UwmfToolLib
 				tile.offsetVertical == t.offsetVertical &&
 				tile.offsetHorizontal == t.offsetHorizontal &&
 				tile.dontOverlay == t.dontOverlay &&
+				tile.bright == t.bright &&
+				tile.decal == t.decal &&
 				tile.mapped == t.mapped &&
 				tile.comment == t.comment &&
 				tile.soundSequence == t.soundSequence &&
