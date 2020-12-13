@@ -80,6 +80,7 @@ namespace UwmfDoc
         bool dontOverlay;
         bool bright;
         bool decal;
+        bool raypass;
         OptionalProperty<int> mapped;
         std::string comment;
         OptionalProperty<std::string> soundSequence;

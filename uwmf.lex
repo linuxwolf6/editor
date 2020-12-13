@@ -38,6 +38,7 @@ offsetHorizontal  { return TOK_OFFSETHORIZONTAL; }
 dontOverlay       { return TOK_DONTOVERLAY; }
 bright            { return TOK_BRIGHT; }
 decal             { return TOK_DECAL; }
+raypass           { return TOK_RAYPASS; }
 mapped            { return TOK_MAPPED; }
 comment           { return TOK_COMMENT; }
 soundSequence     { return TOK_SOUNDSEQUENCE; }

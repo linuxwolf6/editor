@@ -24,6 +24,7 @@ Tile::Tile() :
     dontOverlay(false),
     bright(false),
     decal(false),
+    raypass(false),
     mapped(),
     comment(),
     soundSequence(),
