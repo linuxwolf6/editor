@@ -41,6 +41,18 @@ using namespace lwlib;
 #define BOX_USE_LINES true
 #endif
 
+#ifdef __BIG_ENDIAN__
+#define BigShort(x) (x)
+#define BigLong(x) (x)
+#define LittleShort SwapShort
+#define LittleLong SwapLong
+#else
+#define BigShort SwapShort
+#define BigLong SwapLong
+#define LittleShort(x) (x)
+#define LittleLong(x) (x)
+#endif
+
 namespace UwmfToolLib
 {
 	static const lwlib::Point4b colRed = lwlib::vec4b(0xff,0x00,0x00,0xff);
@@ -930,6 +942,7 @@ namespace UwmfToolLib
 			propGap() = "";
 			os << MakeProperty("namespace", map.globProp.ns);
 			os << MakeProperty("name", map.globProp.name);
+			os << MakeProperty("wadName", map.globProp.wadName);
 			os << MakeProperty("tileSize", map.globProp.tileSize);
 			os << MakeProperty("width", map.globProp.width);
 			os << MakeProperty("height", map.globProp.height);
@@ -1095,6 +1108,76 @@ void UwmfTool::loadMaps()
 	}
 }
 
+namespace UwmfToWadWriter
+{
+#pragma pack(push,1)
+	struct Header
+	{
+		char pwad[4];
+		uint32_t numentries;
+		uint32_t diroff;
+	};
+
+	struct Dirent
+	{
+		uint32_t lumpoff;
+		uint32_t lumpsize;
+		char name[8];
+	};
+#pragma pack(pop)
+
+	std::string StringToUpper(std::string str)
+	{
+		std::for_each(str.begin(), str.end(), ::toupper);
+		return str;
+	}
+
+	void Write(const Map &map, std::string wadname, std::string wadpath)
+	{
+		std::stringstream fp_ss;
+		fp_ss << wadpath << wadname << ".wad";
+		wadpath = fp_ss.str();
+		FILE *fp = fopen(wadpath.c_str(), "wb");
+		if (fp != NULL)
+		{
+			std::stringstream ss;
+			EmitToPlainText::Emit(map, ss);
+			const std::string textmap = ss.str();
+
+			Header hdr;
+			memcpy(hdr.pwad, "PWAD", 4);
+			hdr.numentries = LittleLong(3);
+			hdr.diroff = LittleLong(sizeof(Header) + textmap.size());
+
+			Dirent dirent;
+			memset(&dirent, 0, sizeof(dirent));
+
+			fwrite(&hdr, sizeof(Header), 1, fp);
+			fwrite(textmap.data(), textmap.size(), 1, fp);
+
+			dirent.lumpoff = LittleLong(sizeof(Header));
+			dirent.lumpsize = LittleLong(0);
+			memset(dirent.name, '\0', 8);
+			snprintf(dirent.name, 8, "%s", StringToUpper(wadname).c_str());
+			fwrite(&dirent, sizeof(Dirent), 1, fp);
+
+			dirent.lumpoff = LittleLong(sizeof(Header));
+			dirent.lumpsize = LittleLong(textmap.size());
+			memset(dirent.name, '\0', 8);
+			snprintf(dirent.name, 8, "TEXTMAP");
+			fwrite(&dirent, sizeof(Dirent), 1, fp);
+
+			dirent.lumpoff = LittleLong(sizeof(Header) + textmap.size());
+			dirent.lumpsize = LittleLong(0);
+			memset(dirent.name, '\0', 8);
+			snprintf(dirent.name, 8, "ENDMAP");
+			fwrite(&dirent, sizeof(Dirent), 1, fp);
+
+			fclose(fp);
+		}
+	}
+}
+
 void UwmfTool::saveMaps()
 {
 	typedef std::vector<Map> MapVec;
@@ -1111,6 +1194,11 @@ void UwmfTool::saveMaps()
 		{
 			EmitToPlainText::Emit(map, fs);
 			fs.close();
+		}
+
+		if (!map.globProp.wadName.empty())
+		{
+			UwmfToWadWriter::Write(map, map.globProp.wadName, priv.uwefDoc->wadPath);
 		}
 	}
 }

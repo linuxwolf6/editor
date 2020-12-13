@@ -6,6 +6,7 @@ Document::Document() :
     extSpritePath("sprites/"),
     extTexturePath("textures/"),
     mapPath("maps/"),
+    wadPath("wads/"),
     numMaps(0)
 {
 }

@@ -30,6 +30,7 @@ namespace UwefDoc
 %token TOK_EXTSPRITEPATH
 %token TOK_EXTTEXTUREPATH
 %token TOK_MAPPATH
+%token TOK_WADPATH
 %token TOK_NUMMAPS
 %token TOK_NATIVESPRITES
 %token TOK_NATIVETEXTURES
@@ -110,6 +111,7 @@ globprop:        TOK_NATIVEGAMEEXT '=' TOK_STRING ';'  { UwefDoc::doc->nativeGam
                | TOK_EXTSPRITEPATH '=' TOK_STRING ';'  { UwefDoc::doc->extSpritePath = $3; }
                | TOK_EXTTEXTUREPATH '=' TOK_STRING ';' { UwefDoc::doc->extTexturePath = $3; }
                | TOK_MAPPATH '=' TOK_STRING ';'        { UwefDoc::doc->mapPath = $3; }
+               | TOK_WADPATH '=' TOK_STRING ';'        { UwefDoc::doc->wadPath = $3; }
                | TOK_NUMMAPS '=' TOK_NUM ';'           { UwefDoc::doc->numMaps = $3; }
                ;
 

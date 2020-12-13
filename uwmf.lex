@@ -21,6 +21,7 @@ false                     { yyuwmflval.enabled = false; return TOK_BOOL; }
 
 namespace         { return TOK_NAMESPACE; }
 name              { return TOK_NAME; }
+wadName           { return TOK_WADNAME; }
 tileSize          { return TOK_TILESIZE; }
 width             { return TOK_WIDTH; }
 height            { return TOK_HEIGHT; }

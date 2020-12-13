@@ -23,6 +23,7 @@ nativeGameExt             { return TOK_NATIVEGAMEEXT; }
 extSpritePath             { return TOK_EXTSPRITEPATH; }
 extTexturePath            { return TOK_EXTTEXTUREPATH; }
 mapPath                   { return TOK_MAPPATH; }
+wadPath                   { return TOK_WADPATH; }
 numMaps                   { return TOK_NUMMAPS; }
 nativeSprites             { return TOK_NATIVESPRITES; }
 nativeTextures            { return TOK_NATIVETEXTURES; }

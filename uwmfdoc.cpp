@@ -4,6 +4,7 @@ using namespace UwmfDoc;
 GlobalProperties::GlobalProperties() :
     ns("Wolf3D"),
     name("MapName"),
+    wadName(""),
     tileSize(64),
     width(64),
     height(64)

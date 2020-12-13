@@ -9,6 +9,7 @@ nativeGameExt = "wl6";
 extSpritePath = "sprites/";
 extTexturePath = "textures/";
 //mapPath = "maps/";
+wadPath = "eisen/maps/";
 numMaps = 1;
 
 nativeSprites

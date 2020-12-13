@@ -39,6 +39,7 @@ namespace UwmfDoc
 %token <dnum> TOK_DOUBLE
 %token TOK_NAMESPACE
 %token TOK_NAME
+%token TOK_WADNAME
 %token TOK_TILESIZE
 %token TOK_WIDTH
 %token TOK_HEIGHT
@@ -117,6 +118,7 @@ elem:           globprop
 
 globprop:       TOK_NAMESPACE '=' TOK_STRING ';' { UwmfDoc::doc->globProp.ns = $3; }
               | TOK_NAME '=' TOK_STRING ';'      { UwmfDoc::doc->globProp.name = $3; }
+              | TOK_WADNAME '=' TOK_STRING ';'   { UwmfDoc::doc->globProp.wadName = $3; }
               | TOK_TILESIZE '=' TOK_NUM ';'     { UwmfDoc::doc->globProp.tileSize = $3; }
               | TOK_WIDTH '=' TOK_NUM ';'        { UwmfDoc::doc->globProp.width = $3; }
               | TOK_HEIGHT '=' TOK_NUM ';'       { UwmfDoc::doc->globProp.height = $3; }

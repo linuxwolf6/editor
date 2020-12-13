@@ -57,6 +57,7 @@ namespace UwmfDoc
     public:
         std::string ns;
         std::string name;
+        std::string wadName;
         int tileSize;
         int width;
         int height;

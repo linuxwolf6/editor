@@ -64,6 +64,7 @@ namespace UwefDoc
         std::string extSpritePath;
         std::string extTexturePath;
         std::string mapPath;
+        std::string wadPath;
         int numMaps;
         std::vector<std::string> nativeSprites;
         std::vector<std::string> nativeTextures;
