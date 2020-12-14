@@ -1100,12 +1100,17 @@ void UwmfTool::loadMaps()
 		if (fp != NULL)
 		{
 			parse(fp, map);
-			resetTileUseCount(SpotContentTypes::Tile(), map, priv.tileUseCounts[mapInd]);
-			resetTileUseCount(SpotContentTypes::Sector(), map, priv.sectorUseCounts[mapInd]);
-			resetTileUseCount(SpotContentTypes::Zone(), map, priv.zoneUseCounts[mapInd]);
+			resetTileUseCounts(map, mapInd);
 			fclose(fp);
 		}
 	}
+}
+
+void UwmfTool::resetTileUseCounts(Map &map, unsigned int mapInd)
+{
+	resetTileUseCount(SpotContentTypes::Tile(), map, priv.tileUseCounts[mapInd]);
+	resetTileUseCount(SpotContentTypes::Sector(), map, priv.sectorUseCounts[mapInd]);
+	resetTileUseCount(SpotContentTypes::Zone(), map, priv.zoneUseCounts[mapInd]);
 }
 
 namespace UwmfToWadWriter
@@ -1829,6 +1834,7 @@ void UwmfTool::pasteTileBox()
 
 	copyPlanes(map, lwlib_X(pos), lwlib_Y(pos), yank->map, 
 		0, 0, lwlib_X(span) + 1, lwlib_Y(span) + 1);
+	resetTileUseCounts(map, priv.mapIndex);
 	
 	// paste things
 	for (auto thing : priv.yank.things)

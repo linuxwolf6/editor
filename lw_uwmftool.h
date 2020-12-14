@@ -334,6 +334,8 @@ namespace UwmfToolLib
 		void copyPlanes(Map &dst, int dx, int dy, const Map &src, int sx,
 			int sy, int w, int h);
 
+		void resetTileUseCounts(Map &map, unsigned int mapInd);
+
 		void yankTile();
 
 		void copyTexture();

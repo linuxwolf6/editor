@@ -394,18 +394,6 @@ actor
 
 actor 
 {
-	name = "BluePlasmaBall";
-	standSprite = "BPLSA0";
-}
-
-actor 
-{
-	name = "GreenPlasmaBall";
-	standSprite = "GPLSA0";
-}
-
-actor 
-{
 	name = "TankThing";
 	standSprite = "TNK1A0";
 }
@@ -518,6 +506,18 @@ actor
 {
 	name = "OneUp";
 	standSprite = "ONUPA0";
+}
+
+actor
+{
+	name = "MachineGun";
+	standSprite = "MGUNA0";
+}
+
+actor
+{
+	name = "GatlingGun";
+	standSprite = "CGUNA0";
 }
 
 actor
