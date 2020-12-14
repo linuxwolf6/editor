@@ -156,6 +156,7 @@ extTextures
 	"ZSTR0074", "ZSTR0081", "ZSTR0082", "ZSTR0133", "ZSTR0134", "ZSTR0135", "ZSTR0136",
 
 	"ASTL0013", "ASTL0014", "ASTL0015", "ASTL0016", "ASTL0017", "ASTL0018",
+	"ASTL0023", "ASTL0024",
 
 	"TMODE_E",         // Tile Mode East
 	"TMODE_N",         // Tile Mode North
@@ -542,6 +543,18 @@ actor
 {
 	name = "PhotonCannon";
 	standSprite = "PHGNA0";
+}
+
+actor
+{
+	name = "GoldKey";
+	standSprite = "GKEYA0";
+}
+
+actor
+{
+	name = "SilverKey";
+	standSprite = "SKEYA0";
 }
 
 //
