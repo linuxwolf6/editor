@@ -3628,7 +3628,7 @@ void UwmfTool::fillZoneWalls()
 		if (tileInMap(map, pos) && countWallZones(pos) <= 1)
 		{
 			auto &spot = getMapSpot(map, pos);
-			if (spot.tileind == fromTile)
+			if (spot.tileind == fromTile && (unsigned)spot.zoneind >= map.zones.size())
 			{
 				spot.tileind = toTile;
 			}
@@ -3682,7 +3682,7 @@ void UwmfTool::fillZoneWalls()
 
 			const auto &wallSpot = getMapSpot(map, wallPos);
 
-			if ((unsigned)wallSpot.tileind < map.tiles.size())
+			//if ((unsigned)wallSpot.tileind < map.tiles.size())
 			{
 				fromTile = wallSpot.tileind;
 				toTile = priv.yank.spot.tileind;
@@ -3724,7 +3724,8 @@ void UwmfTool::fillZoneSectors()
 		if (tileInMap(map, pos))
 		{
 			auto &spot = getMapSpot(map, pos);
-			if (spot.sectorind == fromSector)
+			if (spot.sectorind == fromSector ||
+					(unsigned)spot.sectorind >= map.sectors.size())
 			{
 				spot.sectorind = toSector;
 			}
