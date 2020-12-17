@@ -1,5 +1,5 @@
 namespace = "Wolf3D";
-name = "Test Map";
+name = "Decaptaincy";
 wadName = "emap01";
 tileSize = 64;
 width = 64;
@@ -615,9 +615,9 @@ tile
 tile
 {
     textureEast = "ASTR0004";
-    textureNorth = "ASTR0127";
-    textureSouth = "ASTR0007";
-    textureWest = "SLOT0066";
+    textureNorth = "ASTR0003";
+    textureSouth = "ASTR0040";
+    textureWest = "ASTR0004";
 }
 tile
 {
@@ -652,15 +652,15 @@ tile
 tile
 {
     textureEast = "ASTR0004";
-    textureNorth = "ASTR0003";
-    textureSouth = "ASTR0003";
-    textureWest = "ASTR0008";
+    textureNorth = "ASTR0040";
+    textureSouth = "ASTR0040";
+    textureWest = "ASTR0004";
 }
 tile
 {
-    textureEast = "ASTR0008";
-    textureNorth = "ASTR0003";
-    textureSouth = "ASTR0003";
+    textureEast = "ASTR0041";
+    textureNorth = "ASTR0040";
+    textureSouth = "ASTR0040";
     textureWest = "ASTR0004";
 }
 tile
@@ -686,35 +686,45 @@ tile
 }
 tile
 {
-    textureEast = "DOOR0181";
-    textureNorth = "SLOT0186";
-    textureSouth = "SLOT0186";
-    textureWest = "DOOR0181";
-    offsetVertical = true;
+    textureEast = "ASTR0041";
+    textureNorth = "ASTR0040";
+    textureSouth = "ASTR0040";
+    textureWest = "ASTR0041";
 }
 tile
 {
-    textureEast = "SLOT0187";
-    textureNorth = "DOOR0180";
-    textureSouth = "DOOR0180";
-    textureWest = "SLOT0187";
-    offsetHorizontal = true;
+    textureEast = "ASTR0041";
+    textureNorth = "ASTR0003";
+    textureSouth = "ASTR0040";
+    textureWest = "ASTR0041";
 }
 tile
 {
-    textureEast = "DOOR0183";
-    textureNorth = "SLOT0186";
-    textureSouth = "SLOT0186";
-    textureWest = "DOOR0183";
-    offsetVertical = true;
+    textureEast = "ASTR0041";
+    textureNorth = "ASTR0003";
+    textureSouth = "ASTR0003";
+    textureWest = "ASTR0041";
 }
 tile
 {
-    textureEast = "SLOT0187";
-    textureNorth = "DOOR0182";
-    textureSouth = "DOOR0182";
-    textureWest = "SLOT0187";
-    offsetHorizontal = true;
+    textureEast = "ASTR0004";
+    textureNorth = "ASTR0003";
+    textureSouth = "ASTR0003";
+    textureWest = "ASTR0041";
+}
+tile
+{
+    textureEast = "ASTR0004";
+    textureNorth = "ASTR0040";
+    textureSouth = "ASTR0003";
+    textureWest = "ASTR0004";
+}
+tile
+{
+    textureEast = "ASTR0041";
+    textureNorth = "ASTR0003";
+    textureSouth = "ASTR0003";
+    textureWest = "ASTR0004";
 }
 
 sector
@@ -2748,7 +2758,7 @@ planeMap
     {3,0,-1},
     {3,0,-1},
     {3,0,-1},
-    {-1,0,6},
+    {-1,0,8},
     {3,0,-1},
     {3,0,-1},
     {3,0,-1},
@@ -2809,12 +2819,12 @@ planeMap
     {-1,0,3},
     {-1,0,3},
     {76,0,-1},
-    {-1,0,6},
-    {-1,0,6},
-    {-1,0,6},
-    {-1,0,6},
-    {-1,0,6},
-    {-1,0,6},
+    {-1,0,8},
+    {-1,0,8},
+    {-1,0,8},
+    {-1,0,8},
+    {-1,0,8},
+    {-1,0,8},
     {3,0,-1},
     {-1,0,6},
     {-1,0,6},
@@ -2827,7 +2837,7 @@ planeMap
     {-1,-1,-1},
     {-1,-1,-1},
     {9,0,-1},
-    {-1,1,0},
+    {-1,0,0},
     {-1,0,0},
     {-1,0,0},
     {-1,0,0},
@@ -2873,12 +2883,12 @@ planeMap
     {-1,0,3},
     {-1,0,3},
     {79,0,-1},
-    {-1,0,6},
-    {-1,0,6},
-    {-1,0,6},
-    {-1,0,6},
-    {-1,0,6},
-    {-1,0,6},
+    {-1,0,8},
+    {-1,0,8},
+    {-1,0,8},
+    {-1,0,8},
+    {-1,0,8},
+    {-1,0,8},
     {3,0,-1},
     {-1,0,6},
     {-1,0,6},
@@ -2937,12 +2947,12 @@ planeMap
     {-1,0,3},
     {-1,0,3},
     {51,0,-1},
-    {-1,0,6},
-    {-1,0,6},
-    {-1,0,6},
-    {-1,0,6},
-    {-1,0,6},
-    {-1,0,6},
+    {-1,0,8},
+    {-1,0,8},
+    {-1,0,8},
+    {-1,0,8},
+    {-1,0,8},
+    {-1,0,8},
     {3,0,-1},
     {-1,0,6},
     {-1,0,6},
@@ -3004,7 +3014,7 @@ planeMap
     {3,0,-1},
     {3,0,-1},
     {3,0,-1},
-    {-1,0,6},
+    {-1,0,8},
     {3,0,-1},
     {3,0,-1},
     {3,0,-1},
@@ -3756,13 +3766,13 @@ planeMap
     {-1,0,7},
     {-1,0,7},
     {-1,0,7},
-    {-1,0,7},
-    {-1,0,7},
-    {-1,0,7},
-    {-1,0,7},
-    {-1,0,7},
-    {-1,0,7},
-    {-1,0,7},
+    {3,0,-1},
+    {3,0,-1},
+    {3,0,-1},
+    {3,0,-1},
+    {3,0,-1},
+    {3,0,-1},
+    {3,0,-1},
     {-1,0,7},
     {-1,0,7},
     {-1,0,7},
@@ -3820,13 +3830,13 @@ planeMap
     {-1,0,7},
     {-1,0,7},
     {-1,0,7},
+    {90,0,-1},
     {-1,0,7},
     {-1,0,7},
+    {3,0,-1},
     {-1,0,7},
     {-1,0,7},
-    {-1,0,7},
-    {-1,0,7},
-    {-1,0,7},
+    {3,0,-1},
     {-1,0,7},
     {-1,0,7},
     {-1,0,7},
@@ -3887,10 +3897,10 @@ planeMap
     {-1,0,7},
     {-1,0,7},
     {-1,0,7},
+    {90,0,-1},
     {-1,0,7},
-    {-1,0,7},
-    {-1,0,7},
-    {-1,0,7},
+    {3,0,-1},
+    {3,0,-1},
     {-1,0,7},
     {-1,0,7},
     {-1,0,7},
@@ -3950,11 +3960,11 @@ planeMap
     {-1,0,7},
     {-1,0,7},
     {-1,0,7},
-    {-1,0,7},
-    {-1,0,7},
-    {-1,0,7},
-    {-1,0,7},
-    {-1,0,7},
+    {97,0,-1},
+    {3,0,-1},
+    {3,0,-1},
+    {3,0,-1},
+    {3,0,-1},
     {-1,0,7},
     {-1,0,7},
     {-1,0,7},
@@ -6708,17 +6718,6 @@ thing
 }
 thing
 {
-    type = "$Player1Start";
-    x = 58.5;
-    y = 29.5;
-    z = 0;
-    skill1 = true;
-    skill2 = true;
-    skill3 = true;
-    skill4 = true;
-}
-thing
-{
     type = "SilverKey";
     x = 54.5;
     y = 32.5;
@@ -6851,40 +6850,6 @@ thing
 }
 thing
 {
-    type = "BlueCommander";
-    x = 61.5;
-    y = 32.5;
-    z = 0;
-    ambush = true;
-    skill1 = true;
-    skill2 = true;
-    skill3 = true;
-    skill4 = true;
-}
-thing
-{
-    type = "Glass1";
-    x = 52.5;
-    y = 34.5;
-    z = 0;
-    skill1 = true;
-    skill2 = true;
-    skill3 = true;
-    skill4 = true;
-}
-thing
-{
-    type = "Glass1";
-    x = 52.5;
-    y = 30.5;
-    z = 0;
-    skill1 = true;
-    skill2 = true;
-    skill3 = true;
-    skill4 = true;
-}
-thing
-{
     type = "AstLight1";
     x = 52.5;
     y = 32.5;
@@ -6932,28 +6897,6 @@ thing
     type = "PlasmaThrower";
     x = 20.5;
     y = 60.5;
-    z = 0;
-    skill1 = true;
-    skill2 = true;
-    skill3 = true;
-    skill4 = true;
-}
-thing
-{
-    type = "Photons";
-    x = 17.5;
-    y = 57.5;
-    z = 0;
-    skill1 = true;
-    skill2 = true;
-    skill3 = true;
-    skill4 = true;
-}
-thing
-{
-    type = "Photons";
-    x = 17.5;
-    y = 56.5;
     z = 0;
     skill1 = true;
     skill2 = true;
@@ -7131,6 +7074,358 @@ thing
     x = 22.5;
     y = 61.5;
     z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "CrusherTrap";
+    x = 52.5;
+    y = 30.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "CrusherTrap";
+    x = 52.5;
+    y = 34.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "AstroSS";
+    x = 38.5;
+    y = 47.5;
+    z = 0;
+    angle = 225;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "AstroSS";
+    x = 38.5;
+    y = 48.5;
+    z = 0;
+    angle = 225;
+    skill1 = false;
+    skill2 = false;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "AstroSS";
+    x = 37.5;
+    y = 47.5;
+    z = 0;
+    angle = 225;
+    skill1 = false;
+    skill2 = false;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "Clip";
+    x = 35.5;
+    y = 54.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "Clip";
+    x = 34.5;
+    y = 54.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "Clip";
+    x = 33.5;
+    y = 54.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "Clip";
+    x = 33.5;
+    y = 10.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "Clip";
+    x = 34.5;
+    y = 10.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "Clip";
+    x = 35.5;
+    y = 10.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "Clip";
+    x = 30.5;
+    y = 48.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "Clip";
+    x = 29.5;
+    y = 48.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "Clip";
+    x = 45.5;
+    y = 13.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "Clip";
+    x = 45.5;
+    y = 14.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "Clip";
+    x = 32.5;
+    y = 44.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "Clip";
+    x = 33.5;
+    y = 44.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "ClipBox";
+    x = 17.5;
+    y = 50.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "Photons";
+    x = 40.5;
+    y = 48.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "Photons";
+    x = 19.5;
+    y = 60.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "$Player1Start";
+    x = 4.5;
+    y = 32.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "BlueOfficerH";
+    x = 61.5;
+    y = 34.5;
+    z = 0;
+    angle = 90;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "BlueOfficerH";
+    x = 59.5;
+    y = 34.5;
+    z = 0;
+    angle = 45;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "BlueOfficerH";
+    x = 60.5;
+    y = 29.5;
+    z = 0;
+    angle = 315;
+    skill1 = false;
+    skill2 = false;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "BlueOfficerH";
+    x = 60.5;
+    y = 35.5;
+    z = 0;
+    angle = 90;
+    skill1 = false;
+    skill2 = false;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "BlueOfficerH";
+    x = 58.5;
+    y = 30.5;
+    z = 0;
+    angle = 315;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "BlueCommander";
+    x = 61.5;
+    y = 32.5;
+    z = 0;
+    ambush = true;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "BlueOfficerH";
+    x = 60.5;
+    y = 31.5;
+    z = 0;
+    angle = 315;
+    skill1 = false;
+    skill2 = false;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "BlueOfficerH";
+    x = 59.5;
+    y = 33.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "BlueOfficerH";
+    x = 58.5;
+    y = 32.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "BlueOfficerH";
+    x = 59.5;
+    y = 30.5;
+    z = 0;
+    angle = 315;
     skill1 = true;
     skill2 = true;
     skill3 = true;
@@ -7428,24 +7723,10 @@ trigger
     x = 39;
     y = 18;
     z = 0;
-    action = "Pushwall_Move";
+    action = "Pushwall_MoveNoStop";
     arg1 = 8;
     arg2 = 2;
-    arg3 = 2;
-    activateEast = false;
-    activateSouth = false;
-    activateWest = false;
-    playerUse = true;
-}
-trigger
-{
-    x = 39;
-    y = 20;
-    z = 0;
-    action = "Pushwall_Move";
-    arg1 = 8;
-    arg2 = 2;
-    arg3 = 2;
+    arg3 = 3;
     activateEast = false;
     activateSouth = false;
     activateWest = false;
@@ -7465,4 +7746,27 @@ trigger
     playerUse = true;
     monsterUse = true;
     repeatable = true;
+}
+trigger
+{
+    x = 39;
+    y = 47;
+    z = 0;
+    action = "Pushwall_Move";
+    arg1 = 8;
+    arg2 = 2;
+    arg3 = 2;
+    activateNorth = false;
+    activateSouth = false;
+    playerUse = true;
+}
+trigger
+{
+    x = 62;
+    y = 32;
+    z = 0;
+    action = "Exit_Normal";
+    activateNorth = false;
+    activateSouth = false;
+    playerUse = true;
 }

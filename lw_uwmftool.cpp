@@ -3877,6 +3877,8 @@ void UwmfTool::updateFrame()
 			std::fill(planemap.spots.begin(), planemap.spots.end(),
 				UwmfDoc::Planemap::Spot());
 		}
+		map.things.clear();
+		map.triggers.clear();
 	}
 
 	if (priv.commandSet.cutTile->pending())

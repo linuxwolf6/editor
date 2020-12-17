@@ -192,12 +192,8 @@ planemap:       TOK_PLANEMAP '{'                       { UwmfDoc::preparenewplan
                 spotseq '}'
               ;
 
-spotseq:        /* empty */
-              | spot spotseq2
-              ;
-
-spotseq2:       /* empty */
-              | ',' spot spotseq2
+spotseq:        spot
+              | spotseq ',' spot
               ;
 
 spot:           '{' TOK_NUM ',' TOK_NUM ',' TOK_NUM tagnum '}'  { UwmfDoc::planemap->spots.push_back(UwmfDoc::Planemap::Spot($2,$4,$6,$7)); }
