@@ -1638,7 +1638,7 @@ actor
 
 actor
 {
-	name = "TombStone";
+	name = "LegacyTombStone";
 	standSprite = "DRUMA0";
 }
 
@@ -1728,13 +1728,13 @@ actor
 
 actor
 {
-	name = "BrownTable";
+	name = "LegacyBrownTable";
 	standSprite = "VASEA0";
 }
 
 actor
 {
-	name = "BrownTable/chairs";
+	name = "BrownTableChairs";
 	standSprite = "TABLA0";
 }
 
@@ -1758,7 +1758,7 @@ actor
 
 actor
 {
-	name = "DogFood";
+	name = "LegacyDogFood";
 	standSprite = "ALPOA0";
 }
 
@@ -1770,13 +1770,13 @@ actor
 
 actor
 {
-	name = "Medkit";
+	name = "LegacyMedkit";
 	standSprite = "MGUNA0";
 }
 
 actor
 {
-	name = "oneUp";
+	name = "LegacyOneUp";
 	standSprite = "WEL1A0";
 }
 
@@ -1794,13 +1794,13 @@ actor
 
 actor
 {
-	name = "GoldKey";
+	name = "LegacyGoldKey";
 	standSprite = "SKEYA0";
 }
 
 actor
 {
-	name = "SilverKey";
+	name = "LegacySilverKey";
 	standSprite = "CAG4A0";
 }
 
@@ -1866,7 +1866,7 @@ actor
 
 actor
 {
-	name = "Clip";
+	name = "LegacyClip";
 	standSprite = "CROSA0";
 }
 
@@ -1950,19 +1950,19 @@ actor
 
 actor
 {
-	name = "Chalice";
+	name = "LegacyChalice";
 	standSprite = "TCHAA0";
 }
 
 actor
 {
-	name = "Cross";
+	name = "LegacyCross";
 	standSprite = "TCROA0";
 }
 
 actor
 {
-	name = "Crown";
+	name = "LegacyCrown";
 	standSprite = "TCRWA0";
 }
 
@@ -2034,7 +2034,7 @@ actor
 
 actor
 {
-	name = "Well";
+	name = "LegacyWell2";
 	standSprite = "BLUDA0";
 }
 
@@ -2088,7 +2088,7 @@ actor
 
 actor
 {
-	name = "stove";
+	name = "LegacyStove";
 	standSprite = "COL2A0";
 }
 
@@ -2262,7 +2262,7 @@ actor
 
 actor
 {
-	name = "Well";
+	name = "LegacyWell1";
 	standSprite = "WELLA0";
 }
 
@@ -2652,7 +2652,7 @@ actor
 
 actor
 {
-	name = "DeadRat";
+	name = "LegacyDeadRat";
 	standSprite = "T136A0";
 }
 

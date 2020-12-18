@@ -67,3 +67,2113 @@ actor LightRod
 			stop
 	}
 }
+
+actor CeilingCandles
+{
+	states
+	{
+		Spawn:
+			CAND A -1
+			stop
+	}
+}
+
+actor CeilingLamp
+{
+	states
+	{
+		Spawn:
+			CLAM A -1
+			stop
+	}
+}
+
+actor Sprinklers
+{
+	states
+	{
+		Spawn:
+			ARMR A -1
+			stop
+	}
+}
+
+actor Candelabra
+{
+	states
+	{
+		Spawn:
+			CAG2 A -1
+			stop
+	}
+}
+
+actor LightPost
+{
+	states
+	{
+		Spawn:
+			RLMP A -1
+			stop
+	}
+}
+
+actor SkullTorch
+{
+	states
+	{
+		Spawn:
+			SKTO A -1
+			stop
+	}
+}
+
+actor RoundTorch
+{
+	states
+	{
+		Spawn:
+			ROTO A -1
+			stop
+	}
+}
+
+actor Torch
+{
+	states
+	{
+		Spawn:
+			TORC A -1
+			stop
+	}
+}
+
+actor CampFire
+{
+	states
+	{
+		Spawn:
+			CAMP A -1
+			stop
+	}
+}
+
+actor DrumFire
+{
+	states
+	{
+		Spawn:
+			DRUM A -1
+			stop
+	}
+}
+
+actor GoldCandle
+{
+	states
+	{
+		Spawn:
+			GCAN A -1
+			stop
+	}
+}
+
+actor SteelCandle
+{
+	states
+	{
+		Spawn:
+			SCAN A -1
+			stop
+	}
+}
+
+actor WaxCandle
+{
+	states
+	{
+		Spawn:
+			WCAN A -1
+			stop
+	}
+}
+
+actor LegacyTombStone
+{
+	states
+	{
+		Spawn:
+			DRUM A -1
+			stop
+	}
+}
+
+actor CemetaryCross
+{
+	states
+	{
+		Spawn:
+			TCHR A -1
+			stop
+	}
+}
+
+actor Tombstone
+{
+	states
+	{
+		Spawn:
+			HANG A -1
+			stop
+	}
+}
+
+actor TombstoneCross
+{
+	states
+	{
+		Spawn:
+			PLNT A -1
+			stop
+	}
+}
+
+actor RIPGravestone
+{
+	states
+	{
+		Spawn:
+			BON4 A -1
+			stop
+	}
+}
+
+actor RipGraveStone1
+{
+	states
+	{
+		Spawn:
+			RIP1 A -1
+			stop
+	}
+}
+
+actor RipGraveStone2
+{
+	states
+	{
+		Spawn:
+			RIP2 A -1
+			stop
+	}
+}
+
+actor WoodenPillar
+{
+	states
+	{
+		Spawn:
+			FLMP A -1
+			stop
+	}
+}
+
+actor BloodPillar
+{
+	states
+	{
+		Spawn:
+			BPNT A -1
+			stop
+	}
+}
+
+actor StonePillar
+{
+	states
+	{
+		Spawn:
+			CAG1 A -1
+			stop
+	}
+}
+
+actor BlackPillar1
+{
+	states
+	{
+		Spawn:
+			BLP1 A -1
+			stop
+	}
+}
+
+actor BlackPillar2
+{
+	states
+	{
+		Spawn:
+			BLP2 A -1
+			stop
+	}
+}
+
+actor BlackPillar3
+{
+	states
+	{
+		Spawn:
+			BLP3 A -1
+			stop
+	}
+}
+
+actor SewerPillar1
+{
+	states
+	{
+		Spawn:
+			SWP1 A -1
+			stop
+	}
+}
+
+actor SewerPillar2
+{
+	states
+	{
+		Spawn:
+			SWP2 A -1
+			stop
+	}
+}
+
+actor LegacyBrownTable
+{
+	states
+	{
+		Spawn:
+			VASE A -1
+			stop
+	}
+}
+
+actor BrownTableChairs
+{
+	states
+	{
+		Spawn:
+			TABL A -1
+			stop
+	}
+}
+
+actor BrownTableSingleChair
+{
+	states
+	{
+		Spawn:
+			GLMP A -1
+			stop
+	}
+}
+
+actor RedPotPlant
+{
+	states
+	{
+		Spawn:
+			SKEL A -1
+			stop
+	}
+}
+
+actor Bed
+{
+	states
+	{
+		Spawn:
+			BASK A -1
+			stop
+	}
+}
+
+actor LegacyDogFood
+{
+	states
+	{
+		Spawn:
+			ALPO A -1
+			stop
+	}
+}
+
+actor GoodFood
+{
+	states
+	{
+		Spawn:
+			MEDI A -1
+			stop
+	}
+}
+
+actor LegacyMedkit
+{
+	states
+	{
+		Spawn:
+			MGUN A -1
+			stop
+	}
+}
+
+actor LegacyOneUp
+{
+	states
+	{
+		Spawn:
+			WEL1 A -1
+			stop
+	}
+}
+
+actor HelmetArmor
+{
+	states
+	{
+		Spawn:
+			HELM A -1
+			stop
+	}
+}
+
+actor BodyArmor
+{
+	states
+	{
+		Spawn:
+			BODY A -1
+			stop
+	}
+}
+
+actor LegacyGoldKey
+{
+	states
+	{
+		Spawn:
+			SKEY A -1
+			stop
+	}
+}
+
+actor LegacySilverKey
+{
+	states
+	{
+		Spawn:
+			CAG4 A -1
+			stop
+	}
+}
+
+actor Key3
+{
+	states
+	{
+		Spawn:
+			BKEY A -1
+			stop
+	}
+}
+
+actor Key4
+{
+	states
+	{
+		Spawn:
+			LKEY A -1
+			stop
+	}
+}
+
+actor Kar98k
+{
+	states
+	{
+		Spawn:
+			KAR9 A -1
+			stop
+	}
+}
+
+actor Gewehr43
+{
+	states
+	{
+		Spawn:
+			GEWE A -1
+			stop
+	}
+}
+
+actor Flamethrower
+{
+	states
+	{
+		Spawn:
+			FLTH A -1
+			stop
+	}
+}
+
+actor Panzerschreck
+{
+	states
+	{
+		Spawn:
+			PANZ A -1
+			stop
+	}
+}
+
+actor STG44
+{
+	states
+	{
+		Spawn:
+			STG4 A -1
+			stop
+	}
+}
+
+actor Shotgun
+{
+	states
+	{
+		Spawn:
+			SHTG A -1
+			stop
+	}
+}
+
+actor MP40
+{
+	states
+	{
+		Spawn:
+			CHAL A -1
+			stop
+	}
+}
+
+actor Chaingun
+{
+	states
+	{
+		Spawn:
+			JEWL A -1
+			stop
+	}
+}
+
+actor LegacyClip
+{
+	states
+	{
+		Spawn:
+			CROS A -1
+			stop
+	}
+}
+
+actor UsedClip
+{
+	states
+	{
+		Spawn:
+			CROS A -1
+			stop
+	}
+}
+
+actor LugerAmmo
+{
+	states
+	{
+		Spawn:
+			LUGR A -1
+			stop
+	}
+}
+
+actor ShotgunAmmo
+{
+	states
+	{
+		Spawn:
+			SGAM A -1
+			stop
+	}
+}
+
+actor ShotgunAmmoPack
+{
+	states
+	{
+		Spawn:
+			SGAP A -1
+			stop
+	}
+}
+
+actor RocketAmmo
+{
+	states
+	{
+		Spawn:
+			RPGA A -1
+			stop
+	}
+}
+
+actor RocketAmmoBox
+{
+	states
+	{
+		Spawn:
+			RPAB A -1
+			stop
+	}
+}
+
+actor Kar98kAmmo
+{
+	states
+	{
+		Spawn:
+			KAAM A -1
+			stop
+	}
+}
+
+actor GewehrSniperAmmo
+{
+	states
+	{
+		Spawn:
+			GEAM A -1
+			stop
+	}
+}
+
+actor MP40AmmoClip
+{
+	states
+	{
+		Spawn:
+			MP4A A -1
+			stop
+	}
+}
+
+actor MP40AmmoBox
+{
+	states
+	{
+		Spawn:
+			MPAP A -1
+			stop
+	}
+}
+
+actor ChaingunAmmoPack
+{
+	states
+	{
+		Spawn:
+			CHAP A -1
+			stop
+	}
+}
+
+actor FlamerGas
+{
+	states
+	{
+		Spawn:
+			FLGA A -1
+			stop
+	}
+}
+
+actor FuelTank
+{
+	states
+	{
+		Spawn:
+			FUET A -1
+			stop
+	}
+}
+
+actor LegacyChalice
+{
+	states
+	{
+		Spawn:
+			TCHA A -1
+			stop
+	}
+}
+
+actor LegacyCross
+{
+	states
+	{
+		Spawn:
+			TCRO A -1
+			stop
+	}
+}
+
+actor LegacyCrown
+{
+	states
+	{
+		Spawn:
+			TCRW A -1
+			stop
+	}
+}
+
+actor Tome
+{
+	states
+	{
+		Spawn:
+			BON1 A -1
+			stop
+	}
+}
+
+actor GreenTome
+{
+	states
+	{
+		Spawn:
+			CRWN A -1
+			stop
+	}
+}
+
+actor SwastikaBookBlue
+{
+	states
+	{
+		Spawn:
+			ONUP A -1
+			stop
+	}
+}
+
+actor Bible
+{
+	states
+	{
+		Spawn:
+			GIBS A -1
+			stop
+	}
+}
+
+actor BlueSkullTome
+{
+	states
+	{
+		Spawn:
+			TOM1 A -1
+			stop
+	}
+}
+
+actor RedBoneTome
+{
+	states
+	{
+		Spawn:
+			TOM3 A -1
+			stop
+	}
+}
+
+actor MutantTomePedestal
+{
+	states
+	{
+		Spawn:
+			BARL A -1
+			stop
+	}
+}
+
+actor RedKeyTomePedestal
+{
+	states
+	{
+		Spawn:
+			TOM2 A -1
+			stop
+	}
+}
+
+actor CyanCrossTomePedestal
+{
+	states
+	{
+		Spawn:
+			TOM4 A -1
+			stop
+	}
+}
+
+actor GoldBookTomePedestal
+{
+	states
+	{
+		Spawn:
+			BOGO A -1
+			stop
+	}
+}
+
+actor WhiteBookTomePedestal
+{
+	states
+	{
+		Spawn:
+			BOWH A -1
+			stop
+	}
+}
+
+actor LegacyWell2
+{
+	states
+	{
+		Spawn:
+			BLUD A -1
+			stop
+	}
+}
+
+actor Haystack
+{
+	states
+	{
+		Spawn:
+			FLAG A -1
+			stop
+	}
+}
+
+actor Scarecrow
+{
+	states
+	{
+		Spawn:
+			BON3 A -1
+			stop
+	}
+}
+
+actor FloorGrassSmall
+{
+	states
+	{
+		Spawn:
+			COWC A -1
+			stop
+	}
+}
+
+actor FloorGrass
+{
+	states
+	{
+		Spawn:
+			WEL3 A -1
+			stop
+	}
+}
+
+actor FloorGrassTall
+{
+	states
+	{
+		Spawn:
+			STAT A -1
+			stop
+	}
+}
+
+actor GrassTall
+{
+	states
+	{
+		Spawn:
+			GRTA A -1
+			stop
+	}
+}
+
+actor CeilingFoliage
+{
+	states
+	{
+		Spawn:
+			CHAN A -1
+			stop
+	}
+}
+
+actor CeilingGrassHanging
+{
+	states
+	{
+		Spawn:
+			VINE A -1
+			stop
+	}
+}
+
+actor LegacyStove
+{
+	states
+	{
+		Spawn:
+			COL2 A -1
+			stop
+	}
+}
+
+actor DeadTree
+{
+	states
+	{
+		Spawn:
+			TRUK A -1
+			stop
+	}
+}
+
+actor Tree1
+{
+	states
+	{
+		Spawn:
+			TRE1 A -1
+			stop
+	}
+}
+
+actor Tree2
+{
+	states
+	{
+		Spawn:
+			TRE2 A -1
+			stop
+	}
+}
+
+actor Tree3
+{
+	states
+	{
+		Spawn:
+			TRE3 A -1
+			stop
+	}
+}
+
+actor SurgicalTable1
+{
+	states
+	{
+		Spawn:
+			SUR1 A -1
+			stop
+	}
+}
+
+actor SurgicalTable2
+{
+	states
+	{
+		Spawn:
+			SUR2 A -1
+			stop
+	}
+}
+
+actor SurgicalTable3
+{
+	states
+	{
+		Spawn:
+			SUR3 A -1
+			stop
+	}
+}
+
+actor SurgicalTable4
+{
+	states
+	{
+		Spawn:
+			SUR4 A -1
+			stop
+	}
+}
+
+actor SurgicalTable5
+{
+	states
+	{
+		Spawn:
+			SUR5 A -1
+			stop
+	}
+}
+
+actor BioHazard
+{
+	states
+	{
+		Spawn:
+			BIOH A -1
+			stop
+	}
+}
+
+actor OperatingTable1
+{
+	states
+	{
+		Spawn:
+			OPE1 A -1
+			stop
+	}
+}
+
+actor OperatingTable2
+{
+	states
+	{
+		Spawn:
+			OPE2 A -1
+			stop
+	}
+}
+
+actor OperatingTable3
+{
+	states
+	{
+		Spawn:
+			OPE3 A -1
+			stop
+	}
+}
+
+actor OperatingTable4
+{
+	states
+	{
+		Spawn:
+			OPE4 A -1
+			stop
+	}
+}
+
+actor RocksSmall1
+{
+	states
+	{
+		Spawn:
+			SRO1 A -1
+			stop
+	}
+}
+
+actor RocksSmall2
+{
+	states
+	{
+		Spawn:
+			SRO2 A -1
+			stop
+	}
+}
+
+actor Pottery1
+{
+	states
+	{
+		Spawn:
+			POT1 A -1
+			stop
+	}
+}
+
+actor Pottery2
+{
+	states
+	{
+		Spawn:
+			POT2 A -1
+			stop
+	}
+}
+
+actor Pottery3
+{
+	states
+	{
+		Spawn:
+			POT3 A -1
+			stop
+	}
+}
+
+actor Pottery4
+{
+	states
+	{
+		Spawn:
+			POT4 A -1
+			stop
+	}
+}
+
+actor Pottery5
+{
+	states
+	{
+		Spawn:
+			POT5 A -1
+			stop
+	}
+}
+
+actor Pottery6
+{
+	states
+	{
+		Spawn:
+			POT6 A -1
+			stop
+	}
+}
+
+actor FreeWheel
+{
+	states
+	{
+		Spawn:
+			FREW A -1
+			stop
+	}
+}
+
+actor Hydrant
+{
+	states
+	{
+		Spawn:
+			HYDR A -1
+			stop
+	}
+}
+
+actor SkullPost
+{
+	states
+	{
+		Spawn:
+			SKPO A -1
+			stop
+	}
+}
+
+actor BrownBarrel
+{
+	states
+	{
+		Spawn:
+			BRBA A -1
+			stop
+	}
+}
+
+actor FireWood
+{
+	states
+	{
+		Spawn:
+			FIWO A -1
+			stop
+	}
+}
+
+actor Bags
+{
+	states
+	{
+		Spawn:
+			BAGS A -1
+			stop
+	}
+}
+
+actor LegacyWell1
+{
+	states
+	{
+		Spawn:
+			WELL A -1
+			stop
+	}
+}
+
+actor Toilet
+{
+	states
+	{
+		Spawn:
+			TOIL A -1
+			stop
+	}
+}
+
+actor ToiletPool
+{
+	states
+	{
+		Spawn:
+			TOIP A -1
+			stop
+	}
+}
+
+actor Vanity
+{
+	states
+	{
+		Spawn:
+			VANI A -1
+			stop
+	}
+}
+
+actor ToiletFilth
+{
+	states
+	{
+		Spawn:
+			TOIF A -1
+			stop
+	}
+}
+
+actor ToiletOpen
+{
+	states
+	{
+		Spawn:
+			TOIO A -1
+			stop
+	}
+}
+
+actor TwoMonksPray
+{
+	states
+	{
+		Spawn:
+			TWOM A -1
+			stop
+	}
+}
+
+actor Knight
+{
+	states
+	{
+		Spawn:
+			KNMU A -1
+			stop
+	}
+}
+
+actor MutantBloodPool1
+{
+	states
+	{
+		Spawn:
+			MBLO A -1
+			stop
+	}
+}
+
+actor MutantBloodPool2
+{
+	states
+	{
+		Spawn:
+			MBL2 A -1
+			stop
+	}
+}
+
+actor MutantBloodPool3
+{
+	states
+	{
+		Spawn:
+			MBL3 A -1
+			stop
+	}
+}
+
+actor MutantStake
+{
+	states
+	{
+		Spawn:
+			MSTA A -1
+			stop
+	}
+}
+
+actor MutantBloodPool4
+{
+	states
+	{
+		Spawn:
+			MBL4 A -1
+			stop
+	}
+}
+
+actor MutantBloodPool5
+{
+	states
+	{
+		Spawn:
+			MBL5 A -1
+			stop
+	}
+}
+
+actor MudPool
+{
+	states
+	{
+		Spawn:
+			MUDP A -1
+			stop
+	}
+}
+
+actor WaterPool
+{
+	states
+	{
+		Spawn:
+			WATP A -1
+			stop
+	}
+}
+
+actor WaterDrip
+{
+	states
+	{
+		Spawn:
+			WATD A -1
+			stop
+	}
+}
+
+actor MudDrip
+{
+	states
+	{
+		Spawn:
+			MUDD A -1
+			stop
+	}
+}
+
+actor PoolLeak
+{
+	states
+	{
+		Spawn:
+			POOL A -1
+			stop
+	}
+}
+
+actor SewerCeilingPipeHorz
+{
+	states
+	{
+		Spawn:
+			SCP1 A -1
+			stop
+	}
+}
+
+actor SewerCeilingPipeVert
+{
+	states
+	{
+		Spawn:
+			SCP2 A -1
+			stop
+	}
+}
+
+actor VinesHorz
+{
+	states
+	{
+		Spawn:
+			SPOD A -1
+			stop
+	}
+}
+
+actor VinesVert
+{
+	states
+	{
+		Spawn:
+			SPOD A -1
+			stop
+	}
+}
+
+actor Gate1Horz
+{
+	states
+	{
+		Spawn:
+			GA1H A -1
+			stop
+	}
+}
+
+actor Gate1Vert
+{
+	states
+	{
+		Spawn:
+			GA1V A -1
+			stop
+	}
+}
+
+actor Gate2Horz
+{
+	states
+	{
+		Spawn:
+			GA2H A -1
+			stop
+	}
+}
+
+actor Gate2Vert
+{
+	states
+	{
+		Spawn:
+			GA2V A -1
+			stop
+	}
+}
+
+actor Gate3Horz
+{
+	states
+	{
+		Spawn:
+			T100 A -1
+			stop
+	}
+}
+
+actor Gate3Vert
+{
+	states
+	{
+		Spawn:
+			T101 A -1
+			stop
+	}
+}
+
+actor Arch1Horz
+{
+	states
+	{
+		Spawn:
+			T102 A -1
+			stop
+	}
+}
+
+actor Arch1Vert
+{
+	states
+	{
+		Spawn:
+			T103 A -1
+			stop
+	}
+}
+
+actor Arch2Horz
+{
+	states
+	{
+		Spawn:
+			T104 A -1
+			stop
+	}
+}
+
+actor Arch2Vert
+{
+	states
+	{
+		Spawn:
+			T105 A -1
+			stop
+	}
+}
+
+actor Grate2Vert
+{
+	states
+	{
+		Spawn:
+			T106 A -1
+			stop
+	}
+}
+
+actor Grate3Horz
+{
+	states
+	{
+		Spawn:
+			T107 A -1
+			stop
+	}
+}
+
+actor Grate3Vert
+{
+	states
+	{
+		Spawn:
+			T108 A -1
+			stop
+	}
+}
+
+actor Grate4Horz
+{
+	states
+	{
+		Spawn:
+			T109 A -1
+			stop
+	}
+}
+
+actor Grate4Vert
+{
+	states
+	{
+		Spawn:
+			T110 A -1
+			stop
+	}
+}
+
+actor Grate5Horz
+{
+	states
+	{
+		Spawn:
+			T111 A -1
+			stop
+	}
+}
+
+actor Grate5Vert
+{
+	states
+	{
+		Spawn:
+			T112 A -1
+			stop
+	}
+}
+
+actor WhiteCurt1Horz
+{
+	states
+	{
+		Spawn:
+			T113 A -1
+			stop
+	}
+}
+
+actor WhiteCurt1Vert
+{
+	states
+	{
+		Spawn:
+			T114 A -1
+			stop
+	}
+}
+
+actor WhiteCurt2Horz
+{
+	states
+	{
+		Spawn:
+			T115 A -1
+			stop
+	}
+}
+
+actor WhiteCurt2Vert
+{
+	states
+	{
+		Spawn:
+			T116 A -1
+			stop
+	}
+}
+
+actor WhiteCurt3Horz
+{
+	states
+	{
+		Spawn:
+			T117 A -1
+			stop
+	}
+}
+
+actor WhiteCurt3Vert
+{
+	states
+	{
+		Spawn:
+			T118 A -1
+			stop
+	}
+}
+
+actor FenceHorz
+{
+	states
+	{
+		Spawn:
+			T119 A -1
+			stop
+	}
+}
+
+actor FenceVert
+{
+	states
+	{
+		Spawn:
+			T120 A -1
+			stop
+	}
+}
+
+actor PostsSeaGullHorz
+{
+	states
+	{
+		Spawn:
+			T121 A -1
+			stop
+	}
+}
+
+actor PostsSeaGullVert
+{
+	states
+	{
+		Spawn:
+			T121 A -1
+			stop
+	}
+}
+
+actor PostsHorz
+{
+	states
+	{
+		Spawn:
+			T122 A -1
+			stop
+	}
+}
+
+actor PostsVert
+{
+	states
+	{
+		Spawn:
+			T122 A -1
+			stop
+	}
+}
+
+actor RedCurtainHorz
+{
+	states
+	{
+		Spawn:
+			T123 A -1
+			stop
+	}
+}
+
+actor RedCurtainVert
+{
+	states
+	{
+		Spawn:
+			T124 A -1
+			stop
+	}
+}
+
+actor BlueCurtainHorz
+{
+	states
+	{
+		Spawn:
+			T125 A -1
+			stop
+	}
+}
+
+actor BlueCurtainVert
+{
+	states
+	{
+		Spawn:
+			T126 A -1
+			stop
+	}
+}
+
+actor RubbleHorz
+{
+	states
+	{
+		Spawn:
+			T127 A -1
+			stop
+	}
+}
+
+actor RubbleVert
+{
+	states
+	{
+		Spawn:
+			T128 A -1
+			stop
+	}
+}
+
+actor Arch3Horz
+{
+	states
+	{
+		Spawn:
+			T129 A -1
+			stop
+	}
+}
+
+actor Arch3Vert
+{
+	states
+	{
+		Spawn:
+			T130 A -1
+			stop
+	}
+}
+
+actor Arch4Horz
+{
+	states
+	{
+		Spawn:
+			T131 A -1
+			stop
+	}
+}
+
+actor Arch4Vert
+{
+	states
+	{
+		Spawn:
+			T132 A -1
+			stop
+	}
+}
+
+actor Grate1Horz
+{
+	states
+	{
+		Spawn:
+			T133 A -1
+			stop
+	}
+}
+
+actor Grate1Vert
+{
+	states
+	{
+		Spawn:
+			T134 A -1
+			stop
+	}
+}
+
+actor Grate2Horz
+{
+	states
+	{
+		Spawn:
+			T135 A -1
+			stop
+	}
+}
+
+actor LegacyDeadRat
+{
+	states
+	{
+		Spawn:
+			T136 A -1
+			stop
+	}
+}
+
+actor WireCutters
+{
+	states
+	{
+		Spawn:
+			T137 A -1
+			stop
+	}
+}
+
+actor OpenWireFenceHorz
+{
+	states
+	{
+		Spawn:
+			T138 A -1
+			stop
+	}
+}
+
+actor OpenWireFenceVert
+{
+	states
+	{
+		Spawn:
+			T139 A -1
+			stop
+	}
+}
+
+actor WireFenceHorz
+{
+	states
+	{
+		Spawn:
+			T140 A -1
+			stop
+	}
+}
+
+actor WireFenceVert
+{
+	states
+	{
+		Spawn:
+			T141 A -1
+			stop
+	}
+}
+
+actor MedKit
+{
+	states
+	{
+		Spawn:
+			T142 A -1
+			stop
+	}
+}
+
+actor HealthBackpack
+{
+	states
+	{
+		Spawn:
+			T143 A -1
+			stop
+	}
+}
+
+actor AmmoBackpack
+{
+	states
+	{
+		Spawn:
+			T144 A -1
+			stop
+	}
+}
+
+actor Cyringe
+{
+	states
+	{
+		Spawn:
+			T145 A -1
+			stop
+	}
+}
+
+actor Antidote
+{
+	states
+	{
+		Spawn:
+			T146 A -1
+			stop
+	}
+}
+
+actor Cave1
+{
+	states
+	{
+		Spawn:
+			T147 A -1
+			stop
+	}
+}
+
+actor Cave2
+{
+	states
+	{
+		Spawn:
+			T148 A -1
+			stop
+	}
+}
+
+actor Cave3
+{
+	states
+	{
+		Spawn:
+			T149 A -1
+			stop
+	}
+}
+
+actor Cave4
+{
+	states
+	{
+		Spawn:
+			T150 A -1
+			stop
+	}
+}
+
+actor Cave5
+{
+	states
+	{
+		Spawn:
+			T151 A -1
+			stop
+	}
+}
+
+actor Cave6
+{
+	states
+	{
+		Spawn:
+			T152 A -1
+			stop
+	}
+}
+
+actor Cave7
+{
+	states
+	{
+		Spawn:
+			T153 A -1
+			stop
+	}
+}
+
+actor Cave8
+{
+	states
+	{
+		Spawn:
+			T154 A -1
+			stop
+	}
+}
+
+actor Cave9
+{
+	states
+	{
+		Spawn:
+			T155 A -1
+			stop
+	}
+}
+
+actor Cave10
+{
+	states
+	{
+		Spawn:
+			T156 A -1
+			stop
+	}
+}
+
+actor Rope
+{
+	states
+	{
+		Spawn:
+			T157 A -1
+			stop
+	}
+}
+
+actor LadderHalf
+{
+	states
+	{
+		Spawn:
+			T158 A -1
+			stop
+	}
+}
+
+actor LadderFull
+{
+	states
+	{
+		Spawn:
+			T159 A -1
+			stop
+	}
+}
+
+actor Cage1
+{
+	states
+	{
+		Spawn:
+			T160 A -1
+			stop
+	}
+}
+
+actor Cage2
+{
+	states
+	{
+		Spawn:
+			T161 A -1
+			stop
+	}
+}
+
+actor Cage3
+{
+	states
+	{
+		Spawn:
+			T162 A -1
+			stop
+	}
+}
+
+actor StoneKnight
+{
+	states
+	{
+		Spawn:
+			T163 A -1
+			stop
+	}
+}
+
+actor BrokenDome
+{
+	states
+	{
+		Spawn:
+			T164 A -1
+			stop
+	}
+}

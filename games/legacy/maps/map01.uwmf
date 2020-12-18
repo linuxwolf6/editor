@@ -424,11 +424,11 @@ planeMap
     {50,0,-1},
     {50,0,-1},
     {50,0,-1},
-    {0,0,-1},
-    {0,0,-1},
-    {0,0,-1},
-    {0,0,-1},
-    {0,0,-1},
+    {50,0,-1},
+    {50,0,-1},
+    {50,0,-1},
+    {50,0,-1},
+    {50,0,-1},
     {0,0,-1},
     {0,0,-1},
     {0,0,-1},
@@ -509,12 +509,12 @@ planeMap
     {-1,0,0},
     {-1,0,0},
     {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
     {50,0,-1},
-    {0,0,-1},
-    {-1,0,1},
-    {-1,0,1},
-    {-1,0,1},
-    {4,0,-1},
     {0,0,-1},
     {-1,0,2},
     {-1,0,2},
@@ -595,12 +595,12 @@ planeMap
     {-1,0,0},
     {-1,0,0},
     {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
     {50,0,-1},
-    {-1,0,1},
-    {-1,0,1},
-    {-1,0,1},
-    {-1,0,1},
-    {-1,0,1},
     {0,0,-1},
     {-1,0,2},
     {-1,0,2},
@@ -681,12 +681,12 @@ planeMap
     {-1,0,0},
     {-1,0,0},
     {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
     {50,0,-1},
-    {17,0,-1},
-    {-1,0,1},
-    {-1,0,1},
-    {-1,0,1},
-    {0,0,-1},
     {0,0,-1},
     {-1,0,2},
     {-1,0,2},
@@ -767,12 +767,12 @@ planeMap
     {-1,0,0},
     {-1,0,0},
     {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
     {50,0,-1},
-    {26,0,-1},
-    {16,0,-1},
-    {15,0,-1},
-    {7,0,-1},
-    {26,0,-1},
     {0,0,-1},
     {-1,0,2},
     {-1,0,2},
@@ -849,16 +849,16 @@ planeMap
     {50,0,-1},
     {-1,0,0},
     {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
     {50,0,-1},
-    {50,0,-1},
-    {50,0,-1},
-    {50,0,-1},
-    {50,0,-1},
-    {26,0,-1},
-    {-1,0,1},
-    {-1,0,1},
-    {-1,0,1},
-    {26,0,-1},
     {0,0,-1},
     {-1,0,2},
     {-1,0,2},
@@ -935,16 +935,16 @@ planeMap
     {50,0,-1},
     {-1,0,0},
     {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
     {50,0,-1},
-    {0,0,-1},
-    {50,0,-1},
-    {50,0,-1},
-    {50,0,-1},
-    {26,0,-1},
-    {-1,0,1},
-    {-1,0,1},
-    {-1,0,1},
-    {26,0,-1},
     {0,0,-1},
     {-1,0,2},
     {-1,0,2},
@@ -1024,13 +1024,13 @@ planeMap
     {-1,0,0},
     {-1,0,0},
     {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
     {50,0,-1},
-    {-1,-1,-1},
-    {26,0,-1},
-    {-1,0,1},
-    {-1,0,1},
-    {-1,0,1},
-    {26,0,-1},
     {0,0,-1},
     {-1,0,2},
     {-1,0,2},
@@ -1110,13 +1110,13 @@ planeMap
     {-1,0,0},
     {-1,0,0},
     {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
     {50,0,-1},
-    {-1,-1,-1},
-    {26,0,-1},
-    {-1,0,1},
-    {-1,0,1},
-    {-1,0,1},
-    {26,0,-1},
     {0,0,-1},
     {-1,0,2},
     {-1,0,2},
@@ -1193,16 +1193,16 @@ planeMap
     {50,0,-1},
     {-1,0,0},
     {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
     {50,0,-1},
-    {50,0,-1},
-    {50,0,-1},
-    {50,0,-1},
-    {-1,-1,-1},
-    {26,0,-1},
-    {-1,0,1},
-    {-1,0,1},
-    {-1,0,1},
-    {26,0,-1},
     {0,0,-1},
     {0,0,-1},
     {20,0,-1},
@@ -1279,16 +1279,16 @@ planeMap
     {50,0,-1},
     {-1,0,0},
     {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
     {50,0,-1},
-    {50,0,-1},
-    {50,0,-1},
-    {50,0,-1},
-    {50,0,-1},
-    {26,0,-1},
-    {-1,0,1},
-    {-1,0,1},
-    {-1,0,1},
-    {26,0,-1},
     {-1,-1,-1},
     {-1,-1,-1},
     {-1,-1,-1},
@@ -1369,12 +1369,12 @@ planeMap
     {-1,0,0},
     {-1,0,0},
     {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
     {50,0,-1},
-    {50,0,-1},
-    {-1,0,1},
-    {-1,0,1},
-    {-1,0,1},
-    {26,0,-1},
     {0,0,-1},
     {19,0,-1},
     {19,0,-1},
@@ -1456,11 +1456,11 @@ planeMap
     {-1,0,0},
     {-1,0,0},
     {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
     {50,0,-1},
-    {-1,0,1},
-    {-1,0,1},
-    {-1,0,1},
-    {18,0,-1},
     {0,0,-1},
     {-1,0,2},
     {-1,0,2},
@@ -1542,11 +1542,11 @@ planeMap
     {-1,0,0},
     {-1,0,0},
     {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
     {50,0,-1},
-    {-1,0,1},
-    {-1,0,1},
-    {-1,0,1},
-    {2,0,-1},
     {-1,0,2},
     {-1,0,2},
     {-1,0,2},
@@ -1627,12 +1627,12 @@ planeMap
     {-1,0,0},
     {-1,0,0},
     {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
+    {-1,0,0},
     {50,0,-1},
-    {50,0,-1},
-    {-1,0,1},
-    {-1,0,1},
-    {-1,0,1},
-    {27,0,-1},
     {0,0,-1},
     {-1,0,2},
     {-1,0,2},
@@ -1714,11 +1714,11 @@ planeMap
     {50,0,-1},
     {50,0,-1},
     {50,0,-1},
-    {26,0,-1},
-    {26,0,-1},
-    {26,0,-1},
-    {26,0,-1},
-    {26,0,-1},
+    {50,0,-1},
+    {50,0,-1},
+    {50,0,-1},
+    {50,0,-1},
+    {50,0,-1},
     {0,0,-1},
     {0,0,-1},
     {20,0,-1},
@@ -2140,77 +2140,11 @@ planeMap
 
 thing
 {
-    type = "CeilingLight";
-    x = 4.5;
-    y = 2.5;
-    z = 0;
-    skill1 = true;
-    skill2 = true;
-    skill3 = true;
-    skill4 = true;
-}
-thing
-{
     type = "$Player1Start";
     x = 6.5;
     y = 14.5;
     z = 0;
     angle = 90;
-    skill1 = true;
-    skill2 = true;
-    skill3 = true;
-    skill4 = true;
-}
-thing
-{
-    type = "Clip";
-    x = 5.5;
-    y = 7.5;
-    z = 0;
-    skill1 = true;
-    skill2 = true;
-    skill3 = true;
-    skill4 = true;
-}
-thing
-{
-    type = "FloorLamp";
-    x = 5.5;
-    y = 8.5;
-    z = 0;
-    skill1 = true;
-    skill2 = true;
-    skill3 = true;
-    skill4 = true;
-}
-thing
-{
-    type = "Cross";
-    x = 12.5;
-    y = 2.5;
-    z = 0;
-    skill1 = true;
-    skill2 = true;
-    skill3 = true;
-    skill4 = true;
-}
-thing
-{
-    type = "EmptyWell";
-    x = 7.5;
-    y = 12.5;
-    z = 0;
-    skill1 = true;
-    skill2 = true;
-    skill3 = true;
-    skill4 = true;
-}
-thing
-{
-    type = "Clip";
-    x = 7.5;
-    y = 13.5;
-    z = 0;
     skill1 = true;
     skill2 = true;
     skill3 = true;
@@ -2682,18 +2616,6 @@ thing
     angle = 180;
     skill1 = false;
     skill2 = false;
-    skill3 = true;
-    skill4 = true;
-}
-thing
-{
-    type = "Guard";
-    x = 10.5;
-    y = 13.5;
-    z = 0;
-    angle = 90;
-    skill1 = true;
-    skill2 = true;
     skill3 = true;
     skill4 = true;
 }
@@ -3561,28 +3483,6 @@ thing
 }
 thing
 {
-    type = "CeilingLight";
-    x = 10.5;
-    y = 11.5;
-    z = 0;
-    skill1 = true;
-    skill2 = true;
-    skill3 = true;
-    skill4 = true;
-}
-thing
-{
-    type = "CeilingLight";
-    x = 10.5;
-    y = 7.5;
-    z = 0;
-    skill1 = true;
-    skill2 = true;
-    skill3 = true;
-    skill4 = true;
-}
-thing
-{
     type = "Cross";
     x = 54.875;
     y = 8.875;
@@ -3969,17 +3869,6 @@ thing
 }
 thing
 {
-    type = "CeilingLight";
-    x = 4.5;
-    y = 11.5;
-    z = 0;
-    skill1 = true;
-    skill2 = true;
-    skill3 = true;
-    skill4 = true;
-}
-thing
-{
     type = "BlueLamp";
     x = 2.5;
     y = 2.5;
@@ -3989,35 +3878,227 @@ thing
     skill3 = true;
     skill4 = true;
 }
+thing
+{
+    type = "BrownLamp";
+    x = 3.5;
+    y = 2.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "LegacyCeilingLight";
+    x = 4.5;
+    y = 2.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "LegacyRedCeilingLight";
+    x = 5.5;
+    y = 2.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "BlueCeilingLight";
+    x = 6.5;
+    y = 2.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "OrangeCeilingLight";
+    x = 7.5;
+    y = 2.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "LightRod";
+    x = 8.5;
+    y = 2.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "CeilingCandles";
+    x = 9.5;
+    y = 2.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "CeilingLamp";
+    x = 10.5;
+    y = 2.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "Sprinklers";
+    x = 11.5;
+    y = 2.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "Candelabra";
+    x = 2.5;
+    y = 4.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "LightPost";
+    x = 3.5;
+    y = 4.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "SkullTorch";
+    x = 4.5;
+    y = 4.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "RoundTorch";
+    x = 5.5;
+    y = 4.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "Torch";
+    x = 6.5;
+    y = 4.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "CampFire";
+    x = 7.5;
+    y = 4.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "DrumFire";
+    x = 8.5;
+    y = 4.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "GoldCandle";
+    x = 9.5;
+    y = 4.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "SteelCandle";
+    x = 10.5;
+    y = 4.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "WaxCandle";
+    x = 11.5;
+    y = 4.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "LegacyTombStone";
+    x = 1.5;
+    y = 4.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
 
-trigger
-{
-    x = 7;
-    y = 2;
-    z = 0;
-    action = "Door_Open";
-    arg1 = 16;
-    arg2 = 300;
-    activateNorth = false;
-    activateSouth = false;
-    playerUse = true;
-    monsterUse = true;
-    repeatable = true;
-}
-trigger
-{
-    x = 12;
-    y = 13;
-    z = 0;
-    action = "Door_Open";
-    arg1 = 16;
-    arg2 = 300;
-    activateNorth = false;
-    activateSouth = false;
-    playerUse = true;
-    monsterUse = true;
-    repeatable = true;
-}
 trigger
 {
     x = 22;
@@ -4118,21 +4199,6 @@ trigger
 }
 trigger
 {
-    x = 10;
-    y = 4;
-    z = 0;
-    action = "Door_Open";
-    arg1 = 16;
-    arg2 = 300;
-    arg4 = 1;
-    activateEast = false;
-    activateWest = false;
-    playerUse = true;
-    monsterUse = true;
-    repeatable = true;
-}
-trigger
-{
     x = 65;
     y = 4;
     z = 0;
@@ -4181,21 +4247,6 @@ trigger
     arg1 = 16;
     arg2 = 300;
     arg3 = 2;
-    arg4 = 1;
-    activateEast = false;
-    activateWest = false;
-    playerUse = true;
-    repeatable = true;
-}
-trigger
-{
-    x = 4;
-    y = 15;
-    z = 0;
-    action = "Door_Open";
-    arg1 = 16;
-    arg2 = 300;
-    arg3 = 1;
     arg4 = 1;
     activateEast = false;
     activateWest = false;
