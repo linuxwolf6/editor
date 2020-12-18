@@ -1,0 +1,69 @@
+actor BlueLamp
+{
+	states
+	{
+		Spawn:
+			WATR A -1
+			stop
+	}
+}
+
+actor BrownLamp
+{
+	states
+	{
+		Spawn:
+			SKWR A -1
+			stop
+	}
+}
+
+actor LegacyCeilingLight
+{
+	states
+	{
+		Spawn:
+			CAG3 A -1
+			stop
+	}
+}
+
+actor LegacyRedCeilingLight
+{
+	states
+	{
+		Spawn:
+			GKEY A -1
+			stop
+	}
+}
+
+actor BlueCeilingLight
+{
+	states
+	{
+		Spawn:
+			FOOD A -1
+			stop
+	}
+}
+
+actor OrangeCeilingLight
+{
+	states
+	{
+		Spawn:
+			WEL2 A -1
+			stop
+	}
+}
+
+actor LightRod
+{
+	states
+	{
+		Spawn:
+			BON2 A -1
+			stop
+	}
+}

@@ -32,8 +32,8 @@ nativeSprites
 	"COWCA0",	"WEL3A0",	"STATA0",	"VINEA0",
 	"COL2A0",	"AMMOA0",	"TRUKA0",	"SPODA0",
 
-	"SPR_STAT_48", "SPR_STAT_49", "SPR_STAT_50", "SPR_STAT_51",
-	"SPR_STAT_52", "SPR_STAT_53", "SPR_STAT_54",
+	"SPR_STAT_48", "KAR9A0", "GEWEA0", "FLTHA0",
+	"PANZA0", "STG4A0", "SHTGA0",
 
 	// Guard
 	"GARDA1",	"GARDA2",	"GARDA3",	"GARDA4",
@@ -347,8 +347,8 @@ nativeSprites
 	"SPR_CAGEMUT_WAIT", "SPR_CAGEMUT_AWAKE", "SPR_CAGEMUT_ESCAPE1", "SPR_CAGEMUT_ESCAPE2",
 	"SPR_CAGEMUT_ESCAPE3", "SPR_CAGEMUT_ESCAPE4", "SPR_CAGEMUT_ESCAPE5", "SPR_CAGEMUT_ESCAPE6",
 	"SPR_CAGEMUT_ESCAPE7", "SPR_CAGEMUT_SHOOT1", "SPR_CAGEMUT_SHOOT2", "SPR_CAGEMUT_DIE1",
-	"SPR_CAGEMUT_DIE2", "SPR_CAGEMUT_DEAD", "SPR_CAGE_EMPTY", "SPR_CAGEMUT_SLEEP1",
-	"SPR_CAGEMUT_PAIN",
+	"SPR_CAGEMUT_DIE2", "SPR_CAGEMUT_DEAD", "T160A0", "T161A0",
+	"T162A0",
 
 	"SPR_ROPEMUT_WAIT", "SPR_ROPEMUT_SLIDE1", "SPR_ROPEMUT_SLIDE2", "SPR_ROPEMUT_SLIDE3",
 	"SPR_ROPEMUT_SLIDE4", "SPR_ROPEMUT_SLIDE5", "SPR_ROPEMUT_FREE", "SPR_ROPEMUT_DIE1",
@@ -368,7 +368,7 @@ nativeSprites
 	"SPR_LADDERMUT_FREE", "SPR_LADDERMUT_DIE1", "SPR_LADDERMUT_DIE2", "SPR_LADDERMUT_DIE3",
 	"SPR_LADDERMUT_DIE4", "SPR_LADDERMUT_DIE5", "SPR_LADDERMUT_DEAD",
 
-	"SPR_KNIGHTMUT_WAIT", "SPR_KNIGHTMUT_DROP1", "SPR_KNIGHTMUT_DROP2", "SPR_KNIGHTMUT_DROP3",
+	"KNMUA0", "SPR_KNIGHTMUT_DROP1", "SPR_KNIGHTMUT_DROP2", "SPR_KNIGHTMUT_DROP3",
 	"SPR_KNIGHTMUT_DROP4",
 
 	"SPR_KNIGHTSS_WAIT", "SPR_KNIGHTSS_DROP1", "SPR_KNIGHTSS_DROP2", "SPR_KNIGHTSS_DROP3",
@@ -387,68 +387,68 @@ nativeSprites
 
 	"SPR_HANGEDMUT_SHOOT1", "SPR_HANGEDMUT_SHOOT2",
 
-	"SPR_DOMEMUT_WAIT", "SPR_DOMEMUT_BREAK1", "SPR_DOMEMUT_BREAK2", "SPR_DOMEMUT_BREAK3",
+	"SPR_DOMEMUT_WAIT", "SPR_DOMEMUT_BREAK1", "SPR_DOMEMUT_BREAK2", "T164A0",
 
-	"SPR_LADDERHALF", "SPR_LADDERFULL",
-	"SPR_ROPE",
+	"T158A0", "T159A0",
+	"T157A0",
 
-	"SPR_GATE1_HORZ", "SPR_GATE1_VERT",
-	"SPR_GATE2_HORZ", "SPR_GATE2_VERT",
-	"SPR_GATE3_HORZ", "SPR_GATE3_VERT",
-	"SPR_ARCH1_HORZ", "SPR_ARCH1_VERT",
-	"SPR_ARCH2_HORZ", "SPR_ARCH2_VERT",
-	"SPR_RUBBLE_HORZ", "SPR_RUBBLE_VERT",
-	"SPR_ARCH3_HORZ", "SPR_ARCH3_VERT",
-	"SPR_ARCH4_HORZ", "SPR_ARCH4_VERT",
-	"SPR_GRATE1_HORZ", "SPR_GRATE1_VERT",
-	"SPR_GRATE2_HORZ", "SPR_GRATE2_VERT",
+	"GA1HA0", "GA1VA0",
+	"GA2HA0", "GA2VA0",
+	"T100A0", "T101A0",
+	"T102A0", "T103A0",
+	"T104A0", "T105A0",
+	"T127A0", "T128A0",
+	"T129A0", "T130A0",
+	"T131A0", "T132A0",
+	"T133A0", "T134A0",
+	"T135A0", "T106A0",
 
-	"SPR_POOL_LEAK1", "SPR_POOL_LEAK2", "SPR_POOL_LEAK3", "SPR_POOL_LEAK4",
+	"POOLA0", "SPR_POOL_LEAK2", "SPR_POOL_LEAK3", "SPR_POOL_LEAK4",
 
-	"SPR_GRATE3_HORZ", "SPR_GRATE3_VERT",
-	"SPR_GRATE4_HORZ", "SPR_GRATE4_VERT",
-	"SPR_GRATE5_HORZ", "SPR_GRATE5_VERT",
-	"SPR_WHITECURT1_HORZ", "SPR_WHITECURT1_VERT",
-	"SPR_WHITECURT2_HORZ", "SPR_WHITECURT2_VERT",
-	"SPR_WHITECURT3_HORZ", "SPR_WHITECURT3_VERT",
+	"T107A0", "T108A0",
+	"T109A0", "T110A0",
+	"T111A0", "T112A0",
+	"T113A0", "T114A0",
+	"T115A0", "T116A0",
+	"T117A0", "T118A0",
 
-	"SPR_SURGICAL_TABLE1", "SPR_SURGICAL_TABLE2", "SPR_SURGICAL_TABLE3", "SPR_SURGICAL_TABLE4",
-	"SPR_SURGICAL_TABLE5",
+	"SUR1A0", "SUR2A0", "SUR3A0", "SUR4A0",
+	"SUR5A0",
 
-	"SPR_BIOHAZARD",
+	"BIOHA0",
 
 	"SPR_DAMAGEMUT1_HURT1", "SPR_DAMAGEMUT1_HURT2", "SPR_DAMAGEMUT1_HURT3", "SPR_DAMAGEMUT1_HURT4",
 	"SPR_DAMAGEMUT1_HURT5", "SPR_DAMAGEMUT1_HURT6",
 
-	"SPR_OPERATING_TABLE1", "SPR_OPERATING_TABLE2", "SPR_OPERATING_TABLE3", "SPR_OPERATING_TABLE4",
+	"OPE1A0", "OPE2A0", "OPE3A0", "OPE4A0",
 
 	"SPR_DAMAGEMUT2_HURT1", "SPR_DAMAGEMUT2_HURT2", "SPR_DAMAGEMUT2_HURT3", "SPR_DAMAGEMUT2_HURT4",
 	"SPR_DAMAGEMUT2_HURT5", "SPR_DAMAGEMUT2_HURT6",
 
 	"SPR_ROCKS_LARGE",
-	"SPR_GRASS_TALL",
+	"GRTAA0",
 
-	"SPR_ROCKS_SMALL1", "SPR_ROCKS_SMALL2",
+	"SRO1A0", "SRO2A0",
 
-	"SPR_SKULLTORCH_1", "SPR_SKULLTORCH_2", "SPR_SKULLTORCH_3", "SPR_SKULLTORCH_4",
+	"SKTOA0", "SKTOB0", "SKTOC0", "SKTOD0",
 
-	"SPR_ROUNDTORCH_1", "SPR_ROUNDTORCH_2", "SPR_ROUNDTORCH_3", "SPR_ROUNDTORCH_4",
+	"ROTOA0", "ROTOB0", "ROTOC0", "ROTOD0",
 
-	"SPR_TORCH_1", "SPR_TORCH_2", "SPR_TORCH_3", "SPR_TORCH_4",
+	"TORCA0", "TORCB0", "TORCC0", "TORCD0",
 
-	"SPR_CEILING_CANDLES_1", "SPR_CEILING_CANDLES_2",
+	"CANDA0", "CANDB0",
 
 	"SPR_BLUECURT_HORZ", "SPR_BLUECURT_VERT",
 	"SPR_REDCURT_HORZ", "SPR_REDCURT_HORZ",
 
-	"SPR_POTTERY1", "SPR_POTTERY2", "SPR_POTTERY3", "SPR_POTTERY4",
-	"SPR_POTTERY5", "SPR_POTTERY6",
+	"POT1A0", "POT2A0", "POT3A0", "POT4A0",
+	"POT5A0", "POT6A0",
 
-	"SPR_CEILING_LAMP", "SPR_FREEWHEEL", "SPR_HYDRANT", "SPR_SKULLPOST",
+	"CLAMA0", "FREWA0", "HYDRA0", "SKPOA0",
 
-	"SPR_BROWNBARREL", "SPR_FIREWOOD", "SPR_BAGS",
+	"BRBAA0", "FIWOA0", "BAGSA0",
 
-	"SPR_FENCE_HORZ", "SPR_FENCE_VERT",
+	"T119A0", "T120A0",
 
 	"SPR_BROWNHORSE_1", "SPR_BROWNHORSE_2", "SPR_BROWNHORSE_3",
 
@@ -468,9 +468,9 @@ nativeSprites
 
 	"SPR_POSTS_SEAGULL", "SPR_POSTS",
 
-	"SPR_BLACKPILLAR1", "SPR_BLACKPILLAR2",
+	"BLP1A0", "BLP2A0",
 
-	"SPR_WELL", "SPR_BARREL",
+	"WELLA0", "SPR_BARREL",
 
 	"SPR_BARREL_EXPL_1", "SPR_BARREL_EXPL_2", "SPR_BARREL_EXPL_3", "SPR_BARREL_EXPL_4",
 	"SPR_BARREL_EXPL_5",
@@ -484,7 +484,7 @@ nativeSprites
 	"SPR_BLUETOXBARREL",
 	"SPR_BLUETOXBARREL_EXPL_1", "SPR_BLUETOXBARREL_EXPL_2", "SPR_BLUETOXBARREL_EXPL_3", "SPR_BLUETOXBARREL_EXPL_4",
 
-	"SPR_TOILET", "SPR_TOILET_POOL", "SPR_VANITY", "SPR_TOILET_FILTH",
+	"TOILA0", "TOIPA0", "VANIA0", "TOIFA0",
 
 	"SPR_CHICKEN",
 	"SPR_CHICKEN_DIE1", "SPR_CHICKEN_DIE2", "SPR_CHICKEN_DIE3", "SPR_CHICKEN_DIE4",
@@ -583,24 +583,24 @@ nativeSprites
 	"SPR_SSOFC_GIBS", "SPR_SSOFC_HS_1", "SPR_SSOFC_HS_2", "SPR_SSOFC_HS_3",
 	"SPR_SSOFC_HS_4",
 
-	"SPR_CAMPFIRE_1", "SPR_CAMPFIRE_2", "SPR_CAMPFIRE_3", "SPR_CAMPFIRE_4",
+	"CAMPA0", "CAMPB0", "CAMPC0", "CAMPD0",
 
-	"SPR_DRUMFIRE_1", "SPR_DRUMFIRE_2", "SPR_DRUMFIRE_3", "SPR_DRUMFIRE_4",
+	"DRUMA0", "DRUMB0", "DRUMC0", "DRUMD0",
 
-	"SPR_GOLD_CANDLE_1", "SPR_GOLD_CANDLE_2", "SPR_GOLD_CANDLE_3",
+	"GCANA0", "GCANB0", "GCANC0",
 
-	"SPR_STEEL_CANDLE",
+	"SCANA0",
 
-	"SPR_WAX_CANDLE_1", "SPR_WAX_CANDLE_2", "SPR_WAX_CANDLE_3",
+	"WCANA0", "WCANB0", "WCANC0",
 
-	"SPR_BLACKPILLAR3",
+	"BLP3A0",
 
-	"SPR_RIP_GRAVESTONE1", "SPR_RIP_GRAVESTONE2",
+	"RIP1A0", "RIP2A0",
 
 	"SPR_DAMAGEMUT3_HURT1", "SPR_DAMAGEMUT3_HURT2", "SPR_DAMAGEMUT3_HURT3", "SPR_DAMAGEMUT3_HURT4",
 	"SPR_DAMAGEMUT3_HURT5", "SPR_DAMAGEMUT3_HURT6",
 
-	"SPR_DEADMUT_TABLE", "SPR_TOILET_OPEN",
+	"SPR_DEADMUT_TABLE", "TOIOA0",
 	"SPR_SEWERBOSS_W1", "SPR_SEWERBOSS_W2", "SPR_SEWERBOSS_W3", "SPR_SEWERBOSS_W4",
 	"SPR_SEWERBOSS_SHOOT1", "SPR_SEWERBOSS_SHOOT2", "SPR_SEWERBOSS_SHOOT3", "SPR_SEWERBOSS_SHOOT4",
 	"SPR_SEWERBOSS_DIE1", "SPR_SEWERBOSS_DIE2", "SPR_SEWERBOSS_DIE3", "SPR_SEWERBOSS_DIE4",
@@ -620,29 +620,29 @@ nativeSprites
 	"SPR_UBERMUT_KNIVES_DIE1", "SPR_UBERMUT_KNIVES_DIE2", "SPR_UBERMUT_KNIVES_DIE3", "SPR_UBERMUT_KNIVES_DIE4",
 	"SPR_UBERMUT_KNIVES_DEAD",
 
-	"SPR_RED_CURTAIN_HORZ", "SPR_RED_CURTAIN_VERT",
+	"T123A0", "T124A0",
 
-	"SPR_BLUE_CURTAIN_HORZ", "SPR_BLUE_CURTAIN_VERT",
+	"T125A0", "T126A0",
 
-	"SPR_TOME1", "SPR_TOME2", "SPR_TOME3", "SPR_TOME4",
+	"TOM1A0", "TOM2A0", "TOM3A0", "TOM4A0",
 
-	"SPR_TREE1", "SPR_TREE2", "SPR_TREE3",
+	"TRE1A0", "TRE2A0", "TRE3A0",
 
 	"SPR_BOXINGBADASS_W1", "SPR_BOXINGBADASS_W2", "SPR_BOXINGBADASS_W3", "SPR_BOXINGBADASS_W4",
 	"SPR_BOXINGBADASS_PUNCH1", "SPR_BOXINGBADASS_PUNCH2", "SPR_BOXINGBADASS_PUNCH3", "SPR_BOXINGBADASS_PUNCH4",
 	"SPR_BOXINGBADASS_DIE1", "SPR_BOXINGBADASS_DIE2", "SPR_BOXINGBADASS_DIE3", "SPR_BOXINGBADASS_DEAD",
 
-	"SPR_AMMO_BACKPACK", "SPR_RPG_AMMO", "SPR_RPG_AMMO_BOX", "SPR_KAR98_AMMO",
-	"SPR_GEWEHR_SNIPER_AMMO", "SPR_FLAMEGUN_AMMO", "SPR_LUGER_AMMO", "SPR_HEALTH_BACKPACK",
-	"SPR_MP40_AMMO_CLIP", "SPR_MP40_AMMO_PACK", "SPR_CHAINGUN_AMMO_PACK", "SPR_SHOTGUN_AMMO",
-	"SPR_SHOTGUN_AMMO_PACK", "SPR_GEWEHR_SNIPER_SCOPE", "SPR_KAR98_GRENADE",
+	"T144A0", "RPGAA0", "RPABA0", "KAAMA0",
+	"GEAMA0", "FLGAA0", "LUGRA0", "T143A0",
+	"MP4AA0", "MPAPA0", "CHAPA0", "SGAMA0",
+	"SGAPA0", "SPR_GEWEHR_SNIPER_SCOPE", "SPR_KAR98_GRENADE",
 
-	"SPR_WIRECUTTERS", "SPR_WIRECUTTERATK1", "SPR_WIRECUTTERATK2", "SPR_INJECTION_ARM_OUT",
+	"T137A0", "SPR_WIRECUTTERATK1", "SPR_WIRECUTTERATK2", "SPR_INJECTION_ARM_OUT",
 	"SPR_INJECTION_SLEEVE1", "SPR_INJECTION_SLEEVE2", "SPR_INJECTION_WAITING", "SPR_INJECTION_NEEDLE1",
 	"SPR_INJECTION_NEEDLE2", "SPR_INJECTION_NEEDLE3", "SPR_INJECTION_BLOOD", "SPR_INJECTION_SLEEVE3",
 	"SPR_INJECTION_SLEEVE4", "SPR_INJECTION_FINISHED",
 
-	"SPR_KEY_BROWN", "SPR_KEY_BLUE",
+	"BKEYA0", "LKEYA0",
 
 	"SPR_HANGEDMUT_DIE1", "SPR_HANGEDMUT_DIE2", "SPR_HANGEDMUT_DIE3", "SPR_HANGEDMUT_DIE4",
 
@@ -657,12 +657,12 @@ nativeSprites
 	"SPR_MONK_FIREBALL1", "SPR_MONK_FIREBALL2", "SPR_MONK_FIREBALL3", "SPR_MONK_FIREBALL4",
 	"SPR_MONK_FIREBALL5", "SPR_MONK_FIREBALL6",
 
-	"SPR_BOOK_GOLD", "SPR_BOOK_WHITE",
+	"BOGOA0", "BOWHA0",
 
 	"SPR_CRATE_1", "SPR_CRATE_2", "SPR_CRATE_3", "SPR_CRATE_4",
 	"SPR_CRATE_5",
 
-	"SPR_CHALICE", "SPR_CROSS", "SPR_CROWN",
+	"TCHAA0", "TCROA0", "TCRWA0",
 
 	"SPR_VILLAGER1_1", "SPR_VILLAGER1_2", "SPR_VILLAGER1_3", "SPR_VILLAGER1_4",
 	"SPR_VILLAGER1_5", "SPR_VILLAGER1_6", "SPR_VILLAGER1_7", "SPR_VILLAGER1_8",
@@ -674,11 +674,11 @@ nativeSprites
 	"SPR_MONKPRAY_1", "SPR_MONKPRAY_2", "SPR_MONKPRAY_3", "SPR_MONKPRAY_4",
 	"SPR_MONKPRAY_5", "SPR_MONKPRAY_6", "SPR_MONKPRAY_7", "SPR_MONKPRAY_8",
 
-	"SPR_TWO_MONKS_PRAY",
+	"TWOMA0",
 
 	"SPR_UNKNOWN",
 
-	"SPR_BODYARMOR", "SPR_HELMET",
+	"BODYA0", "HELMA0",
 
 	"SPR_UNKNOWN", "SPR_UNKNOWN",
 
@@ -688,21 +688,21 @@ nativeSprites
 	"SPR_DEATHMONK_SHOOT1", "SPR_DEATHMONK_SHOOT2", "SPR_DEATHMONK_DIE1", "SPR_DEATHMONK_DIE2",
 	"SPR_DEATHMONK_DIE3", "SPR_DEATHMONK_DEAD",
 
-	"SPR_MBLOOD_POOL1", "SPR_MBLOOD_POOL2", "SPR_MBLOOD_POOL3",
+	"MBLOA0", "MBL2A0", "MBL3A0",
 
-	"SPR_MUTANT_STAKE",
+	"MSTAA0",
 
-	"SPR_MBLOOD_POOL4", "SPR_MBLOOD_POOL5",
+	"MBL4A0", "MBL5A0",
 
-	"SPR_SEWER_CEILING_PIPE1", "SPR_SEWER_CEILING_PIPE2",
+	"SCP1A0", "SCP2A0",
 
-	"SPR_SEWER_PILLAR1", "SPR_SEWER_PILLAR2",
+	"SWP1A0", "SWP2A0",
 
-	"SPR_MUD_POOL", "SPR_WATER_POOL",
+	"MUDPA0", "WATPA0",
 
-	"SPR_WATER_DRIP1", "SPR_WATER_DRIP2", "SPR_WATER_DRIP3", "SPR_WATER_DRIP4",
+	"WATDA0", "SPR_WATER_DRIP2", "SPR_WATER_DRIP3", "SPR_WATER_DRIP4",
 
-	"SPR_MUD_DRIP1", "SPR_MUD_DRIP2", "SPR_MUD_DRIP3",
+	"MUDDA0", "SPR_MUD_DRIP2", "SPR_MUD_DRIP3",
 
 	"SPR_MECHMUT1_W1", "SPR_MECHMUT1_W2", "SPR_MECHMUT1_W3", "SPR_MECHMUT1_W4",
 	"SPR_MECHMUT1_SHOOT1", "SPR_MECHMUT1_SHOOT2", "SPR_MECHMUT1_SHOOT3", "SPR_MECHMUT1_DIE1",
@@ -791,7 +791,7 @@ nativeSprites
 	"SPR_BBLOOD_1", "SPR_BBLOOD_2", "SPR_BBLOOD_3", "SPR_BBLOOD_4",
 	"SPR_FBLOOD_1", "SPR_FBLOOD_2", "SPR_FBLOOD_3", "SPR_FBLOOD_4",
 
-	"SPR_DEADRAT", "SPR_SLIMEPOOL",
+	"T136A0", "SPR_SLIMEPOOL",
 
 	"SPR_MECHAGUNS_D1READY", "SPR_MECHAGUNS_D1SHOOT1", "SPR_MECHAGUNS_D1SHOOT2", "SPR_MECHAGUNS_D1SHOOT3",
 	"SPR_MECHAGUNS_D2READY", "SPR_MECHAGUNS_D2SHOOT1", "SPR_MECHAGUNS_D2SHOOT2", "SPR_MECHAGUNS_D2SHOOT3",
@@ -807,19 +807,19 @@ nativeSprites
 	"SPR_MECHAGUNS_D5NOARMSREADY", "SPR_MECHAGUNS_D4ONEARMREADY", "SPR_MECHAGUNS_D4ONEARMSHOOT1", "SPR_MECHAGUNS_D4ONEARMSHOOT2",
 	"SPR_MECHAGUNS_D4ONEARMSHOOT3",
 
-	"SPR_FUEL",
+	"FUETA0",
 
 	"SPR_MECHMUT4_EXPL_1", "SPR_MECHMUT4_EXPL_2", "SPR_MECHMUT4_EXPL_3", "SPR_MECHMUT4_EXPL_4",
 
-	"SPR_WIREFENCE_HORZ", "SPR_WIREFENCE_VERT",
+	"T140A0", "T141A0",
 
-	"SPR_MEDKIT",
+	"T142A0",
 
-	"SPR_OPENWIREFENCE_HORZ", "SPR_OPENWIREFENCE_VERT",
+	"T138A0", "T139A0",
 
-	"SPR_CAVE1", "SPR_CAVE2", "SPR_CAVE3", "SPR_CAVE4",
+	"T147A0", "T148A0", "T149A0", "T150A0",
 
-	"SPR_ANTIDOTE", "SPR_ANTIDOTE_SPILL", "SPR_ANTIDOTE_POOL",
+	"T146A0", "SPR_ANTIDOTE_SPILL", "SPR_ANTIDOTE_POOL",
 
 	// GreyScientist
 	"SCIGW1",	"SCIGW2",	"SCIGW3",	"SCIGW4",
@@ -845,13 +845,13 @@ nativeSprites
 
 	"SPR_INJECTION_EMPTY",
 
-	"SPR_CAVE5", "SPR_CAVE6",
+	"T151A0", "T152A0",
 
 	"SPR_INJECTION_FULL",
 
-	"SPR_CAVE7", "SPR_CAVE8",
+	"T153A0", "T154A0",
 
-	"SPR_CYRINGE",
+	"T145A0",
 
 	"SPR_WALLPATCH1", "SPR_WALLPATCH2", "SPR_WALLPATCH3", "SPR_WALLPATCH4",
 	"SPR_WALLPATCH5", "SPR_WALLPATCH6", "SPR_WALLPATCH7", "SPR_WALLPATCH8",
@@ -861,7 +861,7 @@ nativeSprites
 	"SPR_WALLPATCH21", "SPR_WALLPATCH22", "SPR_WALLPATCH23", "SPR_WALLPATCH24",
 	"SPR_WALLPATCH25", "SPR_WALLPATCH26", "SPR_WALLPATCH27",
 
-	"SPR_CAVE9", "SPR_CAVE10",
+	"T155A0", "T156A0",
 
 	"SPR_BURNDEATH1", "SPR_BURNDEATH2", "SPR_BURNDEATH3", "SPR_BURNDEATH4",
 	"SPR_BURNDEATH5", "SPR_BURNDEATH6", "SPR_BURNDEATH7", "SPR_BURNDEATH8",
@@ -938,7 +938,7 @@ nativeSprites
 
 	"SPR_WALLPATCH28", "SPR_WALLPATCH29", "SPR_WALLPATCH30", "SPR_WALLPATCH31",
 
-	"SPR_STONEKNIGHT",
+	"T163A0",
 
 	"SPR_WALLPATCH32", "SPR_WALLPATCH33", "SPR_WALLPATCH34", "SPR_WALLPATCH35",
 	"SPR_WALLPATCH36", "SPR_WALLPATCH37", "SPR_WALLPATCH38", "SPR_WALLPATCH39",
@@ -1530,13 +1530,13 @@ actor
 
 actor
 {
-	name = "CeilingLight";
+	name = "LegacyCeilingLight";
 	standSprite = "CAG3A0";
 }
 
 actor
 {
-	name = "RedCeilingLight";
+	name = "LegacyRedCeilingLight";
 	standSprite = "GKEYA0";
 }
 
@@ -1561,13 +1561,13 @@ actor
 actor
 {
 	name = "CeilingCandles";
-	standSprite = "SPR_CEILING_CANDLES_1";
+	standSprite = "CANDA0";
 }
 
 actor
 {
 	name = "CeilingLamp";
-	standSprite = "SPR_CEILING_LAMP";
+	standSprite = "CLAMA0";
 }
 
 actor
@@ -1591,49 +1591,49 @@ actor
 actor
 {
 	name = "SkullTorch";
-	standSprite = "SPR_SKULLTORCH_1";
+	standSprite = "SKTOA0";
 }
 
 actor
 {
 	name = "RoundTorch";
-	standSprite = "SPR_ROUNDTORCH_1";
+	standSprite = "ROTOA0";
 }
 
 actor
 {
 	name = "Torch";
-	standSprite = "SPR_TORCH_1";
+	standSprite = "TORCA0";
 }
 
 actor
 {
 	name = "CampFire";
-	standSprite = "SPR_CAMPFIRE_1";
+	standSprite = "CAMPA0";
 }
 
 actor
 {
 	name = "DrumFire";
-	standSprite = "SPR_DRUMFIRE_1";
+	standSprite = "DRUMA0";
 }
 
 actor
 {
 	name = "GoldCandle";
-	standSprite = "SPR_GOLD_CANDLE_1";
+	standSprite = "GCANA0";
 }
 
 actor
 {
 	name = "SteelCandle";
-	standSprite = "SPR_STEEL_CANDLE";
+	standSprite = "SCANA0";
 }
 
 actor
 {
 	name = "WaxCandle";
-	standSprite = "SPR_WAX_CANDLE_1";
+	standSprite = "WCANA0";
 }
 
 actor
@@ -1669,13 +1669,13 @@ actor
 actor
 {
 	name = "RipGraveStone1";
-	standSprite = "SPR_RIP_GRAVESTONE1";
+	standSprite = "RIP1A0";
 }
 
 actor
 {
 	name = "RipGraveStone2";
-	standSprite = "SPR_RIP_GRAVESTONE2";
+	standSprite = "RIP2A0";
 }
 
 actor
@@ -1699,31 +1699,31 @@ actor
 actor
 {
 	name = "BlackPillar1";
-	standSprite = "SPR_BLACKPILLAR1";
+	standSprite = "BLP1A0";
 }
 
 actor
 {
 	name = "BlackPillar2";
-	standSprite = "SPR_BLACKPILLAR2";
+	standSprite = "BLP2A0";
 }
 
 actor
 {
 	name = "BlackPillar3";
-	standSprite = "SPR_BLACKPILLAR3";
+	standSprite = "BLP3A0";
 }
 
 actor
 {
 	name = "SewerPillar1";
-	standSprite = "SPR_SEWER_PILLAR1";
+	standSprite = "SWP1A0";
 }
 
 actor
 {
 	name = "SewerPillar2";
-	standSprite = "SPR_SEWER_PILLAR2";
+	standSprite = "SWP2A0";
 }
 
 actor
@@ -1783,13 +1783,13 @@ actor
 actor
 {
 	name = "HelmetArmor";
-	standSprite = "SPR_HELMET";
+	standSprite = "HELMA0";
 }
 
 actor
 {
 	name = "BodyArmor";
-	standSprite = "SPR_BODYARMOR";
+	standSprite = "BODYA0";
 }
 
 actor
@@ -1807,55 +1807,49 @@ actor
 actor
 {
 	name = "Key3";
-	standSprite = "SPR_KEY_BROWN";
+	standSprite = "BKEYA0";
 }
 
 actor
 {
 	name = "Key4";
-	standSprite = "SPR_KEY_BLUE";
-}
-
-actor
-{
-	name = "MountedMG42";
-	standSprite = "SPR_STAT_48";
+	standSprite = "LKEYA0";
 }
 
 actor
 {
 	name = "Kar98k";
-	standSprite = "SPR_STAT_49";
+	standSprite = "KAR9A0";
 }
 
 actor
 {
 	name = "Gewehr43";
-	standSprite = "SPR_STAT_50";
+	standSprite = "GEWEA0";
 }
 
 actor
 {
 	name = "Flamethrower";
-	standSprite = "SPR_STAT_51";
+	standSprite = "FLTHA0";
 }
 
 actor
 {
 	name = "Panzerschreck";
-	standSprite = "SPR_STAT_52";
+	standSprite = "PANZA0";
 }
 
 actor
 {
 	name = "STG44";
-	standSprite = "SPR_STAT_53";
+	standSprite = "STG4A0";
 }
 
 actor
 {
 	name = "Shotgun";
-	standSprite = "SPR_STAT_54";
+	standSprite = "SHTGA0";
 }
 
 actor
@@ -1885,91 +1879,91 @@ actor
 actor
 {
 	name = "LugerAmmo";
-	standSprite = "SPR_LUGER_AMMO";
+	standSprite = "LUGRA0";
 }
 
 actor
 {
 	name = "ShotgunAmmo";
-	standSprite = "SPR_SHOTGUN_AMMO";
+	standSprite = "SGAMA0";
 }
 
 actor
 {
 	name = "ShotgunAmmoPack";
-	standSprite = "SPR_SHOTGUN_AMMO_PACK";
+	standSprite = "SGAPA0";
 }
 
 actor
 {
 	name = "RocketAmmo";
-	standSprite = "SPR_RPG_AMMO";
+	standSprite = "RPGAA0";
 }
 
 actor
 {
 	name = "RocketAmmoBox";
-	standSprite = "SPR_RPG_AMMO_BOX";
+	standSprite = "RPABA0";
 }
 
 actor
 {
 	name = "Kar98kAmmo";
-	standSprite = "SPR_KAR98_AMMO";
+	standSprite = "KAAMA0";
 }
 
 actor
 {
 	name = "GewehrSniperAmmo";
-	standSprite = "SPR_GEWEHR_SNIPER_AMMO";
+	standSprite = "GEAMA0";
 }
 
 actor
 {
 	name = "MP40AmmoClip";
-	standSprite = "SPR_MP40_AMMO_CLIP";
+	standSprite = "MP4AA0";
 }
 
 actor
 {
 	name = "MP40AmmoBox";
-	standSprite = "SPR_MP40_AMMO_PACK";
+	standSprite = "MPAPA0";
 }
 
 actor
 {
 	name = "ChaingunAmmoPack";
-	standSprite = "SPR_CHAINGUN_AMMO_PACK";
+	standSprite = "CHAPA0";
 }
 
 actor
 {
 	name = "FlamerGas";
-	standSprite = "SPR_FLAMEGUN_AMMO";
+	standSprite = "FLGAA0";
 }
 
 actor
 {
 	name = "FuelTank";
-	standSprite = "SPR_FUEL";
+	standSprite = "FUETA0";
 }
 
 actor
 {
 	name = "Chalice";
-	standSprite = "SPR_CHALICE";
+	standSprite = "TCHAA0";
 }
 
 actor
 {
 	name = "Cross";
-	standSprite = "SPR_CROSS";
+	standSprite = "TCROA0";
 }
 
 actor
 {
 	name = "Crown";
-	standSprite = "SPR_CROWN";
+	standSprite = "TCRWA0";
 }
 
 actor
@@ -1999,13 +1993,13 @@ actor
 actor
 {
 	name = "BlueSkullTome";
-	standSprite = "SPR_TOME1";
+	standSprite = "TOM1A0";
 }
 
 actor
 {
 	name = "RedBoneTome";
-	standSprite = "SPR_TOME3";
+	standSprite = "TOM3A0";
 }
 
 actor
@@ -2017,25 +2011,25 @@ actor
 actor
 {
 	name = "RedKeyTomePedestal";
-	standSprite = "SPR_TOME2";
+	standSprite = "TOM2A0";
 }
 
 actor
 {
 	name = "CyanCrossTomePedestal";
-	standSprite = "SPR_TOME4";
+	standSprite = "TOM4A0";
 }
 
 actor
 {
 	name = "GoldBookTomePedestal";
-	standSprite = "SPR_BOOK_GOLD";
+	standSprite = "BOGOA0";
 }
 
 actor
 {
 	name = "WhiteBookTomePedestal";
-	standSprite = "SPR_BOOK_WHITE";
+	standSprite = "BOWHA0";
 }
 
 actor
@@ -2077,7 +2071,7 @@ actor
 actor
 {
 	name = "GrassTall";
-	standSprite = "SPR_GRASS_TALL";
+	standSprite = "GRTAA0";
 }
 
 actor
@@ -2107,289 +2101,289 @@ actor
 actor
 {
 	name = "Tree1";
-	standSprite = "SPR_TREE1";
+	standSprite = "TRE1A0";
 }
 
 actor
 {
 	name = "Tree2";
-	standSprite = "SPR_TREE2";
+	standSprite = "TRE2A0";
 }
 
 actor
 {
 	name = "Tree3";
-	standSprite = "SPR_TREE3";
+	standSprite = "TRE3A0";
 }
 
 actor
 {
 	name = "SurgicalTable1";
-	standSprite = "SPR_SURGICAL_TABLE1";
+	standSprite = "SUR1A0";
 }
 
 actor
 {
 	name = "SurgicalTable2";
-	standSprite = "SPR_SURGICAL_TABLE2";
+	standSprite = "SUR2A0";
 }
 
 actor
 {
 	name = "SurgicalTable3";
-	standSprite = "SPR_SURGICAL_TABLE3";
+	standSprite = "SUR3A0";
 }
 
 actor
 {
 	name = "SurgicalTable4";
-	standSprite = "SPR_SURGICAL_TABLE4";
+	standSprite = "SUR4A0";
 }
 
 actor
 {
 	name = "SurgicalTable5";
-	standSprite = "SPR_SURGICAL_TABLE5";
+	standSprite = "SUR5A0";
 }
 
 actor
 {
 	name = "BioHazard";
-	standSprite = "SPR_BIOHAZARD";
+	standSprite = "BIOHA0";
 }
 
 actor
 {
 	name = "OperatingTable1";
-	standSprite = "SPR_OPERATING_TABLE1";
+	standSprite = "OPE1A0";
 }
 
 actor
 {
 	name = "OperatingTable2";
-	standSprite = "SPR_OPERATING_TABLE2";
+	standSprite = "OPE2A0";
 }
 
 actor
 {
 	name = "OperatingTable3";
-	standSprite = "SPR_OPERATING_TABLE3";
+	standSprite = "OPE3A0";
 }
 
 actor
 {
 	name = "OperatingTable4";
-	standSprite = "SPR_OPERATING_TABLE4";
+	standSprite = "OPE4A0";
 }
 
 actor
 {
 	name = "RocksSmall1";
-	standSprite = "SPR_ROCKS_SMALL1";
+	standSprite = "SRO1A0";
 }
 
 actor
 {
 	name = "RocksSmall2";
-	standSprite = "SPR_ROCKS_SMALL2";
+	standSprite = "SRO2A0";
 }
 
 actor
 {
 	name = "Pottery1";
-	standSprite = "SPR_POTTERY1";
+	standSprite = "POT1A0";
 }
 
 actor
 {
 	name = "Pottery2";
-	standSprite = "SPR_POTTERY2";
+	standSprite = "POT2A0";
 }
 
 actor
 {
 	name = "Pottery3";
-	standSprite = "SPR_POTTERY3";
+	standSprite = "POT3A0";
 }
 
 actor
 {
 	name = "Pottery4";
-	standSprite = "SPR_POTTERY4";
+	standSprite = "POT4A0";
 }
 
 actor
 {
 	name = "Pottery5";
-	standSprite = "SPR_POTTERY5";
+	standSprite = "POT5A0";
 }
 
 actor
 {
 	name = "Pottery6";
-	standSprite = "SPR_POTTERY6";
+	standSprite = "POT6A0";
 }
 
 actor
 {
 	name = "FreeWheel";
-	standSprite = "SPR_FREEWHEEL";
+	standSprite = "FREWA0";
 }
 
 actor
 {
 	name = "Hydrant";
-	standSprite = "SPR_HYDRANT";
+	standSprite = "HYDRA0";
 }
 
 actor
 {
 	name = "SkullPost";
-	standSprite = "SPR_SKULLPOST";
+	standSprite = "SKPOA0";
 }
 
 actor
 {
 	name = "BrownBarrel";
-	standSprite = "SPR_BROWNBARREL";
+	standSprite = "BRBAA0";
 }
 
 actor
 {
 	name = "FireWood";
-	standSprite = "SPR_FIREWOOD";
+	standSprite = "FIWOA0";
 }
 
 actor
 {
 	name = "Bags";
-	standSprite = "SPR_BAGS";
+	standSprite = "BAGSA0";
 }
 
 actor
 {
 	name = "Well";
-	standSprite = "SPR_WELL";
+	standSprite = "WELLA0";
 }
 
 actor
 {
 	name = "Toilet";
-	standSprite = "SPR_TOILET";
+	standSprite = "TOILA0";
 }
 
 actor
 {
 	name = "ToiletPool";
-	standSprite = "SPR_TOILET_POOL";
+	standSprite = "TOIPA0";
 }
 
 actor
 {
 	name = "Vanity";
-	standSprite = "SPR_VANITY";
+	standSprite = "VANIA0";
 }
 
 actor
 {
 	name = "ToiletFilth";
-	standSprite = "SPR_TOILET_FILTH";
+	standSprite = "TOIFA0";
 }
 
 actor
 {
 	name = "ToiletOpen";
-	standSprite = "SPR_TOILET_OPEN";
+	standSprite = "TOIOA0";
 }
 
 actor
 {
 	name = "TwoMonksPray";
-	standSprite = "SPR_TWO_MONKS_PRAY";
+	standSprite = "TWOMA0";
 }
 
 actor
 {
 	name = "Knight";
-	standSprite = "SPR_KNIGHTMUT_WAIT";
+	standSprite = "KNMUA0";
 }
 
 actor
 {
 	name = "MutantBloodPool1";
-	standSprite = "SPR_MBLOOD_POOL1";
+	standSprite = "MBLOA0";
 }
 
 actor
 {
 	name = "MutantBloodPool2";
-	standSprite = "SPR_MBLOOD_POOL2";
+	standSprite = "MBL2A0";
 }
 
 actor
 {
 	name = "MutantBloodPool3";
-	standSprite = "SPR_MBLOOD_POOL3";
+	standSprite = "MBL3A0";
 }
 
 actor
 {
 	name = "MutantStake";
-	standSprite = "SPR_MUTANT_STAKE";
+	standSprite = "MSTAA0";
 }
 
 actor
 {
 	name = "MutantBloodPool4";
-	standSprite = "SPR_MBLOOD_POOL4";
+	standSprite = "MBL4A0";
 }
 
 actor
 {
 	name = "MutantBloodPool5";
-	standSprite = "SPR_MBLOOD_POOL5";
+	standSprite = "MBL5A0";
 }
 
 actor
 {
 	name = "MudPool";
-	standSprite = "SPR_MUD_POOL";
+	standSprite = "MUDPA0";
 }
 
 actor
 {
 	name = "WaterPool";
-	standSprite = "SPR_WATER_POOL";
+	standSprite = "WATPA0";
 }
 
 actor
 {
 	name = "WaterDrip";
-	standSprite = "SPR_WATER_DRIP1";
+	standSprite = "WATDA0";
 }
 
 actor
 {
 	name = "MudDrip";
-	standSprite = "SPR_MUD_DRIP1";
+	standSprite = "MUDDA0";
 }
 
 actor
 {
 	name = "PoolLeak";
-	standSprite = "SPR_POOL_LEAK1";
+	standSprite = "POOLA0";
 }
 
 actor
 {
 	name = "SewerCeilingPipeHorz";
-	standSprite = "SPR_SEWER_CEILING_PIPE1";
+	standSprite = "SCP1A0";
 }
 
 actor
 {
 	name = "SewerCeilingPipeVert";
-	standSprite = "SPR_SEWER_CEILING_PIPE2";
+	standSprite = "SCP2A0";
 }
 
 actor
@@ -2407,427 +2401,427 @@ actor
 actor
 {
 	name = "Gate1Horz";
-	standSprite = "SPR_GATE1_HORZ";
+	standSprite = "GA1HA0";
 }
 
 actor
 {
 	name = "Gate1Vert";
-	standSprite = "SPR_GATE1_VERT";
+	standSprite = "GA1VA0";
 }
 
 actor
 {
 	name = "Gate2Horz";
-	standSprite = "SPR_GATE2_HORZ";
+	standSprite = "GA2HA0";
 }
 
 actor
 {
 	name = "Gate2Vert";
-	standSprite = "SPR_GATE2_VERT";
+	standSprite = "GA2VA0";
 }
 
 actor
 {
 	name = "Gate3Horz";
-	standSprite = "SPR_GATE3_HORZ";
+	standSprite = "T100A0";
 }
 
 actor
 {
 	name = "Gate3Vert";
-	standSprite = "SPR_GATE3_VERT";
+	standSprite = "T101A0";
 }
 
 actor
 {
 	name = "Arch1Horz";
-	standSprite = "SPR_ARCH1_HORZ";
+	standSprite = "T102A0";
 }
 
 actor
 {
 	name = "Arch1Vert";
-	standSprite = "SPR_ARCH1_VERT";
+	standSprite = "T103A0";
 }
 
 actor
 {
 	name = "Arch2Horz";
-	standSprite = "SPR_ARCH2_HORZ";
+	standSprite = "T104A0";
 }
 
 actor
 {
 	name = "Arch2Vert";
-	standSprite = "SPR_ARCH2_VERT";
+	standSprite = "T105A0";
 }
 
 actor
 {
 	name = "Grate2Vert";
-	standSprite = "SPR_GRATE2_VERT";
+	standSprite = "T106A0";
 }
 
 actor
 {
 	name = "Grate3Horz";
-	standSprite = "SPR_GRATE3_HORZ";
+	standSprite = "T107A0";
 }
 
 actor
 {
 	name = "Grate3Vert";
-	standSprite = "SPR_GRATE3_VERT";
+	standSprite = "T108A0";
 }
 
 actor
 {
 	name = "Grate4Horz";
-	standSprite = "SPR_GRATE4_HORZ";
+	standSprite = "T109A0";
 }
 
 actor
 {
 	name = "Grate4Vert";
-	standSprite = "SPR_GRATE4_VERT";
+	standSprite = "T110A0";
 }
 
 actor
 {
 	name = "Grate5Horz";
-	standSprite = "SPR_GRATE5_HORZ";
+	standSprite = "T111A0";
 }
 
 actor
 {
 	name = "Grate5Vert";
-	standSprite = "SPR_GRATE5_VERT";
+	standSprite = "T112A0";
 }
 
 actor
 {
 	name = "WhiteCurt1Horz";
-	standSprite = "SPR_WHITECURT1_HORZ";
+	standSprite = "T113A0";
 }
 
 actor
 {
 	name = "WhiteCurt1Vert";
-	standSprite = "SPR_WHITECURT1_VERT";
+	standSprite = "T114A0";
 }
 
 actor
 {
 	name = "WhiteCurt2Horz";
-	standSprite = "SPR_WHITECURT2_HORZ";
+	standSprite = "T115A0";
 }
 
 actor
 {
 	name = "WhiteCurt2Vert";
-	standSprite = "SPR_WHITECURT2_VERT";
+	standSprite = "T116A0";
 }
 
 actor
 {
 	name = "WhiteCurt3Horz";
-	standSprite = "SPR_WHITECURT3_HORZ";
+	standSprite = "T117A0";
 }
 
 actor
 {
 	name = "WhiteCurt3Vert";
-	standSprite = "SPR_WHITECURT3_VERT";
+	standSprite = "T118A0";
 }
 
 actor
 {
 	name = "FenceHorz";
-	standSprite = "SPR_FENCE_HORZ";
+	standSprite = "T119A0";
 }
 
 actor
 {
 	name = "FenceVert";
-	standSprite = "SPR_FENCE_VERT";
+	standSprite = "T120A0";
 }
 
 actor
 {
 	name = "PostsSeaGullHorz";
-	standSprite = "SPR_POSTS_SEAGULL";
+	standSprite = "T121A0";
 }
 
 actor
 {
 	name = "PostsSeaGullVert";
-	standSprite = "SPR_POSTS_SEAGULL";
+	standSprite = "T121A0";
 }
 
 actor
 {
 	name = "PostsHorz";
-	standSprite = "SPR_POSTS";
+	standSprite = "T122A0";
 }
 
 actor
 {
 	name = "PostsVert";
-	standSprite = "SPR_POSTS";
+	standSprite = "T122A0";
 }
 
 actor
 {
 	name = "RedCurtainHorz";
-	standSprite = "SPR_RED_CURTAIN_HORZ";
+	standSprite = "T123A0";
 }
 
 actor
 {
 	name = "RedCurtainVert";
-	standSprite = "SPR_RED_CURTAIN_VERT";
+	standSprite = "T124A0";
 }
 
 actor
 {
 	name = "BlueCurtainHorz";
-	standSprite = "SPR_BLUE_CURTAIN_HORZ";
+	standSprite = "T125A0";
 }
 
 actor
 {
 	name = "BlueCurtainVert";
-	standSprite = "SPR_BLUE_CURTAIN_VERT";
+	standSprite = "T126A0";
 }
 
 actor
 {
 	name = "RubbleHorz";
-	standSprite = "SPR_RUBBLE_HORZ";
+	standSprite = "T127A0";
 }
 
 actor
 {
 	name = "RubbleVert";
-	standSprite = "SPR_RUBBLE_VERT";
+	standSprite = "T128A0";
 }
 
 actor
 {
 	name = "Arch3Horz";
-	standSprite = "SPR_ARCH3_HORZ";
+	standSprite = "T129A0";
 }
 
 actor
 {
 	name = "Arch3Vert";
-	standSprite = "SPR_ARCH3_VERT";
+	standSprite = "T130A0";
 }
 
 actor
 {
 	name = "Arch4Horz";
-	standSprite = "SPR_ARCH4_HORZ";
+	standSprite = "T131A0";
 }
 
 actor
 {
 	name = "Arch4Vert";
-	standSprite = "SPR_ARCH4_VERT";
+	standSprite = "T132A0";
 }
 
 actor
 {
 	name = "Grate1Horz";
-	standSprite = "SPR_GRATE1_HORZ";
+	standSprite = "T133A0";
 }
 
 actor
 {
 	name = "Grate1Vert";
-	standSprite = "SPR_GRATE1_VERT";
+	standSprite = "T134A0";
 }
 
 actor
 {
 	name = "Grate2Horz";
-	standSprite = "SPR_GRATE2_HORZ";
+	standSprite = "T135A0";
 }
 
 actor
 {
 	name = "DeadRat";
-	standSprite = "SPR_DEADRAT";
+	standSprite = "T136A0";
 }
 
 actor
 {
 	name = "WireCutters";
-	standSprite = "SPR_WIRECUTTERS";
+	standSprite = "T137A0";
 }
 
 actor
 {
 	name = "OpenWireFenceHorz";
-	standSprite = "SPR_OPENWIREFENCE_HORZ";
+	standSprite = "T138A0";
 }
 
 actor
 {
 	name = "OpenWireFenceVert";
-	standSprite = "SPR_OPENWIREFENCE_VERT";
+	standSprite = "T139A0";
 }
 
 actor
 {
 	name = "WireFenceHorz";
-	standSprite = "SPR_WIREFENCE_HORZ";
+	standSprite = "T140A0";
 }
 
 actor
 {
 	name = "WireFenceVert";
-	standSprite = "SPR_WIREFENCE_VERT";
+	standSprite = "T141A0";
 }
 
 actor
 {
 	name = "MedKit";
-	standSprite = "SPR_MEDKIT";
+	standSprite = "T142A0";
 }
 
 actor
 {
 	name = "HealthBackpack";
-	standSprite = "SPR_HEALTH_BACKPACK";
+	standSprite = "T143A0";
 }
 
 actor
 {
 	name = "AmmoBackpack";
-	standSprite = "SPR_AMMO_BACKPACK";
+	standSprite = "T144A0";
 }
 
 actor
 {
 	name = "Cyringe";
-	standSprite = "SPR_CYRINGE";
+	standSprite = "T145A0";
 }
 
 actor
 {
 	name = "Antidote";
-	standSprite = "SPR_ANTIDOTE";
+	standSprite = "T146A0";
 }
 
 actor
 {
 	name = "Cave1";
-	standSprite = "SPR_CAVE1";
+	standSprite = "T147A0";
 }
 
 actor
 {
 	name = "Cave2";
-	standSprite = "SPR_CAVE2";
+	standSprite = "T148A0";
 }
 
 actor
 {
 	name = "Cave3";
-	standSprite = "SPR_CAVE3";
+	standSprite = "T149A0";
 }
 
 actor
 {
 	name = "Cave4";
-	standSprite = "SPR_CAVE4";
+	standSprite = "T150A0";
 }
 
 actor
 {
 	name = "Cave5";
-	standSprite = "SPR_CAVE5";
+	standSprite = "T151A0";
 }
 
 actor
 {
 	name = "Cave6";
-	standSprite = "SPR_CAVE6";
+	standSprite = "T152A0";
 }
 
 actor
 {
 	name = "Cave7";
-	standSprite = "SPR_CAVE7";
+	standSprite = "T153A0";
 }
 
 actor
 {
 	name = "Cave8";
-	standSprite = "SPR_CAVE8";
+	standSprite = "T154A0";
 }
 
 actor
 {
 	name = "Cave9";
-	standSprite = "SPR_CAVE9";
+	standSprite = "T155A0";
 }
 
 actor
 {
 	name = "Cave10";
-	standSprite = "SPR_CAVE10";
+	standSprite = "T156A0";
 }
 
 actor
 {
 	name = "Rope";
-	standSprite = "SPR_ROPE";
+	standSprite = "T157A0";
 }
 
 actor
 {
 	name = "LadderHalf";
-	standSprite = "SPR_LADDERHALF";
+	standSprite = "T158A0";
 }
 
 actor
 {
 	name = "LadderFull";
-	standSprite = "SPR_LADDERFULL";
+	standSprite = "T159A0";
 }
 
 actor
 {
 	name = "Cage1";
-	standSprite = "SPR_CAGE_EMPTY";
+	standSprite = "T160A0";
 }
 
 actor
 {
 	name = "Cage2";
-	standSprite = "SPR_CAGEMUT_SLEEP1";
+	standSprite = "T161A0";
 }
 
 actor
 {
 	name = "Cage3";
-	standSprite = "SPR_CAGEMUT_PAIN";
+	standSprite = "T162A0";
 }
 
 actor
 {
 	name = "StoneKnight";
-	standSprite = "SPR_STONEKNIGHT";
+	standSprite = "T163A0";
 }
 
 actor
 {
 	name = "BrokenDome";
-	standSprite = "SPR_DOMEMUT_BREAK3";
+	standSprite = "T164A0";
 }
 
 //

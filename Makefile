@@ -123,7 +123,7 @@ ifeq ($(USE_SPEARPAL),y)
 CFLAGS += -DUSE_SPEARPAL
 endif
 
-RUN_GAME_DIR  ?= games/astro
+RUN_GAME_DIR  ?= games/legacy
 CEW3D_DIR ?= chaosedit/mapobjects/Wolfenstein 3D
 
 ifneq ($(LEGACYENGINE_CROSSCOMPILE),y)
