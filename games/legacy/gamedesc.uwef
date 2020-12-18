@@ -1638,12 +1638,6 @@ actor
 
 actor
 {
-	name = "LegacyTombStone";
-	standSprite = "DRUMA0";
-}
-
-actor
-{
 	name = "CemetaryCross";
 	standSprite = "TCHRA0";
 }

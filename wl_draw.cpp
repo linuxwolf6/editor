@@ -1856,8 +1856,8 @@ void    ThreeDRefresh (void)
         DrawSnow(vbuf, vbufPitch);
 #endif
 
-    if (invisiblemode != 1)
-        DrawPlayerWeapon ();    // draw player's hands
+    //if (invisiblemode != 1)
+    //    DrawPlayerWeapon ();    // draw player's hands
 
     //DrawPlayBorderSides (); // WSJ: draw in-game messages
     //if (messagetime > 0)

@@ -3,7 +3,7 @@ actor BlueLamp
 	states
 	{
 		Spawn:
-			WATR A -1
+			WATR A -1 bright
 			stop
 	}
 }
@@ -13,7 +13,7 @@ actor BrownLamp
 	states
 	{
 		Spawn:
-			SKWR A -1
+			SKWR A -1 bright
 			stop
 	}
 }
@@ -23,7 +23,7 @@ actor LegacyCeilingLight
 	states
 	{
 		Spawn:
-			CAG3 A -1
+			CAG3 A -1 bright
 			stop
 	}
 }
@@ -33,7 +33,7 @@ actor LegacyRedCeilingLight
 	states
 	{
 		Spawn:
-			GKEY A -1
+			GKEY A -1 bright
 			stop
 	}
 }
@@ -43,7 +43,7 @@ actor BlueCeilingLight
 	states
 	{
 		Spawn:
-			FOOD A -1
+			FOOD A -1 bright
 			stop
 	}
 }
@@ -53,7 +53,7 @@ actor OrangeCeilingLight
 	states
 	{
 		Spawn:
-			WEL2 A -1
+			WEL2 A -1 bright
 			stop
 	}
 }
@@ -63,7 +63,7 @@ actor LightRod
 	states
 	{
 		Spawn:
-			BON2 A -1
+			BON2 A -1 bright
 			stop
 	}
 }
@@ -73,8 +73,8 @@ actor CeilingCandles
 	states
 	{
 		Spawn:
-			CAND A -1
-			stop
+			CAND AB 7 bright
+			loop
 	}
 }
 
@@ -83,7 +83,7 @@ actor CeilingLamp
 	states
 	{
 		Spawn:
-			CLAM A -1
+			CLAM A -1 bright
 			stop
 	}
 }
@@ -93,58 +93,68 @@ actor Sprinklers
 	states
 	{
 		Spawn:
-			ARMR A -1
+			ARMR A -1 bright
 			stop
 	}
 }
 
 actor Candelabra
 {
+	radius 32
+	+SOLID
 	states
 	{
 		Spawn:
-			CAG2 A -1
+			CAG2 A -1 bright
 			stop
 	}
 }
 
 actor LightPost
 {
+	radius 32
+	+SOLID
 	states
 	{
 		Spawn:
-			RLMP A -1
+			RLMP A -1 bright
 			stop
 	}
 }
 
 actor SkullTorch
 {
+	radius 32
+	+SOLID
 	states
 	{
 		Spawn:
-			SKTO A -1
-			stop
+			SKTO ABCD 7 bright
+			loop
 	}
 }
 
 actor RoundTorch
 {
+	radius 32
+	+SOLID
 	states
 	{
 		Spawn:
-			ROTO A -1
-			stop
+			ROTO ABCD 7 bright
+			loop
 	}
 }
 
 actor Torch
 {
+	radius 32
+	+SOLID
 	states
 	{
 		Spawn:
-			TORC A -1
-			stop
+			TORC ABCD 7 bright
+			loop
 	}
 }
 
@@ -153,58 +163,56 @@ actor CampFire
 	states
 	{
 		Spawn:
-			CAMP A -1
-			stop
+			CAMP ABCD 7 bright
+			loop
 	}
 }
 
 actor DrumFire
 {
+	radius 32
+	+SOLID
 	states
 	{
 		Spawn:
-			DRUM A -1
-			stop
+			DRUM ABCD 7 bright
+			loop
 	}
 }
 
 actor GoldCandle
 {
+	radius 32
+	+SOLID
 	states
 	{
 		Spawn:
-			GCAN A -1
-			stop
+			GCAN ABC 7 bright
+			loop
 	}
 }
 
 actor SteelCandle
 {
+	radius 32
+	+SOLID
 	states
 	{
 		Spawn:
-			SCAN A -1
+			SCAN A -1 bright
 			stop
 	}
 }
 
 actor WaxCandle
 {
+	radius 32
+	+SOLID
 	states
 	{
 		Spawn:
-			WCAN A -1
-			stop
-	}
-}
-
-actor LegacyTombStone
-{
-	states
-	{
-		Spawn:
-			DRUM A -1
-			stop
+			WCAN ABC 7 bright
+			loop
 	}
 }
 
