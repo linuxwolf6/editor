@@ -2744,10 +2744,14 @@ void UwmfTool::drawTiles()
 
 				if (ShowPreview(SpotContentTypes::Sector(), priv.yank.mode))
 				{
+					if (!ShowHighlighted(SpotContentTypes::Sector(), priv.yank.mode))
+						gl->setCurColor(vec4b(96, 96, 96, 255));
 					img->drawScaled(gl, x * grid, y * grid, grid, 
 						grid, false);
 					if (ShowHighlighted(SpotContentTypes::Sector(), priv.yank.mode))
 						drawHlBox();
+					else
+						gl->resetCurColor();
 				}
 			}
 		}

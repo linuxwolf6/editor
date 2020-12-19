@@ -245,12 +245,12 @@ sprites
 	"TNT1217", "TNT1218", "TNT1219", "TNT1220",
 
 	// Knife
-	"TNT5000",	"TNT5001",	"TNT5002",	"TNT5003",
-	"TNT5004",
+	"KNIFA0":pspr,	"KNIFB0":pspr,	"KNIFC0":pspr,	"KNIFD0":pspr,
+	"KNIFE0":pspr,
 
 	// Pistol
-	"TNT5005",	"TNT5006",	"TNT5007",	"TNT5008",
-	"TNT5009",
+	"PISGA0":pspr,	"PISGB0":pspr,	"PISGC0":pspr,	"PISGD0":pspr,
+	"PISGE0":pspr,
 
 	"TNT1221", "TNT1222", "TNT1223", "TNT1224",
 	"TNT1225", "TNT1226", "TNT1227", "TNT1228",
@@ -292,8 +292,8 @@ sprites
 	"TNT1311", "TNT1312", "TNT1313",
 
 	// Chaingun
-	"TNT5010",	"TNT5011",	"TNT5012",	"TNT5013",
-	"TNT5014",
+	"CHGGA0":pspr,	"CHGGB0":pspr,	"CHGGC0":pspr,	"CHGGD0":pspr,
+	"CHGGE0":pspr,
 
 	"TNT1314", "TNT1315", "TNT1316", "TNT1317",
 	"TNT1318", "TNT1319", "TNT1320",
@@ -573,7 +573,7 @@ sprites
 	"TNT1820", "TNT1821", "TNT1822", "TNT1823",
 	"TNT1824",
 
-	"CAMPA0", "CAMPB0", "CAMPC0", "CAMPD0",
+	"CAMPA0":16, "CAMPB0":16, "CAMPC0":16, "CAMPD0":16,
 
 	"DRUMA0", "DRUMB0", "DRUMC0", "DRUMD0",
 
@@ -581,7 +581,7 @@ sprites
 
 	"SCANA0",
 
-	"WCANA0", "WCANB0", "WCANC0",
+	"WCANA0":32, "WCANB0":32, "WCANC0":32,
 
 	"BLP3A0",
 
