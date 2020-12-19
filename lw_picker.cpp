@@ -336,6 +336,8 @@ static void lwlib_Picker_CommandSet_AddToEdit(
 		commandSet->area->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "colorIndex",
 		commandSet->colorIndex->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "exportPalette",
+		commandSet->exportPalette->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "nextPage",
 		commandSet->nextPage->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "prevPage",
@@ -404,6 +406,9 @@ Picker::Picker(
 	priv.commandSet.colorIndex = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.colorIndex);
+	priv.commandSet.exportPalette = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.exportPalette);
 	priv.commandSet.nextPage = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.nextPage);
@@ -511,6 +516,10 @@ void Picker::updateFrame()
 	if (priv.commandSet.colorIndex->pending())
 	{
 		priv.objType = Picker_ObjType::ColorIndex;
+	}
+	if (priv.commandSet.exportPalette->pending())
+	{
+		doExportPalette();
 	}
 
 	if (!priv.edit->isActive())
@@ -737,4 +746,20 @@ int Picker::tileSelector()
 Picker_ObjType::e Picker::getObjType()
 {
 	return priv.curObjType;
+}
+
+void Picker::doExportPalette()
+{
+	auto fp = fopen("palette.bin", "wb");
+	if(fp != nullptr)
+	{
+		int i;
+		for(i = 0; i < 256; ++i)
+		{
+			fwrite(&gamepal[i].r, 1, 1, fp);
+			fwrite(&gamepal[i].g, 1, 1, fp);
+			fwrite(&gamepal[i].b, 1, 1, fp);
+		}
+		fclose(fp);
+	}
 }

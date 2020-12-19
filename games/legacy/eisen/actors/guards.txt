@@ -1,0 +1,4 @@
+actor LegacyGuard : Guard replaces Guard
+{
+	health 25
+}

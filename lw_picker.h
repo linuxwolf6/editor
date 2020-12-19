@@ -70,6 +70,7 @@ namespace lwlib
 		Command *door;
 		Command *area;
 		Command *colorIndex;
+		Command *exportPalette;
 		Command *nextPage;
 		Command *prevPage;
 		Command *mapToolPending;
@@ -116,6 +117,8 @@ namespace lwlib
 		void drawTileInfo();
 
 		void handleObjMove();
+
+		void doExportPalette();
 
 	public:
 		Picker(

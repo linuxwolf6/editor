@@ -440,7 +440,7 @@ actor Bed
 	}
 }
 
-actor LegacyDogFood
+actor LegacyDogFood : DogFood
 {
 	states
 	{
@@ -450,7 +450,7 @@ actor LegacyDogFood
 	}
 }
 
-actor GoodFood
+actor GoodFood : Food
 {
 	states
 	{
@@ -470,12 +470,12 @@ actor LegacyMedkit
 	}
 }
 
-actor LegacyOneUp
+actor LegacyOneUp : OneUp
 {
 	states
 	{
 		Spawn:
-			WEL1 A -1
+			WEL1 A -1 bright
 			stop
 	}
 }
@@ -620,7 +620,7 @@ actor Chaingun
 	}
 }
 
-actor LegacyClip
+actor LegacyClip : Clip replaces Clip
 {
 	states
 	{
@@ -630,8 +630,9 @@ actor LegacyClip
 	}
 }
 
-actor UsedClip
+actor UsedClip : Clip
 {
+	inventory.amount 4
 	states
 	{
 		Spawn:
