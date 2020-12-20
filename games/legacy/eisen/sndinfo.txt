@@ -1,0 +1,20 @@
+weapon/pistol/reload1	{ DSPISRE1 ALNOTHIN PCNOTHIN }
+weapon/pistol/reload2	{ DSPISRE2 ALNOTHIN PCNOTHIN }
+weapon/pistol/reload3	{ DSPISRE3 ALNOTHIN PCNOTHIN }
+weapon/pistol/reload4	{ DSPISRE4 ALNOTHIN PCNOTHIN }
+weapon/pistol/reload5	{ DSPISRE5 ALNOTHIN PCNOTHIN }
+weapon/pistol/reload6	{ DSPISRE6 ALNOTHIN PCNOTHIN }
+weapon/pistol/reload7	{ DSPISRE7 ALNOTHIN PCNOTHIN }
+
+weapon/rifle/attack		{ DSATKR98 ALNOTHIN PCNOTHIN }
+weapon/rifle/bolt		{ DSK98BLT ALNOTHIN PCNOTHIN }
+weapon/rifle/reload1	{ DSK98RE1 ALNOTHIN PCNOTHIN }
+weapon/rifle/reload2	{ DSK98RE2 ALNOTHIN PCNOTHIN }
+weapon/rifle/reload3	{ DSK98RE3 ALNOTHIN PCNOTHIN }
+weapon/rifle/reload4	{ DSK98RE4 ALNOTHIN PCNOTHIN }
+
+weapon/shotgun/ready	{ DSSHGREA ALNOTHIN PCNOTHIN }
+weapon/shotgun/attack	{ DSATSGUN ALNOTHIN PCNOTHIN }
+weapon/shotgun/reload1	{ DSSHGRE1 ALNOTHIN PCNOTHIN }
+weapon/shotgun/reload2	{ DSSHGRE2 ALNOTHIN PCNOTHIN }
+weapon/shotgun/reload3	{ DSSHGRE3 ALNOTHIN PCNOTHIN }

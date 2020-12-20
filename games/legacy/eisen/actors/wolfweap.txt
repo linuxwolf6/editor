@@ -114,7 +114,14 @@ actor ROTTPistol : LegacyReloadableWeapon
 			PISG E 3
 			goto Ready
 		ReloadableReload:
-			PISR ABCDEFGHIJ 5
+			PISR AB 5
+			PISR C 5 A_Playsound("weapon/pistol/reload2") 
+			PISR D 5 A_Playsound("weapon/pistol/reload3") 
+			PISR EF 5 A_Playsound("weapon/pistol/reload4") 
+			PISR G 5 A_Playsound("weapon/pistol/reload5") 
+			PISR H 5 A_Playsound("weapon/pistol/reload6") 
+			PISR I 5 A_Playsound("weapon/pistol/reload7") 
+			PISR J 5 A_Playsound("weapon/pistol/reload1") 
 			goto ReloadableRefill
 	}
 }
@@ -144,10 +151,18 @@ actor Kar98k : LegacyReloadableWeapon
 			loop
 		ReloadableFire:
 			KARK B 3 bright A_GunAttack(WAF_NORANDOM, "*", 0.1, 99, 12, 24, 64, 160)
-			KARK CDEFGHIJ 3
+			KARK CD 3
+			KARK E 3 A_Playsound("weapon/rifle/bolt") 
+			KARK FGHIJ 5
 			goto Ready
 		ReloadableReload:
-			KARR ABCDEFGHIJ 5
+			KARR AB 5
+			KARR C 5 A_Playsound("weapon/rifle/reload2") 
+			KARR DEF 5
+			KARR G 5 A_Playsound("weapon/rifle/reload3") 
+			KARR H 5
+			KARR I 5 A_Playsound("weapon/rifle/reload4") 
+			KARR J 5 A_Playsound("weapon/rifle/reload1") 
 			goto ReloadableRefill
 	}
 }
@@ -234,8 +249,9 @@ actor Shotgun : LegacyReloadableWeapon
 			SHTG A -1
 			stop
 		Ready:
-			SHOG A 0 A_JumpIf(zoneindex, 2)
+			SHOG A 0 A_JumpIf(zoneindex, 3)
 			SHOG A 0 A_GiveInventory("ShotgunAmmo", 8)
+			SHOG A 0 A_Playsound("weapon/shotgun/ready") 
 			SHOG A 0 A_SetProperty("zoneindex", 1)
 			SHOG A 0 A_ChangeFlag("Weapon.AMMOOPTIONAL", true)
 			SHOG A 0 A_SetProperty("reloadcliptype", "ShotgunLoad")
@@ -272,7 +288,12 @@ actor Shotgun : LegacyReloadableWeapon
 			SHOG A 0 A_JumpIfInventory(reloadammotype, 1, "Reload")
 			goto Ready
 		ReloadableReload:
-			SHOR ABCDEFGH 5
+			SHOR ABC 5
+			SHOR D 5 A_Playsound("weapon/shotgun/reload1") 
+			SHOR E 5
+			SHOR F 5 A_Playsound("weapon/shotgun/reload2") 
+			SHOR G 5
+			SHOR H 5 A_Playsound("weapon/shotgun/reload3") 
 			goto ReloadableRefill
 	}
 }
