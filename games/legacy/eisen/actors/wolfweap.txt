@@ -1,0 +1,92 @@
+actor ROTTPistol : WolfWeapon
+{
+	weapon.selectionorder 1900
+	attacksound "weapon/pistol/attack"
+	weapon.ammouse1 1
+	weapon.ammogive1 0
+	+WEAPON.NOAUTOFIRE
+		+INVENTORY.ALWAYSPICKUP
+   Weapon.BobRangeY 0.2
+		   Weapon.BobRangeX 0.0
+   Weapon.BobSpeed 2.0
+   Weapon.BobStyle "Alpha"
+	-WEAPON.DONTBOB
+	states
+	{
+		Ready:
+			PISG A 1 A_WeaponReady
+			loop
+		Fire:
+			PISG B 3
+			PISG C 3 bright
+			PISG D 3 A_GunAttack
+			PISG E 3
+			goto Ready
+	}
+}
+
+actor ROTTMachineGun : WolfWeapon replaces MachineGun
+{
+	attacksound "weapon/machine/attack"
+	inventory.pickupsound "weapon/machine/pickup"
+	weapon.selectionorder 1300
+	weapon.ammouse1 1
+	weapon.ammogive1 0
+	+INVENTORY.ALWAYSPICKUP
+		+INVENTORY.ALWAYSPICKUP
+   Weapon.BobRangeY 0.2
+		   Weapon.BobRangeX 0.0
+   Weapon.BobSpeed 2.0
+   Weapon.BobStyle "Alpha"
+	-WEAPON.DONTBOB
+	states
+	{
+		Spawn:
+			MGUN A -1
+			stop
+		Ready:
+			MCHG A 1 A_WeaponReady
+			loop
+		Fire:
+			MCHG B 3
+		Hold:
+			MCHG C 3 bright
+			MCHG D 3 A_GunAttack
+			MCHG E 3 A_ReFire
+			goto Ready
+	}
+}
+
+actor ROTTGatlingGun : WolfWeapon replaces GatlingGunUpgrade
+{
+	attacksound "weapon/gatling/attack"
+	inventory.pickupsound "weapon/gatling/pickup"
+	weapon.selectionorder 700
+	-WEAPON.NOGRIN
+	+WEAPON.ALWAYSGRIN
+	+INVENTORY.ALWAYSPICKUP
+	weapon.ammogive1 25
+		+INVENTORY.ALWAYSPICKUP
+   Weapon.BobRangeY 0.2
+		   Weapon.BobRangeX 0.0
+   Weapon.BobSpeed 2.0
+   Weapon.BobStyle "Alpha"
+	-WEAPON.DONTBOB
+	states
+	{
+		Spawn:
+			CGUN A -1
+			stop
+		Ready:
+			CHGG A 1 A_WeaponReady
+			loop
+		Fire:
+			CHGG B 3
+		Hold:
+			CHGG C 3 bright
+			CHGG D 3 bright A_GunAttack
+			CHGG D 0 bright A_GunAttack
+			CHGG E 3 A_ReFire
+			goto Ready
+	}
+}
