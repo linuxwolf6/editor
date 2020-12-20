@@ -458,9 +458,10 @@ sprites
 	"PISGA0":pspr,	"PISGB0":pspr,	"PISGC0":pspr,	"PISGD0":pspr,
 	"PISGE0":pspr,
 
-	"TNT1221", "TNT1222", "TNT1223", "TNT1224",
-	"TNT1225", "TNT1226", "TNT1227", "TNT1228",
-	"TNT1229", "TNT1230",
+	// Pistol Reload
+	"PISRA0":pspr, "PISRB0":pspr, "PISRC0":pspr, "PISRD0":pspr,
+	"PISRE0":pspr, "PISRF0":pspr, "PISRG0":pspr, "PISRH0":pspr,
+	"PISRI0":pspr, "PISRJ0":pspr,
 
 	"TNT1231", "TNT1232", "TNT1233", "TNT1234",
 	"TNT1235", "TNT1236", "TNT1237", "TNT1238",
