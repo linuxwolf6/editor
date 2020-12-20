@@ -493,10 +493,12 @@ sprites
 	"TNT1291", "TNT1292", "TNT1293", "TNT1294",
 	"TNT1295", "TNT1296", "TNT1297", "TNT1298",
 
-	"TNT1299", "TNT1300", "TNT1301", "TNT1302",
+	// Shotgun
+	"SHOGA0":pspr, "SHOGB0":pspr, "SHOGC0":pspr, "SHOGD0":pspr,
 
-	"TNT1303", "TNT1304", "TNT1305", "TNT1306",
-	"TNT1307", "TNT1308", "TNT1309", "TNT1310",
+	// Shotgun Reload
+	"SHORA0":pspr, "SHORB0":pspr, "SHORC0":pspr, "SHORD0":pspr,
+	"SHORE0":pspr, "SHORF0":pspr, "SHORG0":pspr, "SHORH0":pspr,
 
 	"TNT1311", "TNT1312", "TNT1313",
 

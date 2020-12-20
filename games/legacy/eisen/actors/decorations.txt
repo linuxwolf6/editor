@@ -580,16 +580,6 @@ actor STG44
 	}
 }
 
-actor Shotgun
-{
-	states
-	{
-		Spawn:
-			SHTG A -1
-			stop
-	}
-}
-
 actor MP40
 {
 	states
@@ -616,16 +606,6 @@ actor LugerAmmo
 	{
 		Spawn:
 			LUGR A -1
-			stop
-	}
-}
-
-actor ShotgunAmmo
-{
-	states
-	{
-		Spawn:
-			SGAM A -1
 			stop
 	}
 }
