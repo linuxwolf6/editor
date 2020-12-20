@@ -1,7 +1,7 @@
 actor PistolLoad : Ammo
 {
 	inventory.amount 8
-	inventory.maxamount 10
+	inventory.maxamount 8
 	states
 	{
 		Spawn:
@@ -30,11 +30,17 @@ actor ROTTPistol : WolfWeapon
 	states
 	{
 		Ready:
+			PISG A 0 A_ChangeFlag("Weapon.AMMOOPTIONAL", true)
+			PISG A 1 A_WeaponReady(WRF_ALLOWRELOAD)
+			loop
+		NotSoReady:
 			PISG A 1 A_WeaponReady(WRF_ALLOWRELOAD)
 			loop
 		Fire:
 			PISG A 0 A_JumpIfInventory("PistolLoad", 1, "DoFire")
-			goto Reload
+			PISG A 0 A_JumpIfInventory("Clip", 1, "Reload")
+			PISG A 0 A_ChangeFlag("Weapon.AMMOOPTIONAL", false)
+			goto NotSoReady
 		DoFire:
 			PISG B 3
 			PISG C 3 bright
@@ -42,55 +48,20 @@ actor ROTTPistol : WolfWeapon
 			PISG E 3
 			goto Ready
 		Reload:
-			PISG A 0 A_JumpIfInventory("Clip", 8, "DoReload8")
-			PISG A 0 A_JumpIfInventory("Clip", 7, "DoReload7")
-			PISG A 0 A_JumpIfInventory("Clip", 6, "DoReload6")
-			PISG A 0 A_JumpIfInventory("Clip", 5, "DoReload5")
-			PISG A 0 A_JumpIfInventory("Clip", 4, "DoReload4")
-			PISG A 0 A_JumpIfInventory("Clip", 3, "DoReload3")
-			PISG A 0 A_JumpIfInventory("Clip", 2, "DoReload2")
-			PISG A 0 A_JumpIfInventory("Clip", 1, "DoReload1")
+			PISG A 0 A_JumpIfInventory("PistolLoad", 0, "Ready")
+			PISG A 0 A_JumpIfInventory("Clip", 1, "AmmoToDraw")
 			goto Ready
-		DoReload1:
+		AmmoToDraw:
 			PISR ABCDEFGHIJ 5
+			goto Refill
+		Refill:
+			PISG A 0 A_JumpIfInventory("PistolLoad", 0, "Ready")
+			PISG A 0 A_JumpIfInventory("Clip", 1, "RefillInv")
+			goto Ready
+		RefillInv:
 			TNT1 A 0 A_TakeInventory("Clip", 1)
 			TNT1 A 0 A_GiveInventory("PistolLoad", 1)
-			goto Ready
-		DoReload2:
-			PISR ABCDEFGHIJ 5
-			TNT1 A 0 A_TakeInventory("Clip", 2)
-			TNT1 A 0 A_GiveInventory("PistolLoad", 2)
-			goto Ready
-		DoReload3:
-			PISR ABCDEFGHIJ 5
-			TNT1 A 0 A_TakeInventory("Clip", 3)
-			TNT1 A 0 A_GiveInventory("PistolLoad", 3)
-			goto Ready
-		DoReload4:
-			PISR ABCDEFGHIJ 5
-			TNT1 A 0 A_TakeInventory("Clip", 4)
-			TNT1 A 0 A_GiveInventory("PistolLoad", 4)
-			goto Ready
-		DoReload5:
-			PISR ABCDEFGHIJ 5
-			TNT1 A 0 A_TakeInventory("Clip", 5)
-			TNT1 A 0 A_GiveInventory("PistolLoad", 5)
-			goto Ready
-		DoReload6:
-			PISR ABCDEFGHIJ 5
-			TNT1 A 0 A_TakeInventory("Clip", 6)
-			TNT1 A 0 A_GiveInventory("PistolLoad", 6)
-			goto Ready
-		DoReload7:
-			PISR ABCDEFGHIJ 5
-			TNT1 A 0 A_TakeInventory("Clip", 7)
-			TNT1 A 0 A_GiveInventory("PistolLoad", 7)
-			goto Ready
-		DoReload8:
-			PISR ABCDEFGHIJ 5
-			TNT1 A 0 A_TakeInventory("Clip", 8)
-			TNT1 A 0 A_GiveInventory("PistolLoad", 8)
-			goto Ready
+			goto Refill
 	}
 }
 
