@@ -1,4 +1,11 @@
 actor LegacyGuard : Guard replaces Guard
 {
 	health 25
+	states
+	{
+		Missile:
+			GARD FG 10 A_FaceTarget
+			GARD H 10 bright A_WolfAttack(0, "*", 0.5, 50, 128, 2, 16)
+			goto See
+	}
 }
