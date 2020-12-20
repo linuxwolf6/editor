@@ -540,16 +540,6 @@ actor Key4
 	}
 }
 
-actor Kar98k
-{
-	states
-	{
-		Spawn:
-			KAR9 A -1
-			stop
-	}
-}
-
 actor Gewehr43
 {
 	states
@@ -620,27 +610,6 @@ actor Chaingun
 	}
 }
 
-actor LegacyClip : Clip replaces Clip
-{
-	states
-	{
-		Spawn:
-			CROS A -1
-			stop
-	}
-}
-
-actor UsedClip : Clip
-{
-	inventory.amount 4
-	states
-	{
-		Spawn:
-			CROS A -1
-			stop
-	}
-}
-
 actor LugerAmmo
 {
 	states
@@ -687,16 +656,6 @@ actor RocketAmmoBox
 	{
 		Spawn:
 			RPAB A -1
-			stop
-	}
-}
-
-actor Kar98kAmmo
-{
-	states
-	{
-		Spawn:
-			KAAM A -1
 			stop
 	}
 }

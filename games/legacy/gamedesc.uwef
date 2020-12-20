@@ -1866,12 +1866,6 @@ actor
 
 actor
 {
-	name = "UsedClip";
-	standSprite = "CROSA0";
-}
-
-actor
-{
 	name = "LugerAmmo";
 	standSprite = "LUGRA0";
 }

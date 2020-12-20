@@ -463,13 +463,15 @@ sprites
 	"PISRE0":pspr, "PISRF0":pspr, "PISRG0":pspr, "PISRH0":pspr,
 	"PISRI0":pspr, "PISRJ0":pspr,
 
-	"TNT1231", "TNT1232", "TNT1233", "TNT1234",
-	"TNT1235", "TNT1236", "TNT1237", "TNT1238",
-	"TNT1239", "TNT1240",
+	// Kar98k
+	"KARKA0":pspr, "KARKB0":pspr, "KARKC0":pspr, "KARKD0":pspr,
+	"KARKE0":pspr, "KARKF0":pspr, "KARKG0":pspr, "KARKH0":pspr,
+	"KARKI0":pspr, "KARKJ0":pspr,
 
-	"TNT1241", "TNT1242", "TNT1243", "TNT1244",
-	"TNT1245", "TNT1246", "TNT1247", "TNT1248",
-	"TNT1249", "TNT1250",
+	// Kar98k Reload
+	"KARRA0":pspr, "KARRB0":pspr, "KARRC0":pspr, "KARRD0":pspr,
+	"KARRE0":pspr, "KARRF0":pspr, "KARRG0":pspr, "KARRH0":pspr,
+	"KARRI0":pspr, "KARRJ0":pspr,
 
 	"TNT1251",
 

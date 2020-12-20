@@ -1,6 +1,9 @@
 actor LegacyGuard : Guard replaces Guard
 {
 	health 25
+	dropitem "Kar98k"
+	dropitem "Kar98kAmmo"
+	+DROPBASEDONTARGET
 	states
 	{
 		Missile:

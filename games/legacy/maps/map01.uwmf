@@ -3896,6 +3896,40 @@ thing
     skill3 = true;
     skill4 = true;
 }
+thing
+{
+    type = "Kar98k";
+    x = 9.5;
+    y = 9.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "Kar98kAmmo";
+    x = 11.5;
+    y = 9.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "Guard";
+    x = 9.5;
+    y = 7.5;
+    z = 0;
+    angle = 90;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
 
 trigger
 {
