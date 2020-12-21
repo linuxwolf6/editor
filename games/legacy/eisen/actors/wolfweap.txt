@@ -56,6 +56,29 @@ actor MP40Load : Ammo
 	inventory.maxamount 20
 }
 
+actor MP40AmmoClip : Ammo
+{
+	inventory.amount 10
+	inventory.maxamount 99
+	states
+	{
+		Spawn:
+			MP4A A -1
+			stop
+	}
+}
+
+actor MP40AmmoBox : MP40AmmoClip
+{
+	inventory.amount 20
+	states
+	{
+		Spawn:
+			MPAP A -1
+			stop
+	}
+}
+
 actor LegacyReloadableWeapon : WolfWeapon
 {
 	weapon.ammouse1 1
@@ -200,7 +223,7 @@ actor MP40 : LegacyReloadableWeapon
 		Ready:
 			MP4G A 0 A_ChangeFlag("Weapon.AMMOOPTIONAL", true)
 			MP4G A 0 A_SetProperty("reloadcliptype", "MP40Load")
-			MP4G A 0 A_SetProperty("reloadammotype", "Clip")
+			MP4G A 0 A_SetProperty("reloadammotype", "MP40AmmoClip")
 			MP4G A 1 A_WeaponReady(WRF_ALLOWRELOAD|WRF_NOSECONDARY)
 			loop
 		ReloadableNotSoReady:
@@ -214,7 +237,12 @@ actor MP40 : LegacyReloadableWeapon
 			MP4G E 3 A_ReFire
 			goto Ready
 		ReloadableReload:
-			MP4R ABCDEFGH 5
+			MP4R A 5 A_Playsound("weapon/mp40/reload1") 
+			MP4R B 5 A_Playsound("weapon/mp40/reload2") 
+			MP4R CDE 5
+			MP4R F 5 A_Playsound("weapon/mp40/reload3") 
+			MP4R G 5 A_Playsound("weapon/mp40/reload4") 
+			MP4R H 5
 			goto ReloadableRefill
 	}
 }

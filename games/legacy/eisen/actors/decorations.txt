@@ -640,26 +640,6 @@ actor GewehrSniperAmmo
 	}
 }
 
-actor MP40AmmoClip
-{
-	states
-	{
-		Spawn:
-			MP4A A -1
-			stop
-	}
-}
-
-actor MP40AmmoBox
-{
-	states
-	{
-		Spawn:
-			MPAP A -1
-			stop
-	}
-}
-
 actor ChaingunAmmoPack
 {
 	states
