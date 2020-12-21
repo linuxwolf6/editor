@@ -570,16 +570,6 @@ actor Panzerschreck
 	}
 }
 
-actor STG44
-{
-	states
-	{
-		Spawn:
-			STG4 A -1
-			stop
-	}
-}
-
 actor LugerAmmo
 {
 	states
@@ -616,16 +606,6 @@ actor RocketAmmoBox
 	{
 		Spawn:
 			RPAB A -1
-			stop
-	}
-}
-
-actor GewehrSniperAmmo
-{
-	states
-	{
-		Spawn:
-			GEAM A -1
 			stop
 	}
 }

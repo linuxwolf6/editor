@@ -26,3 +26,8 @@ weapon/mp40/reload3	{ DSMP4RE3 ALNOTHIN PCNOTHIN }
 weapon/mp40/reload4	{ DSMP4RE4 ALNOTHIN PCNOTHIN }
 
 weapon/chaingun/attack	{ DSATCGLP ALNOTHIN PCNOTHIN }
+
+weapon/stg44/attack		{ DSATST44 ALNOTHIN PCNOTHIN }
+weapon/stg44/reload1	{ DSSTGRE1 ALNOTHIN PCNOTHIN }
+weapon/stg44/reload2	{ DSSTGRE2 ALNOTHIN PCNOTHIN }
+weapon/stg44/reload3	{ DSSTGRE3 ALNOTHIN PCNOTHIN }

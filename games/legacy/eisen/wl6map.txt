@@ -489,11 +489,13 @@ sprites
 	"MP4RA0":pspr, "MP4RB0":pspr, "MP4RC0":pspr, "MP4RD0":pspr,
 	"MP4RE0":pspr, "MP4RF0":pspr, "MP4RG0":pspr, "MP4RH0":pspr,
 
-	"TNT1283", "TNT1284", "TNT1285", "TNT1286",
-	"TNT1287", "TNT1288", "TNT1289", "TNT1290",
+	// STG44
+	"STGGA0":pspr, "STGGB0":pspr, "STGGC0":pspr, "STGGD0":pspr,
+	"STGGE0":pspr, "STGGF0":pspr, "STGGG0":pspr, "STGGH0":pspr,
 
-	"TNT1291", "TNT1292", "TNT1293", "TNT1294",
-	"TNT1295", "TNT1296", "TNT1297", "TNT1298",
+	// STG44 Reload
+	"STGRA0":pspr, "STGRB0":pspr, "STGRC0":pspr, "STGRD0":pspr,
+	"STGRE0":pspr, "STGRF0":pspr, "STGRG0":pspr, "STGRH0":pspr,
 
 	// Shotgun
 	"SHOGA0":pspr, "SHOGB0":pspr, "SHOGC0":pspr, "SHOGD0":pspr,
@@ -835,8 +837,8 @@ sprites
 	"TNT1920", "TNT1921", "TNT1922", "TNT1923",
 	"TNT1924", "TNT1925", "TNT1926", "TNT1927",
 
-	"T144A0", "RPGAA0", "RPABA0", "KAAMA0",
-	"GEAMA0", "FLGAA0", "LUGRA0", "T143A0",
+	"AMBPA0", "RPGAA0", "RPABA0", "KAAMA0",
+	"GEAMA0", "FLGAA0", "LUGRA0", "HEBPA0",
 	"MP4AA0", "MPAPA0", "CHAPA0", "SGAMA0",
 	"SGAPA0", "TNT1941", "TNT1942",
 
