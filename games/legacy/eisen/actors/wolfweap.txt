@@ -79,6 +79,18 @@ actor MP40AmmoBox : MP40AmmoClip
 	}
 }
 
+actor ChaingunAmmoPack : Ammo
+{
+	inventory.amount 50
+	inventory.maxamount 199
+	states
+	{
+		Spawn:
+			CHAP A -1
+			stop
+	}
+}
+
 actor LegacyReloadableWeapon : WolfWeapon
 {
 	weapon.ammouse1 1
@@ -247,15 +259,16 @@ actor MP40 : LegacyReloadableWeapon
 	}
 }
 
-actor ROTTGatlingGun : WolfWeapon replaces GatlingGunUpgrade
+actor Chaingun : WolfWeapon replaces GatlingGunUpgrade
 {
-	attacksound "weapon/gatling/attack"
+	attacksound "weapon/chaingun/attack"
 	inventory.pickupsound "weapon/gatling/pickup"
 	weapon.selectionorder 700
 	-WEAPON.NOGRIN
 	+WEAPON.ALWAYSGRIN
 	+INVENTORY.ALWAYSPICKUP
-	weapon.ammogive1 25
+	weapon.ammogive1 50
+	weapon.ammotype1 "ChaingunAmmoPack"
 		+INVENTORY.ALWAYSPICKUP
    Weapon.BobRangeY 0.2
 		   Weapon.BobRangeX 0.0
@@ -265,18 +278,36 @@ actor ROTTGatlingGun : WolfWeapon replaces GatlingGunUpgrade
 	states
 	{
 		Spawn:
-			CGUN A -1
+			JEWL A -1
 			stop
 		Ready:
 			CHGG A 1 A_WeaponReady
 			loop
 		Fire:
 			CHGG B 3
+			CHGG C 5 bright
+			CHGG C 0 bright A_PlaySound("weapon/chaingun/attack", CHAN_AUTO, 1.0, true, ATTN_NONE)
+			CHGG C 0 bright A_SetProperty("zoneindex", 1)
+			goto Hold
 		Hold:
-			CHGG C 3 bright
-			CHGG D 3 bright A_GunAttack
-			CHGG D 0 bright A_GunAttack
-			CHGG E 3 A_ReFire
+			CHGG C 0 bright A_JumpIf(zoneindex, 1)
+			goto Hold2
+			CHGG C 1 bright
+		Hold1:
+			CHGG D 3 bright A_GunAttack(0, "")
+			CHGG D 0 bright A_SetProperty("zoneindex", 0)
+			goto HoldFinish
+		Hold2:
+			CHGG E 3 bright A_GunAttack(0, "")
+			CHGG E 0 bright A_SetProperty("zoneindex", 1)
+			goto HoldFinish
+		HoldFinish:
+			CHGG D 0 A_JumpIfInventory("ChaingunAmmoPack", 1, "CanShootMore")
+			CHGG B 5 A_StopSound
+			goto Ready
+		CanShootMore:
+			CHGG D 0 bright A_ReFire
+			CHGG B 5 A_StopSound
 			goto Ready
 	}
 }

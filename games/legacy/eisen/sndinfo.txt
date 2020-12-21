@@ -19,7 +19,10 @@ weapon/shotgun/reload1	{ DSSHGRE1 ALNOTHIN PCNOTHIN }
 weapon/shotgun/reload2	{ DSSHGRE2 ALNOTHIN PCNOTHIN }
 weapon/shotgun/reload3	{ DSSHGRE3 ALNOTHIN PCNOTHIN }
 
+weapon/mp40/attack	{ DSATMP40 ALNOTHIN PCNOTHIN }
 weapon/mp40/reload1	{ DSMP4RE1 ALNOTHIN PCNOTHIN }
 weapon/mp40/reload2	{ DSMP4RE2 ALNOTHIN PCNOTHIN }
 weapon/mp40/reload3	{ DSMP4RE3 ALNOTHIN PCNOTHIN }
 weapon/mp40/reload4	{ DSMP4RE4 ALNOTHIN PCNOTHIN }
+
+weapon/chaingun/attack	{ DSATCGLP ALNOTHIN PCNOTHIN }

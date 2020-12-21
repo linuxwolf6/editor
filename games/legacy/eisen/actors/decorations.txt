@@ -580,16 +580,6 @@ actor STG44
 	}
 }
 
-actor Chaingun
-{
-	states
-	{
-		Spawn:
-			JEWL A -1
-			stop
-	}
-}
-
 actor LugerAmmo
 {
 	states
@@ -636,16 +626,6 @@ actor GewehrSniperAmmo
 	{
 		Spawn:
 			GEAM A -1
-			stop
-	}
-}
-
-actor ChaingunAmmoPack
-{
-	states
-	{
-		Spawn:
-			CHAP A -1
 			stop
 	}
 }

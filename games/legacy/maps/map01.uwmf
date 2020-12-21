@@ -4007,6 +4007,181 @@ thing
     skill3 = true;
     skill4 = true;
 }
+thing
+{
+    type = "ChaingunAmmoPack";
+    x = 1.5;
+    y = 14.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "ChaingunAmmoPack";
+    x = 1.5;
+    y = 13.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "ChaingunAmmoPack";
+    x = 2.5;
+    y = 12.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "ChaingunAmmoPack";
+    x = 1.5;
+    y = 12.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "Chaingun";
+    x = 2.5;
+    y = 13.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "Guard";
+    x = 4.5;
+    y = 4.5;
+    z = 0;
+    angle = 90;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "Guard";
+    x = 7.5;
+    y = 4.5;
+    z = 0;
+    angle = 90;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "Guard";
+    x = 7.5;
+    y = 6.5;
+    z = 0;
+    angle = 90;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "Guard";
+    x = 6.5;
+    y = 6.5;
+    z = 0;
+    angle = 90;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "Guard";
+    x = 6.5;
+    y = 2.5;
+    z = 0;
+    angle = 90;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "Guard";
+    x = 5.5;
+    y = 1.5;
+    z = 0;
+    angle = 90;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "Guard";
+    x = 1.5;
+    y = 3.5;
+    z = 0;
+    angle = 90;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "Guard";
+    x = 1.5;
+    y = 4.5;
+    z = 0;
+    angle = 90;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "Guard";
+    x = 2.5;
+    y = 4.5;
+    z = 0;
+    angle = 90;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "Guard";
+    x = 8.5;
+    y = 2.5;
+    z = 0;
+    angle = 90;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
 
 trigger
 {

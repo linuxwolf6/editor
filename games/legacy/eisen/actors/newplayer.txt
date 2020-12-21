@@ -13,6 +13,7 @@ actor NewBJPlayer : PlayerPawn
 	player.weaponslot 2, "LegacyPistol"
 	player.weaponslot 3, "Kar98k"
 	player.weaponslot 4, "MP40"
+	player.weaponslot 5, "Chaingun"
 	player.damagescreencolor "FF 00 00"
 	states
 	{
