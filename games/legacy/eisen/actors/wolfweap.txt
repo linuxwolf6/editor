@@ -22,6 +22,7 @@ actor Kar98kLoad : Ammo
 
 actor Kar98kAmmo : Ammo
 {
+	inventory.pickupmessage "$GOTKAR98KAMMO"
 	inventory.amount 8
 	inventory.maxamount 50
 	states
@@ -40,6 +41,7 @@ actor ShotgunLoad : Ammo
 
 actor ShotgunAmmo : Ammo
 {
+	inventory.pickupmessage "$GOTSHOTGUNAMMO"
 	inventory.amount 8
 	inventory.maxamount 50
 	states
@@ -58,6 +60,7 @@ actor MP40Load : Ammo
 
 actor MP40AmmoClip : Ammo
 {
+	inventory.pickupmessage "$GOTMP40AMMO"
 	inventory.amount 10
 	inventory.maxamount 99
 	states
@@ -70,6 +73,7 @@ actor MP40AmmoClip : Ammo
 
 actor MP40AmmoBox : MP40AmmoClip
 {
+	inventory.pickupmessage "$GOTMP40AMMOBOX"
 	inventory.amount 20
 	states
 	{
@@ -81,6 +85,7 @@ actor MP40AmmoBox : MP40AmmoClip
 
 actor ChaingunAmmoPack : Ammo
 {
+	inventory.pickupmessage "$GOTCHAINGUNAMMO"
 	inventory.amount 50
 	inventory.maxamount 199
 	states
@@ -100,6 +105,7 @@ actor STG44Load : Ammo
 // using this for STG44
 actor GewehrSniperAmmo : Ammo
 {
+	inventory.pickupmessage "$GOTGEWEHRAMMO"
 	inventory.amount 8
 	inventory.maxamount 70
 	states
@@ -200,6 +206,7 @@ actor Kar98k : LegacyReloadableWeapon
 	weapon.ammogive1 10
 	attacksound "weapon/rifle/attack"
 	inventory.pickupsound "weapon/machine/pickup"
+	inventory.pickupmessage "$GOTKAR98K"
 	//weapon.damagetype "RifleDamage"
 	weapon.selectionorder 2300
 	states
@@ -238,6 +245,7 @@ actor MP40 : LegacyReloadableWeapon
 {
 	attacksound "weapon/machine/attack"
 	inventory.pickupsound "weapon/machine/pickup"
+	inventory.pickupmessage "$GOTMP40"
 	weapon.selectionorder 1300
 	weapon.ammotype1 "MP40Load"
 	weapon.ammogive1 20
@@ -283,6 +291,7 @@ actor Chaingun : WolfWeapon replaces GatlingGunUpgrade
 {
 	attacksound "weapon/chaingun/attack"
 	inventory.pickupsound "weapon/gatling/pickup"
+	inventory.pickupmessage "$GOTCHAINGUN"
 	weapon.selectionorder 700
 	-WEAPON.NOGRIN
 	+WEAPON.ALWAYSGRIN
@@ -341,6 +350,7 @@ actor Shotgun : LegacyReloadableWeapon
 	weapon.ammogive1 2
 	attacksound "weapon/shotgun/attack"
 	inventory.pickupsound "weapon/machine/pickup"
+	inventory.pickupmessage "$GOTSHOTGUN"
 	weapon.selectionorder 1300
 	states
 	{
@@ -401,6 +411,7 @@ actor STG44 : LegacyReloadableWeapon
 {
 	attacksound "weapon/stg44/attack"
 	inventory.pickupsound "weapon/machine/pickup"
+	inventory.pickupmessage "$GOTSTG44"
 	weapon.selectionorder 1200
 	weapon.ammotype1 "STG44Load"
 	weapon.ammogive1 16
@@ -434,7 +445,6 @@ actor STG44 : LegacyReloadableWeapon
 			STGG D 3
 			STGG D 0 A_SetIntegerProperty("zoneindex", 1-zoneindex)
 			STGG D 0 A_ReFire
-			STGG B 15
 			goto Ready
 		ReloadableReload:
 			STGR A 5 A_Playsound("weapon/stg44/reload1") 
