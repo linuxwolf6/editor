@@ -481,11 +481,13 @@ sprites
 	"TNT1259", "TNT1260", "TNT1261", "TNT1262",
 	"TNT1263", "TNT1264", "TNT1265", "TNT1266",
 
-	"TNT1267", "TNT1268", "TNT1269", "TNT1270",
-	"TNT1271", "TNT1272", "TNT1273", "TNT1274",
+	// MP40
+	"MP4GA0":pspr, "MP4GB0":pspr, "MP4GC0":pspr, "MP4GD0":pspr,
+	"MP4GE0":pspr, "MP4GF0":pspr, "MP4GG0":pspr, "MP4GH0":pspr,
 
-	"TNT1275", "TNT1276", "TNT1277", "TNT1278",
-	"TNT1279", "TNT1280", "TNT1281", "TNT1282",
+	// MP40 Reload
+	"MP4RA0":pspr, "MP4RB0":pspr, "MP4RC0":pspr, "MP4RD0":pspr,
+	"MP4RE0":pspr, "MP4RF0":pspr, "MP4RG0":pspr, "MP4RH0":pspr,
 
 	"TNT1283", "TNT1284", "TNT1285", "TNT1286",
 	"TNT1287", "TNT1288", "TNT1289", "TNT1290",

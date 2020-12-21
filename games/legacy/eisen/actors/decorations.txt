@@ -580,16 +580,6 @@ actor STG44
 	}
 }
 
-actor MP40
-{
-	states
-	{
-		Spawn:
-			CHAL A -1
-			stop
-	}
-}
-
 actor Chaingun
 {
 	states

@@ -3952,6 +3952,61 @@ thing
     skill3 = true;
     skill4 = true;
 }
+thing
+{
+    type = "MP40";
+    x = 9.5;
+    y = 12.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "MP40AmmoClip";
+    x = 11.5;
+    y = 13.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "MP40AmmoBox";
+    x = 10.5;
+    y = 11.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "LegacyClip";
+    x = 10.5;
+    y = 12.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "LegacyClip";
+    x = 10.5;
+    y = 13.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
 
 trigger
 {
