@@ -10,3 +10,5 @@ GOTMP40AMMO = "You found a MP40 ammo clip.";
 GOTMP40AMMOBOX = "You found a MP40 ammo box.";
 GOTCHAINGUNAMMO = "You found a Chaingun ammo pack.";
 GOTGEWEHRAMMO = "You found Gewehr Rifle/STG44 rounds.";
+GOTROCKETAMMO = "You found a Rocket.";
+GOTROCKETAMMOBOX = "You found a Panzerschreck ammo box.";

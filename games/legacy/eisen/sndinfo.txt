@@ -31,3 +31,11 @@ weapon/stg44/attack		{ DSATST44 ALNOTHIN PCNOTHIN }
 weapon/stg44/reload1	{ DSSTGRE1 ALNOTHIN PCNOTHIN }
 weapon/stg44/reload2	{ DSSTGRE2 ALNOTHIN PCNOTHIN }
 weapon/stg44/reload3	{ DSSTGRE3 ALNOTHIN PCNOTHIN }
+
+weapon/panzerschreck/attack	{ DSMISFIR ALNOTHIN PCNOTHIN }
+weapon/panzerschreck/hit	{ DSMISHIT ALNOTHIN PCNOTHIN }
+
+misc/expl1	{ DSEXPLO1 ALNOTHIN PCNOTHIN }
+misc/expl2	{ DSEXPLO2 ALNOTHIN PCNOTHIN }
+misc/expl3	{ DSEXPLO3 ALNOTHIN PCNOTHIN }
+$random misc/expl	{ misc/expl1, misc/expl2, misc/expl3 }

@@ -116,14 +116,39 @@ actor GewehrSniperAmmo : Ammo
 	}
 }
 
+actor RocketAmmo : Ammo
+{
+	inventory.pickupmessage "$GOTROCKETAMMO"
+	inventory.amount 1
+	inventory.maxamount 40
+	states
+	{
+		Spawn:
+			RPGA A -1
+			stop
+	}
+}
+
+actor RocketAmmoBox : RocketAmmo
+{
+	inventory.pickupmessage "$GOTROCKETAMMOBOX"
+	inventory.amount 10
+	states
+	{
+		Spawn:
+			RPAB A -1
+			stop
+	}
+}
+
 actor PanzerMissile
 {
 	//scale .5
 	radius 4
 	speed 25
 	damage (random(16,64))
-	seesound "missile/fire"
-	deathsound "missile/hit"
+	seesound "weapon/panzerschreck/attack"
+	deathsound "weapon/panzerschreck/hit"
 	PROJECTILE
 	states
 	{
@@ -484,7 +509,7 @@ actor STG44 : LegacyReloadableWeapon
 actor Panzerschreck : WolfWeapon 
 {
 	inventory.pickupsound "weapon/launcher/pickup"
-	weapon.ammotype1 "ROTTMissiles"
+	weapon.ammotype1 "RocketAmmo"
 	weapon.ammogive1 5
 		+INVENTORY.ALWAYSPICKUP
    Weapon.BobRangeY 0.2
@@ -505,7 +530,7 @@ actor Panzerschreck : WolfWeapon
 		Hold:
 			PANG C 3 bright A_FireCustomMissile("PanzerMissile")
 			PANG DEFG 3
-			PANG G 7
+			PANG G 5
 			goto Ready
 	}
 }

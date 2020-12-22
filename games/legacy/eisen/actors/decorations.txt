@@ -580,26 +580,6 @@ actor ShotgunAmmoPack
 	}
 }
 
-actor RocketAmmo
-{
-	states
-	{
-		Spawn:
-			RPGA A -1
-			stop
-	}
-}
-
-actor RocketAmmoBox
-{
-	states
-	{
-		Spawn:
-			RPAB A -1
-			stop
-	}
-}
-
 actor FlamerGas
 {
 	states
