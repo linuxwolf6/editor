@@ -164,7 +164,24 @@ actor PanzerMissile
 	}
 }
 
-actor LegacyReloadableWeapon : WolfWeapon
+actor LegacyBulletSpark : BulletSpark
+{
+	bulletspark.sparkspread 5.0
+
+	states
+	{
+		Spawn:
+			RICO ABCD 3 bright
+			stop
+	}
+}
+
+actor LegacyWeapon : WolfWeapon
+{
+	sparktype "LegacyBulletSpark"
+}
+
+actor LegacyReloadableWeapon : LegacyWeapon
 {
 	weapon.ammouse1 1
 	+WEAPON.NOAUTOFIRE
@@ -335,7 +352,7 @@ actor MP40 : LegacyReloadableWeapon
 	}
 }
 
-actor Chaingun : WolfWeapon replaces GatlingGunUpgrade
+actor Chaingun : LegacyWeapon replaces GatlingGunUpgrade
 {
 	attacksound "weapon/chaingun/attack"
 	inventory.pickupsound "weapon/gatling/pickup"
@@ -506,7 +523,7 @@ actor STG44 : LegacyReloadableWeapon
 	}
 }
 
-actor Panzerschreck : WolfWeapon 
+actor Panzerschreck : LegacyWeapon 
 {
 	inventory.pickupsound "weapon/launcher/pickup"
 	weapon.ammotype1 "RocketAmmo"
