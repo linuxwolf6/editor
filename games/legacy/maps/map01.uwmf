@@ -4237,6 +4237,17 @@ thing
     skill3 = true;
     skill4 = true;
 }
+thing
+{
+    type = "Panzerschreck";
+    x = 6.5;
+    y = 11.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
 
 trigger
 {

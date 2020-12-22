@@ -560,16 +560,6 @@ actor Flamethrower
 	}
 }
 
-actor Panzerschreck
-{
-	states
-	{
-		Spawn:
-			PANZ A -1
-			stop
-	}
-}
-
 actor LugerAmmo
 {
 	states

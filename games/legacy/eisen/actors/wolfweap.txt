@@ -116,6 +116,29 @@ actor GewehrSniperAmmo : Ammo
 	}
 }
 
+actor PanzerMissile
+{
+	//scale .5
+	radius 4
+	speed 25
+	damage (random(16,64))
+	seesound "missile/fire"
+	deathsound "missile/hit"
+	PROJECTILE
+	states
+	{
+		Spawn:
+			ROKT A -1 bright
+			stop
+		Death:
+			BOOM A 3 bright A_Scream
+			BOOM B 3 bright A_Fall
+			BOOM C 3 bright A_Explode (96,96)
+			TNT1 A -1  
+			stop
+	}
+}
+
 actor LegacyReloadableWeapon : WolfWeapon
 {
 	weapon.ammouse1 1
@@ -455,5 +478,34 @@ actor STG44 : LegacyReloadableWeapon
 			STGR G 5 A_Playsound("weapon/stg44/reload3") 
 			STGR H 5
 			goto ReloadableRefill
+	}
+}
+
+actor Panzerschreck : WolfWeapon 
+{
+	inventory.pickupsound "weapon/launcher/pickup"
+	weapon.ammotype1 "ROTTMissiles"
+	weapon.ammogive1 5
+		+INVENTORY.ALWAYSPICKUP
+   Weapon.BobRangeY 0.2
+		   Weapon.BobRangeX 0.0
+   Weapon.BobSpeed 2.0
+   Weapon.BobStyle "Alpha"
+	-WEAPON.DONTBOB
+	states
+	{
+		Spawn:
+			PANZ A -1
+			stop
+		Ready:
+			PANG A 1 A_WeaponReady
+			loop
+		Fire:
+			PANG B 3
+		Hold:
+			PANG C 3 bright A_FireCustomMissile("PanzerMissile")
+			PANG DEFG 3
+			PANG G 7
+			goto Ready
 	}
 }
