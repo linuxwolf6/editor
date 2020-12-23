@@ -3875,28 +3875,6 @@ thing
 }
 thing
 {
-    type = "LegacyClip";
-    x = 3.5;
-    y = 7.5;
-    z = 0;
-    skill1 = true;
-    skill2 = true;
-    skill3 = true;
-    skill4 = true;
-}
-thing
-{
-    type = "Kar98k";
-    x = 9.5;
-    y = 9.5;
-    z = 0;
-    skill1 = true;
-    skill2 = true;
-    skill3 = true;
-    skill4 = true;
-}
-thing
-{
     type = "Kar98kAmmo";
     x = 11.5;
     y = 9.5;
@@ -3919,42 +3897,9 @@ thing
 }
 thing
 {
-    type = "ShotgunAmmo";
-    x = 1.5;
-    y = 11.5;
-    z = 0;
-    skill1 = true;
-    skill2 = true;
-    skill3 = true;
-    skill4 = true;
-}
-thing
-{
     type = "MP40";
     x = 9.5;
     y = 12.5;
-    z = 0;
-    skill1 = true;
-    skill2 = true;
-    skill3 = true;
-    skill4 = true;
-}
-thing
-{
-    type = "MP40AmmoClip";
-    x = 11.5;
-    y = 13.5;
-    z = 0;
-    skill1 = true;
-    skill2 = true;
-    skill3 = true;
-    skill4 = true;
-}
-thing
-{
-    type = "MP40AmmoBox";
-    x = 10.5;
-    y = 11.5;
     z = 0;
     skill1 = true;
     skill2 = true;
@@ -4087,8 +4032,20 @@ thing
 }
 thing
 {
-    type = "GewehrSniperAmmo";
-    x = 7.5;
+    type = "Officer";
+    x = 3.5;
+    y = 5.5;
+    z = 0;
+    angle = 90;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "STG44AmmoBox";
+    x = 5.5;
     y = 9.5;
     z = 0;
     skill1 = true;
@@ -4098,31 +4055,9 @@ thing
 }
 thing
 {
-    type = "GewehrSniperAmmo";
-    x = 7.5;
-    y = 10.5;
-    z = 0;
-    skill1 = true;
-    skill2 = true;
-    skill3 = true;
-    skill4 = true;
-}
-thing
-{
-    type = "GewehrSniperAmmo";
-    x = 8.5;
-    y = 10.5;
-    z = 0;
-    skill1 = true;
-    skill2 = true;
-    skill3 = true;
-    skill4 = true;
-}
-thing
-{
-    type = "GewehrSniperAmmo";
-    x = 8.5;
-    y = 9.5;
+    type = "STG44AmmoClip";
+    x = 5.5;
+    y = 8.5;
     z = 0;
     skill1 = true;
     skill2 = true;
@@ -4132,18 +4067,7 @@ thing
 thing
 {
     type = "Panzerschreck";
-    x = 6.5;
-    y = 11.5;
-    z = 0;
-    skill1 = true;
-    skill2 = true;
-    skill3 = true;
-    skill4 = true;
-}
-thing
-{
-    type = "RocketAmmo";
-    x = 4.5;
+    x = 11.5;
     y = 11.5;
     z = 0;
     skill1 = true;
@@ -4154,8 +4078,8 @@ thing
 thing
 {
     type = "RocketAmmoBox";
-    x = 3.5;
-    y = 11.5;
+    x = 11.5;
+    y = 10.5;
     z = 0;
     skill1 = true;
     skill2 = true;
@@ -4164,11 +4088,65 @@ thing
 }
 thing
 {
-    type = "Officer";
-    x = 3.5;
-    y = 5.5;
+    type = "RocketAmmo";
+    x = 11.5;
+    y = 12.5;
     z = 0;
-    angle = 90;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "LegacyClip";
+    x = 9.5;
+    y = 13.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "ShotgunAmmo";
+    x = 2.5;
+    y = 9.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "LegacyClip";
+    x = 8.5;
+    y = 13.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "STG44AmmoBox";
+    x = 5.5;
+    y = 10.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "Kar98k";
+    x = 11.5;
+    y = 8.5;
+    z = 0;
     skill1 = true;
     skill2 = true;
     skill3 = true;

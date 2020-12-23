@@ -58,9 +58,9 @@ actor MP40Load : Ammo
 	inventory.maxamount 20
 }
 
-actor MP40AmmoClip : Ammo
+actor STG44AmmoClip : Ammo
 {
-	inventory.pickupmessage "$GOTMP40AMMO"
+	inventory.pickupmessage "$GOTSTG44AMMO"
 	inventory.amount 10
 	inventory.maxamount 99
 	states
@@ -71,9 +71,9 @@ actor MP40AmmoClip : Ammo
 	}
 }
 
-actor MP40AmmoBox : MP40AmmoClip
+actor STG44AmmoBox : STG44AmmoClip
 {
-	inventory.pickupmessage "$GOTMP40AMMOBOX"
+	inventory.pickupmessage "$GOTSTG44AMMOBOX"
 	inventory.amount 20
 	states
 	{
@@ -102,7 +102,6 @@ actor STG44Load : Ammo
 	inventory.maxamount 16
 }
 
-// using this for STG44
 actor GewehrSniperAmmo : Ammo
 {
 	inventory.pickupmessage "$GOTGEWEHRAMMO"
@@ -166,12 +165,13 @@ actor PanzerMissile
 
 actor LegacyBulletSpark : BulletSpark
 {
-	bulletspark.sparkspread 5.0
+	bulletspark.sparkspread 5.0, 3.0
 
 	states
 	{
 		Spawn:
-			RICO ABCD 3 bright
+			RICO A 3 bright A_PlaySound("world/ricochet", CHAN_AUTO, 1.0, false, ATTN_STATIC)
+			RICO BCD 3 bright
 			stop
 	}
 }
@@ -328,7 +328,7 @@ actor MP40 : LegacyReloadableWeapon
 		Ready:
 			MP4G A 0 A_ChangeFlag("Weapon.AMMOOPTIONAL", true)
 			MP4G A 0 A_SetProperty("reloadcliptype", "MP40Load")
-			MP4G A 0 A_SetProperty("reloadammotype", "MP40AmmoClip")
+			MP4G A 0 A_SetProperty("reloadammotype", "Clip")
 			MP4G A 1 A_WeaponReady(WRF_ALLOWRELOAD|WRF_NOSECONDARY)
 			loop
 		ReloadableNotSoReady:
@@ -494,7 +494,7 @@ actor STG44 : LegacyReloadableWeapon
 		Ready:
 			STGG A 0 A_ChangeFlag("Weapon.AMMOOPTIONAL", true)
 			STGG A 0 A_SetProperty("reloadcliptype", "STG44Load")
-			STGG A 0 A_SetProperty("reloadammotype", "GewehrSniperAmmo")
+			STGG A 0 A_SetProperty("reloadammotype", "STG44AmmoClip")
 			STGG A 1 A_WeaponReady(WRF_ALLOWRELOAD|WRF_NOSECONDARY)
 			loop
 		ReloadableNotSoReady:

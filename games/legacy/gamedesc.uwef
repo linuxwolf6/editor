@@ -1908,13 +1908,13 @@ actor
 
 actor
 {
-	name = "MP40AmmoClip";
+	name = "STG44AmmoClip";
 	standSprite = "MP4AA0";
 }
 
 actor
 {
-	name = "MP40AmmoBox";
+	name = "STG44AmmoBox";
 	standSprite = "MPAPA0";
 }
 

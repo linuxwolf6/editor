@@ -3,6 +3,7 @@ actor LegacyGuard : Guard replaces Guard
 	health 25
 	dropitem "Kar98k"
 	dropitem "Kar98kAmmo"
+	sparktype "LegacyBulletSpark"
 	+DROPBASEDONTARGET
 	states
 	{
@@ -11,4 +12,9 @@ actor LegacyGuard : Guard replaces Guard
 			GARD H 10 bright A_WolfAttack(0, "*", 0.5, 50, 128, 2, 16)
 			goto See
 	}
+}
+
+actor LegacyOfficer : Officer replaces Officer
+{
+	sparktype "LegacyBulletSpark"
 }

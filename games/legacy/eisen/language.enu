@@ -6,9 +6,9 @@ GOTKAR98K = "You found the KAR98K.";
 
 GOTKAR98KAMMO = "You found KAR98K rounds.";
 GOTSHOTGUNAMMO = "You found Shotgun shells.";
-GOTMP40AMMO = "You found a MP40 ammo clip.";
-GOTMP40AMMOBOX = "You found a MP40 ammo box.";
+GOTSTG44AMMO = "You found a STG44 ammo clip.";
+GOTSTG44AMMOBOX = "You found a STG44 ammo box.";
 GOTCHAINGUNAMMO = "You found a Chaingun ammo pack.";
-GOTGEWEHRAMMO = "You found Gewehr Rifle/STG44 rounds.";
+GOTGEWEHRAMMO = "You found Gewehr Rifle rounds.";
 GOTROCKETAMMO = "You found a Rocket.";
 GOTROCKETAMMOBOX = "You found a Panzerschreck ammo box.";
