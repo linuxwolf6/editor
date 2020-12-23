@@ -18,3 +18,64 @@ actor LegacyOfficer : Officer replaces Officer
 {
 	sparktype "LegacyBulletSpark"
 }
+
+actor LegacySS : WolfensteinSS replaces WolfensteinSS
+{
+	sparktype "LegacyBulletSpark"
+	dropitem "MP40"
+	dropitem "Clip"
+	+DROPBASEDONTARGET
+}
+
+actor LegacyMutant : Mutant replaces Mutant
+{
+	sparktype "LegacyBulletSpark"
+}
+
+actor MutantOfficer : LegacyOfficer
+{
+	points 700
+	health 60, 70, 70, 80
+	sighttime 1, 6
+	seesound "mutantofficer/sight"
+	attacksound "mutantofficer/attack"
+	deathsound "mutantofficer/death"
+	obituary "$OB_MUTANT"
+	states
+	{
+		Spawn:
+			MOFC A -1 NOP A_Look
+			stop
+		Path:
+			MOFC B 10 NOP A_Chase
+			MOFC B 2.5
+			MOFC C 7.5 NOP A_Chase
+			MOFC D 10 NOP A_Chase
+			MOFC D 2.5
+			MOFC E 7.5 NOP A_Chase
+			loop
+		Pain:
+			MOFC J 5 A_JumpIf(health & 1, 1)
+			goto See
+			MOFC K 5
+			goto See
+		See:
+			MOFC B 5 NOP A_Chase
+			MOFC B 1.5
+			MOFC C 4 NOP A_Chase
+			MOFC D 5 NOP A_Chase
+			MOFC D 1.5
+			MOFC E 4 NOP A_Chase
+			loop
+		Missile:
+			MOFC FG 3 A_FaceTarget
+			MOFC H 10 bright A_WolfAttack
+			goto See
+		Death:
+			MOFC L 3.5 A_Fall
+			MOFC M 3.5 A_Scream
+			MOFC NO 3.5
+			MOFC P -1
+			stop
+	}
+}

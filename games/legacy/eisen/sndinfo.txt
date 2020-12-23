@@ -55,3 +55,14 @@ guard/attack			{ DSRIFLE ALGRDFIR PCGRDFIR }
 officer/sight			{ DSOFCSIG ALOFFSIT PCOFFSIT }
 officer/attack			{ DSPISTOL ALGRDFIR PCGRDFIR }
 officer/death			{ DSOFCDIE ALOFFDTH PCOFFDTH }
+
+wolfss/attack			{ DSATMP40 ALSSFIRE PCSSFIRE }
+wolfss/death			{ DSSSDIE ALSSDTH PCSSDTH }
+wolfss/sight			{ DSSSSIG ALSSSIT PCSSSIT }
+
+mutant/attack			{ DSPISTOL ALGRDFIR PCGRDFIR }
+mutant/death			{ DSMUTDIE ALMUTDTH PCMUTDTH }
+
+mutantofficer/sight		{ DSMFCSIG ALOFFSIT PCOFFSIT }
+mutantofficer/attack	{ DSPISTOL ALGRDFIR PCGRDFIR }
+mutantofficer/death		{ DSMFCDIE ALMUTDTH PCMUTDTH }
