@@ -66,3 +66,7 @@ mutant/death			{ DSMUTDIE ALMUTDTH PCMUTDTH }
 mutantofficer/sight		{ DSMFCSIG ALOFFSIT PCOFFSIT }
 mutantofficer/attack	{ DSPISTOL ALGRDFIR PCGRDFIR }
 mutantofficer/death		{ DSMFCDIE ALMUTDTH PCMUTDTH }
+
+ssofficer/attack		{ DSATST44 ALSSFIRE PCSSFIRE }
+ssofficer/death			{ DSSSODIE ALSSDTH PCSSDTH }
+ssofficer/sight			{ DSSSOSIG ALSSSIT PCSSSIT }

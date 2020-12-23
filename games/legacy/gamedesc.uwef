@@ -2876,8 +2876,8 @@ actor
 {
 	name = "MutantOfficer";
 	rotations = 8;
-	standSprite = "MOFCW1";
-	patrolSprite = "MOFCA1";
+	standSprite = "MOFCA1";
+	patrolSprite = "MOFCB1";
 }
 
 actor

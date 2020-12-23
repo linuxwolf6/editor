@@ -25,6 +25,19 @@ actor LegacySS : WolfensteinSS replaces WolfensteinSS
 	dropitem "MP40"
 	dropitem "Clip"
 	+DROPBASEDONTARGET
+	states
+	{
+		Missile:
+			SSWV EF 10 A_FaceTarget
+			SSWV G 2.5 bright A_WolfAttack(0, "*", 0.667, 32)
+			SSWV F 2.5 A_FaceTarget
+			SSWV G 2.5 bright A_WolfAttack(0, "*", 0.667, 32)
+			SSWV F 2.5 A_FaceTarget
+			SSWV G 2.5 bright A_WolfAttack(0, "*", 0.667, 32)
+			SSWV F 2.5 A_FaceTarget
+			SSWV G 2.5 bright A_WolfAttack(0, "*", 0.667, 32)
+			goto See
+	}
 }
 
 actor LegacyMutant : Mutant replaces Mutant
@@ -76,6 +89,60 @@ actor MutantOfficer : LegacyOfficer
 			MOFC M 3.5 A_Scream
 			MOFC NO 3.5
 			MOFC P -1
+			stop
+	}
+}
+
+actor SSOfficer : WolfensteinSS
+{
+	points 700
+	dropitem "STG44"
+	dropitem "STG44AmmoClip"
+	attacksound "ssofficer/attack"
+	deathsound "ssofficer/death"
+	seesound "ssofficer/sight"
+	+DROPBASEDONTARGET
+	states
+	{
+		Spawn:
+			SSOF W -1 NOP A_Look
+			stop
+		Path:
+			SSOF A 10 NOP A_Chase
+			SSOF A 2.5
+			SSOF B 7.5 NOP A_Chase
+			SSOF C 10 NOP A_Chase
+			SSOF C 2.5
+			SSOF D 7.5 NOP A_Chase
+			loop
+		See:
+			SSOF A 5 NOP A_Chase
+			SSOF A 1.5
+			SSOF B 4 NOP A_Chase
+			SSOF C 5 NOP A_Chase
+			SSOF C 1.5
+			SSOF D 4 NOP A_Chase
+			loop
+		Pain:
+			SSOF H 5 A_JumpIf(health & 1, 1)
+			goto See
+			SSOF I 5
+			goto See
+		Missile:
+			SSOF EF 10 A_FaceTarget
+			SSOF G 2.5 bright A_WolfAttack(0, "*", 0.667, 32)
+			SSOF F 2.5 A_FaceTarget
+			SSOF G 2.5 bright A_WolfAttack(0, "*", 0.667, 32)
+			SSOF F 2.5 A_FaceTarget
+			SSOF G 2.5 bright A_WolfAttack(0, "*", 0.667, 32)
+			SSOF F 2.5 A_FaceTarget
+			SSOF G 2.5 bright A_WolfAttack(0, "*", 0.667, 32)
+			goto See
+		Death:
+			SSOF J 7.5 A_Fall
+			SSOF K 7.5 A_Scream
+			SSOF L 7.5
+			SSOF M -1
 			stop
 	}
 }
