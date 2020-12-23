@@ -176,6 +176,11 @@ actor LegacyBulletSpark : BulletSpark
 	}
 }
 
+actor LegacyBulletSparkSTG44 : LegacyBulletSpark
+{
+	bulletspark.sparkspread 2.5, 1.25
+}
+
 actor LegacyWeapon : WolfWeapon
 {
 	sparktype "LegacyBulletSpark"
@@ -477,6 +482,7 @@ actor STG44 : LegacyReloadableWeapon
 	attacksound "weapon/stg44/attack"
 	inventory.pickupsound "weapon/machine/pickup"
 	inventory.pickupmessage "$GOTSTG44"
+	sparktype "LegacyBulletSparkSTG44"
 	weapon.selectionorder 1200
 	weapon.ammotype1 "STG44Load"
 	weapon.ammogive1 16
@@ -504,9 +510,9 @@ actor STG44 : LegacyReloadableWeapon
 			STGG B 3
 		ReloadableHold:
 			STGG C 0 bright A_JumpIf(zoneindex, 3)
-			STGG C 3 bright A_GunAttack
+			STGG C 3 bright A_GunAttack(0, "*", 0.667, 96)
 			STGG C 0 bright A_Jump(256, 2)
-			STGG E 3 bright A_GunAttack
+			STGG E 3 bright A_GunAttack(0, "*", 0.667, 96)
 			STGG D 3
 			STGG D 0 A_SetIntegerProperty("zoneindex", 1-zoneindex)
 			STGG D 0 A_ReFire

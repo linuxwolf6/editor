@@ -130,13 +130,13 @@ actor SSOfficer : WolfensteinSS
 			goto See
 		Missile:
 			SSOF EF 10 A_FaceTarget
-			SSOF G 2.5 bright A_WolfAttack(0, "*", 0.667, 32)
-			SSOF F 2.5 A_FaceTarget
-			SSOF G 2.5 bright A_WolfAttack(0, "*", 0.667, 32)
-			SSOF F 2.5 A_FaceTarget
-			SSOF G 2.5 bright A_WolfAttack(0, "*", 0.667, 32)
-			SSOF F 2.5 A_FaceTarget
-			SSOF G 2.5 bright A_WolfAttack(0, "*", 0.667, 32)
+			SSOF G 4 bright A_WolfAttack(0, "*", 0.667, 48)
+			SSOF F 4 A_FaceTarget
+			SSOF G 4 bright A_WolfAttack(0, "*", 0.667, 48)
+			SSOF F 4 A_FaceTarget
+			SSOF G 4 bright A_WolfAttack(0, "*", 0.667, 48)
+			SSOF F 4 A_FaceTarget
+			SSOF G 4 bright A_WolfAttack(0, "*", 0.667, 48)
 			goto See
 		Death:
 			SSOF J 7.5 A_Fall
