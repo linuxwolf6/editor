@@ -1,0 +1,17 @@
+actor LegacyBulletSpark : BulletSpark
+{
+	bulletspark.sparkspread 5.0, 3.0
+
+	states
+	{
+		Spawn:
+			RICO A 3 bright A_PlaySound("world/ricochet", CHAN_AUTO, 1.0, false, ATTN_STATIC)
+			RICO BCD 3 bright
+			stop
+	}
+}
+
+actor LegacyBulletSparkSTG44 : LegacyBulletSpark
+{
+	bulletspark.sparkspread 2.5, 1.25
+}

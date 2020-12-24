@@ -1,0 +1,32 @@
+actor LegacyMonster : WolfensteinMonster
+{
+	sparktype "LegacyBulletSpark"
+	states
+	{
+		Death_FlamerDamage:
+			BURN A 0 bright A_Fall
+			BURN A 2 bright 
+			BURN B 2 bright
+			BURN C 2 bright A_Explode (16,4,XF_HURTSOURCE,false,0,"FlamerDamage")
+			BURN D 2 bright
+			BURN E 2 bright
+			BURN F 2 bright
+			BURN G 2 bright A_Explode (16,4,XF_HURTSOURCE,false,0,"FlamerDamage")
+			BURN H 2 bright
+			BURN I 2 bright
+			BURN J 2 bright
+			BURN K 2 bright A_Explode (16,4,XF_HURTSOURCE,false,0,"FlamerDamage")
+			BURN L 2 bright
+			BURN M 2 bright
+			BURN N 2 bright
+			BURN O 2 bright A_Explode (16,4,XF_HURTSOURCE,false,0,"FlamerDamage")
+			BURN P 2 bright
+			BURN Q 2 bright
+			BURN R 2 bright
+			BURN S 2 bright A_Explode (16,4,XF_HURTSOURCE,false,0,"FlamerDamage")
+			BURN T 2 bright
+			BURN U 2 bright
+			BURN V 2 bright
+			stop
+	}
+}
