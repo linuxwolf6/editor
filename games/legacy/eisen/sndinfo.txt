@@ -52,6 +52,8 @@ misc/expl2	{ DSEXPLO2 ALNOTHIN PCNOTHIN }
 misc/expl3	{ DSEXPLO3 ALNOTHIN PCNOTHIN }
 $random misc/expl	{ misc/expl1, misc/expl2, misc/expl3 }
 
+ambient/rain	{ DSAMRAIN ALNOTHIN PCNOTHIN }
+
 guard/sight				{ DSGDSIGH ALOFFSIT PCOFFSIT }
 guard/attack			{ DSRIFLE ALGRDFIR PCGRDFIR }
 //guard/attack			{ DSGRDFIR ALGRDFIR PCGRDFIR }

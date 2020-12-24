@@ -2922,6 +2922,12 @@ actor
 
 actor
 {
+	name = "RainAmbient";
+	standSprite = "RAIN";
+}
+
+actor
+{
 	name = "$Player1Start";
 	standSprite = "PISGA0";
 }
