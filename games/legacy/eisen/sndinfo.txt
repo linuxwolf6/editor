@@ -36,6 +36,9 @@ weapon/stg44/reload3	{ DSSTGRE3 ALNOTHIN PCNOTHIN }
 weapon/panzerschreck/attack	{ DSMISFIR ALNOTHIN PCNOTHIN }
 weapon/panzerschreck/hit	{ DSMISHIT ALNOTHIN PCNOTHIN }
 
+weapon/flamethrower/attack	{ DSFTHROW ALNOTHIN PCNOTHIN }
+weapon/flamethrower/hit		{ DSFIRHIT ALNOTHIN PCNOTHIN }
+
 world/ricochet1	{ DSRICOC1 ALNOTHIN PCNOTHIN }
 world/ricochet2	{ DSRICOC2 ALNOTHIN PCNOTHIN }
 world/ricochet3	{ DSRICOC3 ALNOTHIN PCNOTHIN }

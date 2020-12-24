@@ -550,16 +550,6 @@ actor Gewehr43
 	}
 }
 
-actor Flamethrower
-{
-	states
-	{
-		Spawn:
-			FLTH A -1
-			stop
-	}
-}
-
 actor LugerAmmo
 {
 	states
@@ -576,16 +566,6 @@ actor ShotgunAmmoPack
 	{
 		Spawn:
 			SGAP A -1
-			stop
-	}
-}
-
-actor FlamerGas
-{
-	states
-	{
-		Spawn:
-			FLGA A -1
 			stop
 	}
 }

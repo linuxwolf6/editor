@@ -444,9 +444,13 @@ sprites
 	"HANSH0",	"HANSI0",	"HANSJ0",	"HANSK0",
 	"HANSE0",	"HANSF0",	"HANSG0",
 
+	// Ricochet
 	"RICOA0", "RICOB0", "RICOC0", "RICOD0",
-	"TNT1191", "TNT1192", "TNT1193", "TNT1194",
-	"TNT1195", "TNT1196", "TNT1197",
+
+	// Flameball
+	"FIREA0", "FIREB0", "FIREC0", "FIRED0",
+	// Flameball Hit
+	"FHITA0", "FHITB0", "FHITC0",
 
 	"ROKTA1", "ROKTA2", "ROKTA3", "ROKTA4",
 	"ROKTA5", "ROKTA6", "ROKTA7", "ROKTA8",
@@ -510,7 +514,8 @@ sprites
 	"SHORA0":pspr, "SHORB0":pspr, "SHORC0":pspr, "SHORD0":pspr,
 	"SHORE0":pspr, "SHORF0":pspr, "SHORG0":pspr, "SHORH0":pspr,
 
-	"TNT1311", "TNT1312", "TNT1313",
+	// Flamethrower
+	"FTHGA0":pspr, "FTHGB0":pspr, "FTHGC0":pspr,
 
 	// Chaingun
 	"CHGGA0":pspr,	"CHGGB0":pspr,	"CHGGC0":pspr,	"CHGGD0":pspr,
