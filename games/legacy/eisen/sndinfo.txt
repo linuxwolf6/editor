@@ -1,3 +1,4 @@
+weapon/pistol/attack	{ DSPISTOL ALPISTOL PCPISTOL }
 weapon/pistol/reload1	{ DSPISRE1 ALNOTHIN PCNOTHIN }
 weapon/pistol/reload2	{ DSPISRE2 ALNOTHIN PCNOTHIN }
 weapon/pistol/reload3	{ DSPISRE3 ALNOTHIN PCNOTHIN }
@@ -73,3 +74,7 @@ mutantofficer/death		{ DSMFCDIE ALMUTDTH PCMUTDTH }
 ssofficer/attack		{ DSATST44 ALSSFIRE PCSSFIRE }
 ssofficer/death			{ DSSSODIE ALSSDTH PCSSDTH }
 ssofficer/sight			{ DSSSOSIG ALSSSIT PCSSSIT }
+
+hans/attack				{ DSBOSSFR ALBOSSFR PCBOSSFR }
+hans/sight				{ DSBOSSIG ALHANSIT PCHANSIT }
+hans/death				{ DSBOSDIE ALHANDTH PCHANDTH }

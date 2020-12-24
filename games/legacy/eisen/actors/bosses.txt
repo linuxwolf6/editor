@@ -1,0 +1,22 @@
+actor LegacyHans : HansRebase replaces Hans
+{
+	states
+	{
+		Missile:
+			HANS E 15 A_FaceTarget
+			HANS F 5 A_FaceTarget
+			HANS G 2.5 bright A_WolfAttack(0, "*", 0.667, 32)
+			HANS G 2.5 bright A_WolfAttack(0, "", 0.667, 32)
+			HANS F 2.5 bright A_WolfAttack(0, "", 0.667, 32)
+			HANS F 2.5 bright A_WolfAttack(0, "", 0.667, 32)
+			HANS G 2.5 bright A_WolfAttack(0, "*", 0.667, 32)
+			HANS G 2.5 bright A_WolfAttack(0, "", 0.667, 32)
+			HANS F 2.5 bright A_WolfAttack(0, "", 0.667, 32)
+			HANS F 2.5 bright A_WolfAttack(0, "", 0.667, 32)
+			HANS G 2.5 bright A_WolfAttack(0, "*", 0.667, 32)
+			HANS G 2.5 bright A_WolfAttack(0, "", 0.667, 32)
+			HANS E 2.5 bright A_WolfAttack(0, "", 0.667, 32)
+			HANS E 2.5 bright
+			goto See
+	}
+}
