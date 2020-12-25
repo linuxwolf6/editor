@@ -15,3 +15,13 @@ actor LegacyBulletSparkSTG44 : LegacyBulletSpark
 {
 	bulletspark.sparkspread 2.5, 1.25
 }
+
+actor LegacyBulletSparkSilent : LegacyBulletSpark
+{
+	states
+	{
+		Spawn:
+			RICO ABCD 3 bright
+			stop
+	}
+}
