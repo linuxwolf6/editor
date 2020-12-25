@@ -262,8 +262,10 @@ actor Chaingun : LegacyWeapon replaces GatlingGunUpgrade
 	}
 }
 
-const int GAF_SHOTTYDMG1 = GAF_MACDAMAGE|GAF_NORANDOM;
-const int GAF_SHOTTYDMG2 = GAF_MACDAMAGE|GAF_NORANDOM|GAF_NOAMMO;
+const int GAF_SG1 = GAF_MACDAMAGE|GAF_NORANDOM;
+const int GAF_SG2 = GAF_MACDAMAGE|GAF_NORANDOM|GAF_NOAMMO;
+const int SG_MAXDMG = 16;
+const int SG_POINTBLANK = 4;
 
 actor Shotgun : LegacyReloadableWeapon
 {
@@ -307,36 +309,36 @@ actor Shotgun : LegacyReloadableWeapon
 			SHOG A 0 A_ChangeFlag("Weapon.AMMOOPTIONAL", false)
 			goto ReloadableNotSoReady
 		Fire1:
-			SHOG B 0 bright A_GunAttack(GAF_SHOTTYDMG1, "*", 1.0, 24, 128, 4)
+			SHOG B 0 bright A_GunAttack(GAF_SG1, "*", 1.0, SG_MAXDMG, 128, SG_POINTBLANK)
 			SHOG B 0 bright A_SetProperty("sparktype", "LegacyBulletSparkSilent", PRT_READYWEAPON)
-			SHOG B 0 bright A_GunAttack(GAF_SHOTTYDMG2, "", 1.0, 24, 128, 4)
-			SHOG B 0 bright A_GunAttack(GAF_SHOTTYDMG2, "", 1.0, 24, 128, 4)
-			SHOG B 0 bright A_GunAttack(GAF_SHOTTYDMG2, "", 1.0, 24, 128, 4)
+			SHOG B 0 bright A_GunAttack(GAF_SG2, "", 1.0, SG_MAXDMG, 128, SG_POINTBLANK)
+			SHOG B 0 bright A_GunAttack(GAF_SG2, "", 1.0, SG_MAXDMG, 128, SG_POINTBLANK)
+			SHOG B 0 bright A_GunAttack(GAF_SG2, "", 1.0, SG_MAXDMG, 128, SG_POINTBLANK)
 			SHOG B 0 bright A_SetProperty("sparktype", "LegacyBulletSpark", PRT_READYWEAPON)
 			SHOG B 3 bright
 			SHOG A 5
 			SHOG A 0 A_JumpIfInventory(reloadammotype, 1, "Reload")
 			goto Ready
 		Fire2:
-			SHOG C 0 bright A_GunAttack(GAF_SHOTTYDMG1, "*", 1.0, 24, 128, 4)
+			SHOG C 0 bright A_GunAttack(GAF_SG1, "*", 1.0, SG_MAXDMG, 128, SG_POINTBLANK)
 			SHOG C 0 bright A_SetProperty("sparktype", "LegacyBulletSparkSilent", PRT_READYWEAPON)
-			SHOG C 0 bright A_GunAttack(GAF_SHOTTYDMG2, "", 1.0, 24, 128, 4)
-			SHOG C 0 bright A_GunAttack(GAF_SHOTTYDMG2, "", 1.0, 24, 128, 4)
-			SHOG C 0 bright A_GunAttack(GAF_SHOTTYDMG2, "", 1.0, 24, 128, 4)
+			SHOG C 0 bright A_GunAttack(GAF_SG2, "", 1.0, SG_MAXDMG, 128, SG_POINTBLANK)
+			SHOG C 0 bright A_GunAttack(GAF_SG2, "", 1.0, SG_MAXDMG, 128, SG_POINTBLANK)
+			SHOG C 0 bright A_GunAttack(GAF_SG2, "", 1.0, SG_MAXDMG, 128, SG_POINTBLANK)
 			SHOG C 0 bright A_SetProperty("sparktype", "LegacyBulletSpark", PRT_READYWEAPON)
 			SHOG C 3 bright
 			SHOG A 5
 			goto Ready
 		FireBoth:
-			SHOG D 0 bright A_GunAttack(GAF_SHOTTYDMG1, "*", 1.0, 24, 128, 4)
-			SHOG D 0 bright A_GunAttack(GAF_SHOTTYDMG2, "*", 1.0, 24, 128, 4)
+			SHOG D 0 bright A_GunAttack(GAF_SG1, "*", 1.0, SG_MAXDMG, 128, SG_POINTBLANK)
+			SHOG D 0 bright A_GunAttack(GAF_SG2, "*", 1.0, SG_MAXDMG, 128, SG_POINTBLANK)
 			SHOG D 0 bright A_SetProperty("sparktype", "LegacyBulletSparkSilent", PRT_READYWEAPON)
-			SHOG D 0 bright A_GunAttack(GAF_SHOTTYDMG2, "", 1.0, 24, 128, 4)
-			SHOG D 0 bright A_GunAttack(GAF_SHOTTYDMG2, "", 1.0, 24, 128, 4)
-			SHOG D 0 bright A_GunAttack(GAF_SHOTTYDMG2, "", 1.0, 24, 128, 4)
-			SHOG D 0 bright A_GunAttack(GAF_SHOTTYDMG2, "", 1.0, 24, 128, 4)
-			SHOG D 0 bright A_GunAttack(GAF_SHOTTYDMG2, "", 1.0, 24, 128, 4)
-			SHOG D 0 bright A_GunAttack(GAF_SHOTTYDMG2, "", 1.0, 24, 128, 4)
+			SHOG D 0 bright A_GunAttack(GAF_SG2, "", 1.0, SG_MAXDMG, 128, SG_POINTBLANK)
+			SHOG D 0 bright A_GunAttack(GAF_SG2, "", 1.0, SG_MAXDMG, 128, SG_POINTBLANK)
+			SHOG D 0 bright A_GunAttack(GAF_SG2, "", 1.0, SG_MAXDMG, 128, SG_POINTBLANK)
+			SHOG D 0 bright A_GunAttack(GAF_SG2, "", 1.0, SG_MAXDMG, 128, SG_POINTBLANK)
+			SHOG D 0 bright A_GunAttack(GAF_SG2, "", 1.0, SG_MAXDMG, 128, SG_POINTBLANK)
+			SHOG D 0 bright A_GunAttack(GAF_SG2, "", 1.0, SG_MAXDMG, 128, SG_POINTBLANK)
 			SHOG D 0 bright A_SetProperty("sparktype", "LegacyBulletSpark", PRT_READYWEAPON)
 			SHOG D 3 bright
 			SHOG A 5

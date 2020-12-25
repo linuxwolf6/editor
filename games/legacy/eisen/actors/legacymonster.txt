@@ -1,6 +1,7 @@
 actor LegacyMonster : WolfensteinMonster
 {
 	sparktype "LegacyBulletSpark"
+	puffstate "RedBlood"
 	states
 	{
 		Death_FlamerDamage:

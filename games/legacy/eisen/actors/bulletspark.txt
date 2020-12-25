@@ -8,6 +8,12 @@ actor LegacyBulletSpark : BulletSpark
 			RICO A 3 bright A_PlaySound("world/ricochet", CHAN_AUTO, 1.0, false, ATTN_STATIC)
 			RICO BCD 3 bright
 			stop
+		Puff_RedBlood:
+			RBLD ABCD 3
+			stop
+		Puff_PurpleBlood:
+			PBLD ABCD 3
+			stop
 	}
 }
 

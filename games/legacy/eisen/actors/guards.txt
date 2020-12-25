@@ -64,6 +64,7 @@ actor LegacySS : WolfensteinSSRebase replaces WolfensteinSS
 
 actor LegacyMutant : MutantRebase replaces Mutant
 {
+	puffstate "PurpleBlood"
 }
 
 actor MutantOfficer : LegacyOfficer
@@ -75,6 +76,7 @@ actor MutantOfficer : LegacyOfficer
 	attacksound "mutantofficer/attack"
 	deathsound "mutantofficer/death"
 	obituary "$OB_MUTANT"
+	puffstate "PurpleBlood"
 	states
 	{
 		Spawn:

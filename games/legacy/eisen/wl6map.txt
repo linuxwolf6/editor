@@ -457,8 +457,9 @@ sprites
 	"SMOKA0", "SMOKB0", "SMOKC0", "SMOKD0",
 	"BOOMA0", "BOOMB0", "BOOMC0",
 
-	"TNT1213", "TNT1214", "TNT1215", "TNT1216",
-	"TNT1217", "TNT1218", "TNT1219", "TNT1220",
+	// Red/Purple Blood
+	"RBLDA0", "RBLDB0", "RBLDC0", "RBLDD0",
+	"PBLDA0", "PBLDB0", "PBLDC0", "PBLDD0",
 
 	// Knife
 	"KNIFA0":pspr,	"KNIFB0":pspr,	"KNIFC0":pspr,	"KNIFD0":pspr,
