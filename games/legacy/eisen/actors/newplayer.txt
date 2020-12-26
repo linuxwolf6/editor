@@ -10,12 +10,11 @@ actor NewBJPlayer : PlayerPawn
 	player.startitem "LegacyPistol"
 	player.startitem "Knife"
 	player.weaponslot 1, "Knife"
-	player.weaponslot 2, "LegacyPistol"
-	player.weaponslot 3, "Kar98k"
-	player.weaponslot 4, "MP40"
-	player.weaponslot 5, "Chaingun"
-	player.weaponslot 6, "STG44"
-	player.weaponslot 7, "Shotgun"
+	player.weaponslot 2, "LegacyPistol", "Kar98k"
+	player.weaponslot 3, "MP40", "STG44"
+	player.weaponslot 4, "Chaingun"
+	player.weaponslot 5, "Flamethrower", "Panzerschreck"
+	player.weaponslot 6, "Shotgun"
 	player.damagescreencolor "FF 00 00"
 	states
 	{

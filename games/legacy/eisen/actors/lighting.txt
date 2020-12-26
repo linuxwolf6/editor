@@ -1,0 +1,11 @@
+actor DarkerRoom
+{
+	zonelight 0, -8
+	states
+	{
+		Spawn:
+			TNT1 A 1 A_EnableZoneLight(0, true)
+			TNT1 A -1
+			stop
+	}
+}

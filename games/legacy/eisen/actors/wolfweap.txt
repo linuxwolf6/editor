@@ -101,6 +101,7 @@ actor LegacyPistol : LegacyReloadableWeapon
 	attacksound "weapon/pistol/attack"
 	weapon.ammotype1 "PistolLoad"
 	weapon.ammogive1 8
+	Weapon.SlotNumber 2
 	+WEAPON.NOAUTOFIRE
 	states
 	{
@@ -115,7 +116,8 @@ actor LegacyPistol : LegacyReloadableWeapon
 			loop
 		ReloadableFire:
 			PISG B 3
-			PISG C 3 bright
+			PISG C 3 bright A_Light1
+			PISG D 0 A_Light0
 			PISG D 3 A_GunAttack
 			PISG E 3
 			goto Ready
@@ -135,7 +137,7 @@ actor LegacyPistol : LegacyReloadableWeapon
 
 actor Kar98k : LegacyReloadableWeapon
 {
-	Weapon.SlotNumber 3
+	Weapon.SlotNumber 2
 	weapon.ammotype1 "Kar98kLoad"
 	weapon.ammogive1 10
 	attacksound "weapon/rifle/attack"
@@ -158,8 +160,9 @@ actor Kar98k : LegacyReloadableWeapon
 			KARK A 1 A_WeaponReady(WRF_ALLOWRELOAD|WRF_NOSECONDARY)
 			loop
 		ReloadableFire:
+			KARK B 0 bright A_Light2
 			KARK B 3 bright A_GunAttack(WAF_NORANDOM, "*", 0.1, 99, 12, 24, 64, 160)
-			KARK CD 3
+			KARK CD 3 A_Light0
 			KARK E 3 A_Playsound("weapon/rifle/bolt") 
 			KARK FGHIJ 5
 			goto Ready
@@ -183,6 +186,7 @@ actor MP40 : LegacyReloadableWeapon
 	weapon.selectionorder 1300
 	weapon.ammotype1 "MP40Load"
 	weapon.ammogive1 20
+	Weapon.SlotNumber 3
 	states
 	{
 		Spawn:
@@ -200,7 +204,8 @@ actor MP40 : LegacyReloadableWeapon
 		ReloadableFire:
 			MP4G B 3
 		ReloadableHold:
-			MP4G C 2.5 bright
+			MP4G C 2.5 bright A_Light1
+			MP4G D 0 A_Light0
 			MP4G D 2.5 A_GunAttack
 			MP4G E 2.5 A_ReFire
 			goto Ready
@@ -244,11 +249,15 @@ actor Chaingun : LegacyWeapon replaces GatlingGunUpgrade
 			goto Hold2
 			CHGG C 1 bright
 		Hold1:
+			CHGG D 0 bright A_Light1
 			CHGG D 3 bright A_GunAttack(0, "")
+			CHGG D 0 bright A_Light0
 			CHGG D 0 bright A_SetProperty("zoneindex", 0)
 			goto HoldFinish
 		Hold2:
+			CHGG E 0 bright A_Light1
 			CHGG E 3 bright A_GunAttack(0, "")
+			CHGG E 0 bright A_Light0
 			CHGG E 0 bright A_SetProperty("zoneindex", 1)
 			goto HoldFinish
 		HoldFinish:
@@ -269,7 +278,7 @@ const int SG_POINTBLANK = 4;
 
 actor Shotgun : LegacyReloadableWeapon
 {
-	Weapon.SlotNumber 7
+	Weapon.SlotNumber 6
 	weapon.ammotype1 "ShotgunLoad"
 	weapon.ammotype2 "ShotgunLoad"
 	weapon.ammouse2 2
@@ -309,6 +318,7 @@ actor Shotgun : LegacyReloadableWeapon
 			SHOG A 0 A_ChangeFlag("Weapon.AMMOOPTIONAL", false)
 			goto ReloadableNotSoReady
 		Fire1:
+			SHOG B 0 bright A_Light1
 			SHOG B 0 bright A_GunAttack(GAF_SG1, "*", 1.0, SG_MAXDMG, 128, SG_POINTBLANK)
 			SHOG B 0 bright A_SetProperty("sparktype", "LegacyBulletSparkSilent", PRT_READYWEAPON)
 			SHOG B 0 bright A_GunAttack(GAF_SG2, "", 1.0, SG_MAXDMG, 128, SG_POINTBLANK)
@@ -316,10 +326,12 @@ actor Shotgun : LegacyReloadableWeapon
 			SHOG B 0 bright A_GunAttack(GAF_SG2, "", 1.0, SG_MAXDMG, 128, SG_POINTBLANK)
 			SHOG B 0 bright A_SetProperty("sparktype", "LegacyBulletSpark", PRT_READYWEAPON)
 			SHOG B 3 bright
+			SHOG B 0 bright A_Light0
 			SHOG A 5
 			SHOG A 0 A_JumpIfInventory(reloadammotype, 1, "Reload")
 			goto Ready
 		Fire2:
+			SHOG C 0 bright A_Light1
 			SHOG C 0 bright A_GunAttack(GAF_SG1, "*", 1.0, SG_MAXDMG, 128, SG_POINTBLANK)
 			SHOG C 0 bright A_SetProperty("sparktype", "LegacyBulletSparkSilent", PRT_READYWEAPON)
 			SHOG C 0 bright A_GunAttack(GAF_SG2, "", 1.0, SG_MAXDMG, 128, SG_POINTBLANK)
@@ -327,9 +339,11 @@ actor Shotgun : LegacyReloadableWeapon
 			SHOG C 0 bright A_GunAttack(GAF_SG2, "", 1.0, SG_MAXDMG, 128, SG_POINTBLANK)
 			SHOG C 0 bright A_SetProperty("sparktype", "LegacyBulletSpark", PRT_READYWEAPON)
 			SHOG C 3 bright
+			SHOG C 0 bright A_Light0
 			SHOG A 5
 			goto Ready
 		FireBoth:
+			SHOG D 0 bright A_Light2
 			SHOG D 0 bright A_GunAttack(GAF_SG1, "*", 1.0, SG_MAXDMG, 128, SG_POINTBLANK)
 			SHOG D 0 bright A_GunAttack(GAF_SG2, "*", 1.0, SG_MAXDMG, 128, SG_POINTBLANK)
 			SHOG D 0 bright A_SetProperty("sparktype", "LegacyBulletSparkSilent", PRT_READYWEAPON)
@@ -341,7 +355,9 @@ actor Shotgun : LegacyReloadableWeapon
 			SHOG D 0 bright A_GunAttack(GAF_SG2, "", 1.0, SG_MAXDMG, 128, SG_POINTBLANK)
 			SHOG D 0 bright A_SetProperty("sparktype", "LegacyBulletSpark", PRT_READYWEAPON)
 			SHOG D 3 bright
+			SHOG D 0 bright A_Light1
 			SHOG A 5
+			SHOG A 0 A_Light0
 			SHOG A 0 A_JumpIfInventory(reloadammotype, 1, "Reload")
 			goto Ready
 		ReloadableReload:
@@ -361,6 +377,7 @@ actor STG44 : LegacyReloadableWeapon
 	inventory.pickupsound "weapon/machine/pickup"
 	inventory.pickupmessage "$GOTSTG44"
 	sparktype "LegacyBulletSparkSTG44"
+	Weapon.SlotNumber 3
 	weapon.selectionorder 1200
 	weapon.ammotype1 "STG44Load"
 	weapon.ammogive1 16
@@ -381,10 +398,12 @@ actor STG44 : LegacyReloadableWeapon
 		ReloadableFire:
 			STGG B 3
 		ReloadableHold:
+			STGG C 0 bright A_Light2
 			STGG C 0 bright A_JumpIf(zoneindex, 3)
 			STGG C 3 bright A_GunAttack(0, "*", 0.667, 96)
 			STGG C 0 bright A_Jump(256, 2)
 			STGG E 3 bright A_GunAttack(0, "*", 0.667, 96)
+			STGG D 0 A_Light0
 			STGG D 3
 			STGG D 0 A_SetIntegerProperty("zoneindex", 1-zoneindex)
 			STGG D 0 A_ReFire
@@ -406,6 +425,7 @@ actor Panzerschreck : LegacyWeapon
 	inventory.pickupsound "weapon/launcher/pickup"
 	weapon.ammotype1 "RocketAmmo"
 	weapon.ammogive1 5
+	Weapon.SlotNumber 5
 	states
 	{
 		Spawn:
@@ -429,6 +449,7 @@ actor Flamethrower : LegacyWeapon
 	inventory.pickupsound "weapon/launcher/pickup"
 	weapon.ammotype1 "FlamerGas"
 	weapon.ammogive1 20
+	Weapon.SlotNumber 5
 	states
 	{
 		Spawn:

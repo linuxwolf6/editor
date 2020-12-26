@@ -141,6 +141,8 @@ actor RoundTorch
 	states
 	{
 		Spawn:
+			ROTO A 1 bright A_PlaySound("ambient/roundtorch", CHAN_AUTO, 1.0, true, ATTN_STATIC)
+		Repeat:
 			ROTO ABCD 7 bright
 			loop
 	}

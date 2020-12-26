@@ -1936,11 +1936,11 @@ void UwmfTool::pasteTile()
 		pasteTileInd(SpotContentTypes::Zone(), map, spot,
 			priv.yank.spot.zoneind, priv.zoneUseCounts[priv.mapIndex]);
 
-		if ((unsigned)spot.zoneind < map.zones.size() && mapSpotIsSolid(map, spot))
-		{
-			removeTileInd(SpotContentTypes::Tile(), map, spot,
-				priv.tileUseCounts[priv.mapIndex]);
-		}
+		//if ((unsigned)spot.zoneind < map.zones.size() && mapSpotIsSolid(map, spot))
+		//{
+		//	removeTileInd(SpotContentTypes::Tile(), map, spot,
+		//		priv.tileUseCounts[priv.mapIndex]);
+		//}
 		break;
 	case YankMode::Preview:
 		pasteTileInd(SpotContentTypes::Tile(), map, spot,
@@ -2289,6 +2289,10 @@ void UwmfTool::drawTileInfo()
 
 	pos = vec2i_zero();
 
+
+	lwlib_Snprintf(tmpStr, "(%d,%d)\n", priv.tilePos.v[0], priv.tilePos.v[1]);
+	pos = priv.font->printPosFit(pos, tmpStr);
+
 	if (ShowPreview(SpotContentTypes::Tile(), priv.yank.mode) &&
 		(unsigned)spot.tileind < map.tiles.size())
 	{
@@ -2357,6 +2361,17 @@ void UwmfTool::drawTileInfo()
 			lwlib_Snprintf(tmpStr, "trigger: %s\n", t.action.c_str());
 			pos = priv.font->printPosFit(pos, tmpStr);
 		}
+	}
+
+	auto yank = &priv.yank;
+	if (yank->mode == YankMode::TileBox)
+	{
+		auto span = box_span(yank->tileBox);
+		const auto &p1 = yank->tileBoxForming ? yank->tileBox.p[0] : priv.tilePos;
+		const auto &p2 = yank->tileBoxForming ? yank->tileBox.p[1] : (priv.tilePos + span);
+		lwlib_Snprintf(tmpStr, "box %dx%d: (%d,%d) -> (%d,%d)\n",
+				(span.v[0]+1), (span.v[1]+1), p1.v[0], p1.v[1], p2.v[0], p2.v[1]);
+		pos = priv.font->printPosFit(pos, tmpStr);
 	}
 }
 

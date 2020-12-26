@@ -69,6 +69,8 @@ void DrawFloorAndCeiling(byte *vbuf, unsigned vbufPitch, int min_wallheight)
             gu -= (viewwidth >> 1) * du;
             gv -= (viewwidth >> 1) * dv; // starting point (leftmost)
 
+            oldmapx = oldmapy = INT_MAX;
+
 #ifdef USE_SHADING
             curshades = shadetable[ShadeGlow::off][GetShade(InvWallMidY(y, bot) << 3)];
 #endif
@@ -83,6 +85,8 @@ void DrawFloorAndCeiling(byte *vbuf, unsigned vbufPitch, int min_wallheight)
 
                     if(curx != oldmapx || cury != oldmapy)
                     {
+                        oldmapx = curx;
+                        oldmapy = cury;
                         unsigned curtex = GetFlatMapTile(oldmapx%mapwidthtm, oldmapy%mapheighttm, i);
                         if(curtex)
                         {

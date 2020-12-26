@@ -1,0 +1,4 @@
+actor RainAmbient : Ambient
+{
+	seesound "ambient/rain"
+}
