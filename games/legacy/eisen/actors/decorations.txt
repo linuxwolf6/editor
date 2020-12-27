@@ -502,8 +502,10 @@ actor BodyArmor
 	}
 }
 
-actor LegacyGoldKey
+actor LegacyGoldKey : Key replaces GoldKey
 {
+	+INVENTORY.ALWAYSPICKUP
+	inventory.pickupmessage "$GOTGOLDKEY"
 	states
 	{
 		Spawn:
@@ -512,8 +514,10 @@ actor LegacyGoldKey
 	}
 }
 
-actor LegacySilverKey
+actor LegacySilverKey : Key replaces SilverKey
 {
+	+INVENTORY.ALWAYSPICKUP
+	inventory.pickupmessage "$GOTSILVERKEY"
 	states
 	{
 		Spawn:

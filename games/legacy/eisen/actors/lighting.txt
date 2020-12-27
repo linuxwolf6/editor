@@ -35,3 +35,15 @@ actor Halo2
 			stop
 	}
 }
+
+actor Halo3
+{
+	halolight 0, 0.75, 5
+	states
+	{
+		Spawn:
+			TNT1 A 1 A_EnableHaloLight(0, true)
+			TNT1 A -1
+			stop
+	}
+}
