@@ -15,7 +15,7 @@ actor PanzerMissile
 		Death:
 			BOOM A 3 bright A_Scream
 			BOOM B 3 bright A_Fall
-			BOOM C 3 bright A_Explode (96,96)
+			BOOM C 3 bright A_Explode (96,96,XF_HURTSOURCE,false,0,"FlamerDamage")
 			TNT1 A -1  
 			stop
 	}
@@ -92,6 +92,17 @@ actor LegacyReloadableWeapon : LegacyWeapon
 			TNT1 A 0 A_TakeInventory(reloadammotype, 1)
 			TNT1 A 0 A_GiveInventory(reloadcliptype, 1)
 			goto ReloadableRefill
+	}
+}
+
+actor LegacyKnife : Knife
+{
+	states
+	{
+		Ready:
+			KNIF A 0 A_SetProperty("reloadammotype", "")
+			KNIF A 1 A_WeaponReady
+			loop
 	}
 }
 
@@ -236,6 +247,7 @@ actor Chaingun : LegacyWeapon replaces GatlingGunUpgrade
 			JEWL A -1
 			stop
 		Ready:
+			CHGG A 0 A_SetProperty("reloadammotype", "")
 			CHGG A 1 A_WeaponReady
 			loop
 		Fire:
@@ -432,6 +444,7 @@ actor Panzerschreck : LegacyWeapon
 			PANZ A -1
 			stop
 		Ready:
+			PANG A 0 A_SetProperty("reloadammotype", "")
 			PANG A 1 A_WeaponReady
 			loop
 		Fire:
@@ -456,6 +469,7 @@ actor Flamethrower : LegacyWeapon
 			FLTH A -1
 			stop
 		Ready:
+			FTHG A 0 A_SetProperty("reloadammotype", "")
 			FTHG A 1 A_WeaponReady
 			loop
 		Fire:

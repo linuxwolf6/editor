@@ -6868,6 +6868,50 @@ thing
     skill3 = true;
     skill4 = true;
 }
+thing
+{
+    type = "Panzerschreck";
+    x = 24.5;
+    y = 53.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "MP40";
+    x = 29.5;
+    y = 53.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "LegacyClip";
+    x = 30.5;
+    y = 54.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "LegacyClip";
+    x = 30.5;
+    y = 53.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
 
 trigger
 {
