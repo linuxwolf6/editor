@@ -9,3 +9,29 @@ actor DarkerRoom
 			stop
 	}
 }
+
+actor Halo1
+{
+	halolight 0, 1.5, 3
+	halolight 1, 0.75, 3
+	states
+	{
+		Spawn:
+			TNT1 A 1 A_EnableHaloLight(0, true)
+			TNT1 A 1 A_EnableHaloLight(1, true)
+			TNT1 A -1
+			stop
+	}
+}
+
+actor Halo2
+{
+	halolight 0, 1.0, 3
+	states
+	{
+		Spawn:
+			TNT1 A 1 A_EnableHaloLight(0, true)
+			TNT1 A -1
+			stop
+	}
+}

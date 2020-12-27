@@ -2927,7 +2927,7 @@ actor
 }
 
 //
-// ambients and zone lighting
+// ambients and zone/halo lighting
 //
 
 actor
@@ -2940,6 +2940,12 @@ actor
 {
 	name = "DarkerRoom";
 	standSprite = "DARKER";
+}
+
+actor
+{
+	name = "Halo1";
+	standSprite = "HALO1";
 }
 
 // elements to display in side pane
