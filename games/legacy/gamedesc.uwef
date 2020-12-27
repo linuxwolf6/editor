@@ -23,7 +23,7 @@ nativeSprites
 	"PLNTA0",	"SKELA0",	"SKWRA0",	"BPNTA0",
 	"VASEA0",	"TABLA0",	"GLMPA0",	"CAG3A0",
 	"ARMRA0",	"CAG1A0",	"CAG2A0",	"BON1A0",
-	"GKEYA0",	"SKEYA0",	"CAG4A0",	"BASKA0",
+	"CAG4A0",	"GKEYA0",	"SKEYA0",	"BASKA0",
 	"FOODA0",	"MEDIA0",	"CLIPA0",	"MGUNA0",
 	"CGUNA0",	"CROSA0",	"CHALA0",	"JEWLA0",
 	"CRWNA0",	"ONUPA0",	"GIBSA0",	"BARLA0",
@@ -1537,7 +1537,7 @@ actor
 actor
 {
 	name = "LegacyRedCeilingLight";
-	standSprite = "GKEYA0";
+	standSprite = "CAG4A0";
 }
 
 actor
@@ -1788,13 +1788,13 @@ actor
 
 actor
 {
-	name = "LegacyGoldKey";
-	standSprite = "SKEYA0";
+	name = "GoldKey";
+	standSprite = "GKEYA0";
 }
 
 actor
 {
-	name = "LegacySilverKey";
+	name = "SilverKey";
 	standSprite = "CAG4A0";
 }
 

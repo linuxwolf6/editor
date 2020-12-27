@@ -1,0 +1,200 @@
+include "mapinfo/wolfcommon.txt"
+
+clearepisodes
+
+gameinfo
+{
+    menumusic = "WONDERIN"
+	finalemusic = "URAHERO"
+	victorymusic = "CCCOOL"
+	finaleflat = "#DCDCDC"
+	intermissionmusic = "HOWDIDO"
+	titletime = 15
+	menufontcolor_title = "Gold"
+	menufontcolor_label = "DarkGrey"
+	menufontcolor_selection = "Grey"
+	menufontcolor_invalid = "DarkGreen"
+	menufontcolor_invalidselection = "Green"
+	menufontcolor_highlight = "Yellow"
+	menufontcolor_highlightselection = "Gold"
+	highscoresfontcolor = "White"
+	pageindexfontcolor = "DarkYellow"
+	dialogcolor = "White"
+	borderflat = "FLOOR0_3"
+	advisorycolor = "20 A8 FC"
+	advisorypic = "PG13"
+	playerclasses = "NewBJPlayer"
+	border = inset, "11 11 11", "11 11 11", "11 11 11"
+	messagecolors = "8C 8C 8C", "D0 D0 D0", "0 0 0"
+	messagefontcolor = "Black"
+	menuwindowcolors = "8C 8C 8C", "D0 D0 D0", "0 0 0", "FC F4 00", "B4 AC 00", "0 0 0"
+	psyched = "FF 00 00", "FF 9D 9D"
+	doorsoundsequence = "DoorNormal"
+	pushwallsoundsequence = "PushwallNormal"
+	gibfactor = 1
+	gamecolormap = "COLORMAP"
+	deathtransition = "Fizzle"
+	trackhighscores = true
+	signon = "WLFSGNON"
+	menufade = "AE 00 00"
+	menucolors = "88 00 00", "D4 00 00", "7D 00 00", "58 00 00", "64 00 00", "00 00 00"
+	titlemusic = "NAZI_NOR"
+	scoresmusic = "ROSTER"
+	drawreadthis = true
+	gamepalette = "LEGACYPAL"
+	titlepage = "TITLEPIC"
+	menufontcolor_disabled = "DarkRed"
+	highscoresfont = "SmallFont"
+	quitmessages = "$ENDSTR01", "$ENDSTR02", "$ENDSTR03", "$ENDSTR04", "$ENDSTR05", "$ENDSTR06", "$ENDSTR07", "$ENDSTR08", "$ENDSTR09"
+	walldecalcolor = "00 01 FF"
+}
+
+adddefaultmap
+{
+	deathcam = true
+	specialaction = "Schabbs", "Exit_Victory"
+	specialaction = "Gift", "Exit_Victory"
+	specialaction = "FatFace", "Exit_Victory"
+	specialaction = "Hitler", "Exit_Victory"
+}
+
+// Episode 1
+
+episode "MAP01"
+{
+	lookup = "SCHABBS MUST DIE!!!"
+	picname = "M_EPIS2"
+	key = "E"
+}
+
+cluster 1
+{
+	exittext = "ENDART1"
+	exittextislump
+}
+
+map "EMAP01"
+{
+    next = "EMAP01"
+    secretnext = "EMAP01"
+    floornumber = 1
+    par = 90
+    music = ""
+    cluster = 1
+	DefaultLighting = 194
+	DefaultVisibility = 7.0
+	//parallaxsky = "SKYA0000", "SKYA0001", "SKYA0002", "SKYA0003", "SKYA0004", "SKYA0005", "SKYA0006", "SKYA0007", "SKYA0008", "SKYA0009", "SKYA0010", "SKYA0011", "SKYA0012", "SKYA0013", "SKYA0014", "SKYA0015"
+	//ParallaxDecals = true
+	//atmosrain = 1
+}
+
+map "MAP01"
+{
+	next = "MAP02"
+	secretnext = "MAP10"
+	floornumber = 1
+	par = 90
+	music = ""
+	defaultceiling = "#000000"
+	defaultfloor = "FLAT1_1"
+	defaultlighting = 155
+	defaultvisibility = 6
+	parallaxsky = "DNSKY3", "DNSKY4", "DNSKY3", "DNSKY4", "DNSKY3", "DNSKY4", "DNSKY3", "DNSKY4", "DNSKY3", "DNSKY4", "DNSKY3", "DNSKY4", "DNSKY3", "DNSKY4", "DNSKY3", "DNSKY4"
+	cluster = 1
+}
+
+map "MAP02"
+{
+	next = "MAP03"
+	secretnext = "MAP10"
+	floornumber = 2
+	defaultceiling = "FLOOR4_8"
+	defaultfloor = "CEIL5_2"
+	par = 120
+	defaultlighting = 150
+	defaultvisibility = 5
+	music = "PLODDING"
+	cluster = 1
+}
+
+map "MAP03"
+{
+	next = "MAP04"
+	secretnext = "MAP10"
+	floornumber = 3
+	par = 120
+	music = "DOOM"
+	cluster = 1
+}
+
+map "MAP04"
+{
+	next = "MAP05"
+	secretnext = "MAP10"
+	floornumber = 4
+	par = 210
+	music = "SUSPENSE"
+	cluster = 1
+}
+
+map "MAP05"
+{
+	next = "MAP06"
+	secretnext = "MAP10"
+	floornumber = 5
+	par = 180
+	music = "GETTHEM"
+	cluster = 1
+}
+
+map "MAP06"
+{
+	next = "MAP07"
+	secretnext = "MAP10"
+	floornumber = 6
+	par = 180
+	music = "SEARCHN"
+	cluster = 1
+}
+
+map "MAP07"
+{
+	next = "MAP08"
+	secretnext = "MAP10"
+	floornumber = 7
+	par = 150
+	music = "POW"
+	cluster = 1
+}
+
+map "MAP08"
+{
+	next = "MAP09"
+	secretnext = "MAP10"
+	floornumber = 8
+	par = 150
+	music = "SUSPENSE"
+	cluster = 1
+}
+
+map "MAP09"
+{
+	next = "MAP10"
+	secretnext = "MAP10"
+	floornumber = 9
+	music = "WARMARCH"
+	cluster = 1
+}
+
+map "MAP10"
+{
+	next = "MAP02"
+	secretnext = "MAP10"
+	defaultceiling = "#400040"
+	floornumber = 10
+	music = "CORNER"
+	cluster = 1
+	completionstring = "$STR_SECRETCOMPLETED"
+	levelbonus = 15000
+	secretdeathsounds = true
+}

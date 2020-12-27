@@ -502,50 +502,6 @@ actor BodyArmor
 	}
 }
 
-actor LegacyGoldKey : Key replaces GoldKey
-{
-	+INVENTORY.ALWAYSPICKUP
-	inventory.pickupmessage "$GOTGOLDKEY"
-	states
-	{
-		Spawn:
-			SKEY A -1
-			stop
-	}
-}
-
-actor LegacySilverKey : Key replaces SilverKey
-{
-	+INVENTORY.ALWAYSPICKUP
-	inventory.pickupmessage "$GOTSILVERKEY"
-	states
-	{
-		Spawn:
-			CAG4 A -1
-			stop
-	}
-}
-
-actor Key3
-{
-	states
-	{
-		Spawn:
-			BKEY A -1
-			stop
-	}
-}
-
-actor Key4
-{
-	states
-	{
-		Spawn:
-			LKEY A -1
-			stop
-	}
-}
-
 actor Gewehr43
 {
 	states

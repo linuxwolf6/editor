@@ -1,0 +1,21 @@
+actor Key3 : Key
+{
+	+INVENTORY.ALWAYSPICKUP
+	states
+	{
+		Spawn:
+			BKEY A -1
+			stop
+	}
+}
+
+actor Key4 : Key
+{
+	+INVENTORY.ALWAYSPICKUP
+	states
+	{
+		Spawn:
+			LKEY A -1
+			stop
+	}
+}

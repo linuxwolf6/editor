@@ -6848,9 +6848,20 @@ thing
 }
 thing
 {
-    type = "LegacyGoldKey";
+    type = "GoldKey";
     x = 27.5;
     y = 60.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "SilverKey";
+    x = 29.5;
+    y = 59.5;
     z = 0;
     skill1 = true;
     skill2 = true;
