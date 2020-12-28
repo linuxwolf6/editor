@@ -6,6 +6,9 @@ actor LegacyGuard : GuardRebase replaces Guard
 	+DROPBASEDONTARGET
 	states
 	{
+		Spawn:
+			ZOMB A -1 NOP A_Look
+			stop
 		Missile:
 			GARD FG 10 A_FaceTarget
 			GARD H 10 bright A_WolfAttack(0, "*", 0.5, 50, 128, 2, 16)
