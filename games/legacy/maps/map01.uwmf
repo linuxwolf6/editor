@@ -15,10 +15,11 @@ tile
 }
 tile
 {
-    textureEast = "MARB3_2";
-    textureNorth = "MARB3_1";
-    textureSouth = "WTEX0016";
-    textureWest = "MARB3_2";
+    textureEast = "FCEIL021";
+    textureNorth = "WSLOTLC1";
+    textureSouth = "WSLOTLC1";
+    textureWest = "WDOORLC2";
+    offsetVertical = true;
 }
 tile
 {
@@ -4402,7 +4403,7 @@ planeMap
     {-1,4,1},
     {-1,4,1},
     {-1,4,1},
-    {-1,2,1},
+    {7,4,1},
     {-1,2,0},
     {-1,2,0},
     {-1,2,0},
@@ -6836,18 +6837,6 @@ thing
 }
 thing
 {
-    type = "$Player1Start";
-    x = 29.5;
-    y = 56.5;
-    z = 0;
-    angle = 90;
-    skill1 = true;
-    skill2 = true;
-    skill3 = true;
-    skill4 = true;
-}
-thing
-{
     type = "GoldKey";
     x = 27.5;
     y = 60.5;
@@ -6870,10 +6859,11 @@ thing
 }
 thing
 {
-    type = "Panzerschreck";
-    x = 24.5;
-    y = 53.5;
+    type = "$Player1Start";
+    x = 27.5;
+    y = 46.5;
     z = 0;
+    angle = 90;
     skill1 = true;
     skill2 = true;
     skill3 = true;
@@ -6881,32 +6871,11 @@ thing
 }
 thing
 {
-    type = "MP40";
-    x = 29.5;
-    y = 53.5;
+    type = "Bat";
+    x = 35.5;
+    y = 46.5;
     z = 0;
-    skill1 = true;
-    skill2 = true;
-    skill3 = true;
-    skill4 = true;
-}
-thing
-{
-    type = "LegacyClip";
-    x = 30.5;
-    y = 54.5;
-    z = 0;
-    skill1 = true;
-    skill2 = true;
-    skill3 = true;
-    skill4 = true;
-}
-thing
-{
-    type = "LegacyClip";
-    x = 30.5;
-    y = 53.5;
-    z = 0;
+    patrol = true;
     skill1 = true;
     skill2 = true;
     skill3 = true;
@@ -7011,6 +6980,20 @@ trigger
     arg4 = 1;
     activateEast = false;
     activateWest = false;
+    playerUse = true;
+    monsterUse = true;
+    repeatable = true;
+}
+trigger
+{
+    x = 31;
+    y = 41;
+    z = 0;
+    action = "Door_Open";
+    arg1 = 16;
+    arg2 = 300;
+    activateNorth = false;
+    activateSouth = false;
     playerUse = true;
     monsterUse = true;
     repeatable = true;

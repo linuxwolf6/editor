@@ -78,6 +78,11 @@ ssofficer/attack		{ DSATST44 ALSSFIRE PCSSFIRE }
 ssofficer/death			{ DSSSODIE ALSSDTH PCSSDTH }
 ssofficer/sight			{ DSSSOSIG ALSSSIT PCSSSIT }
 
+bat/sight				{ DSBATSIG ALDOGSIT PCDOGSIT }
+bat/attack				{ DSBATATK ALNOTHIN PCNOTHIN }
+bat/hit					{ DSBATMHI ALNOTHIN PCNOTHIN }
+bat/death				{ DSBATDIE ALDOGDTH PCDOGDTH }
+
 hans/attack				{ DSBOSSFR ALBOSSFR PCBOSSFR }
 hans/sight				{ DSBOSSIG ALHANSIT PCHANSIT }
 hans/death				{ DSBOSDIE ALHANDTH PCHANDTH }

@@ -169,3 +169,42 @@ actor SSOfficer : WolfensteinSSRebase
 			stop
 	}
 }
+
+actor Bat : DogRebase
+{
+	attacksound "bat/attack"
+	deathsound "bat/death"
+	seesound "bat/sight"
+	-CANUSEWALLS
+	states
+	{
+		Spawn:
+		Path:
+			BATW A 10 NOP A_Chase
+			BATW A 2.5
+			BATW B 7.5 NOP A_Chase
+			BATW C 10 NOP A_Chase
+			BATW C 2.5
+			BATW D 7.5 NOP A_Chase
+			loop
+		Melee:
+			BATT AB 5 A_FaceTarget
+			BATT C 5 A_MeleeAttack(random(3,12), 1.0, "bat/hit", "")
+			BATT D 5
+			goto See
+		See:
+			BATW A 5 NOP A_Chase
+			BATW A 1.5
+			BATW B 4 NOP A_Chase
+			BATW C 5 NOP A_Chase
+			BATW C 1.5
+			BATW D 4 NOP A_Chase
+			loop
+		Death:
+			BATD A 4 A_Fall
+			BATD B 4 A_Scream
+			BATD C 4
+			BATD D 4
+			stop
+	}
+}

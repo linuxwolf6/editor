@@ -1,0 +1,2 @@
+scoredigits = 7
+scorex = 43
