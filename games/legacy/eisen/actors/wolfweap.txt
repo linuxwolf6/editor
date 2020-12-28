@@ -97,6 +97,7 @@ actor LegacyReloadableWeapon : LegacyWeapon
 
 actor LegacyKnife : Knife
 {
+	meleehitsound "weapon/knife/meleehitsound"
 	states
 	{
 		Ready:

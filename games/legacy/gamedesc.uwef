@@ -2959,6 +2959,17 @@ actor
 	standSprite = "HALO1";
 }
 
+//
+// patrol point
+//
+
+actor
+{
+	name = "PatrolPoint";
+	standSprite = "PATROLPOINT";
+	rotations = 8;
+}
+
 // elements to display in side pane
 sidePane
 {

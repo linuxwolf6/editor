@@ -6837,10 +6837,47 @@ thing
 }
 thing
 {
-    type = "GoldKey";
-    x = 27.5;
+    type = "Bat";
+    x = 35.5;
+    y = 46.5;
+    z = 0;
+    patrol = true;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "PatrolPoint";
+    x = 42.5;
+    y = 46.5;
+    z = 0;
+    angle = 180;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "PatrolPoint";
+    x = 30.5;
+    y = 57.5;
+    z = 0;
+    angle = 270;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "PatrolPoint";
+    x = 30.5;
     y = 60.5;
     z = 0;
+    angle = 180;
     skill1 = true;
     skill2 = true;
     skill3 = true;
@@ -6848,20 +6885,9 @@ thing
 }
 thing
 {
-    type = "SilverKey";
-    x = 29.5;
-    y = 59.5;
-    z = 0;
-    skill1 = true;
-    skill2 = true;
-    skill3 = true;
-    skill4 = true;
-}
-thing
-{
-    type = "$Player1Start";
-    x = 27.5;
-    y = 46.5;
+    type = "PatrolPoint";
+    x = 24.5;
+    y = 60.5;
     z = 0;
     angle = 90;
     skill1 = true;
@@ -6871,11 +6897,85 @@ thing
 }
 thing
 {
+    type = "PatrolPoint";
+    x = 24.5;
+    y = 57.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
     type = "Bat";
-    x = 35.5;
-    y = 46.5;
+    x = 26.5;
+    y = 57.5;
     z = 0;
     patrol = true;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "Bat";
+    x = 29.5;
+    y = 57.5;
+    z = 0;
+    patrol = true;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "Bat";
+    x = 29.5;
+    y = 60.5;
+    z = 0;
+    angle = 180;
+    patrol = true;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "Bat";
+    x = 26.5;
+    y = 60.5;
+    z = 0;
+    angle = 180;
+    patrol = true;
+    skill1 = false;
+    skill2 = false;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "Bat";
+    x = 24.5;
+    y = 58.5;
+    z = 0;
+    angle = 90;
+    patrol = true;
+    skill1 = false;
+    skill2 = false;
+    skill3 = false;
+    skill4 = true;
+}
+thing
+{
+    type = "$Player1Start";
+    x = 28.5;
+    y = 41.5;
+    z = 0;
+    angle = 90;
     skill1 = true;
     skill2 = true;
     skill3 = true;

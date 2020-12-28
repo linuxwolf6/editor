@@ -1,3 +1,5 @@
+weapon/knife/meleehitsound		{ DSBATMHI ALNOTHIN PCNOTHIN }
+
 weapon/pistol/attack	{ DSPISTOL ALPISTOL PCPISTOL }
 weapon/pistol/reload1	{ DSPISRE1 ALNOTHIN PCNOTHIN }
 weapon/pistol/reload2	{ DSPISRE2 ALNOTHIN PCNOTHIN }
