@@ -113,7 +113,7 @@ lwlib::Img_t read_png_file(const char* file_name)
 			for (x=0; x<width; x++) {
 				png_byte* ptr = &(row[x]);
 				// the pngs in astrostein use blue '1' for transparency
-				source[x*TEXTURESIZE + y] = (ptr[0] == 1 ? 255 : ptr[0]);
+				source[x*TEXTURESIZE + y] = (ptr[0] == 0 ? 255 : ptr[0]);
 			}
 		}
 
