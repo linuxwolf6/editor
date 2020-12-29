@@ -1391,4 +1391,20 @@ Sprite "ZOMDH0", 256, 256
 	Patch "ZOMDH0", 0, 0
 }
 
+Sprite "ZOMPA0", 256, 256
+{
+	XScale 3.500
+	YScale 5.500
+	Offset 128, 256
+	Patch "ZOMPA0", 0, 0
+}
+
+Sprite "ZOMPB0", 256, 256
+{
+	XScale 3.500
+	YScale 5.500
+	Offset 128, 256
+	Patch "ZOMPB0", 0, 0
+}
+
 // End of texture definitions

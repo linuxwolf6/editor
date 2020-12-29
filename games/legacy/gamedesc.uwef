@@ -6,7 +6,7 @@
 //
 
 nativeGameExt = "wl6";
-//extSpritePath = "sprites/";
+extSpritePath = "sprites/";
 //extTexturePath = "textures/";
 //mapPath = "maps/";
 wadPath = "eisen/maps/";
@@ -967,6 +967,63 @@ nativeSprites
 
 extSprites
 {
+	"ZOMAA0",
+	"ZOMAB0",
+	"ZOMAC0",
+	"ZOMAD0",
+	"ZOMAE0",
+	"ZOMAF0",
+	"ZOMAG0",
+	"ZOMBA1",
+	"ZOMBA2",
+	"ZOMBA3",
+	"ZOMBA4",
+	"ZOMBA5",
+	"ZOMBA6",
+	"ZOMBA7",
+	"ZOMBA8",
+	"ZOMBB1",
+	"ZOMBB2",
+	"ZOMBB3",
+	"ZOMBB4",
+	"ZOMBB5",
+	"ZOMBB6",
+	"ZOMBB7",
+	"ZOMBB8",
+	"ZOMBC1",
+	"ZOMBC2",
+	"ZOMBC3",
+	"ZOMBC4",
+	"ZOMBC5",
+	"ZOMBC6",
+	"ZOMBC7",
+	"ZOMBC8",
+	"ZOMBD1",
+	"ZOMBD2",
+	"ZOMBD3",
+	"ZOMBD4",
+	"ZOMBD5",
+	"ZOMBD6",
+	"ZOMBD7",
+	"ZOMBD8",
+	"ZOMBE1",
+	"ZOMBE2",
+	"ZOMBE3",
+	"ZOMBE4",
+	"ZOMBE5",
+	"ZOMBE6",
+	"ZOMBE7",
+	"ZOMBE8",
+	"ZOMDA0",
+	"ZOMDB0",
+	"ZOMDC0",
+	"ZOMDD0",
+	"ZOMDE0",
+	"ZOMDF0",
+	"ZOMDG0",
+	"ZOMDH0",
+	"ZOMPA0",
+	"ZOMPB0"
 }
 
 nativeTextures
@@ -2929,6 +2986,14 @@ actor
 {
 	name = "MutantHitler";
 	standSprite = "MHTLA0";
+}
+
+actor
+{
+	name = "Zombie";
+	rotations = 8;
+	standSprite = "ZOMBA1";
+	patrolSprite = "ZOMBB1";
 }
 
 actor
