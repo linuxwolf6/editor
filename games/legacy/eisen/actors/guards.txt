@@ -26,9 +26,16 @@ actor LegacyGuard : GuardRebase replaces Guard
 			ZOMB E 4 NOP A_Chase
 			loop
 		Missile:
-			GARD FG 10 A_FaceTarget
-			GARD H 10 bright A_WolfAttack(0, "*", 0.5, 50, 128, 2, 16)
+			ZOMA ABC 7 A_FaceTarget
+			ZOMA D 5 A_WolfAttack(0, "*", 0.5, 50, 128, 2, 16)
+			ZOMA EFG 5
 			goto See
+		Death:
+			ZOMD A 3 A_Fall
+			ZOMD B 3 A_Scream
+			ZOMD CDEFG 3
+			ZOMD H -1
+			stop
 		Death_FlamerDamage:
 			BURN A 0 A_Fall
 			BURN A 2 
