@@ -9,6 +9,22 @@ actor LegacyGuard : GuardRebase replaces Guard
 		Spawn:
 			ZOMB A -1 NOP A_Look
 			stop
+		Path:
+			ZOMB B 10 NOP A_Chase
+			ZOMB B 2.5
+			ZOMB C 7.5 NOP A_Chase
+			ZOMB D 10 NOP A_Chase
+			ZOMB D 2.5
+			ZOMB E 7.5 NOP A_Chase
+			loop
+		See:
+			ZOMB B 5 NOP A_Chase
+			ZOMB B 1.5
+			ZOMB C 4 NOP A_Chase
+			ZOMB D 5 NOP A_Chase
+			ZOMB D 1.5
+			ZOMB E 4 NOP A_Chase
+			loop
 		Missile:
 			GARD FG 10 A_FaceTarget
 			GARD H 10 bright A_WolfAttack(0, "*", 0.5, 50, 128, 2, 16)
