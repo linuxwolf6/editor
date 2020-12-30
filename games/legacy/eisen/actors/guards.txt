@@ -184,6 +184,29 @@ actor Bat : DogRebase
 	}
 }
 
+actor RedFireball
+{
+	radius 11
+	speed 16
+	damage (random(30, 61))
+	seesound "missile/fire"
+	deathsound "missile/hit"
+	halolight 0, 0.3, 3
+	halolight 1, 0.5, 5
+	PROJECTILE
+	states
+	{
+		Spawn:
+			RBAL A 1.5 bright A_EnableHaloLight(0,true)
+			loop
+		Death:
+			REXP A 0 bright A_EnableHaloLight(0,false)
+			REXP A 0 bright A_EnableHaloLight(1,true)
+			REXP ABC 3 bright
+			stop
+	}
+}
+
 actor Zombie : LegacyMonster
 {
 	health 50
@@ -211,7 +234,7 @@ actor Zombie : LegacyMonster
 			loop
 		Missile:
 			ZOMA ABC 7 A_FaceTarget
-			ZOMA D 5 A_CustomMissile("Needle")
+			ZOMA D 5 A_CustomMissile("RedFireball")
 			ZOMA EFG 5
 			goto See
 		Pain:
