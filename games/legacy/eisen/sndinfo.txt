@@ -42,6 +42,9 @@ weapon/panzerschreck/hit	{ DSMISHIT ALNOTHIN PCNOTHIN }
 weapon/flamethrower/attack	{ DSFTHROW ALNOTHIN PCNOTHIN }
 weapon/flamethrower/hit		{ DSFIRHIT ALNOTHIN PCNOTHIN }
 
+redfireball/hit	{ DSRFBHIT ALNOTHIN PCNOTHIN }
+redfireball/fire	{ DSRFBFIR ALNOTHIN PCNOTHIN }
+
 world/ricochet1	{ DSRICOC1 ALNOTHIN PCNOTHIN }
 world/ricochet2	{ DSRICOC2 ALNOTHIN PCNOTHIN }
 world/ricochet3	{ DSRICOC3 ALNOTHIN PCNOTHIN }
@@ -88,3 +91,6 @@ bat/death				{ DSBATDIE ALDOGDTH PCDOGDTH }
 hans/attack				{ DSBOSSFR ALBOSSFR PCBOSSFR }
 hans/sight				{ DSBOSSIG ALHANSIT PCHANSIT }
 hans/death				{ DSBOSDIE ALHANDTH PCHANDTH }
+
+zombie/sight			{ DSZOMSIG ALNOTHIN PCNOTHIN }
+zombie/death			{ DSZOMDIE ALNOTHIN PCNOTHIN }

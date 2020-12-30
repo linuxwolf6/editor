@@ -189,8 +189,8 @@ actor RedFireball
 	radius 11
 	speed 16
 	damage (random(30, 61))
-	seesound "missile/fire"
-	deathsound "missile/hit"
+	seesound "redfireball/fire"
+	deathsound "redfireball/hit"
 	halolight 0, 0.3, 3
 	halolight 1, 0.5, 5
 	PROJECTILE

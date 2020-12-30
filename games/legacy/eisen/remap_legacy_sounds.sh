@@ -280,3 +280,5 @@ mv ZSSDIE.ogg                       DSZSSDIE.ogg
 mv ZSSFLAMEDIE.ogg                  DSZSSFDI.ogg
 mv ZSSRESURRECT.ogg                 DSZSSRES.ogg
 mv ZSSSIGHT.ogg                     DSZSSSIG.ogg
+mv BROWNMONKDIE.ogg                 DSBMODIE.ogg
+mv BROWNMONKSIGHT.ogg               DSBMOSIG.ogg
