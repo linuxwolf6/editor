@@ -731,6 +731,7 @@ namespace UwmfToolLib
 		edit->addItem_bool("playerCross", &trigger.playerCross);
 		edit->addItem_bool("playerUse", &trigger.playerUse);
 		edit->addItem_bool("monsterUse", &trigger.monsterUse);
+		edit->addItem_int("monsterUseFilter", &trigger.monsterUseFilter);
 		edit->addItem_bool("repeatable", &trigger.repeatable);
 		edit->addItem_bool("secret", &trigger.secret);
 		edit->addItem_string("comment", &trigger.comment);
@@ -1064,6 +1065,7 @@ namespace UwmfToolLib
 				os << MakeProperty("playerCross", trigger.playerCross, dftTrigger.playerCross);
 				os << MakeProperty("playerUse", trigger.playerUse, dftTrigger.playerUse);
 				os << MakeProperty("monsterUse", trigger.monsterUse, dftTrigger.monsterUse);
+				os << MakeProperty("monsterUseFilter", trigger.monsterUseFilter, dftTrigger.monsterUseFilter);
 				os << MakeProperty("repeatable", trigger.repeatable, dftTrigger.repeatable);
 				os << MakeProperty("secret", trigger.secret, dftTrigger.secret);
 				os << MakeProperty("comment", trigger.comment, dftTrigger.comment);
@@ -1726,6 +1728,7 @@ namespace UwmfToolLib
 				trigger.playerCross == t.playerCross &&
 				trigger.playerUse == t.playerUse &&
 				trigger.monsterUse == t.monsterUse &&
+				trigger.monsterUseFilter == t.monsterUseFilter &&
 				trigger.repeatable == t.repeatable &&
 				trigger.secret == t.secret &&
 				trigger.comment == t.comment;

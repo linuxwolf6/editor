@@ -1,0 +1,21 @@
+gameinfo
+{
+	playerclasses = "Prisoner"
+}
+
+clearepisodes
+
+episode "EMAP01"
+{
+	lookup = "RA_EPISODE1"
+}
+
+map "EMAP01"
+{
+	next = "MAP01"
+	secretnext = "EMAP01"
+	floornumber = 1
+	par = 90
+	//music = "DUKE3D03"
+	cluster = 1
+}

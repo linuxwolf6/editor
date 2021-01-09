@@ -1,0 +1,5 @@
+meleemutant/hit			{ DSMLMHIT ALKNFSWG PCKNFSWG }
+meleemutant/miss		{ DSMLMMIS ALKNFSWG PCKNFSWG }
+
+music/duke3d03	{ DUKE3D03 ALNOTHIN PCNOTHIN }
+music/duke3d34	{ DUKE3D34 ALNOTHIN PCNOTHIN }

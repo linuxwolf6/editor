@@ -174,6 +174,7 @@ namespace UwmfDoc
         bool playerCross;
         bool playerUse;
         bool monsterUse;
+        int monsterUseFilter;
         bool repeatable;
         bool secret;
         std::string comment;

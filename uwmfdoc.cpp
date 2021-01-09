@@ -100,6 +100,7 @@ Trigger::Trigger() :
     playerCross(false),
     playerUse(false),
     monsterUse(false),
+    monsterUseFilter(0),
     repeatable(false),
     secret(false),
     comment()

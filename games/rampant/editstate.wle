@@ -1,0 +1,1063 @@
+                     [sprites]
+2                        sprites:vecsize
+                         [sprites:0]
+"SPR_DEMO"                   name
+                         [sprites:0]
+                         [sprites:1]
+"SPR_DEATHCAM"               name
+                         [sprites:1]
+                     [sprites]
+                     [extSprs]
+0                        extSprs:vecsize
+                     [extSprs]
+                     [persist]
+"editstate.wle"          fileName
+3                        fileMode 3:WriteText
+false                    commit
+                     [persist]
+                     [statInfos]
+0                        statInfos:vecsize
+                     [statInfos]
+                     [spawns]
+0                        spawns:vecsize
+                     [spawns]
+0                    activeTool 0:uwmfTool
+                     [uwmfTool]
+0                        mapIndex
+0                        tilePos.x
+0                        tilePos.y
+0.020000                 tileMoveSensitivity
+32                       grid
+1                        actorGridTiles
+0.200000                 tileCursorSize
+false                    ceilingMode
+                         [commandSet]
+                             [yankTile]
+"c"                              key
+false                            go
+1                                event 1:Pressed
+true                             mouseEnabled
+2                                mouseButton 2:Right
+0                                mouseEvent 0:Down
+                             [yankTile]
+                             [pasteTile]
+"space"                          key
+false                            go
+0                                event 0:Down
+true                             mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [pasteTile]
+                             [forceAddTile]
+"shift-f"                        key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [forceAddTile]
+                             [fillZone]
+"shift-z"                        key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [fillZone]
+                             [zoomIn]
+"="                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [zoomIn]
+                             [zoomOut]
+"-"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [zoomOut]
+                             [toggleCeilingMode]
+"u"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [toggleCeilingMode]
+                             [pushWall]
+"p"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [pushWall]
+                             [ambush]
+"a"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [ambush]
+                             [toggleGrid]
+"g"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [toggleGrid]
+                             [saveMaps]
+"ctrl-s"                         key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [saveMaps]
+                             [loadMaps]
+"ctrl-l"                         key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [loadMaps]
+                             [picker]
+"tab"                            key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [picker]
+                             [removeTile]
+"d"                              key
+false                            go
+0                                event 0:Down
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [removeTile]
+                             [nextDir]
+"n"                              key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [nextDir]
+                             [nextSkill]
+"shift-n"                        key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [nextSkill]
+                             [clearMap]
+""                               key
+false                            go
+0                                event 0:Down
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [clearMap]
+                             [cutTile]
+"x"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [cutTile]
+                             [tileBox]
+"b"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [tileBox]
+                             [nextMap]
+"shift-."                        key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [nextMap]
+                             [prevMap]
+"shift-,"                        key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [prevMap]
+                             [moveTileLeft]
+"shift-left-arrow"               key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [moveTileLeft]
+                             [moveTileRight]
+"shift-right-arrow"              key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [moveTileRight]
+                             [moveTileUp]
+"shift-up-arrow"                 key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [moveTileUp]
+                             [moveTileDown]
+"shift-down-arrow"               key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [moveTileDown]
+                             [moveViewLeft]
+"left-arrow"                     key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [moveViewLeft]
+                             [moveViewRight]
+"right-arrow"                    key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [moveViewRight]
+                             [moveViewUp]
+"up-arrow"                       key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [moveViewUp]
+                             [moveViewDown]
+"down-arrow"                     key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [moveViewDown]
+                             [panView]
+"shift"                          key
+false                            go
+0                                event 0:Down
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [panView]
+                             [yankModeTile]
+"w"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [yankModeTile]
+                             [yankModeSector]
+"s"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [yankModeSector]
+                             [yankModeZone]
+"z"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [yankModeZone]
+                             [yankModePreview]
+"q"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [yankModePreview]
+                             [yankModeThing]
+"t"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [yankModeThing]
+                             [yankModeTrigger]
+"r"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [yankModeTrigger]
+                             [tileModeEast]
+"1"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [tileModeEast]
+                             [tileModeNorth]
+"2"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [tileModeNorth]
+                             [tileModeSouth]
+"3"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [tileModeSouth]
+                             [tileModeWest]
+"4"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [tileModeWest]
+                             [actorGridZoomIn]
+"shift-="                        key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [actorGridZoomIn]
+                             [actorGridZoomOut]
+"shift--"                        key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [actorGridZoomOut]
+                             [toggle3DView]
+"ctrl-v"                         key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [toggle3DView]
+                             [toggle3DViewCaptureInput]
+"v"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [toggle3DViewCaptureInput]
+                         [commandSet]
+false                    showGrid
+0                        tileMode 0:east
+0                        yankMode 0:Tile
+                         [sidePane]
+true                         active
+10                           percentWidth
+                         [sidePane]
+                         [view3D]
+false                        activeDisplay
+false                        captureInput
+0.000000                     scale
+                         [view3D]
+                     [uwmfTool]
+                     [mapTool]
+0                        mapIndex
+33                       tilePos.x
+57                       tilePos.y
+0.020000                 tileMoveSensitivity
+32                       grid
+0.200000                 tileCursorSize
+false                    ceilingMode
+0                        planeToManip
+false                    fillArea
+0                        areaCode
+                         [commandSet]
+                             [yankTile]
+"c"                              key
+false                            go
+1                                event 1:Pressed
+true                             mouseEnabled
+2                                mouseButton 2:Right
+0                                mouseEvent 0:Down
+                             [yankTile]
+                             [pasteTile]
+"space"                          key
+false                            go
+0                                event 0:Down
+true                             mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [pasteTile]
+                             [flipXyTileBox]
+"f"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [flipXyTileBox]
+                             [zoomIn]
+"="                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [zoomIn]
+                             [zoomOut]
+"-"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [zoomOut]
+                             [toggleCeilingMode]
+"t"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [toggleCeilingMode]
+                             [pushWall]
+"p"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [pushWall]
+                             [ambush]
+"a"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [ambush]
+                             [toggleGrid]
+"g"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [toggleGrid]
+                             [saveMaps]
+"ctrl-s"                         key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [saveMaps]
+                             [loadMaps]
+"ctrl-l"                         key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [loadMaps]
+                             [picker]
+"tab"                            key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [picker]
+                             [removeTile]
+"d"                              key
+false                            go
+0                                event 0:Down
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [removeTile]
+                             [nextDir]
+"n"                              key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [nextDir]
+                             [nextSkill]
+"shift-n"                        key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [nextSkill]
+                             [clearMap]
+""                               key
+false                            go
+0                                event 0:Down
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [clearMap]
+                             [cutTile]
+"x"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [cutTile]
+                             [tileBox]
+"b"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [tileBox]
+                             [nextMap]
+"shift-."                        key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [nextMap]
+                             [prevMap]
+"shift-,"                        key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [prevMap]
+                             [moveTileLeft]
+""                               key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [moveTileLeft]
+                             [moveTileRight]
+""                               key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [moveTileRight]
+                             [moveTileUp]
+""                               key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [moveTileUp]
+                             [moveTileDown]
+""                               key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [moveTileDown]
+                             [moveViewLeft]
+"left-arrow"                     key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [moveViewLeft]
+                             [moveViewRight]
+"right-arrow"                    key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [moveViewRight]
+                             [moveViewUp]
+"up-arrow"                       key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [moveViewUp]
+                             [moveViewDown]
+"down-arrow"                     key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [moveViewDown]
+                             [shiftTileLeft]
+"shift-left-arrow"               key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [shiftTileLeft]
+                             [shiftTileRight]
+"shift-right-arrow"              key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [shiftTileRight]
+                             [shiftTileUp]
+"shift-up-arrow"                 key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [shiftTileUp]
+                             [shiftTileDown]
+"shift-down-arrow"               key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [shiftTileDown]
+                             [setFogColor]
+""                               key
+false                            go
+0                                event 0:Down
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [setFogColor]
+                             [panView]
+"shift"                          key
+false                            go
+0                                event 0:Down
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [panView]
+                             [seekActor1]
+"shift-1"                        key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [seekActor1]
+                             [seekActor2]
+"shift-2"                        key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [seekActor2]
+                             [seekActor3]
+"shift-3"                        key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [seekActor3]
+                             [pfStart]
+"shift-s"                        key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [pfStart]
+                             [pfEnd]
+"shift-e"                        key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [pfEnd]
+                             [pfAddBlockActor]
+"shift-b"                        key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [pfAddBlockActor]
+                             [toggle3DView]
+"3"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [toggle3DView]
+                             [toggle3DViewCaptureInput]
+"ctrl-3"                         key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [toggle3DViewCaptureInput]
+                         [commandSet]
+                         [tileReplace]
+0                            sourceTileFirst
+0                            sourceTileLast
+0                            destTileFirst
+0                            destTileLast
+0                            plane
+false                        go
+                         [tileReplace]
+false                    showGrid
+43                       seekActors[0]
+44                       seekActors[1]
+0                        seekActors[2]
+                         [pfBlockSeq]
+0                            pfBlockSeq:vecsize
+                         [pfBlockSeq]
+                         [insertActorBlock]
+1                            first
+511                          last
+1                            plane
+false                        go
+                         [insertActorBlock]
+                         [view3D]
+false                        activeDisplay
+false                        captureInput
+0.000000                     scale
+                         [view3D]
+                     [mapTool]
+                     [tileViewer]
+2889                     tileSelector
+                         [extraOptions]
+4                            tilesAcross
+3                            tilesDown
+false                        toSpriteStart
+false                        toWallStart
+                         [extraOptions]
+                         [statInfoMaker]
+false                        doInsert
+"Stone Knight"               name
+1                            type 1:block
+""                           bonus
+0                            specialFlags 0x0:FL_NONE
+0                            animframes
+                         [statInfoMaker]
+                         [statInfoReport]
+false                        generateReport
+                         [statInfoReport]
+                     [tileViewer]
+                     [picViewer]
+0                        picSelector
+                     [picViewer]
+                     [picker]
+84                       tileSelector
+4                        tilesAcross
+3                        tilesDown
+0                        objType 0:Wall
+                         [commandSet]
+                             [wall]
+"w"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [wall]
+                             [floor]
+"f"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [floor]
+                             [ceiling]
+"c"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [ceiling]
+                             [wallPatch]
+"p"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [wallPatch]
+                             [statActor]
+"s"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [statActor]
+                             [enemyActor]
+"e"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [enemyActor]
+                             [door]
+"d"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [door]
+                             [area]
+"a"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [area]
+                             [colorIndex]
+"i"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [colorIndex]
+                             [exportPalette]
+""                              key
+false                            go
+0                                event 0:Down
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [exportPalette]
+                             [nextPage]
+"pgdn"                           key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [nextPage]
+                             [prevPage]
+"pgup"                           key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [prevPage]
+                             [mapToolPending]
+"tab"                            key
+false                            go
+1                                event 1:Pressed
+true                             mouseEnabled
+0                                mouseButton 0:Left
+1                                mouseEvent 1:Pressed
+                             [mapToolPending]
+                             [moveLeft]
+"left-arrow"                     key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [moveLeft]
+                             [moveRight]
+"right-arrow"                    key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [moveRight]
+                             [moveDown]
+"down-arrow"                     key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [moveDown]
+                             [moveUp]
+"up-arrow"                       key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [moveUp]
+                         [commandSet]
+                     [picker]
+                     [uwefPicker]
+0                        tileSelector
+8                        tilesAcross
+8                        tilesDown
+true                     showTileNames
+0                        objType 0:Texture
+                         [commandSet]
+                             [texture]
+"t"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [texture]
+                             [actor]
+"a"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [actor]
+                             [nextPage]
+"pgdn"                           key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [nextPage]
+                             [prevPage]
+"pgup"                           key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [prevPage]
+                             [uwmfToolPending]
+"tab"                            key
+false                            go
+1                                event 1:Pressed
+true                             mouseEnabled
+0                                mouseButton 0:Left
+1                                mouseEvent 1:Pressed
+                             [uwmfToolPending]
+                             [moveLeft]
+"left-arrow"                     key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [moveLeft]
+                             [moveRight]
+"right-arrow"                    key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [moveRight]
+                             [moveDown]
+"down-arrow"                     key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [moveDown]
+                             [moveUp]
+"up-arrow"                       key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [moveUp]
+                             [toggleTileNames]
+"n"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [toggleTileNames]
+                         [commandSet]
+                     [uwefPicker]
+                     [inject]
+""                       actorName
+0                        tilex
+0                        tiley
+false                    enabled
+                     [inject]
+                     [mouse]
+false                    filter
+1.200000                 sensitivity
+false                    debugMove
+                     [mouse]
+                     [vswapInfo]
+228                      wallPatchStart
+                     [vswapInfo]
+                     [tileInfo]
+2496                     firstWallPatchActor
+2559                     lastWallPatchActor
+false                    enableDoorThemes
+                     [tileInfo]
+27                   lrPack
+"sod"                gameExt
+                     [commandSet]
+                         [quit]
+"esc"                        key
+false                        go
+1                            event 1:Pressed
+false                        mouseEnabled
+0                            mouseButton 0:Left
+0                            mouseEvent 0:Down
+                         [quit]
+                     [commandSet]

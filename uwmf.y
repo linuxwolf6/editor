@@ -91,6 +91,7 @@ namespace UwmfDoc
 %token TOK_PLAYERCROSS
 %token TOK_PLAYERUSE
 %token TOK_MONSTERUSE
+%token TOK_MONSTERUSEFILTER
 %token TOK_REPEATABLE
 %token TOK_SECRET
 %token TOK_TRIGGER
@@ -253,6 +254,7 @@ triggerprop:    'x' '=' TOK_NUM ';'                    { UwmfDoc::trigger->x = $
               | TOK_PLAYERCROSS '=' TOK_BOOL ';'       { UwmfDoc::trigger->playerCross = $3; }
               | TOK_PLAYERUSE '=' TOK_BOOL ';'         { UwmfDoc::trigger->playerUse = $3; }
               | TOK_MONSTERUSE '=' TOK_BOOL ';'        { UwmfDoc::trigger->monsterUse = $3; }
+              | TOK_MONSTERUSEFILTER '=' TOK_NUM ';'   { UwmfDoc::trigger->monsterUseFilter = $3; }
               | TOK_REPEATABLE '=' TOK_BOOL ';'        { UwmfDoc::trigger->repeatable = $3; }
               | TOK_SECRET '=' TOK_BOOL ';'            { UwmfDoc::trigger->secret = $3; }
               ;

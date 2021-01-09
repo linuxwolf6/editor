@@ -73,6 +73,7 @@ activateWest      { return TOK_ACTIVATEWEST; }
 playerCross       { return TOK_PLAYERCROSS; }
 playerUse         { return TOK_PLAYERUSE; }
 monsterUse        { return TOK_MONSTERUSE; }
+monsterUseFilter  { return TOK_MONSTERUSEFILTER; }
 repeatable        { return TOK_REPEATABLE; }
 secret            { return TOK_SECRET; }
 trigger           { return TOK_TRIGGER; }

@@ -1,0 +1,447 @@
+actor Prisoner : PlayerPawn
+{
+	health 20
+	radius 22
+	player.movebob 0
+	player.viewheight 32
+	player.displayname "BJ Blazkowicz"
+	player.startitem "Clip", 8
+	player.startitem "PrisonerKnifeless"
+	player.weaponslot 1, "PrisonerKnifeless", "Shank"
+	player.weaponslot 2, "PrisonerPistol"
+	player.weaponslot 3, "MachineGun"
+	player.weaponslot 4, "GatlingGun"
+	player.damagescreencolor "FF 00 00"
+	faction "AlliedForces"
+	states
+	{
+		Spawn:
+			PLAY A -1
+			stop
+		See:
+			PLAY B 6.5
+			PLAY C 4
+			PLAY D 6.5
+			PLAY E 4
+			loop
+		Missile:
+			PLAY FG 10
+			goto See
+		Melee:
+			PLAY H 10 bright
+			goto See
+		Pain:
+			PLAY I 5 A_JumpIf(health & 1, 1)
+			goto See
+			PLAY J 5
+			goto See
+		Death:
+			PLAY K 7.5 A_Fall
+			PLAY L 7.5
+			PLAY M 7.5
+			PLAY N -1
+			stop
+	}
+}
+
+const float MINSEEDIST_NOSHANK = 32.0;
+const float MAXSEEDIST_SHANK = 7.0;
+const float MAXHEARDIST_SHANK = 3.0;
+const float MAXHEARDIST_WATCHKEY = 3.0;
+
+const float MAXSEEDIST_FAKESURRENDER = 4.0;
+const float MAXHEARDIST_FAKESURRENDER = 4.0;
+
+const float MAXSEEDIST_HOSTILEMUTANT = 5.0;
+
+actor NormalGuard : Guard replaces Guard
+{
+	faction "Nazis"
+	enemyfaction "AlliedForces"
+	dropitem "PrisonerPistol"
+	dropitem "Clip"
+	+IGNOREENEMYSOLID
+	+DROPBASEDONTARGET
+}
+
+actor NormalSS : WolfensteinSS replaces WolfensteinSS
+{
+	faction "Nazis"
+	enemyfaction "AlliedForces"
+	+IGNOREENEMYSOLID
+}
+
+actor NormalOfficer : Officer replaces Officer
+{
+	faction "Nazis"
+	enemyfaction "AlliedForces"
+	+IGNOREENEMYSOLID
+}
+
+actor LineupGuard : NormalGuard
+{
+	states
+	{
+		Spawn:
+			GARD A 70 NOP A_Look(0, MINSEEDIST_NOSHANK)
+			GARD A 1 A_JumpIfInventory("Shank", 1, "LookCloser", OWNER_PLAYER)
+			loop
+		LookCloser:
+			GARD A -1 NOP A_Look(0, 0.0, MAXSEEDIST_SHANK, MAXHEARDIST_SHANK)
+			stop
+	}
+}
+
+actor WatchKeyGuard : NormalGuard
+{
+	states
+	{
+		Spawn:
+			GARD A 70 NOP A_Look(0, MINSEEDIST_NOSHANK, 0.0, MAXHEARDIST_WATCHKEY)
+			GARD A 1 A_JumpIfInventory("SilverKey", 1, "AlertMonsters", OWNER_PLAYER)
+			loop
+		AlertMonsters:
+			GARD A 1 A_AlertMonsters(3)
+			goto OldSpawn
+		OldSpawn:
+			GARD A -1 NOP A_Look
+			stop
+	}
+}
+
+actor LineupWolfensteinSS : NormalSS
+{
+	states
+	{
+		Spawn:
+			SSWV W 70 NOP A_Look(0, MINSEEDIST_NOSHANK)
+			SSWV W 1 A_JumpIfInventory("Shank", 1, "LookCloser", OWNER_PLAYER)
+			loop
+		LookCloser:
+			SSWV W -1 NOP A_Look(0, 0.0, MAXSEEDIST_SHANK, MAXHEARDIST_SHANK)
+			stop
+	}
+}
+
+actor LineupOfficer : NormalOfficer
+{
+	speed 2, 5
+	usetriggerfilterkey 1
+	states
+	{
+		Path:
+			OFFI B 5 NOP A_Chase("*", "*", 0, 0, 0, 0, 90)
+			OFFI B 1.5
+			OFFI C 4 NOP A_Chase("*", "*", 0, 0, 0, 0, 90)
+			OFFI D 5 NOP A_Chase("*", "*", 0, 0, 0, 0, 90)
+			OFFI D 1.5
+			OFFI E 4 NOP A_Chase("*", "*", 0, 0, 0, 0, 90)
+			loop
+		Wait1:
+			OFFI A 70 NOP A_Look
+			goto Path
+		Wait2:
+			OFFI A 140 NOP A_Look
+			goto Path
+		Wait5:
+			OFFI A 350 NOP A_Look
+			goto Path
+		Wait10:
+			OFFI A 700 NOP A_Look
+			goto Path
+		Wait15:
+			OFFI A 1050 NOP A_Look
+			goto Path
+		ReleaseMutant:
+			OFFI A 70 A_CallSpecial(8, 34, 29)
+			OFFI A 280 NOP A_Look
+			goto Path
+		StopPatrol:
+			OFFI A 35 NOP A_Look // every 1/2 second check player inventory
+			OFFI A 1 A_JumpIfInventory("GatlingGun", 1, "FakeSurrender", OWNER_PLAYER)
+			loop
+		// cannot see/hear anything outside range
+		// jump on the player if too close
+		// dont play seesound upon damage
+		FakeSurrender:
+			OFFS A 1 A_ChangeFlag("ATTACKMODE", true)
+			OFFS A 70 NOP A_JumpIfCloser(256, "Spawn", TARGET_PLAYER)
+			loop
+		Pain: // do not leave fake surrender state
+			OFFI I 5 A_JumpIf(health & 1, 2)
+			OFFI I 1 A_JumpIfInventory("GatlingGun", 1, "FakeSurrender", OWNER_PLAYER)
+			goto See
+			OFFI J 5
+			OFFI J 1 A_JumpIfInventory("GatlingGun", 1, "FakeSurrender", OWNER_PLAYER)
+			goto See
+	}
+}
+
+actor Officer1 : LineupOfficer
+{
+	patrolfilterkey 1
+}
+
+actor Officer2 : LineupOfficer
+{
+	patrolfilterkey 2
+}
+
+actor Officer3 : LineupOfficer
+{
+	patrolfilterkey 3
+}
+
+actor PrisonerKnifeless : WolfWeapon
+{
+	//inventory.icon "KNIFE"
+	weapon.ammouse1 0
+	weapon.selectionorder 3700
+	//attacksound "weapon/knife/attack"
+	+WEAPON.NOAUTOFIRE
+	+WEAPON.NOALERT
+	states
+	{
+		Ready:
+			TNT1 A 1 A_WeaponReady
+			loop
+		Fire:
+			TNT1 BC 3
+			TNT1 D 3 //A_CustomPunch(random(0,15), true, CPF_ALWAYSPLAYSOUND)
+			TNT1 E 3
+			goto Ready
+	}
+}
+
+actor PatrolPoint1 : PatrolPoint
+{
+	patrolfilterkey 1
+}
+
+actor PatrolPoint2 : PatrolPoint
+{
+	patrolfilterkey 2
+}
+
+actor PatrolPoint3 : PatrolPoint
+{
+	patrolfilterkey 3
+}
+
+actor WaitingPatrolPoint : PatrolPoint
+{
+	patrolpoint.patroldeferchange 1
+}
+
+actor Wait1 : WaitingPatrolPoint
+{
+	patrolpoint.patroltargetstate "Wait1"
+}
+
+actor Wait2 : WaitingPatrolPoint
+{
+	patrolpoint.patroltargetstate "Wait2"
+}
+
+actor Wait5 : WaitingPatrolPoint
+{
+	patrolpoint.patroltargetstate "Wait5"
+}
+
+actor Wait10 : WaitingPatrolPoint
+{
+	patrolpoint.patroltargetstate "Wait10"
+}
+
+actor Wait15 : WaitingPatrolPoint
+{
+	patrolpoint.patroltargetstate "Wait15"
+}
+
+actor StopPatrol : PatrolPoint
+{
+	patrolpoint.patroltargetstate "StopPatrol"
+}
+
+actor ReleaseMutant : WaitingPatrolPoint
+{
+	patrolpoint.patroltargetstate "ReleaseMutant"
+}
+
+actor Shank : Knife
+{
+	weapon.ammogive1 0
+	+WEAPON.NOAUTOFIRE
+	+WEAPON.NOALERT
+	states
+	{
+		Spawn:
+			SHNK A -1
+			stop
+		Fire:
+			KNIF BC 3
+			KNIF D 3 A_CustomPunch(random(5,15), true, CPF_ALWAYSPLAYSOUND)
+			KNIF E 3
+			goto Ready
+	}
+}
+
+actor PrisonerPistol : Pistol replaces Pistol
+{
+	states
+	{
+		Spawn:
+			PRPI A -1
+			stop
+	}
+}
+
+actor MeleeMutant : WolfensteinMonster
+{
+	points 700
+	health 25, 35, 35, 45
+	speed 1, 4
+	sighttime 1, 6
+	dropitem "SilverKey"
+	//attacksound "mutant/attack"
+	deathsound "mutant/death"
+	secretdeathsound "mutant/fart"
+	obituary "$OB_MUTANT"
+	faction "Nazis"
+	enemyfaction "AlliedForces"
+	states
+	{
+		Spawn:
+			MLNT A -1 NOP A_Look
+			stop
+		Path:
+			MLNT B 10 NOP A_Chase
+			MLNT B 2.5
+			MLNT C 7.5 NOP A_Chase
+			MLNT D 10 NOP A_Chase
+			MLNT D 2.5
+			MLNT E 7.5 NOP A_Chase
+			loop
+		Pain:
+			MLNT J 5 A_JumpIf(health & 1, 1)
+			goto See
+			MLNT K 5
+			goto See
+		See:
+			MLNT B 5 NOP A_Chase
+			MLNT B 1.5
+			MLNT C 4 NOP A_Chase
+			MLNT D 5 NOP A_Chase
+			MLNT D 1.5
+			MLNT E 4 NOP A_Chase
+			loop
+		Melee:
+			MLNT F 3 A_FaceTarget
+			MLNT G 10 A_MeleeAttack(random(2,8), 0.6275, "meleemutant/hit", "meleemutant/miss")
+			MLNT H 5 A_FaceTarget
+			MLNT I 10 A_MeleeAttack(random(2,8), 0.6275, "meleemutant/hit", "meleemutant/miss")
+			goto See
+		Death:
+			MLNT L 3.5 A_Fall
+			MLNT M 3.5 A_Scream
+			MLNT NO 3.5
+			MLNT P -1
+			stop
+	}
+}
+
+actor HostileMutants : Faction
+{
+}
+
+// the player must alert these short-sighted mutants by noise
+// they are hostile to nazis
+// they only respond to noise in same zone
+actor HostileMutant : Mutant
+{
+	faction "HostileMutants"
+	enemyfaction "AlliedForces"
+	enemyfaction "Nazis"
+	states
+	{
+		Spawn: // cannot see anything outside range
+			MTNT A -1 NOP A_Look(0, 0.0, MAXSEEDIST_HOSTILEMUTANT)
+			stop
+	}
+}
+
+actor EnemyBlock
+{
+	+ENEMYSOLID
+	states
+	{
+		Spawn:
+			TNT1 A -1
+			stop
+	}
+}
+
+actor PlayDuke3d03
+{
+	states
+	{
+		Spawn:
+			TNT1 A 10 A_JumpIfInventory("PrisonerPistol", 1, 1, OWNER_PLAYER)
+			goto PlayTrack
+			TNT1 A 1
+			loop
+		PlayTrack:
+			TNT1 A 1 A_PlaySound("music/duke3d03", CHAN_AUTO, -1.0, true, ATTN_NONE)
+			TNT1 A 1 A_JumpIfInventory("PrisonerPistol", 1, "FadeOutTrack", OWNER_PLAYER)
+			TNT1 A 10
+			loop
+		FadeOutTrack:
+			TNT1 A 10 A_SetVolume(-0.9)
+			TNT1 A 10 A_SetVolume(-0.8)
+			TNT1 A 10 A_SetVolume(-0.7)
+			TNT1 A 10 A_SetVolume(-0.6)
+			TNT1 A 10 A_SetVolume(-0.5)
+			TNT1 A 10 A_SetVolume(-0.4)
+			TNT1 A 10 A_SetVolume(-0.3)
+			TNT1 A 10 A_SetVolume(-0.2)
+			TNT1 A 10 A_SetVolume(-0.1)
+			TNT1 A 10 A_StopSound
+			goto Spawn
+	}
+}
+
+actor PlayDuke3d34
+{
+	states
+	{
+		Spawn:
+			TNT1 A 10 A_JumpIfInventory("PrisonerPistol", 1, "FadeInTrack", OWNER_PLAYER)
+			loop
+		FadeInTrack:
+			TNT1 A 30
+			TNT1 A 10 A_PlaySound("music/duke3d34", CHAN_AUTO, -0.2, true, ATTN_NONE)
+			TNT1 A 10 A_SetVolume(-0.4)
+			TNT1 A 10 A_SetVolume(-0.6)
+			TNT1 A 10 A_SetVolume(-0.8)
+			TNT1 A 10 A_SetVolume(-1.0)
+			goto PlayTrack
+		PlayTrack:
+			TNT1 A 10 A_PlaySound("music/duke3d34", CHAN_AUTO, -1.0, true, ATTN_NONE)
+			TNT1 A 1 A_JumpIfInventory("PrisonerPistol", 1, 1, OWNER_PLAYER)
+			goto FadeOutTrack
+			TNT1 A 1
+			loop
+		FadeOutTrack:
+			TNT1 A 10 A_SetVolume(-0.9)
+			TNT1 A 10 A_SetVolume(-0.8)
+			TNT1 A 10 A_SetVolume(-0.7)
+			TNT1 A 10 A_SetVolume(-0.6)
+			TNT1 A 10 A_SetVolume(-0.5)
+			TNT1 A 10 A_SetVolume(-0.4)
+			TNT1 A 10 A_SetVolume(-0.3)
+			TNT1 A 10 A_SetVolume(-0.2)
+			TNT1 A 10 A_SetVolume(-0.1)
+			TNT1 A 10 A_StopSound
+			goto Spawn
+	}
+}
