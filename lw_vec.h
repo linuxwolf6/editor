@@ -1284,6 +1284,21 @@ namespace lwlib
 		return vec_sub(a.p[1], a.p[0]);
 	}
 
+	template <typename T>
+	T normalize_angle(T angle, T lim = 360)
+	{
+		while (angle < 0)
+		{
+			angle += lim;
+		}
+		while (angle >= lim)
+		{
+			angle -= lim;
+		}
+
+		return angle;
+	}
+
 	template <typename T, int N>
 	const PointPair<double, N> vec_double(const PointPair<T, N> &a)
 	{

@@ -60,6 +60,7 @@ namespace UwmfToolLib
 	static const lwlib::Point4b colWhite = lwlib::vec4b(0xff,0xff,0xff,0xff);
 	static const lwlib::Point4b colYellow = lwlib::vec4b(0xff,0xff,0x00,0xff);
 	static const lwlib::Point4b colPurple = lwlib::vec4b(0x7f,0x00,0x7f,0xff);
+	static const lwlib::Point4b colOrange = lwlib::vec4b(0xff,0xa5,0x00,0xff);
 
 	inline lwlib::Point4b setBlend(lwlib::Point4b col, unsigned char blend)
 	{
@@ -233,6 +234,22 @@ namespace UwmfToolLib
 			south(tileMode == TileMode::south),
 			west(tileMode == TileMode::west)
 		{
+		}
+
+		const Resolver Resolver::invert() const
+		{
+			Resolver flipped = *this;
+			if(flipped.east || flipped.west)
+			{
+				flipped.east = !flipped.east;
+				flipped.west = !flipped.west;
+			}
+			else if(flipped.north || flipped.south)
+			{
+				flipped.north = !flipped.north;
+				flipped.south = !flipped.south;
+			}
+			return flipped;
 		}
 
 		std::string &AccessTexture(UwmfDoc::Tile &tile, Resolver resolver)
@@ -2266,6 +2283,10 @@ void UwmfTool::tileManip()
 		if (it != m.end())
 			it->second();
 	}
+	if (priv.commandSet.flipXyTileBox->pending())
+	{
+		flipXyTileBox();
+	}
 }
 
 namespace UwmfToolLib
@@ -2905,6 +2926,11 @@ void UwmfTool::drawTiles()
 		const int y = (int)((thing.y * grid - (grid/2))+0.5);
 		img->drawScaled(gl, x, y, grid, grid, true);
 
+		if(thing.ambush)
+		{
+			gl->drawBox(x, y, grid, grid, setBlend(colOrange, 192), false);
+		}
+
 		// draw arrow on actor to indicate angle and skill
 		auto uwefActorIt = priv.uwefActorMap.find(thing.type);
 		if (uwefActorIt != priv.uwefActorMap.end() && uwefActorIt->second.rotations > 1)
@@ -3080,6 +3106,8 @@ void UwmfTool::commandSet_AddToEdit(Edit *edit)
 		priv.commandSet.pasteTile->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "forceAddTile",
 		priv.commandSet.forceAddTile->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "flipXyTileBox",
+		priv.commandSet.flipXyTileBox->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "fillZone",
 		priv.commandSet.fillZone->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "zoomIn",
@@ -3267,6 +3295,9 @@ UwmfTool::UwmfTool(
 	priv.commandSet.forceAddTile = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.forceAddTile);
+	priv.commandSet.flipXyTileBox = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.flipXyTileBox);
 	priv.commandSet.fillZone = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.fillZone);
@@ -3645,14 +3676,27 @@ void UwmfTool::fillZoneWalls()
 		return zoneinds.size();
 	};
 
-	auto replaceWall = [&](const lwlib::Point3i &pos)
+	auto replaceWall = [&](const lwlib::Point3i &pos, TileSides::Resolver side)
 	{
-		if (tileInMap(map, pos) && countWallZones(pos) <= 1)
+		if (tileInMap(map, pos))
 		{
 			auto &spot = getMapSpot(map, pos);
 			if (spot.tileind == fromTile && (unsigned)spot.zoneind >= map.zones.size())
 			{
-				spot.tileind = toTile;
+				if(countWallZones(pos) <= 1)
+				{
+					spot.tileind = toTile;
+				}
+				else
+				{
+					UwmfDoc::Tile tile = map.tiles[fromTile];
+					AccessTexture(tile, side.invert()) =
+						AccessTexture(map.tiles[toTile], side);
+
+					addNewTile(SpotContentTypes::Tile(), map,
+						tile, spot.tileind, priv.tileUseCounts[priv.mapIndex],
+						AddTileFlags::none);
+				}
 			}
 		}
 	};
@@ -3678,14 +3722,10 @@ void UwmfTool::fillZoneWalls()
 				visitZones(pos + lwlib::vec3i(0, 0, -1));
 				visitZones(pos + lwlib::vec3i(0, 0, 1));
 
-				replaceWall(pos + lwlib::vec3i(1, 0, 0));
-				replaceWall(pos + lwlib::vec3i(1, 1, 0));
-				replaceWall(pos + lwlib::vec3i(0, 1, 0));
-				replaceWall(pos + lwlib::vec3i(-1, 1, 0));
-				replaceWall(pos + lwlib::vec3i(-1, 0, 0));
-				replaceWall(pos + lwlib::vec3i(-1, -1, 0));
-				replaceWall(pos + lwlib::vec3i(0, -1, 0));
-				replaceWall(pos + lwlib::vec3i(1, -1, 0));
+				replaceWall(pos + lwlib::vec3i(1, 0, 0), TileSides::Resolver(TileMode::east));
+				replaceWall(pos + lwlib::vec3i(0, 1, 0), TileSides::Resolver(TileMode::south));
+				replaceWall(pos + lwlib::vec3i(-1, 0, 0), TileSides::Resolver(TileMode::west));
+				replaceWall(pos + lwlib::vec3i(0, -1, 0), TileSides::Resolver(TileMode::north));
 			}
 		}
 	};
@@ -3704,16 +3744,21 @@ void UwmfTool::fillZoneWalls()
 
 			const auto &wallSpot = getMapSpot(map, wallPos);
 
-			//if ((unsigned)wallSpot.tileind < map.tiles.size())
+			if ((unsigned)wallSpot.tileind < map.tiles.size())
 			{
-				fromTile = wallSpot.tileind;
-				toTile = priv.yank.spot.tileind;
+				const auto &tile = map.tiles[wallSpot.tileind];
+				const bool isdoor = (tile.offsetVertical || tile.offsetHorizontal);
+				if(!isdoor)
+				{
+					fromTile = wallSpot.tileind;
+					toTile = priv.yank.spot.tileind;
 
-				visitZones(curTilePos());
+					visited.clear();
+					visitZones(curTilePos());
 
-				resetTileUseCount(SpotContentTypes::Tile(), map,
-					priv.tileUseCounts[priv.mapIndex]);
-				break;
+					resetTileUseCount(SpotContentTypes::Tile(), map,
+						priv.tileUseCounts[priv.mapIndex]);
+				}
 			}
 		}
 	}
@@ -3796,6 +3841,7 @@ void UwmfTool::fillZoneSectors()
 		fromSector = curSpot.sectorind;
 		toSector = priv.yank.spot.sectorind;
 
+		visited.clear();
 		visitZones(curTilePos());
 
 		resetTileUseCount(SpotContentTypes::Sector(), map,
@@ -4752,4 +4798,76 @@ bool UwmfTool::pickerPending()
 	}
 
 	return pending;
+}
+
+void UwmfTool::flipXyTileBox()
+{
+	Yank *yank;
+
+	yank = &priv.yank;
+	if (yank->mode != YankMode::TileBox)
+		return;
+	Map& yankmap = yank->map;
+	auto &yankplane = yankmap.planemaps[0];
+
+	// flip tiles
+	Map flipmap = yank->map;
+	ResizeMap(flipmap, yankmap.globProp.height, yankmap.globProp.width);
+	auto &flipplane = flipmap.planemaps[0];
+
+	int x, y;
+
+	for (x = 0; x < yankmap.globProp.width; x++)
+	{
+		for (y = 0; y < yankmap.globProp.height; y++)
+		{
+			const int srctileind = yankmap.globProp.width * y + x;
+			const int dsttileind = flipmap.globProp.width * x + y;
+
+			flipplane.spots[dsttileind] = yankplane.spots[srctileind];
+
+			//const auto& spot = flipplane.spots[dsttileind];
+			//if((unsigned)spot.tileind < flipmap.tiles.size())
+			//{
+			//	auto& tile = flipmap.tiles[spot.tileind];
+			//	if(tile.offsetVertical || tile.offsetHorizontal)
+			//	{
+			//		tile.offsetVertical = !tile.offsetVertical;
+			//		tile.offsetHorizontal = !tile.offsetHorizontal;
+			//	}
+
+			//	std::swap(tile.textureEast, tile.textureNorth);
+			//	std::swap(tile.textureSouth, tile.textureWest);
+
+			//	std::swap(tile.blockingEast, tile.blockingNorth);
+			//	std::swap(tile.blockingSouth, tile.blockingWest);
+			//}
+		}
+	}
+
+	yankmap = flipmap;
+
+	// flip things
+	for (auto& thing : priv.yank.things)
+	{
+		thing.angle = normalize_angle(-(thing.angle - 45.0) + 45.0);
+		std::swap(thing.x, thing.y);
+	}
+
+	// flip triggers
+	for (auto& trigger : priv.yank.triggers)
+	{
+		std::swap(trigger.x, trigger.y);
+		std::swap(trigger.activateEast, trigger.activateNorth);
+		std::swap(trigger.activateSouth, trigger.activateWest);
+
+		if(trigger.action == "Door_Open")
+			trigger.arg4 = !trigger.arg4;
+	}
+
+	Vector2i span;
+	span = box_span(yank->tileBox);
+	std::swap(span.v[0], span.v[1]);
+	yank->tileBox.p[1] = vec_add(yank->tileBox.p[0], span);
+
 }

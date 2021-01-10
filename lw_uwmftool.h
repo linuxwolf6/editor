@@ -56,6 +56,7 @@ namespace UwmfToolLib
 		lwlib::Command *yankTile;
 		lwlib::Command *pasteTile;
 		lwlib::Command *forceAddTile;
+		lwlib::Command *flipXyTileBox;
 		lwlib::Command *fillZone;
 		lwlib::Command *zoomIn;
 		lwlib::Command *zoomOut;
@@ -162,6 +163,8 @@ namespace UwmfToolLib
 			Resolver(bool east, bool north, bool south, bool west);
 
 			explicit Resolver(TileMode::e tileMode);
+
+			const Resolver invert() const;
 		};
 	}
 
@@ -403,6 +406,8 @@ namespace UwmfToolLib
 		void fillZoneWalls();
 
 		void fillZoneSectors();
+
+		void flipXyTileBox();
 
 	public:
 		UwmfTool(

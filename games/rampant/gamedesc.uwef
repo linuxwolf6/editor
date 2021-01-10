@@ -10,7 +10,7 @@ extSpritePath = "sprites/";
 //extTexturePath = "textures/";
 //mapPath = "maps/";
 wadPath = "eisen/maps/";
-numMaps = 1;
+numMaps = 2;
 
 nativeSprites
 {
@@ -431,6 +431,12 @@ actor
 
 actor
 {
+	name = "GOLDKEY";
+	standSprite = "GKEYA0";
+}
+
+actor
+{
 	name = "SilverKey";
 	standSprite = "SKEYA0";
 }
@@ -468,6 +474,12 @@ actor
 actor
 {
 	name = "GatlingGun";
+	standSprite = "CGUNA0";
+}
+
+actor
+{
+	name = "GatlingGunUpgrade";
 	standSprite = "CGUNA0";
 }
 
