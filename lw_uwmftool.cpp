@@ -1414,7 +1414,7 @@ void UwmfTool::yankTile()
 			lwlib_Y(pos), lwlib_X(span) + 1, lwlib_Y(span) + 1);
 
 		// copy things
-		auto box = vec_double(yank->tileBox);
+		auto box = vec_double(box_grow_upper(yank->tileBox,1));
 		std::vector<UwmfDoc::Thing> things;
 		std::copy_if(map.things.begin(), map.things.end(),
 			std::back_inserter(things),
@@ -2124,13 +2124,14 @@ void UwmfTool::removeTile()
 	case YankMode::Preview:
 	case YankMode::Picker:
 		removeTileInd(SpotContentTypes::Tile(), map, spot,
-			priv.tileUseCounts[priv.mapIndex]) ||
+			priv.tileUseCounts[priv.mapIndex]);
 		removeTileInd(SpotContentTypes::Sector(), map, spot,
-			priv.sectorUseCounts[priv.mapIndex]) ||
+			priv.sectorUseCounts[priv.mapIndex]);
 		removeTileInd(SpotContentTypes::Zone(), map, spot,
 			priv.zoneUseCounts[priv.mapIndex]);
 		break;
 	case YankMode::TileBox:
+		clearTileBox();
 		break;
 	case YankMode::Thing:
 		{
@@ -4802,6 +4803,11 @@ bool UwmfTool::pickerPending()
 
 void UwmfTool::flipXyTileBox()
 {
+	if(priv.tileMode < 2)
+	{
+		return invertTileBox(priv.tileMode);
+	}
+
 	Yank *yank;
 
 	yank = &priv.yank;
@@ -4850,7 +4856,7 @@ void UwmfTool::flipXyTileBox()
 	// flip things
 	for (auto& thing : priv.yank.things)
 	{
-		thing.angle = normalize_angle(-(thing.angle - 45.0) + 45.0);
+		thing.angle = normalize_angle(-(thing.angle - 135.0) + 135.0);
 		std::swap(thing.x, thing.y);
 	}
 
@@ -4869,5 +4875,113 @@ void UwmfTool::flipXyTileBox()
 	span = box_span(yank->tileBox);
 	std::swap(span.v[0], span.v[1]);
 	yank->tileBox.p[1] = vec_add(yank->tileBox.p[0], span);
+}
 
+void UwmfTool::invertTileBox(int axis)
+{
+	Yank *yank;
+	assert(axis == 0 || axis == 1);
+
+	yank = &priv.yank;
+	if (yank->mode != YankMode::TileBox)
+		return;
+	Map& yankmap = yank->map;
+	auto &yankplane = yankmap.planemaps[0];
+
+	Vector2i span;
+	span = box_span(box_grow_upper(yank->tileBox,1));
+
+	int w,h;
+	vec2_get(span, w, h);
+
+	// invert tiles
+	int x, y;
+
+	for (x = 0; x < w / (axis == 0 ? 2 : 1); x++)
+	{
+		for (y = 0; y < h / (axis == 1 ? 2 : 1); y++)
+		{
+			const int srctileind = yankmap.globProp.width * y + x;
+			const int dsttileind = yankmap.globProp.width *
+				(axis == 1 ? (h - y - 1) : y) +
+				(axis == 0 ? (w - x - 1) : x);
+			std::swap(yankplane.spots[dsttileind], yankplane.spots[srctileind]);
+		}
+	}
+
+	// invert things
+	for (auto& thing : priv.yank.things)
+	{
+		if(axis == 0)
+		{
+			thing.x = w - thing.x;
+			thing.angle = normalize_angle(180 - thing.angle);
+		}
+		else
+		{
+			thing.y = h - thing.y;
+			thing.angle = normalize_angle(-thing.angle);
+		}
+	}
+
+	// invert triggers
+	for (auto& trigger : priv.yank.triggers)
+	{
+		if(axis == 0)
+			trigger.x = w - trigger.x - 1;
+		else
+			trigger.y = h - trigger.y - 1;
+	}
+}
+
+void UwmfTool::clearTileBox()
+{
+	Yank *yank;
+
+	yank = &priv.yank;
+	if (yank->mode != YankMode::TileBox)
+		return;
+
+	Map &map = getMap(priv.mapIndex);
+
+	Vector2i span;
+	span = box_span(yank->tileBox);
+
+	// delete tiles
+	int x, y;
+
+	for (x = 0; x <= span.v[0]; x++)
+	{
+		for (y = 0; y <= span.v[1]; y++)
+		{
+			auto pos = lwlib_box_lower(yank->tileBox) + vec2i(x,y);
+			auto& spot = getMapSpot(map, vec3(pos));
+			removeTileInd(SpotContentTypes::Tile(), map, spot,
+				priv.tileUseCounts[priv.mapIndex]);
+			removeTileInd(SpotContentTypes::Sector(), map, spot,
+				priv.sectorUseCounts[priv.mapIndex]);
+			removeTileInd(SpotContentTypes::Zone(), map, spot,
+				priv.zoneUseCounts[priv.mapIndex]);
+		}
+	}
+
+	auto box = vec_double(box_grow_upper(yank->tileBox,1));
+
+	// delete things
+	decltype(map.things) things;
+	std::copy_if(map.things.begin(), map.things.end(),
+		std::back_inserter(things),
+		[&](const UwmfDoc::Thing &thing) -> bool {
+			return !box_test(box, vec2f(thing.x, thing.y));
+		});
+	map.things = things;
+
+	// delete triggers
+	decltype(map.triggers) triggers;
+	std::copy_if(map.triggers.begin(), map.triggers.end(),
+		std::back_inserter(triggers),
+		[&](const UwmfDoc::Trigger &trigger) -> bool {
+			return !box_test(box, vec2f(trigger.x, trigger.y));
+		});
+	map.triggers = triggers;
 }

@@ -15,17 +15,27 @@ map "EMAP01"
 	next = "EMAP02"
 	secretnext = "EMAP01"
 	floornumber = 1
-	par = 90
+	par = 150
 	//music = "DUKE3D03"
 	cluster = 1
 }
 
 map "EMAP02"
 {
+	next = "EMAP02"
+	secretnext = "EMAP02"
+	floornumber = 2
+	par = 180
+	//music = "DUKE3D03"
+	cluster = 1
+}
+
+map "EMAP03"
+{
 	next = "MAP01"
 	secretnext = "MAP01"
-	floornumber = 2
-	par = 90
+	floornumber = 3
+	par = 180
 	//music = "DUKE3D03"
 	cluster = 1
 }

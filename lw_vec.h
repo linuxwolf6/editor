@@ -236,6 +236,11 @@ namespace lwlib
 	struct Point
 	{
 		T v[N];
+
+		void reset()
+		{
+			memset(v, 0, sizeof(v));
+		}
 	};
 
 	typedef Point<double, 2> Point2f;
@@ -355,6 +360,7 @@ namespace lwlib
 	{
 		int i;
 		Point<R, M> b;
+		b.reset();
 
 		for (i = 0; i < (N < M ? N : M); i++)
 		{
@@ -1797,8 +1803,8 @@ namespace lwlib
 	PointPair<T, N> box_grow(PointPair<T, N> a, T size)
 	{
 		PointPair<T, N> pair;
-		pair.p[0] = vec_sub(a.p[0], vec_same(size));
-		pair.p[1] = vec_add(a.p[1], vec_same(size));
+		pair.p[0] = vec_sub(a.p[0], vec_same<T,N>(size));
+		pair.p[1] = vec_add(a.p[1], vec_same<T,N>(size));
 		return pair;
 	}
 
@@ -2024,6 +2030,13 @@ namespace lwlib
 		}
 
 		return c;
+	}
+
+	template <typename T, int N>
+	PointPair<T, N> box_grow_upper(PointPair<T, N> a, T size)
+	{
+		a.p[1] = vec_add(a.p[1], vec_same<T,N>(size));
+		return a;
 	}
 
 	/* more vector math */

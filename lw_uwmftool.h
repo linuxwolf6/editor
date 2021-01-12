@@ -409,6 +409,10 @@ namespace UwmfToolLib
 
 		void flipXyTileBox();
 
+		void invertTileBox(int axis);
+
+		void clearTileBox();
+
 	public:
 		UwmfTool(
 			lwlib::Gl *gl,

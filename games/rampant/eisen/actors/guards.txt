@@ -445,3 +445,58 @@ actor PlayDuke3d34
 			goto Spawn
 	}
 }
+
+actor PlayBeast03
+{
+	states
+	{
+		Spawn:
+			TNT1 A 1
+			goto PlayTrack
+		PlayTrack:
+			TNT1 A 10 A_PlaySound("music/beast03", CHAN_AUTO, -1.0, true, ATTN_NONE)
+			loop
+	}
+}
+
+actor PlayWCHuman1
+{
+	states
+	{
+		Spawn:
+			TNT1 A 1
+			goto PlayTrack
+		PlayTrack:
+			TNT1 A 10 A_PlaySound("music/wchuman1", CHAN_AUTO, -1.0, true, ATTN_NONE)
+			loop
+	}
+}
+
+actor GiveOneUpHealth : Inventory
+{
+	states
+	{
+		Spawn:
+			TNT1 A 0 A_JumpIf(health > 20, 4)
+			TNT1 A 0 A_GiveInventory("OneUpHealth", 1, OWNER_PLAYER)
+			TNT1 A 0 A_GiveInventory("Shank", 1, OWNER_PLAYER)
+			TNT1 A 0 A_GiveInventory("PrisonerPistol", 1, OWNER_PLAYER)
+			TNT1 A 0
+			stop
+	}
+}
+
+actor Map03TrapDoor
+{
+	states
+	{
+		Spawn:
+			TNT1 A 10 A_JumpIfInventory("SilverKey", 1, "AlertMonsters", OWNER_PLAYER)
+			loop
+		AlertMonsters:
+			TNT1 A 1 A_CallSpecial(8, 54, 26)
+			TNT1 A 1 A_CallSpecial(8, 56, 26)
+			TNT1 A 1 A_AlertMonsters(3)
+			stop
+	}
+}
