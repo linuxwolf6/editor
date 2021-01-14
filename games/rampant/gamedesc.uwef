@@ -10,7 +10,7 @@ extSpritePath = "sprites/";
 //extTexturePath = "textures/";
 //mapPath = "maps/";
 wadPath = "eisen/maps/";
-numMaps = 3;
+numMaps = 4;
 
 nativeSprites
 {

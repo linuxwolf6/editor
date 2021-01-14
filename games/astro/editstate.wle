@@ -176,6 +176,14 @@ false                            mouseEnabled
 0                                mouseButton 0:Left
 0                                mouseEvent 0:Down
                              [clearMap]
+                             [clearSolid]
+""                               key
+false                            go
+0                                event 0:Down
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [clearSolid]
                              [cutTile]
 "x"                              key
 false                            go

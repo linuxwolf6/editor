@@ -71,6 +71,7 @@ namespace UwmfToolLib
 		lwlib::Command *nextDir;
 		lwlib::Command *nextSkill;
 		lwlib::Command *clearMap;
+		lwlib::Command *clearSolid;
 		lwlib::Command *cutTile;
 		lwlib::Command *tileBox;
 		lwlib::Command *nextMap;
@@ -412,6 +413,8 @@ namespace UwmfToolLib
 		void invertTileBox(int axis);
 
 		void clearTileBox();
+
+		void clearSolid();
 
 	public:
 		UwmfTool(

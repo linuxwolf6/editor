@@ -3137,6 +3137,8 @@ void UwmfTool::commandSet_AddToEdit(Edit *edit)
 		priv.commandSet.nextSkill->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "clearMap",
 		priv.commandSet.clearMap->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "clearSolid",
+		priv.commandSet.clearSolid->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "cutTile",
 		priv.commandSet.cutTile->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "tileBox",
@@ -3341,6 +3343,9 @@ UwmfTool::UwmfTool(
 	priv.commandSet.clearMap = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.clearMap);
+	priv.commandSet.clearSolid = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.clearSolid);
 	priv.commandSet.cutTile = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.cutTile);
@@ -3948,6 +3953,12 @@ void UwmfTool::updateFrame()
 		}
 		map.things.clear();
 		map.triggers.clear();
+		resetTileUseCounts(map, priv.mapIndex);
+	}
+
+	if (priv.commandSet.clearSolid->pending())
+	{
+		clearSolid();
 	}
 
 	if (priv.commandSet.cutTile->pending())
@@ -4984,4 +4995,40 @@ void UwmfTool::clearTileBox()
 			return !box_test(box, vec2f(trigger.x, trigger.y));
 		});
 	map.triggers = triggers;
+}
+
+void UwmfTool::clearSolid()
+{
+	Map &map = getMap(priv.mapIndex);
+	for (auto it = std::begin( map.planemaps );
+			it != std::end( map.planemaps ); ++it)
+	{
+		auto &planemap = *it;
+		auto newspots = planemap.spots;
+		int spotind = 0;
+		std::for_each(std::begin( planemap.spots ), std::end( planemap.spots ),
+				[&,this]( const auto& spot ) {
+					int x,y;
+					x = spotind % map.globProp.width;
+					y = spotind / map.globProp.width;
+					int i;
+					for(i = 0; i < 9; i++)
+					{
+						const int dx = (i % 3) - 1;
+						const int dy = (i / 3) - 1;
+						if(i != 4 && tileInMap(map, x+dx,y+dy,0) &&
+								!this->mapSpotIsSolid(map, x+dx, y+dy, 0))
+						{
+							break;
+						}
+					}
+					if(i == 9)
+					{
+						newspots[y * map.globProp.width + x] = UwmfDoc::Planemap::Spot();
+					}
+					spotind++;
+				} );
+		planemap.spots = newspots;
+	}
+	resetTileUseCounts(map, priv.mapIndex);
 }
