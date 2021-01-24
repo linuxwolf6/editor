@@ -44,6 +44,8 @@ mapped            { return TOK_MAPPED; }
 comment           { return TOK_COMMENT; }
 soundSequence     { return TOK_SOUNDSEQUENCE; }
 textureOverhead   { return TOK_TEXTUREOVERHEAD; }
+slideStyle        { return TOK_SLIDESTYLE; }
+textureFlip       { return TOK_TEXTUREFLIP; }
 sector            { return TOK_SECTOR; }
 textureCeiling    { return TOK_TEXTURECEILING; }
 textureFloor      { return TOK_TEXTUREFLOOR; }

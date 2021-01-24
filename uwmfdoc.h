@@ -86,6 +86,8 @@ namespace UwmfDoc
         std::string comment;
         OptionalProperty<std::string> soundSequence;
         OptionalProperty<std::string> textureOverhead;
+        int slideStyle;
+        bool textureFlip;
 
         Tile();
     };

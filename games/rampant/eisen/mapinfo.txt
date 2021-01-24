@@ -1,6 +1,13 @@
 gameinfo
 {
 	playerclasses = "Prisoner"
+	//translator = "xlat/eisen.txt"
+}
+
+adddefaultmap
+{
+	deathcam = true
+	specialaction = "TransDc", "Exit_Victory"
 }
 
 clearepisodes
@@ -16,8 +23,8 @@ map "EMAP01"
 	secretnext = "EMAP02"
 	floornumber = 1
 	par = 150
-	//music = "DUKE3D03"
 	cluster = 1
+	music = "DUKE3D03"
 }
 
 map "EMAP02"
@@ -26,16 +33,47 @@ map "EMAP02"
 	secretnext = "EMAP03"
 	floornumber = 2
 	par = 180
-	//music = "DUKE3D03"
 	cluster = 1
+	music = "BEAST03"
 }
 
 map "EMAP03"
 {
-	next = "MAP01"
+	next = "EMAP04"
 	secretnext = "MAP01"
 	floornumber = 3
 	par = 180
-	//music = "DUKE3D03"
 	cluster = 1
+	music = "WCHUMAN1"
+}
+
+map "EMAP04"
+{
+	next = "EMAP05"
+	secretnext = "EMAP06"
+	floornumber = 4
+	par = 210
+	cluster = 1
+	music = "HEXEN2CASB1"
+}
+
+map "EMAP05"
+{
+	next = "EMAP05"
+	secretnext = "EMAP04"
+	floornumber = 5
+	par = 390
+	cluster = 1
+	deathcam = true
+	music = "DMESSAGE"
+}
+
+map "EMAP06"
+{
+	next = "EMAP05"
+	secretnext = "EMAP06"
+	floornumber = 6
+	par = 150
+	cluster = 1
+	music = "LBA07A"
 }

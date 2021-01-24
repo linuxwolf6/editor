@@ -62,6 +62,8 @@ namespace UwmfDoc
 %token TOK_COMMENT
 %token TOK_SOUNDSEQUENCE
 %token TOK_TEXTUREOVERHEAD
+%token TOK_SLIDESTYLE
+%token TOK_TEXTUREFLIP
 %token TOK_SECTOR
 %token TOK_TEXTURECEILING
 %token TOK_TEXTUREFLOOR
@@ -151,6 +153,8 @@ tileprop:       TOK_TEXTUREEAST '=' TOK_STRING ';'     { UwmfDoc::tile->textureE
               | TOK_COMMENT '=' TOK_STRING ';'         { UwmfDoc::tile->comment = $3; }
               | TOK_SOUNDSEQUENCE '=' TOK_STRING ';'   { UwmfDoc::tile->soundSequence.val() = $3; }
               | TOK_TEXTUREOVERHEAD '=' TOK_STRING ';' { UwmfDoc::tile->textureOverhead.val() = $3; }
+              | TOK_SLIDESTYLE '=' TOK_NUM ';'         { UwmfDoc::tile->slideStyle = $3; }
+              | TOK_TEXTUREFLIP '=' TOK_BOOL ';'       { UwmfDoc::tile->textureFlip = $3; }
               ;
 
 sector:         TOK_SECTOR '{' { UwmfDoc::preparenewsector(); }

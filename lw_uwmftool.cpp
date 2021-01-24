@@ -621,6 +621,8 @@ namespace UwmfToolLib
 		edit->addItem_string("comment", &tile.comment);
 		addPropertyToEdit("soundSequence", tile.soundSequence, edit);
 		addPropertyToEdit("textureOverhead", tile.textureOverhead, edit);
+		edit->addItem_int("slideStyle", &tile.slideStyle);
+		edit->addItem_bool("textureFlip", &tile.textureFlip);
 	}
 
 	template <>
@@ -988,6 +990,8 @@ namespace UwmfToolLib
 				os << MakeProperty("comment", tile.comment, dftTile.comment);
 				os << MakeProperty("soundSequence", tile.soundSequence, dftTile.soundSequence);
 				os << MakeProperty("textureOverhead", tile.textureOverhead, dftTile.textureOverhead);
+				os << MakeProperty("slideStyle", tile.slideStyle, dftTile.slideStyle);
+				os << MakeProperty("textureFlip", tile.textureFlip, dftTile.textureFlip);
 				os << '}' << std::endl;
 			};
 			std::for_each(map.tiles.begin(), map.tiles.end(), emitTile);
@@ -1233,6 +1237,9 @@ void UwmfTool::tilePosMotion()
 	bool panning;
 	Point2i mouseMove;
 
+	const Map &map = getMap(priv.mapIndex);
+	const auto maxpos = std::max(map.globProp.width, map.globProp.height);
+
 	panning = priv.commandSet.panView->pending();
 
 	mouseMove = priv.mouse->getMove();
@@ -1266,10 +1273,10 @@ void UwmfTool::tilePosMotion()
 			lwlib_C(priv.tileMove, i) += 1.0;
 		}
 
-		if (priv.tilePos.v[i] < -MAPSIZE)
-			priv.tilePos.v[i] = -MAPSIZE;
-		if (priv.tilePos.v[i] > MAPSIZE*2)
-			priv.tilePos.v[i] = MAPSIZE*2;
+		if (priv.tilePos.v[i] < -maxpos)
+			priv.tilePos.v[i] = -maxpos;
+		if (priv.tilePos.v[i] > maxpos*2)
+			priv.tilePos.v[i] = maxpos*2;
 	}
 }
 
@@ -1530,7 +1537,9 @@ namespace UwmfToolLib
 				tile.mapped == t.mapped &&
 				tile.comment == t.comment &&
 				tile.soundSequence == t.soundSequence &&
-				tile.textureOverhead == t.textureOverhead;
+				tile.textureOverhead == t.textureOverhead &&
+				tile.slideStyle == t.slideStyle &&
+				tile.textureFlip == t.textureFlip;
 		}
 	};
 
@@ -2129,6 +2138,7 @@ void UwmfTool::removeTile()
 			priv.sectorUseCounts[priv.mapIndex]);
 		removeTileInd(SpotContentTypes::Zone(), map, spot,
 			priv.zoneUseCounts[priv.mapIndex]);
+		spot.tag = 0;
 		break;
 	case YankMode::TileBox:
 		clearTileBox();
@@ -2339,6 +2349,12 @@ void UwmfTool::drawTileInfo()
 		lwlib_Snprintf(tmpStr, "%s: %s\n", priv.ceilingMode ? "ceiling" : "floor",
 			name.c_str());
 		pos = priv.font->printPosFit(pos, tmpStr);
+
+		if(spot.tag > 0)
+		{
+			lwlib_Snprintf(tmpStr, "tag: %d\n", spot.tag);
+			pos = priv.font->printPosFit(pos, tmpStr);
+		}
 	}
 
 	{
@@ -2788,8 +2804,11 @@ void UwmfTool::drawTiles()
 						gl->setCurColor(vec4b(96, 96, 96, 255));
 					img->drawScaled(gl, x * grid, y * grid, grid, 
 						grid, false);
-					if (ShowHighlighted(SpotContentTypes::Sector(), priv.yank.mode))
+					if (ShowHighlighted(SpotContentTypes::Sector(), priv.yank.mode) ||
+							spot.tag > 0)
+					{
 						drawHlBox();
+					}
 					else
 						gl->resetCurColor();
 				}
@@ -4973,6 +4992,7 @@ void UwmfTool::clearTileBox()
 				priv.sectorUseCounts[priv.mapIndex]);
 			removeTileInd(SpotContentTypes::Zone(), map, spot,
 				priv.zoneUseCounts[priv.mapIndex]);
+			spot.tag = 0;
 		}
 	}
 

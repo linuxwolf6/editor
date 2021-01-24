@@ -1,5 +1,5 @@
 namespace = "Wolf3D";
-name = "mymap2";
+name = "Only Human";
 wadName = "emap03";
 tileSize = 64;
 width = 64;

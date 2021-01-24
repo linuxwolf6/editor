@@ -29,7 +29,9 @@ Tile::Tile() :
     mapped(),
     comment(),
     soundSequence(),
-    textureOverhead()
+    textureOverhead(),
+    slideStyle(0),
+    textureFlip(false)
 {
 }
 

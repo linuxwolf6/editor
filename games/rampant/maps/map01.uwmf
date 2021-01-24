@@ -287,18 +287,18 @@ sector
 }
 sector
 {
-    textureCeiling = "ASTR0172";
+    textureCeiling = "#383838";
     textureFloor = "#717171";
 }
 sector
 {
     textureCeiling = "#383838";
-    textureFloor = "ASTR0153";
+    textureFloor = "#717171";
 }
 sector
 {
-    textureCeiling = "ASTR0154";
-    textureFloor = "ASTR0153";
+    textureCeiling = "#383838";
+    textureFloor = "#717171";
 }
 
 zone
