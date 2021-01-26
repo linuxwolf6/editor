@@ -20841,7 +20841,7 @@ thing
 }
 thing
 {
-    type = "MirrorGlass";
+    type = "MirrorGlassL";
     x = 23.5;
     y = 18;
     z = 0;
@@ -20853,7 +20853,7 @@ thing
 }
 thing
 {
-    type = "MirrorGlass";
+    type = "MirrorGlassM";
     x = 24.5;
     y = 18;
     z = 0;
@@ -20865,7 +20865,7 @@ thing
 }
 thing
 {
-    type = "MirrorGlass";
+    type = "MirrorGlassR";
     x = 25.5;
     y = 18;
     z = 0;
