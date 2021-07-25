@@ -1,7 +1,9 @@
 gameinfo
 {
 	playerclasses = "Prisoner"
-	//translator = "xlat/eisen.txt"
+	drawreadthis = true
+	finalemusic = "DMESSAGE"
+	titlemusic = "DMESSAGE"
 }
 
 adddefaultmap
@@ -54,7 +56,7 @@ map "EMAP04"
 	floornumber = 4
 	par = 210
 	cluster = 1
-	music = "HEXEN2CASB1"
+	music = "HEXEN2"
 }
 
 map "EMAP05"
