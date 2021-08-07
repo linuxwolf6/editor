@@ -15,10 +15,10 @@ tile
 }
 tile
 {
-    textureEast = "MARB3_2";
-    textureNorth = "HELLWAL1";
-    textureSouth = "MARB3_1";
-    textureWest = "MARB3_2";
+    textureEast = "WTEX0011";
+    textureNorth = "GSTLSLM1";
+    textureSouth = "WTEX0010";
+    textureWest = "WTEX0011";
 }
 tile
 {
@@ -29,17 +29,17 @@ tile
 }
 tile
 {
-    textureEast = "MARB3_2";
-    textureNorth = "HELLWAL1";
-    textureSouth = "HELLWAL1";
-    textureWest = "MARB3_2";
+    textureEast = "WTEX0011";
+    textureNorth = "GSTLSLM1";
+    textureSouth = "GSTLSLM1";
+    textureWest = "WTEX0011";
 }
 tile
 {
-    textureEast = "HELLWAL2";
-    textureNorth = "HELLWAL1";
-    textureSouth = "HELLWAL1";
-    textureWest = "MARB3_2";
+    textureEast = "GSTLSLM2";
+    textureNorth = "GSTLSLM1";
+    textureSouth = "GSTLSLM1";
+    textureWest = "WTEX0011";
 }
 tile
 {
@@ -72,10 +72,10 @@ tile
 }
 tile
 {
-    textureEast = "MARB3_2";
-    textureNorth = "WTEX0008";
-    textureSouth = "WTEX0008";
-    textureWest = "MARB3_2";
+    textureEast = "GSTLSLM2";
+    textureNorth = "GSTLSLM1";
+    textureSouth = "GSTLSLM1";
+    textureWest = "GSTLSLM2";
 }
 tile
 {
@@ -93,10 +93,11 @@ tile
 }
 tile
 {
-    textureEast = "WTEX0009";
-    textureNorth = "WTEX0008";
-    textureSouth = "WTEX0008";
-    textureWest = "MARB3_2";
+    textureEast = "WDOORLA2";
+    textureNorth = "WSLOTLC1";
+    textureSouth = "WSLOTLC1";
+    textureWest = "WDOORLC2";
+    offsetVertical = true;
 }
 tile
 {
@@ -107,24 +108,27 @@ tile
 }
 tile
 {
-    textureEast = "MARB3_2";
-    textureNorth = "CHPBLDA1";
-    textureSouth = "MARB3_1";
-    textureWest = "MARB3_2";
+    textureEast = "WDOORLA2";
+    textureNorth = "WSLOTLC1";
+    textureSouth = "WSLOTLC1";
+    textureWest = "WDOORLA2";
+    offsetVertical = true;
 }
 tile
 {
-    textureEast = "MARB3_2";
-    textureNorth = "CHPBLDA1";
-    textureSouth = "CHPBLDA1";
-    textureWest = "MARB3_2";
+    textureEast = "WDOORLA2";
+    textureNorth = "WSLOTLA1";
+    textureSouth = "WSLOTLC1";
+    textureWest = "WDOORLA2";
+    offsetVertical = true;
 }
 tile
 {
-    textureEast = "CHPBLDA2";
-    textureNorth = "CHPBLDA1";
-    textureSouth = "CHPBLDA1";
-    textureWest = "MARB3_2";
+    textureEast = "WDOORLA2";
+    textureNorth = "WSLOTLA1";
+    textureSouth = "WSLOTLA1";
+    textureWest = "WDOORLA2";
+    offsetVertical = true;
 }
 tile
 {
@@ -368,8 +372,8 @@ tile
 
 sector
 {
-    textureCeiling = "FCEIL036";
-    textureFloor = "FCEIL011";
+    textureCeiling = "FCEIL020";
+    textureFloor = "FCEIL022";
 }
 sector
 {
@@ -390,6 +394,21 @@ sector
 {
     textureCeiling = "FCEIL021";
     textureFloor = "FCEIL021";
+}
+sector
+{
+    textureCeiling = "FCEIL022";
+    textureFloor = "FCEIL022";
+}
+sector
+{
+    textureCeiling = "FCEIL022";
+    textureFloor = "FCEIL027";
+}
+sector
+{
+    textureCeiling = "FCEIL022";
+    textureFloor = "FCEIL002";
 }
 
 zone
@@ -663,6 +682,10 @@ planeMap
     {-1,-1,-1},
     {-1,-1,-1},
     {-1,-1,-1},
+    {9,7,8},
+    {9,7,8},
+    {9,7,8},
+    {9,7,8},
     {-1,-1,-1},
     {-1,-1,-1},
     {-1,-1,-1},
@@ -754,6 +777,11 @@ planeMap
     {-1,-1,-1},
     {-1,-1,-1},
     {-1,-1,-1},
+    {9,7,8},
+    {9,7,8},
+    {-1,7,8},
+    {-1,7,8},
+    {9,7,8},
     {-1,-1,-1},
     {-1,-1,-1},
     {-1,-1,-1},
@@ -845,6 +873,11 @@ planeMap
     {-1,-1,-1},
     {-1,-1,-1},
     {-1,-1,-1},
+    {9,7,8},
+    {-1,7,8},
+    {-1,7,8},
+    {9,7,8},
+    {9,7,8},
     {-1,-1,-1},
     {-1,-1,-1},
     {-1,-1,-1},
@@ -936,6 +969,10 @@ planeMap
     {-1,-1,-1},
     {-1,-1,-1},
     {-1,-1,-1},
+    {9,7,8},
+    {-1,7,8},
+    {-1,7,8},
+    {9,7,8},
     {-1,-1,-1},
     {-1,-1,-1},
     {-1,-1,-1},
@@ -1023,33 +1060,15 @@ planeMap
     {-1,-1,-1},
     {-1,-1,-1},
     {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
+    {9,7,8},
+    {9,7,8},
+    {9,7,8},
+    {9,7,8},
+    {9,7,8},
+    {9,7,8},
+    {-1,7,8},
+    {-1,7,8},
+    {9,7,8},
     {-1,-1,-1},
     {-1,-1,-1},
     {-1,-1,-1},
@@ -1137,15 +1156,15 @@ planeMap
     {18,3,-1},
     {18,3,-1},
     {18,3,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
+    {9,7,8},
+    {-1,7,8},
+    {-1,7,8},
+    {-1,7,8},
+    {9,7,8},
+    {9,7,8},
+    {-1,7,8},
+    {-1,7,8},
+    {9,7,8},
     {-1,-1,-1},
     {-1,-1,-1},
     {-1,-1,-1},
@@ -1233,15 +1252,15 @@ planeMap
     {-1,3,2},
     {-1,3,2},
     {18,3,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
+    {9,7,8},
+    {-1,7,8},
+    {-1,7,8},
+    {-1,7,8},
+    {9,7,8},
+    {9,7,8},
+    {-1,7,8},
+    {-1,7,8},
+    {9,7,8},
     {-1,-1,-1},
     {-1,-1,-1},
     {-1,-1,-1},
@@ -1328,16 +1347,16 @@ planeMap
     {-1,3,2},
     {-1,3,2},
     {-1,3,2},
-    {18,3,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
+    {16,3,-1},
+    {-1,7,8},
+    {-1,7,8},
+    {-1,7,8},
+    {-1,7,8},
+    {-1,7,8},
+    {-1,7,8},
+    {-1,7,8},
+    {-1,7,8},
+    {9,7,8},
     {-1,-1,-1},
     {-1,-1,-1},
     {-1,-1,-1},
@@ -1425,15 +1444,15 @@ planeMap
     {-1,3,2},
     {-1,3,2},
     {18,3,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
+    {9,7,8},
+    {-1,7,8},
+    {-1,7,8},
+    {-1,7,8},
+    {-1,7,8},
+    {-1,7,8},
+    {-1,7,8},
+    {-1,7,8},
+    {9,7,8},
     {-1,-1,-1},
     {-1,-1,-1},
     {-1,-1,-1},
@@ -1521,15 +1540,15 @@ planeMap
     {-1,3,2},
     {-1,3,2},
     {18,3,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
+    {9,7,8},
+    {-1,7,8},
+    {-1,7,8},
+    {-1,7,8},
+    {9,7,8},
+    {9,7,8},
+    {9,7,8},
+    {9,7,8},
+    {9,7,8},
     {-1,-1,-1},
     {-1,-1,-1},
     {-1,-1,-1},
@@ -1617,11 +1636,11 @@ planeMap
     {-1,3,2},
     {-1,3,2},
     {18,3,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
-    {-1,-1,-1},
+    {9,7,8},
+    {9,7,8},
+    {9,7,8},
+    {9,7,8},
+    {9,7,8},
     {-1,-1,-1},
     {-1,-1,-1},
     {-1,-1,-1},
@@ -7286,18 +7305,6 @@ thing
 }
 thing
 {
-    type = "$Player1Start";
-    x = 40.5;
-    y = 51.5;
-    z = 0;
-    angle = 90;
-    skill1 = true;
-    skill2 = true;
-    skill3 = true;
-    skill4 = true;
-}
-thing
-{
     type = "CeilingLamp";
     x = 42.5;
     y = 60.5;
@@ -7422,6 +7429,84 @@ thing
     type = "GoldKey";
     x = 30.5;
     y = 46.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "$Player1Start";
+    x = 37.5;
+    y = 10.5;
+    z = 0;
+    angle = 90;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "GoldKey";
+    x = 37.5;
+    y = 9.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "DarkerRoom";
+    x = 37.5;
+    y = 8.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "Torch";
+    x = 38.5;
+    y = 7.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "Halo2";
+    x = 38.5;
+    y = 7.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "Torch";
+    x = 43.5;
+    y = 3.5;
+    z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "Halo2";
+    x = 43.5;
+    y = 3.5;
     z = 0;
     skill1 = true;
     skill2 = true;
@@ -7595,6 +7680,21 @@ trigger
     action = "Door_Open";
     arg1 = 16;
     arg2 = 300;
+    activateNorth = false;
+    activateSouth = false;
+    playerUse = true;
+    monsterUse = true;
+    repeatable = true;
+}
+trigger
+{
+    x = 34;
+    y = 9;
+    z = 0;
+    action = "Door_Open";
+    arg1 = 16;
+    arg2 = 300;
+    arg3 = 1;
     activateNorth = false;
     activateSouth = false;
     playerUse = true;

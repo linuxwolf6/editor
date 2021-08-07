@@ -897,13 +897,15 @@ ED_t ED_New(void)
 		lwlib_MIN(priv->ambientSettings.radius, 
 		ED_VISFACTOR_MATRIX_SIZE / 2);
 
+    snprintf (extension, sizeof(extension), "%s", ED_GameExtension (ed));
+
 	// set activeTool to a sensible default
 	for (i = 0; (size_t)i < vec_size(priv->toolPtrs); i++)
 	{
 		lwlib::ToolPtr_t tool = vec_at(priv->toolPtrs, i);
 		if (tool->requestsDefaultRun())
 		{
-			priv->activeTool = (ED_ToolId_t)i;
+			priv->activeTool = priv->lastActiveTool = (ED_ToolId_t)i;
 			break;
 		}
 	}
