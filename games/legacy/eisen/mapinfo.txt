@@ -99,9 +99,9 @@ map "EMAP02"
 	cluster = 1
 	DefaultLighting = 194
 	DefaultVisibility = 7.0
-	//parallaxsky = "SKYA0000", "SKYA0001", "SKYA0002", "SKYA0003", "SKYA0004", "SKYA0005", "SKYA0006", "SKYA0007", "SKYA0008", "SKYA0009", "SKYA0010", "SKYA0011", "SKYA0012", "SKYA0013", "SKYA0014", "SKYA0015"
+	parallaxsky = "SKYA0000", "SKYA0001", "SKYA0002", "SKYA0003", "SKYA0004", "SKYA0005", "SKYA0006", "SKYA0007", "SKYA0008", "SKYA0009", "SKYA0010", "SKYA0011", "SKYA0012", "SKYA0013", "SKYA0014", "SKYA0015"
 	//ParallaxDecals = true
-	//atmosrain = 1
+	atmosrain = 1
 }
 
 map "MAP01"
