@@ -1446,6 +1446,8 @@ actor Grate4Vert
 
 actor Grate5Horz
 {
+	+BILLBOARD
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1456,6 +1458,8 @@ actor Grate5Horz
 
 actor Grate5Vert
 {
+	+BILLBOARD
+	+SOLID
 	states
 	{
 		Spawn:

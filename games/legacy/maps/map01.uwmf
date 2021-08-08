@@ -1,5 +1,5 @@
 namespace = "Wolf3D";
-name = "Test Map";
+name = "Reincarnation Tomb";
 wadName = "emap01";
 tileSize = 64;
 width = 96;
@@ -8228,18 +8228,6 @@ thing
 }
 thing
 {
-    type = "$Player1Start";
-    x = 55.5;
-    y = 36.5;
-    z = 0;
-    angle = 90;
-    skill1 = true;
-    skill2 = true;
-    skill3 = true;
-    skill4 = true;
-}
-thing
-{
     type = "DimRoom";
     x = 36.5;
     y = 8.5;
@@ -8430,6 +8418,18 @@ thing
     x = 58.5;
     y = 43.5;
     z = 0;
+    skill1 = true;
+    skill2 = true;
+    skill3 = true;
+    skill4 = true;
+}
+thing
+{
+    type = "$Player1Start";
+    x = 32.5;
+    y = 35.5;
+    z = 0;
+    angle = 90;
     skill1 = true;
     skill2 = true;
     skill3 = true;
