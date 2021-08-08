@@ -2,3 +2,8 @@ actor RainAmbient : Ambient
 {
 	seesound "ambient/rain"
 }
+
+actor RainCoverAmbient : Ambient
+{
+	seesound "ambient/raincover"
+}

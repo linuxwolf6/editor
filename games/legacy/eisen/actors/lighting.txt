@@ -22,6 +22,18 @@ actor DimRoom
 	}
 }
 
+actor DimRoom2
+{
+	zonelight 0, -1
+	states
+	{
+		Spawn:
+			TNT1 A 1 A_EnableZoneLight(0, true)
+			TNT1 A -1
+			stop
+	}
+}
+
 actor Halo1
 {
 	halolight 0, 1.5, 3
