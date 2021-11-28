@@ -218,6 +218,18 @@ actor WaxCandle
 	}
 }
 
+actor TombstoneStat1
+{
+	radius 32
+	+SOLID
+	states
+	{
+		Spawn:
+			DRUM A -1
+			stop
+	}
+}
+
 actor CemetaryCross
 {
 	radius 32
