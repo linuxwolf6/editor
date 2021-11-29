@@ -111,8 +111,8 @@ map "MAP01"
 	floornumber = 1
 	par = 90
 	music = ""
-	defaultceiling = "#000000"
-	defaultfloor = "FLAT1_1"
+	//defaultceiling = "#000000"
+	//defaultfloor = "FLAT1_1"
 	defaultlighting = 155
 	defaultvisibility = 6
 	parallaxsky = "DNSKY3", "DNSKY4", "DNSKY3", "DNSKY4", "DNSKY3", "DNSKY4", "DNSKY3", "DNSKY4", "DNSKY3", "DNSKY4", "DNSKY3", "DNSKY4", "DNSKY3", "DNSKY4", "DNSKY3", "DNSKY4"
@@ -124,8 +124,8 @@ map "MAP02"
 	next = "MAP03"
 	secretnext = "MAP10"
 	floornumber = 2
-	defaultceiling = "FLOOR4_8"
-	defaultfloor = "CEIL5_2"
+	//defaultceiling = "FLOOR4_8"
+	//defaultfloor = "CEIL5_2"
 	par = 120
 	defaultlighting = 150
 	defaultvisibility = 5
@@ -206,7 +206,7 @@ map "MAP10"
 {
 	next = "MAP02"
 	secretnext = "MAP10"
-	defaultceiling = "#400040"
+	//defaultceiling = "#400040"
 	floornumber = 10
 	music = "CORNER"
 	cluster = 1

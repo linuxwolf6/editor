@@ -534,98 +534,98 @@ tiles
 	}
 	tile 90
 	{
-		texturenorth = "SLOT1_1";
-		texturesouth = "SLOT1_1";
-		textureeast = "DOOR1_2";
-		texturewest = "DOOR1_2";
+		texturenorth = "WSLOTA1";
+		texturesouth = "WSLOTA1";
+		textureeast = "WDOORA2";
+		texturewest = "WDOORA2";
 		offsetvertical = true;
 	}
 	tile 91
 	{
-		texturenorth = "DOOR1_1";
-		texturesouth = "DOOR1_1";
-		textureeast = "SLOT1_2";
-		texturewest = "SLOT1_2";
+		texturenorth = "WDOORA1";
+		texturesouth = "WDOORA1";
+		textureeast = "WSLOTA2";
+		texturewest = "WSLOTA2";
 		offsethorizontal = true;
 	}
 	tile 92
 	{
-		texturenorth = "SLOT1_1";
-		texturesouth = "SLOT1_1";
-		textureeast = "DOOR3_2";
-		texturewest = "DOOR3_2";
+		texturenorth = "WSLOTLA1";
+		texturesouth = "WSLOTLA1";
+		textureeast = "WDOORLA2";
+		texturewest = "WDOORLA2";
 		offsetvertical = true;
 	}
 	tile 93
 	{
-		texturenorth = "DOOR3_1";
-		texturesouth = "DOOR3_1";
-		textureeast = "SLOT1_2";
-		texturewest = "SLOT1_2";
+		texturenorth = "WDOORLA1";
+		texturesouth = "WDOORLA1";
+		textureeast = "WSLOTLA2";
+		texturewest = "WSLOTLA2";
 		offsethorizontal = true;
 	}
 	tile 94
 	{
-		texturenorth = "SLOT1_1";
-		texturesouth = "SLOT1_1";
-		textureeast = "DOOR3_2";
-		texturewest = "DOOR3_2";
+		texturenorth = "WSLOTLB1";
+		texturesouth = "WSLOTLB1";
+		textureeast = "WDOORLB2";
+		texturewest = "WDOORLB2";
 		offsetvertical = true;
 	}
 	tile 95
 	{
-		texturenorth = "DOOR3_1";
-		texturesouth = "DOOR3_1";
-		textureeast = "SLOT1_2";
-		texturewest = "SLOT1_2";
+		texturenorth = "WDOORLB1";
+		texturesouth = "WDOORLB1";
+		textureeast = "WSLOTLB2";
+		texturewest = "WSLOTLB2";
 		offsethorizontal = true;
 	}
 	tile 96
 	{
-		texturenorth = "SLOT1_1";
-		texturesouth = "SLOT1_1";
-		textureeast = "DOOR3_2";
-		texturewest = "DOOR3_2";
+		texturenorth = "WSLOTLC1";
+		texturesouth = "WSLOTLC1";
+		textureeast = "WDOORLC2";
+		texturewest = "WDOORLC2";
 		offsetvertical = true;
 	}
 	tile 97
 	{
-		texturenorth = "DOOR3_1";
-		texturesouth = "DOOR3_1";
-		textureeast = "SLOT1_2";
-		texturewest = "SLOT1_2";
+		texturenorth = "WDOORLC1";
+		texturesouth = "WDOORLC1";
+		textureeast = "WSLOTLC2";
+		texturewest = "WSLOTLC2";
 		offsethorizontal = true;
 	}
 	tile 98
 	{
-		texturenorth = "SLOT1_1";
-		texturesouth = "SLOT1_1";
-		textureeast = "DOOR3_2";
-		texturewest = "DOOR3_2";
+		texturenorth = "WSLOTLD1";
+		texturesouth = "WSLOTLD1";
+		textureeast = "WDOORLD2";
+		texturewest = "WDOORLD2";
 		offsetvertical = true;
 	}
 	tile 99
 	{
-		texturenorth = "DOOR3_1";
-		texturesouth = "DOOR3_1";
-		textureeast = "SLOT1_2";
-		texturewest = "SLOT1_2";
+		texturenorth = "WDOORLD1";
+		texturesouth = "WDOORLD1";
+		textureeast = "WSLOTLD2";
+		texturewest = "WSLOTLD2";
 		offsethorizontal = true;
 	}
 	tile 100
 	{
-		texturenorth = "SLOT1_1";
-		texturesouth = "SLOT1_1";
-		textureeast = "DOOR2_2";
-		texturewest = "DOOR2_2";
+		texturenorth = "WSLOTB1";
+		texturesouth = "WSLOTB1";
+		textureeast = "WDOORB2";
+		texturewest = "WDOORB2";
 		offsetvertical = true;
 	}
 	tile 101
 	{
-		texturenorth = "DOOR2_1";
-		texturesouth = "DOOR2_1";
-		textureeast = "SLOT1_2";
-		texturewest = "SLOT1_2";
+		texturenorth = "WDOORB1";
+		texturesouth = "WDOORB1";
+		textureeast = "WSLOTB2";
+		texturewest = "WSLOTB2";
 		offsethorizontal = true;
 	}
 
@@ -674,6 +674,528 @@ tiles
 	zone 141 {}
 	zone 142 {}
 	zone 143 {}
+}
+
+flats
+{
+	floor
+	{
+		"GSTONEA1",
+		"GSTONEA2",
+		"GSTONEB1",
+		"GSTONEB2",
+		"GSTFLAG1",
+		"GSTFLAG2",
+		"GSTHTLR1",
+		"GSTHTLR2",
+		"BSTCELA1",
+		"BSTCELA2",
+		"GSTEAGL1",
+		"GSTEAGL2",
+		"BSTCELB1",
+		"BSTCELB2",
+		"BSTONEA1",
+		"BSTONEA2",
+		"BSTONEB1",
+		"BSTONEB2",
+		"WODEAGL1",
+		"WODEAGL2",
+		"WODHTLR1",
+		"WODHTLR2",
+		"WOOD1",
+		"WOOD2",
+		"FAKEDOR1",
+		"FAKEDOR2",
+		"METLSGN1",
+		"METLSGN2",
+		"METAL1",
+		"METAL2",
+		"SKY1",
+		"SKY2",
+		"BRICK1",
+		"BRICK2",
+		"BRIKWRT1",
+		"BRIKWRT2",
+		"PURPLE1",
+		"PURPLE2",
+		"BRIKEGL1",
+		"BRIKEGL2",
+		"ELEV1_1",
+		"ELEV1_2",
+		"ELEV2_1",
+		"ELEV2_2",
+		"WODCROS1",
+		"WODCROS2",
+		"GSTSLME1",
+		"GSTSLME2",
+		"PURPBLD1",
+		"PURPBLD2",
+		"GSTLSLM1",
+		"GSTLSLM2",
+		"GSTONEC1",
+		"GSTONEC2",
+		"GSTSIGN1",
+		"GSTSIGN2",
+		"CHIP1",
+		"CHIP2",
+		"CHPBLDA1",
+		"CHPBLDA2",
+		"CHPBLDB1",
+		"CHPBLDB2",
+		"CHPBLDC1",
+		"CHPBLDC2",
+		"GLASS1",
+		"GLASS2",
+		"BLUSKUL1",
+		"BLUSKUL2",
+		"GRYBRIK1",
+		"GRYBRIK2",
+		"BLUSWAS1",
+		"BLUSWAS2",
+		"GRYVENT1",
+		"GRYVENT2",
+		"BRIKODD1",
+		"BRIKODD2",
+		"GRYCRAK1",
+		"GRYCRAK2",
+		"BLUWALL1",
+		"BLUWALL2",
+		"BSTSIGN1",
+		"BSTSIGN2",
+		"MARB1_1",
+		"MARB1_2",
+		"GRYMAPS1",
+		"GRYMAPS2",
+		"BRNSTNA1",
+		"BRNSTNA2",
+		"BRNSTNB1",
+		"BRNSTNB2",
+		"MARB2_1",
+		"MARB2_2",
+		"MARB3_1",
+		"MARB3_2",
+		"PLASTER1",
+		"PLASTER2",
+		"GRYHTLR1",
+		"GRYHTLR2",
+		"COBBLEA1",
+		"COBBLEA2",
+		"COBBLEB1",
+		"COBBLEB2",
+		"COBFLAG1",
+		"COBFLAG2",
+		"COBWRTH1",
+		"COBWRTH2",
+		"BOLDERA1",
+		"BOLDERA2",
+		"BOLDERB1",
+		"BOLDERB2",
+		"HELLWAL1",
+		"HELLWAL2",
+		"GRAYCAV1",
+		"GRAYCAV2",
+		"RAMPRTA1",
+		"RAMPRTA2",
+		"RAMPRTB1",
+		"RAMPRTB2",
+		"ELEV3_1",
+		"ELEV3_2",
+		"WHITWAL1",
+		"WHITWAL2",
+		"BRWNVIN1",
+		"BRWNVIN2",
+		"WTEX0000",
+		"WTEX0001",
+		"WTEX0002",
+		"WTEX0003",
+		"WTEX0004",
+		"WTEX0005",
+		"WTEX0006",
+		"WTEX0007",
+		"WTEX0008",
+		"WTEX0009",
+		"WTEX0010",
+		"WTEX0011",
+		"WTEX0012",
+		"WTEX0013",
+		"WTEX0014",
+		"WTEX0015",
+		"WTEX0016",
+		"WTEX0017",
+		"WTEX0018",
+		"WTEX0019",
+		"WTEX0020",
+		"WTEX0021",
+		"WTEX0022",
+		"WTEX0023",
+		"WTEX0024",
+		"WTEX0025",
+		"WTEX0026",
+		"WTEX0027",
+		"WTEX0028",
+		"WTEX0029",
+		"WTEX0030",
+		"WTEX0031",
+		"WTEX0032",
+		"WTEX0033",
+		"WTEX0034",
+		"WTEX0035",
+		"WTEX0036",
+		"WTEX0037",
+		"WTEX0038",
+		"WTEX0039",
+		"WTEX0040",
+		"WTEX0041",
+		"WTEX0042",
+		"WTEX0043",
+		"WTEX0044",
+		"WTEX0045",
+		"WTEX0046",
+		"WTEX0047",
+		"WTEX0048",
+		"WTEX0049",
+		"WTEX0050",
+		"WTEX0051",
+		"WTEX0052",
+		"WTEX0053",
+		"WTEX0054",
+		"WTEX0055",
+		"WTEX0056",
+		"FCEIL000",
+		"FCEIL001",
+		"FCEIL002",
+		"FCEIL003",
+		"FCEIL004",
+		"FCEIL005",
+		"FCEIL006",
+		"FCEIL007",
+		"FCEIL008",
+		"FCEIL009",
+		"FCEIL010",
+		"FCEIL011",
+		"FCEIL012",
+		"FCEIL013",
+		"FCEIL014",
+		"FCEIL015",
+		"FCEIL016",
+		"FCEIL017",
+		"FCEIL018",
+		"FCEIL019",
+		"FCEIL020",
+		"FCEIL021",
+		"FCEIL022",
+		"FCEIL023",
+		"FCEIL024",
+		"FCEIL025",
+		"FCEIL026",
+		"FCEIL027",
+		"FCEIL028",
+		"FCEIL029",
+		"FCEIL030",
+		"FCEIL031",
+		"FCEIL032",
+		"FCEIL033",
+		"FCEIL034",
+		"FCEIL035",
+		"FCEIL036",
+		"FCEIL037",
+		"FCEIL038",
+		"FCEIL039",
+		"FCEIL040",
+		"FCEIL041",
+		"FCEIL042",
+		"WPTCH000",
+		"WPTCH001",
+		"WPTCH002",
+		"WPTCH003",
+		"WPTCH004",
+		"WPTCH005",
+		"WPTCH006",
+		"WPTCH007",
+		"WPTCH008",
+		"WPTCH009",
+		"WPTCH010",
+		"WPTCH011",
+		"WPTCH012",
+		"WPTCH013",
+		"WPTCH014",
+		"WPTCH015",
+		"WPTCH016",
+		"WPTCH017",
+		"WPTCH018",
+		"WPTCH019",
+		"WPTCH020",
+		"WPTCH021",
+		"WPTCH022",
+		"WPTCH023",
+		"WPTCH024",
+		"WPTCH025",
+		"WPTCH026",
+		"WPTCH027",
+		"WPTCH028",
+		"WPTCH029",
+		"WPTCH030",
+		"WPTCH031"
+	}
+	ceiling
+	{
+		"GSTONEA1",
+		"GSTONEA2",
+		"GSTONEB1",
+		"GSTONEB2",
+		"GSTFLAG1",
+		"GSTFLAG2",
+		"GSTHTLR1",
+		"GSTHTLR2",
+		"BSTCELA1",
+		"BSTCELA2",
+		"GSTEAGL1",
+		"GSTEAGL2",
+		"BSTCELB1",
+		"BSTCELB2",
+		"BSTONEA1",
+		"BSTONEA2",
+		"BSTONEB1",
+		"BSTONEB2",
+		"WODEAGL1",
+		"WODEAGL2",
+		"WODHTLR1",
+		"WODHTLR2",
+		"WOOD1",
+		"WOOD2",
+		"FAKEDOR1",
+		"FAKEDOR2",
+		"METLSGN1",
+		"METLSGN2",
+		"METAL1",
+		"METAL2",
+		"SKY1",
+		"SKY2",
+		"BRICK1",
+		"BRICK2",
+		"BRIKWRT1",
+		"BRIKWRT2",
+		"PURPLE1",
+		"PURPLE2",
+		"BRIKEGL1",
+		"BRIKEGL2",
+		"ELEV1_1",
+		"ELEV1_2",
+		"ELEV2_1",
+		"ELEV2_2",
+		"WODCROS1",
+		"WODCROS2",
+		"GSTSLME1",
+		"GSTSLME2",
+		"PURPBLD1",
+		"PURPBLD2",
+		"GSTLSLM1",
+		"GSTLSLM2",
+		"GSTONEC1",
+		"GSTONEC2",
+		"GSTSIGN1",
+		"GSTSIGN2",
+		"CHIP1",
+		"CHIP2",
+		"CHPBLDA1",
+		"CHPBLDA2",
+		"CHPBLDB1",
+		"CHPBLDB2",
+		"CHPBLDC1",
+		"CHPBLDC2",
+		"GLASS1",
+		"GLASS2",
+		"BLUSKUL1",
+		"BLUSKUL2",
+		"GRYBRIK1",
+		"GRYBRIK2",
+		"BLUSWAS1",
+		"BLUSWAS2",
+		"GRYVENT1",
+		"GRYVENT2",
+		"BRIKODD1",
+		"BRIKODD2",
+		"GRYCRAK1",
+		"GRYCRAK2",
+		"BLUWALL1",
+		"BLUWALL2",
+		"BSTSIGN1",
+		"BSTSIGN2",
+		"MARB1_1",
+		"MARB1_2",
+		"GRYMAPS1",
+		"GRYMAPS2",
+		"BRNSTNA1",
+		"BRNSTNA2",
+		"BRNSTNB1",
+		"BRNSTNB2",
+		"MARB2_1",
+		"MARB2_2",
+		"MARB3_1",
+		"MARB3_2",
+		"PLASTER1",
+		"PLASTER2",
+		"GRYHTLR1",
+		"GRYHTLR2",
+		"COBBLEA1",
+		"COBBLEA2",
+		"COBBLEB1",
+		"COBBLEB2",
+		"COBFLAG1",
+		"COBFLAG2",
+		"COBWRTH1",
+		"COBWRTH2",
+		"BOLDERA1",
+		"BOLDERA2",
+		"BOLDERB1",
+		"BOLDERB2",
+		"HELLWAL1",
+		"HELLWAL2",
+		"GRAYCAV1",
+		"GRAYCAV2",
+		"RAMPRTA1",
+		"RAMPRTA2",
+		"RAMPRTB1",
+		"RAMPRTB2",
+		"ELEV3_1",
+		"ELEV3_2",
+		"WHITWAL1",
+		"WHITWAL2",
+		"BRWNVIN1",
+		"BRWNVIN2",
+		"WTEX0000",
+		"WTEX0001",
+		"WTEX0002",
+		"WTEX0003",
+		"WTEX0004",
+		"WTEX0005",
+		"WTEX0006",
+		"WTEX0007",
+		"WTEX0008",
+		"WTEX0009",
+		"WTEX0010",
+		"WTEX0011",
+		"WTEX0012",
+		"WTEX0013",
+		"WTEX0014",
+		"WTEX0015",
+		"WTEX0016",
+		"WTEX0017",
+		"WTEX0018",
+		"WTEX0019",
+		"WTEX0020",
+		"WTEX0021",
+		"WTEX0022",
+		"WTEX0023",
+		"WTEX0024",
+		"WTEX0025",
+		"WTEX0026",
+		"WTEX0027",
+		"WTEX0028",
+		"WTEX0029",
+		"WTEX0030",
+		"WTEX0031",
+		"WTEX0032",
+		"WTEX0033",
+		"WTEX0034",
+		"WTEX0035",
+		"WTEX0036",
+		"WTEX0037",
+		"WTEX0038",
+		"WTEX0039",
+		"WTEX0040",
+		"WTEX0041",
+		"WTEX0042",
+		"WTEX0043",
+		"WTEX0044",
+		"WTEX0045",
+		"WTEX0046",
+		"WTEX0047",
+		"WTEX0048",
+		"WTEX0049",
+		"WTEX0050",
+		"WTEX0051",
+		"WTEX0052",
+		"WTEX0053",
+		"WTEX0054",
+		"WTEX0055",
+		"WTEX0056",
+		"FCEIL000",
+		"FCEIL001",
+		"FCEIL002",
+		"FCEIL003",
+		"FCEIL004",
+		"FCEIL005",
+		"FCEIL006",
+		"FCEIL007",
+		"FCEIL008",
+		"FCEIL009",
+		"FCEIL010",
+		"FCEIL011",
+		"FCEIL012",
+		"FCEIL013",
+		"FCEIL014",
+		"FCEIL015",
+		"FCEIL016",
+		"FCEIL017",
+		"FCEIL018",
+		"FCEIL019",
+		"FCEIL020",
+		"FCEIL021",
+		"FCEIL022",
+		"FCEIL023",
+		"FCEIL024",
+		"FCEIL025",
+		"FCEIL026",
+		"FCEIL027",
+		"FCEIL028",
+		"FCEIL029",
+		"FCEIL030",
+		"FCEIL031",
+		"FCEIL032",
+		"FCEIL033",
+		"FCEIL034",
+		"FCEIL035",
+		"FCEIL036",
+		"FCEIL037",
+		"FCEIL038",
+		"FCEIL039",
+		"FCEIL040",
+		"FCEIL041",
+		"FCEIL042",
+		"WPTCH000",
+		"WPTCH001",
+		"WPTCH002",
+		"WPTCH003",
+		"WPTCH004",
+		"WPTCH005",
+		"WPTCH006",
+		"WPTCH007",
+		"WPTCH008",
+		"WPTCH009",
+		"WPTCH010",
+		"WPTCH011",
+		"WPTCH012",
+		"WPTCH013",
+		"WPTCH014",
+		"WPTCH015",
+		"WPTCH016",
+		"WPTCH017",
+		"WPTCH018",
+		"WPTCH019",
+		"WPTCH020",
+		"WPTCH021",
+		"WPTCH022",
+		"WPTCH023",
+		"WPTCH024",
+		"WPTCH025",
+		"WPTCH026",
+		"WPTCH027",
+		"WPTCH028",
+		"WPTCH029",
+		"WPTCH030",
+		"WPTCH031"
+	}
 }
 
 things
