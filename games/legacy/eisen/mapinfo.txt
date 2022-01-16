@@ -115,7 +115,7 @@ map "MAP01"
 	//defaultfloor = "FLAT1_1"
 	defaultlighting = 155
 	defaultvisibility = 6
-	parallaxsky = "DNSKY3", "DNSKY4", "DNSKY3", "DNSKY4", "DNSKY3", "DNSKY4", "DNSKY3", "DNSKY4", "DNSKY3", "DNSKY4", "DNSKY3", "DNSKY4", "DNSKY3", "DNSKY4", "DNSKY3", "DNSKY4"
+	//parallaxsky = "DNSKY3", "DNSKY4", "DNSKY3", "DNSKY4", "DNSKY3", "DNSKY4", "DNSKY3", "DNSKY4", "DNSKY3", "DNSKY4", "DNSKY3", "DNSKY4", "DNSKY3", "DNSKY4", "DNSKY3", "DNSKY4"
 	cluster = 1
 }
 

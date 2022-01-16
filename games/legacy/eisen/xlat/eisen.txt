@@ -520,10 +520,10 @@ tiles
 	}
 	tile 53
 	{
-		texturenorth = "DOOR3_1";
-		texturesouth = "DOOR3_1";
-		textureeast = "DOOR3_2";
-		texturewest = "DOOR3_2";
+		texturenorth = "COBWRTH1";
+		texturesouth = "COBWRTH1";
+		textureeast = "COBWRTH2";
+		texturewest = "COBWRTH2";
 	}
 	tile 85
 	{
@@ -1344,57 +1344,57 @@ things
 	{332, WaterDrip,               0, 0, 0}
 	{333, MudDrip,                 0, 0, 0}
 	{383, PoolLeak,                0, 0, 0}
-	{326, SewerCeilingPipeHorz,    0, 0, 0}
+	{326, SewerCeilingPipeHorz,    0, 0, 0, minangle=90}
 	{327, SewerCeilingPipeVert,    0, 0, 0}
-	{71,  VinesHorz,               0, 0, 0}
+	{71,  VinesHorz,               0, 0, 0, minangle=90}
 	{70,  VinesVert,               0, 0, 0}
-	{80,  Gate1Horz,               0, 0, 0}
+	{80,  Gate1Horz,               0, 0, 0, minangle=90}
 	{81,  Gate1Vert,               0, 0, 0}
-	{82,  Gate2Horz,               0, 0, 0}
+	{82,  Gate2Horz,               0, 0, 0, minangle=90}
 	{83,  Gate2Vert,               0, 0, 0}
-	{84,  Gate3Horz,               0, 0, 0}
+	{84,  Gate3Horz,               0, 0, 0, minangle=90}
 	{85,  Gate3Vert,               0, 0, 0}
-	{86,  Arch1Horz,               0, 0, 0}
+	{86,  Arch1Horz,               0, 0, 0, minangle=90}
 	{87,  Arch1Vert,               0, 0, 0}
-	{88,  Arch2Horz,               0, 0, 0}
+	{88,  Arch2Horz,               0, 0, 0, minangle=90}
 	{89,  Arch2Vert,               0, 0, 0}
 	{382, Grate2Vert,              0, 0, 0}
-	{384, Grate3Horz,              0, 0, 0}
+	{384, Grate3Horz,              0, 0, 0, minangle=90}
 	{385, Grate3Vert,              0, 0, 0}
-	{386, Grate4Horz,              0, 0, 0}
+	{386, Grate4Horz,              0, 0, 0, minangle=90}
 	{387, Grate4Vert,              0, 0, 0}
-	{388, Grate5Horz,              0, 0, 0}
+	{388, Grate5Horz,              0, 0, 0, minangle=90}
 	{244, Grate5Vert,              0, 0, 0}
-	{245, WhiteCurt1Horz,          0, 0, 0}
+	{245, WhiteCurt1Horz,          0, 0, 0, minangle=90}
 	{246, WhiteCurt1Vert,          0, 0, 0}
-	{125, WhiteCurt2Horz,          0, 0, 0}
+	{125, WhiteCurt2Horz,          0, 0, 0, minangle=90}
 	{134, WhiteCurt2Vert,          0, 0, 0}
-	{135, WhiteCurt3Horz,          0, 0, 0}
+	{135, WhiteCurt3Horz,          0, 0, 0, minangle=90}
 	{136, WhiteCurt3Vert,          0, 0, 0}
-	{178, FenceHorz,               0, 0, 0}
+	{178, FenceHorz,               0, 0, 0, minangle=90}
 	{179, FenceVert,               0, 0, 0}
-	{187, PostsSeaGullHorz,        0, 0, 0}
+	{187, PostsSeaGullHorz,        0, 0, 0, minangle=90}
 	{188, PostsSeaGullVert,        0, 0, 0}
-	{189, PostsHorz,               0, 0, 0}
+	{189, PostsHorz,               0, 0, 0, minangle=90}
 	{190, PostsVert,               0, 0, 0}
-	{215, RedCurtainHorz,          0, 0, 0}
+	{215, RedCurtainHorz,          0, 0, 0, minangle=90}
 	{243, RedCurtainVert,          0, 0, 0}
-	{247, BlueCurtainHorz,         0, 0, 0}
+	{247, BlueCurtainHorz,         0, 0, 0, minangle=90}
 	{248, BlueCurtainVert,         0, 0, 0}
-	{261, RubbleHorz,              0, 0, 0}
+	{261, RubbleHorz,              0, 0, 0, minangle=90}
 	{262, RubbleVert,              0, 0, 0}
-	{263, Arch3Horz,               0, 0, 0}
+	{263, Arch3Horz,               0, 0, 0, minangle=90}
 	{264, Arch3Vert,               0, 0, 0}
-	{265, Arch4Horz,               0, 0, 0}
+	{265, Arch4Horz,               0, 0, 0, minangle=90}
 	{266, Arch4Vert,               0, 0, 0}
-	{267, Grate1Horz,              0, 0, 0}
+	{267, Grate1Horz,              0, 0, 0, minangle=90}
 	{268, Grate1Vert,              0, 0, 0}
-	{269, Grate2Horz,              0, 0, 0}
+	{269, Grate2Horz,              0, 0, 0, minangle=90}
 	{340, LegacyDeadRat,           0, 0, 0}
 	{355, WireCutters,             0, 0, 0}
-	{356, OpenWireFenceHorz,       0, 0, 0}
+	{356, OpenWireFenceHorz,       0, 0, 0, minangle=90}
 	{357, OpenWireFenceVert,       0, 0, 0}
-	{358, WireFenceHorz,           0, 0, 0}
+	{358, WireFenceHorz,           0, 0, 0, minangle=90}
 	{359, WireFenceVert,           0, 0, 0}
 	{360, MedKit,                  0, 0, 0}
 	{361, HealthBackpack,          0, 0, 0}

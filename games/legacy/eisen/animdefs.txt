@@ -1,2 +1,0 @@
-	switch SWITCHA1 on sound switches/normbutn pic SWITCHB1 tics 0
-	switch SWITCHA2 on sound switches/normbutn pic SWITCHB2 tics 0

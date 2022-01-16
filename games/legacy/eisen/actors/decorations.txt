@@ -696,6 +696,7 @@ actor WhiteBookTomePedestal
 
 actor LegacyWell2
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -706,6 +707,7 @@ actor LegacyWell2
 
 actor Haystack
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -716,6 +718,7 @@ actor Haystack
 
 actor Scarecrow
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -786,6 +789,7 @@ actor CeilingGrassHanging
 
 actor LegacyStove
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -796,6 +800,7 @@ actor LegacyStove
 
 actor DeadTree
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -806,6 +811,7 @@ actor DeadTree
 
 actor Tree1
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -816,6 +822,7 @@ actor Tree1
 
 actor Tree2
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -826,6 +833,7 @@ actor Tree2
 
 actor Tree3
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -836,6 +844,7 @@ actor Tree3
 
 actor SurgicalTable1
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -846,6 +855,7 @@ actor SurgicalTable1
 
 actor SurgicalTable2
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -856,6 +866,7 @@ actor SurgicalTable2
 
 actor SurgicalTable3
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -866,6 +877,7 @@ actor SurgicalTable3
 
 actor SurgicalTable4
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -876,6 +888,7 @@ actor SurgicalTable4
 
 actor SurgicalTable5
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -886,6 +899,7 @@ actor SurgicalTable5
 
 actor BioHazard
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -896,6 +910,7 @@ actor BioHazard
 
 actor OperatingTable1
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -906,6 +921,7 @@ actor OperatingTable1
 
 actor OperatingTable2
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -916,6 +932,7 @@ actor OperatingTable2
 
 actor OperatingTable3
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -926,6 +943,7 @@ actor OperatingTable3
 
 actor OperatingTable4
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -956,6 +974,7 @@ actor RocksSmall2
 
 actor Pottery1
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -966,6 +985,7 @@ actor Pottery1
 
 actor Pottery2
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -976,6 +996,7 @@ actor Pottery2
 
 actor Pottery3
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -986,6 +1007,7 @@ actor Pottery3
 
 actor Pottery4
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -996,6 +1018,7 @@ actor Pottery4
 
 actor Pottery5
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1006,6 +1029,7 @@ actor Pottery5
 
 actor Pottery6
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1016,6 +1040,7 @@ actor Pottery6
 
 actor FreeWheel
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1026,6 +1051,7 @@ actor FreeWheel
 
 actor Hydrant
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1036,6 +1062,7 @@ actor Hydrant
 
 actor SkullPost
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1046,6 +1073,7 @@ actor SkullPost
 
 actor BrownBarrel
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1056,6 +1084,7 @@ actor BrownBarrel
 
 actor FireWood
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1066,6 +1095,7 @@ actor FireWood
 
 actor Bags
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1076,6 +1106,7 @@ actor Bags
 
 actor LegacyWell1
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1086,6 +1117,7 @@ actor LegacyWell1
 
 actor Toilet
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1096,6 +1128,7 @@ actor Toilet
 
 actor ToiletPool
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1106,6 +1139,7 @@ actor ToiletPool
 
 actor Vanity
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1116,6 +1150,7 @@ actor Vanity
 
 actor ToiletFilth
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1126,6 +1161,7 @@ actor ToiletFilth
 
 actor ToiletOpen
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1136,6 +1172,7 @@ actor ToiletOpen
 
 actor TwoMonksPray
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1146,6 +1183,7 @@ actor TwoMonksPray
 
 actor Knight
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1186,6 +1224,7 @@ actor MutantBloodPool3
 
 actor MutantStake
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1266,6 +1305,7 @@ actor PoolLeak
 
 actor SewerCeilingPipeHorz
 {
+	+BILLBOARD
 	states
 	{
 		Spawn:
@@ -1276,6 +1316,7 @@ actor SewerCeilingPipeHorz
 
 actor SewerCeilingPipeVert
 {
+	+BILLBOARD
 	states
 	{
 		Spawn:
@@ -1308,6 +1349,8 @@ actor VinesVert
 
 actor Gate1Horz
 {
+	+BILLBOARD
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1318,6 +1361,8 @@ actor Gate1Horz
 
 actor Gate1Vert
 {
+	+BILLBOARD
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1328,6 +1373,8 @@ actor Gate1Vert
 
 actor Gate2Horz
 {
+	+BILLBOARD
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1338,6 +1385,8 @@ actor Gate2Horz
 
 actor Gate2Vert
 {
+	+BILLBOARD
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1348,6 +1397,7 @@ actor Gate2Vert
 
 actor Gate3Horz
 {
+	+BILLBOARD
 	states
 	{
 		Spawn:
@@ -1358,6 +1408,7 @@ actor Gate3Horz
 
 actor Gate3Vert
 {
+	+BILLBOARD
 	states
 	{
 		Spawn:
@@ -1368,6 +1419,7 @@ actor Gate3Vert
 
 actor Arch1Horz
 {
+	+BILLBOARD
 	states
 	{
 		Spawn:
@@ -1378,6 +1430,7 @@ actor Arch1Horz
 
 actor Arch1Vert
 {
+	+BILLBOARD
 	states
 	{
 		Spawn:
@@ -1388,6 +1441,8 @@ actor Arch1Vert
 
 actor Arch2Horz
 {
+	+BILLBOARD
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1398,6 +1453,8 @@ actor Arch2Horz
 
 actor Arch2Vert
 {
+	+BILLBOARD
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1408,6 +1465,7 @@ actor Arch2Vert
 
 actor Grate2Vert
 {
+	+BILLBOARD
 	states
 	{
 		Spawn:
@@ -1418,6 +1476,8 @@ actor Grate2Vert
 
 actor Grate3Horz
 {
+	+BILLBOARD
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1428,6 +1488,8 @@ actor Grate3Horz
 
 actor Grate3Vert
 {
+	+BILLBOARD
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1438,6 +1500,8 @@ actor Grate3Vert
 
 actor Grate4Horz
 {
+	+BILLBOARD
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1448,6 +1512,8 @@ actor Grate4Horz
 
 actor Grate4Vert
 {
+	+BILLBOARD
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1482,6 +1548,8 @@ actor Grate5Vert
 
 actor WhiteCurt1Horz
 {
+	+BILLBOARD
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1492,6 +1560,8 @@ actor WhiteCurt1Horz
 
 actor WhiteCurt1Vert
 {
+	+BILLBOARD
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1502,6 +1572,7 @@ actor WhiteCurt1Vert
 
 actor WhiteCurt2Horz
 {
+	+BILLBOARD
 	states
 	{
 		Spawn:
@@ -1512,6 +1583,7 @@ actor WhiteCurt2Horz
 
 actor WhiteCurt2Vert
 {
+	+BILLBOARD
 	states
 	{
 		Spawn:
@@ -1522,6 +1594,8 @@ actor WhiteCurt2Vert
 
 actor WhiteCurt3Horz
 {
+	+BILLBOARD
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1532,6 +1606,8 @@ actor WhiteCurt3Horz
 
 actor WhiteCurt3Vert
 {
+	+BILLBOARD
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1542,6 +1618,8 @@ actor WhiteCurt3Vert
 
 actor FenceHorz
 {
+	+BILLBOARD
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1552,6 +1630,8 @@ actor FenceHorz
 
 actor FenceVert
 {
+	+BILLBOARD
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1562,6 +1642,8 @@ actor FenceVert
 
 actor PostsSeaGullHorz
 {
+	+BILLBOARD
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1572,6 +1654,8 @@ actor PostsSeaGullHorz
 
 actor PostsSeaGullVert
 {
+	+BILLBOARD
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1582,6 +1666,8 @@ actor PostsSeaGullVert
 
 actor PostsHorz
 {
+	+BILLBOARD
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1592,6 +1678,8 @@ actor PostsHorz
 
 actor PostsVert
 {
+	+BILLBOARD
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1602,6 +1690,8 @@ actor PostsVert
 
 actor RedCurtainHorz
 {
+	+BILLBOARD
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1612,6 +1702,8 @@ actor RedCurtainHorz
 
 actor RedCurtainVert
 {
+	+BILLBOARD
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1622,6 +1714,8 @@ actor RedCurtainVert
 
 actor BlueCurtainHorz
 {
+	+BILLBOARD
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1632,6 +1726,8 @@ actor BlueCurtainHorz
 
 actor BlueCurtainVert
 {
+	+BILLBOARD
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1642,6 +1738,8 @@ actor BlueCurtainVert
 
 actor RubbleHorz
 {
+	+BILLBOARD
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1652,6 +1750,8 @@ actor RubbleHorz
 
 actor RubbleVert
 {
+	+BILLBOARD
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1662,6 +1762,8 @@ actor RubbleVert
 
 actor Arch3Horz
 {
+	+BILLBOARD
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1672,6 +1774,8 @@ actor Arch3Horz
 
 actor Arch3Vert
 {
+	+BILLBOARD
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1682,6 +1786,7 @@ actor Arch3Vert
 
 actor Arch4Horz
 {
+	+BILLBOARD
 	states
 	{
 		Spawn:
@@ -1692,6 +1797,7 @@ actor Arch4Horz
 
 actor Arch4Vert
 {
+	+BILLBOARD
 	states
 	{
 		Spawn:
@@ -1702,6 +1808,8 @@ actor Arch4Vert
 
 actor Grate1Horz
 {
+	+BILLBOARD
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1712,6 +1820,8 @@ actor Grate1Horz
 
 actor Grate1Vert
 {
+	+BILLBOARD
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1722,6 +1832,8 @@ actor Grate1Vert
 
 actor Grate2Horz
 {
+	+BILLBOARD
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1762,6 +1874,7 @@ actor OpenWireFenceHorz
 
 actor OpenWireFenceVert
 {
+	+BILLBOARD
 	states
 	{
 		Spawn:
@@ -1772,6 +1885,7 @@ actor OpenWireFenceVert
 
 actor WireFenceHorz
 {
+	+BILLBOARD
 	states
 	{
 		Spawn:
@@ -1782,6 +1896,7 @@ actor WireFenceHorz
 
 actor WireFenceVert
 {
+	+BILLBOARD
 	states
 	{
 		Spawn:
@@ -1842,6 +1957,7 @@ actor Antidote
 
 actor Cave1
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1852,6 +1968,7 @@ actor Cave1
 
 actor Cave2
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1882,6 +1999,7 @@ actor Cave4
 
 actor Cave5
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1892,6 +2010,7 @@ actor Cave5
 
 actor Cave6
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1902,6 +2021,7 @@ actor Cave6
 
 actor Cave7
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1912,6 +2032,7 @@ actor Cave7
 
 actor Cave8
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1922,6 +2043,7 @@ actor Cave8
 
 actor Cave9
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1932,6 +2054,7 @@ actor Cave9
 
 actor Cave10
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1952,6 +2075,7 @@ actor Rope
 
 actor LadderHalf
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1962,6 +2086,7 @@ actor LadderHalf
 
 actor LadderFull
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1972,6 +2097,7 @@ actor LadderFull
 
 actor Cage1
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1982,6 +2108,7 @@ actor Cage1
 
 actor Cage2
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -1992,6 +2119,7 @@ actor Cage2
 
 actor Cage3
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -2002,6 +2130,7 @@ actor Cage3
 
 actor StoneKnight
 {
+	+SOLID
 	states
 	{
 		Spawn:
@@ -2012,6 +2141,7 @@ actor StoneKnight
 
 actor BrokenDome
 {
+	+SOLID
 	states
 	{
 		Spawn:
