@@ -15,6 +15,7 @@ namespace UwefDoc
         int rotations;
         std::string standSprite;
         std::string patrolSprite;
+        int oldnum;
 
         Actor();
     };

@@ -1,3 +1,6 @@
+enable legacyfeatureflags;
+enable legacyshading;
+
 tiles
 {
 	trigger 21

@@ -7,7 +7,7 @@ actor NewBJPlayer : PlayerPawn
 	player.displayname "BJ Blazkowicz"
 	player.startitem "PistolLoad", 8
 	player.startitem "Clip", 4
-	player.startitem "LegacyPistol"
+	//player.startitem "LegacyPistol"
 	player.startitem "LegacyKnife"
 	player.weaponslot 1, "LegacyKnife"
 	player.weaponslot 2, "LegacyPistol", "Kar98k"

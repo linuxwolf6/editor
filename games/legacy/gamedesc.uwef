@@ -1580,1296 +1580,1512 @@ actor
 {
 	name = "BlueLamp";
 	standSprite = "WATRA0";
+	oldnum = 23;
 }
 
 actor
 {
 	name = "BrownLamp";
 	standSprite = "SKWRA0";
+	oldnum = 32;
 }
 
 actor
 {
 	name = "LegacyCeilingLight";
 	standSprite = "CAG3A0";
+	oldnum = 37;
 }
 
 actor
 {
 	name = "LegacyRedCeilingLight";
 	standSprite = "CAG4A0";
+	oldnum = 42;
 }
 
 actor
 {
 	name = "BlueCeilingLight";
 	standSprite = "FOODA0";
+	oldnum = 46;
 }
 
 actor
 {
 	name = "OrangeCeilingLight";
 	standSprite = "WEL2A0";
+	oldnum = 57;
 }
 
 actor
 {
 	name = "LightRod";
 	standSprite = "BON2A0";
+	oldnum = 61;
 }
 
 actor
 {
 	name = "CeilingCandles";
 	standSprite = "CANDA0";
+	oldnum = 156;
 }
 
 actor
 {
 	name = "CeilingLamp";
 	standSprite = "CLAMA0";
+	oldnum = 171;
 }
 
 actor
 {
 	name = "Sprinklers";
 	standSprite = "ARMRA0";
+	oldnum = 38;
 }
 
 actor
 {
 	name = "Candelabra";
 	standSprite = "CAG2A0";
+	oldnum = 40;
 }
 
 actor
 {
 	name = "LightPost";
 	standSprite = "RLMPA0";
+	oldnum = 60;
 }
 
 actor
 {
 	name = "SkullTorch";
 	standSprite = "SKTOA0";
+	oldnum = 153;
 }
 
 actor
 {
 	name = "RoundTorch";
 	standSprite = "ROTOA0";
+	oldnum = 154;
 }
 
 actor
 {
 	name = "Torch";
 	standSprite = "TORCA0";
+	oldnum = 155;
 }
 
 actor
 {
 	name = "CampFire";
 	standSprite = "CAMPA0";
+	oldnum = 206;
 }
 
 actor
 {
 	name = "DrumFire";
 	standSprite = "DRUMA0";
+	oldnum = 207;
 }
 
 actor
 {
 	name = "GoldCandle";
 	standSprite = "GCANA0";
+	oldnum = 208;
 }
 
 actor
 {
 	name = "SteelCandle";
 	standSprite = "SCANA0";
+	oldnum = 209;
 }
 
 actor
 {
 	name = "WaxCandle";
 	standSprite = "WCANA0";
+	oldnum = 210;
 }
 
 actor
 {
 	name = "CemetaryCross";
 	standSprite = "TCHRA0";
+	oldnum = 25;
 }
 
 actor
 {
 	name = "Tombstone";
 	standSprite = "HANGA0";
+	oldnum = 28;
 }
 
 actor
 {
 	name = "TombstoneCross";
 	standSprite = "PLNTA0";
+	oldnum = 30;
 }
 
 actor
 {
 	name = "RIPGravestone";
 	standSprite = "BON4A0";
+	oldnum = 63;
 }
 
 actor
 {
 	name = "RipGraveStone1";
 	standSprite = "RIP1A0";
+	oldnum = 212;
 }
 
 actor
 {
 	name = "RipGraveStone2";
 	standSprite = "RIP2A0";
+	oldnum = 213;
 }
 
 actor
 {
 	name = "WoodenPillar";
 	standSprite = "FLMPA0";
+	oldnum = 26;
 }
 
 actor
 {
 	name = "BloodPillar";
 	standSprite = "BPNTA0";
+	oldnum = 33;
 }
 
 actor
 {
 	name = "StonePillar";
 	standSprite = "CAG1A0";
+	oldnum = 39;
 }
 
 actor
 {
 	name = "BlackPillar1";
 	standSprite = "BLP1A0";
+	oldnum = 191;
 }
 
 actor
 {
 	name = "BlackPillar2";
 	standSprite = "BLP2A0";
+	oldnum = 192;
 }
 
 actor
 {
 	name = "BlackPillar3";
 	standSprite = "BLP3A0";
+	oldnum = 211;
 }
 
 actor
 {
 	name = "SewerPillar1";
 	standSprite = "SWP1A0";
+	oldnum = 328;
 }
 
 actor
 {
 	name = "SewerPillar2";
 	standSprite = "SWP2A0";
+	oldnum = 329;
 }
 
 actor
 {
 	name = "LegacyBrownTable";
 	standSprite = "VASEA0";
+	oldnum = 34;
 }
 
 actor
 {
 	name = "BrownTableChairs";
 	standSprite = "TABLA0";
+	oldnum = 35;
 }
 
 actor
 {
 	name = "BrownTableSingleChair";
 	standSprite = "GLMPA0";
+	oldnum = 36;
 }
 
 actor
 {
 	name = "RedPotPlant";
 	standSprite = "SKELA0";
+	oldnum = 31;
 }
 
 actor
 {
 	name = "Bed";
 	standSprite = "BASKA0";
+	oldnum = 45;
 }
 
 actor
 {
 	name = "LegacyDogFood";
 	standSprite = "ALPOA0";
+	oldnum = 29;
 }
 
 actor
 {
 	name = "GoodFood";
 	standSprite = "MEDIA0";
+	oldnum = 47;
 }
 
 actor
 {
 	name = "LegacyMedkit";
 	standSprite = "MGUNA0";
+	oldnum = 48;
 }
 
 actor
 {
 	name = "LegacyOneUp";
 	standSprite = "WEL1A0";
+	oldnum = 56;
 }
 
 actor
 {
 	name = "HelmetArmor";
 	standSprite = "HELMA0";
+	oldnum = 55;
 }
 
 actor
 {
 	name = "BodyArmor";
 	standSprite = "BODYA0";
+	oldnum = 279;
 }
 
 actor
 {
 	name = "GoldKey";
 	standSprite = "GKEYA0";
+	oldnum = 43;
 }
 
 actor
 {
 	name = "SilverKey";
 	standSprite = "CAG4A0";
+	oldnum = 44;
 }
 
 actor
 {
 	name = "Key3";
 	standSprite = "BKEYA0";
+	oldnum = 252;
 }
 
 actor
 {
 	name = "Key4";
 	standSprite = "LKEYA0";
+	oldnum = 253;
 }
 
 actor
 {
 	name = "Kar98k";
 	standSprite = "KAR9A0";
+	oldnum = 73;
 }
 
 actor
 {
 	name = "Gewehr43";
 	standSprite = "GEWEA0";
+	oldnum = 74;
 }
 
 actor
 {
 	name = "Flamethrower";
 	standSprite = "FLTHA0";
+	oldnum = 75;
 }
 
 actor
 {
 	name = "Panzerschreck";
 	standSprite = "PANZA0";
+	oldnum = 76;
 }
 
 actor
 {
 	name = "STG44";
 	standSprite = "STG4A0";
+	oldnum = 77;
 }
 
 actor
 {
 	name = "Shotgun";
 	standSprite = "SHTGA0";
+	oldnum = 78;
 }
 
 actor
 {
 	name = "MP40";
 	standSprite = "CHALA0";
+	oldnum = 50;
 }
 
 actor
 {
 	name = "Chaingun";
 	standSprite = "JEWLA0";
+	oldnum = 51;
 }
 
 actor
 {
 	name = "LegacyClip";
 	standSprite = "CROSA0";
+	oldnum = 49;
 }
 
 actor
 {
 	name = "LugerAmmo";
 	standSprite = "LUGRA0";
+	oldnum = 311;
 }
 
 actor
 {
 	name = "ShotgunAmmo";
 	standSprite = "SGAMA0";
+	oldnum = 312;
 }
 
 actor
 {
 	name = "ShotgunAmmoPack";
 	standSprite = "SGAPA0";
+	oldnum = 313;
 }
 
 actor
 {
 	name = "RocketAmmo";
 	standSprite = "RPGAA0";
+	oldnum = 254;
 }
 
 actor
 {
 	name = "RocketAmmoBox";
 	standSprite = "RPABA0";
+	oldnum = 255;
 }
 
 actor
 {
 	name = "Kar98kAmmo";
 	standSprite = "KAAMA0";
+	oldnum = 256;
 }
 
 actor
 {
 	name = "GewehrSniperAmmo";
 	standSprite = "GEAMA0";
+	oldnum = 257;
 }
 
 actor
 {
 	name = "STG44AmmoClip";
 	standSprite = "MP4AA0";
+	oldnum = 258;
 }
 
 actor
 {
 	name = "STG44AmmoBox";
 	standSprite = "MPAPA0";
+	oldnum = 259;
 }
 
 actor
 {
 	name = "ChaingunAmmoPack";
 	standSprite = "CHAPA0";
+	oldnum = 260;
 }
 
 actor
 {
 	name = "FlamerGas";
 	standSprite = "FLGAA0";
+	oldnum = 310;
 }
 
 actor
 {
 	name = "FuelTank";
 	standSprite = "FUETA0";
+	oldnum = 350;
 }
 
 actor
 {
 	name = "LegacyChalice";
 	standSprite = "TCHAA0";
+	oldnum = 270;
 }
 
 actor
 {
 	name = "LegacyCross";
 	standSprite = "TCROA0";
+	oldnum = 271;
 }
 
 actor
 {
 	name = "LegacyCrown";
 	standSprite = "TCRWA0";
+	oldnum = 272;
 }
 
 actor
 {
 	name = "Tome";
 	standSprite = "BON1A0";
+	oldnum = 41;
 }
 
 actor
 {
 	name = "GreenTome";
 	standSprite = "CRWNA0";
+	oldnum = 52;
 }
 
 actor
 {
 	name = "SwastikaBookBlue";
 	standSprite = "ONUPA0";
+	oldnum = 53;
 }
 
 actor
 {
 	name = "Bible";
 	standSprite = "GIBSA0";
+	oldnum = 54;
 }
 
 actor
 {
 	name = "BlueSkullTome";
 	standSprite = "TOM1A0";
+	oldnum = 316;
 }
 
 actor
 {
 	name = "RedBoneTome";
 	standSprite = "TOM3A0";
+	oldnum = 318;
 }
 
 actor
 {
 	name = "MutantTomePedestal";
 	standSprite = "BARLA0";
+	oldnum = 315;
 }
 
 actor
 {
 	name = "RedKeyTomePedestal";
 	standSprite = "TOM2A0";
+	oldnum = 317;
 }
 
 actor
 {
 	name = "CyanCrossTomePedestal";
 	standSprite = "TOM4A0";
+	oldnum = 319;
 }
 
 actor
 {
 	name = "GoldBookTomePedestal";
 	standSprite = "BOGOA0";
+	oldnum = 353;
 }
 
 actor
 {
 	name = "WhiteBookTomePedestal";
 	standSprite = "BOWHA0";
+	oldnum = 354;
 }
 
 actor
 {
 	name = "LegacyWell2";
 	standSprite = "BLUDA0";
+	oldnum = 58;
 }
 
 actor
 {
 	name = "Haystack";
 	standSprite = "FLAGA0";
+	oldnum = 59;
 }
 
 actor
 {
 	name = "Scarecrow";
 	standSprite = "BON3A0";
+	oldnum = 62;
 }
 
 actor
 {
 	name = "FloorGrassSmall";
 	standSprite = "COWCA0";
+	oldnum = 64;
 }
 
 actor
 {
 	name = "FloorGrass";
 	standSprite = "WEL3A0";
+	oldnum = 65;
 }
 
 actor
 {
 	name = "FloorGrassTall";
 	standSprite = "STATA0";
+	oldnum = 66;
 }
 
 actor
 {
 	name = "GrassTall";
 	standSprite = "GRTAA0";
+	oldnum = 314;
 }
 
 actor
 {
 	name = "CeilingFoliage";
 	standSprite = "CHANA0";
+	oldnum = 27;
 }
 
 actor
 {
 	name = "CeilingGrassHanging";
 	standSprite = "VINEA0";
+	oldnum = 67;
 }
 
 actor
 {
 	name = "LegacyStove";
 	standSprite = "COL2A0";
+	oldnum = 68;
 }
 
 actor
 {
 	name = "DeadTree";
 	standSprite = "TRUKA0";
+	oldnum = 69;
 }
 
 actor
 {
 	name = "Tree1";
 	standSprite = "TRE1A0";
+	oldnum = 249;
 }
 
 actor
 {
 	name = "Tree2";
 	standSprite = "TRE2A0";
+	oldnum = 250;
 }
 
 actor
 {
 	name = "Tree3";
 	standSprite = "TRE3A0";
+	oldnum = 251;
 }
 
 actor
 {
 	name = "SurgicalTable1";
 	standSprite = "SUR1A0";
+	oldnum = 137;
 }
 
 actor
 {
 	name = "SurgicalTable2";
 	standSprite = "SUR2A0";
+	oldnum = 142;
 }
 
 actor
 {
 	name = "SurgicalTable3";
 	standSprite = "SUR3A0";
+	oldnum = 143;
 }
 
 actor
 {
 	name = "SurgicalTable4";
 	standSprite = "SUR4A0";
+	oldnum = 144;
 }
 
 actor
 {
 	name = "SurgicalTable5";
 	standSprite = "SUR5A0";
+	oldnum = 145;
 }
 
 actor
 {
 	name = "BioHazard";
 	standSprite = "BIOHA0";
+	oldnum = 146;
 }
 
 actor
 {
 	name = "OperatingTable1";
 	standSprite = "OPE1A0";
+	oldnum = 147;
 }
 
 actor
 {
 	name = "OperatingTable2";
 	standSprite = "OPE2A0";
+	oldnum = 148;
 }
 
 actor
 {
 	name = "OperatingTable3";
 	standSprite = "OPE3A0";
+	oldnum = 149;
 }
 
 actor
 {
 	name = "OperatingTable4";
 	standSprite = "OPE4A0";
+	oldnum = 150;
 }
 
 actor
 {
 	name = "RocksSmall1";
 	standSprite = "SRO1A0";
+	oldnum = 151;
 }
 
 actor
 {
 	name = "RocksSmall2";
 	standSprite = "SRO2A0";
+	oldnum = 152;
 }
 
 actor
 {
 	name = "Pottery1";
 	standSprite = "POT1A0";
+	oldnum = 157;
 }
 
 actor
 {
 	name = "Pottery2";
 	standSprite = "POT2A0";
+	oldnum = 158;
 }
 
 actor
 {
 	name = "Pottery3";
 	standSprite = "POT3A0";
+	oldnum = 159;
 }
 
 actor
 {
 	name = "Pottery4";
 	standSprite = "POT4A0";
+	oldnum = 160;
 }
 
 actor
 {
 	name = "Pottery5";
 	standSprite = "POT5A0";
+	oldnum = 161;
 }
 
 actor
 {
 	name = "Pottery6";
 	standSprite = "POT6A0";
+	oldnum = 170;
 }
 
 actor
 {
 	name = "FreeWheel";
 	standSprite = "FREWA0";
+	oldnum = 172;
 }
 
 actor
 {
 	name = "Hydrant";
 	standSprite = "HYDRA0";
+	oldnum = 173;
 }
 
 actor
 {
 	name = "SkullPost";
 	standSprite = "SKPOA0";
+	oldnum = 174;
 }
 
 actor
 {
 	name = "BrownBarrel";
 	standSprite = "BRBAA0";
+	oldnum = 175;
 }
 
 actor
 {
 	name = "FireWood";
 	standSprite = "FIWOA0";
+	oldnum = 176;
 }
 
 actor
 {
 	name = "Bags";
 	standSprite = "BAGSA0";
+	oldnum = 177;
 }
 
 actor
 {
 	name = "LegacyWell1";
 	standSprite = "WELLA0";
+	oldnum = 193;
 }
 
 actor
 {
 	name = "Toilet";
 	standSprite = "TOILA0";
+	oldnum = 194;
 }
 
 actor
 {
 	name = "ToiletPool";
 	standSprite = "TOIPA0";
+	oldnum = 195;
 }
 
 actor
 {
 	name = "Vanity";
 	standSprite = "VANIA0";
+	oldnum = 196;
 }
 
 actor
 {
 	name = "ToiletFilth";
 	standSprite = "TOIFA0";
+	oldnum = 197;
 }
 
 actor
 {
 	name = "ToiletOpen";
 	standSprite = "TOIOA0";
+	oldnum = 214;
 }
 
 actor
 {
 	name = "TwoMonksPray";
 	standSprite = "TWOMA0";
+	oldnum = 284;
 }
 
 actor
 {
 	name = "Knight";
 	standSprite = "KNMUA0";
+	oldnum = 334;
 }
 
 actor
 {
 	name = "MutantBloodPool1";
 	standSprite = "MBLOA0";
+	oldnum = 320;
 }
 
 actor
 {
 	name = "MutantBloodPool2";
 	standSprite = "MBL2A0";
+	oldnum = 321;
 }
 
 actor
 {
 	name = "MutantBloodPool3";
 	standSprite = "MBL3A0";
+	oldnum = 322;
 }
 
 actor
 {
 	name = "MutantStake";
 	standSprite = "MSTAA0";
+	oldnum = 323;
 }
 
 actor
 {
 	name = "MutantBloodPool4";
 	standSprite = "MBL4A0";
+	oldnum = 324;
 }
 
 actor
 {
 	name = "MutantBloodPool5";
 	standSprite = "MBL5A0";
+	oldnum = 325;
 }
 
 actor
 {
 	name = "MudPool";
 	standSprite = "MUDPA0";
+	oldnum = 330;
 }
 
 actor
 {
 	name = "WaterPool";
 	standSprite = "WATPA0";
+	oldnum = 331;
 }
 
 actor
 {
 	name = "WaterDrip";
 	standSprite = "WATDA0";
+	oldnum = 332;
 }
 
 actor
 {
 	name = "MudDrip";
 	standSprite = "MUDDA0";
+	oldnum = 333;
 }
 
 actor
 {
 	name = "PoolLeak";
 	standSprite = "POOLA0";
+	oldnum = 383;
 }
 
 actor
 {
 	name = "SewerCeilingPipeHorz";
 	standSprite = "SCP1A0";
+	oldnum = 326;
 }
 
 actor
 {
 	name = "SewerCeilingPipeVert";
 	standSprite = "SCP2A0";
+	oldnum = 327;
 }
 
 actor
 {
 	name = "VinesHorz";
 	standSprite = "SPODA0";
+	oldnum = 71;
 }
 
 actor
 {
 	name = "VinesVert";
 	standSprite = "SPODA0";
+	oldnum = 70;
 }
 
 actor
 {
 	name = "Gate1Horz";
 	standSprite = "GA1HA0";
+	oldnum = 80;
 }
 
 actor
 {
 	name = "Gate1Vert";
 	standSprite = "GA1VA0";
+	oldnum = 81;
 }
 
 actor
 {
 	name = "Gate2Horz";
 	standSprite = "GA2HA0";
+	oldnum = 82;
 }
 
 actor
 {
 	name = "Gate2Vert";
 	standSprite = "GA2VA0";
+	oldnum = 83;
 }
 
 actor
 {
 	name = "Gate3Horz";
 	standSprite = "T100A0";
+	oldnum = 84;
 }
 
 actor
 {
 	name = "Gate3Vert";
 	standSprite = "T101A0";
+	oldnum = 85;
 }
 
 actor
 {
 	name = "Arch1Horz";
 	standSprite = "T102A0";
+	oldnum = 86;
 }
 
 actor
 {
 	name = "Arch1Vert";
 	standSprite = "T103A0";
+	oldnum = 87;
 }
 
 actor
 {
 	name = "Arch2Horz";
 	standSprite = "T104A0";
+	oldnum = 88;
 }
 
 actor
 {
 	name = "Arch2Vert";
 	standSprite = "T105A0";
+	oldnum = 89;
 }
 
 actor
 {
 	name = "Grate2Vert";
 	standSprite = "T106A0";
+	oldnum = 382;
 }
 
 actor
 {
 	name = "Grate3Horz";
 	standSprite = "T107A0";
+	oldnum = 384;
 }
 
 actor
 {
 	name = "Grate3Vert";
 	standSprite = "T108A0";
+	oldnum = 385;
 }
 
 actor
 {
 	name = "Grate4Horz";
 	standSprite = "T109A0";
+	oldnum = 386;
 }
 
 actor
 {
 	name = "Grate4Vert";
 	standSprite = "T110A0";
+	oldnum = 387;
 }
 
 actor
 {
 	name = "Grate5Horz";
 	standSprite = "T111A0";
+	oldnum = 388;
 }
 
 actor
 {
 	name = "Grate5Vert";
 	standSprite = "T112A0";
+	oldnum = 244;
 }
 
 actor
 {
 	name = "WhiteCurt1Horz";
 	standSprite = "T113A0";
+	oldnum = 245;
 }
 
 actor
 {
 	name = "WhiteCurt1Vert";
 	standSprite = "T114A0";
+	oldnum = 246;
 }
 
 actor
 {
 	name = "WhiteCurt2Horz";
 	standSprite = "T115A0";
+	oldnum = 125;
 }
 
 actor
 {
 	name = "WhiteCurt2Vert";
 	standSprite = "T116A0";
+	oldnum = 134;
 }
 
 actor
 {
 	name = "WhiteCurt3Horz";
 	standSprite = "T117A0";
+	oldnum = 135;
 }
 
 actor
 {
 	name = "WhiteCurt3Vert";
 	standSprite = "T118A0";
+	oldnum = 136;
 }
 
 actor
 {
 	name = "FenceHorz";
 	standSprite = "T119A0";
+	oldnum = 178;
 }
 
 actor
 {
 	name = "FenceVert";
 	standSprite = "T120A0";
+	oldnum = 179;
 }
 
 actor
 {
 	name = "PostsSeaGullHorz";
 	standSprite = "T121A0";
+	oldnum = 187;
 }
 
 actor
 {
 	name = "PostsSeaGullVert";
 	standSprite = "T121A0";
+	oldnum = 188;
 }
 
 actor
 {
 	name = "PostsHorz";
 	standSprite = "T122A0";
+	oldnum = 189;
 }
 
 actor
 {
 	name = "PostsVert";
 	standSprite = "T122A0";
+	oldnum = 190;
 }
 
 actor
 {
 	name = "RedCurtainHorz";
 	standSprite = "T123A0";
+	oldnum = 215;
 }
 
 actor
 {
 	name = "RedCurtainVert";
 	standSprite = "T124A0";
+	oldnum = 243;
 }
 
 actor
 {
 	name = "BlueCurtainHorz";
 	standSprite = "T125A0";
+	oldnum = 247;
 }
 
 actor
 {
 	name = "BlueCurtainVert";
 	standSprite = "T126A0";
+	oldnum = 248;
 }
 
 actor
 {
 	name = "RubbleHorz";
 	standSprite = "T127A0";
+	oldnum = 261;
 }
 
 actor
 {
 	name = "RubbleVert";
 	standSprite = "T128A0";
+	oldnum = 262;
 }
 
 actor
 {
 	name = "Arch3Horz";
 	standSprite = "T129A0";
+	oldnum = 263;
 }
 
 actor
 {
 	name = "Arch3Vert";
 	standSprite = "T130A0";
+	oldnum = 264;
 }
 
 actor
 {
 	name = "Arch4Horz";
 	standSprite = "T131A0";
+	oldnum = 265;
 }
 
 actor
 {
 	name = "Arch4Vert";
 	standSprite = "T132A0";
+	oldnum = 266;
 }
 
 actor
 {
 	name = "Grate1Horz";
 	standSprite = "T133A0";
+	oldnum = 267;
 }
 
 actor
 {
 	name = "Grate1Vert";
 	standSprite = "T134A0";
+	oldnum = 268;
 }
 
 actor
 {
 	name = "Grate2Horz";
 	standSprite = "T135A0";
+	oldnum = 269;
 }
 
 actor
 {
 	name = "LegacyDeadRat";
 	standSprite = "T136A0";
+	oldnum = 340;
 }
 
 actor
 {
 	name = "WireCutters";
 	standSprite = "T137A0";
+	oldnum = 355;
 }
 
 actor
 {
 	name = "OpenWireFenceHorz";
 	standSprite = "T138A0";
+	oldnum = 356;
 }
 
 actor
 {
 	name = "OpenWireFenceVert";
 	standSprite = "T139A0";
+	oldnum = 357;
 }
 
 actor
 {
 	name = "WireFenceHorz";
 	standSprite = "T140A0";
+	oldnum = 358;
 }
 
 actor
 {
 	name = "WireFenceVert";
 	standSprite = "T141A0";
+	oldnum = 359;
 }
 
 actor
 {
 	name = "MedKit";
 	standSprite = "T142A0";
+	oldnum = 360;
 }
 
 actor
 {
 	name = "HealthBackpack";
 	standSprite = "HEBPA0";
+	oldnum = 361;
 }
 
 actor
 {
 	name = "AmmoBackpack";
 	standSprite = "AMBPA0";
+	oldnum = 362;
 }
 
 actor
 {
 	name = "Cyringe";
 	standSprite = "T145A0";
+	oldnum = 380;
 }
 
 actor
 {
 	name = "Antidote";
 	standSprite = "T146A0";
+	oldnum = 381;
 }
 
 actor
 {
 	name = "Cave1";
 	standSprite = "T147A0";
+	oldnum = 107;
 }
 
 actor
 {
 	name = "Cave2";
 	standSprite = "T148A0";
+	oldnum = 389;
 }
 
 actor
 {
 	name = "Cave3";
 	standSprite = "T149A0";
+	oldnum = 390;
 }
 
 actor
 {
 	name = "Cave4";
 	standSprite = "T150A0";
+	oldnum = 391;
 }
 
 actor
 {
 	name = "Cave5";
 	standSprite = "T151A0";
+	oldnum = 392;
 }
 
 actor
 {
 	name = "Cave6";
 	standSprite = "T152A0";
+	oldnum = 393;
 }
 
 actor
 {
 	name = "Cave7";
 	standSprite = "T153A0";
+	oldnum = 394;
 }
 
 actor
 {
 	name = "Cave8";
 	standSprite = "T154A0";
+	oldnum = 395;
 }
 
 actor
 {
 	name = "Cave9";
 	standSprite = "T155A0";
+	oldnum = 396;
 }
 
 actor
 {
 	name = "Cave10";
 	standSprite = "T156A0";
+	oldnum = 397;
 }
 
 actor
 {
 	name = "Rope";
 	standSprite = "T157A0";
+	oldnum = 404;
 }
 
 actor
 {
 	name = "LadderHalf";
 	standSprite = "T158A0";
+	oldnum = 405;
 }
 
 actor
 {
 	name = "LadderFull";
 	standSprite = "T159A0";
+	oldnum = 406;
 }
 
 actor
 {
 	name = "Cage1";
 	standSprite = "T160A0";
+	oldnum = 407;
 }
 
 actor
 {
 	name = "Cage2";
 	standSprite = "T161A0";
+	oldnum = 408;
 }
 
 actor
 {
 	name = "Cage3";
 	standSprite = "T162A0";
+	oldnum = 409;
 }
 
 actor
 {
 	name = "StoneKnight";
 	standSprite = "T163A0";
+	oldnum = 422;
 }
 
 actor
 {
 	name = "BrokenDome";
 	standSprite = "T164A0";
+	oldnum = 514;
 }
 
 //
@@ -2882,6 +3098,7 @@ actor
 	rotations = 8;
 	standSprite = "GARDA1";
 	patrolSprite = "GARDB1";
+	oldnum = 108;
 }
 
 actor
@@ -2890,6 +3107,7 @@ actor
 	rotations = 8;
 	standSprite = "OFFIA1";
 	patrolSprite = "OFFIB1";
+	oldnum = 116;
 }
 
 actor
@@ -2898,22 +3116,23 @@ actor
 	rotations = 8;
 	standSprite = "SSWVW1";
 	patrolSprite = "SSWVA1";
+	oldnum = 126;
 }
 
 actor
 {
 	name = "Dog";
 	rotations = 8;
-	standSprite = "DOGYA1";
 	patrolSprite = "DOGYA1";
+	oldnum = 138;
 }
 
 actor
 {
 	name = "Bat";
 	rotations = 8;
-	standSprite = "BATWA1";
 	patrolSprite = "BATWA1";
+	oldnum = 375;
 }
 
 actor
@@ -2922,6 +3141,7 @@ actor
 	rotations = 8;
 	standSprite = "MTNTA1";
 	patrolSprite = "MTNTB1";
+	oldnum = 216;
 }
 
 actor
@@ -2930,6 +3150,7 @@ actor
 	rotations = 8;
 	standSprite = "SCIVW1";
 	patrolSprite = "SCIVA1";
+	oldnum = 286;
 }
 
 actor
@@ -2938,6 +3159,7 @@ actor
 	rotations = 8;
 	standSprite = "SCIGW1";
 	patrolSprite = "SCIGA1";
+	oldnum = 363;
 }
 
 actor
@@ -2946,6 +3168,7 @@ actor
 	rotations = 8;
 	standSprite = "MOFCA1";
 	patrolSprite = "MOFCB1";
+	oldnum = 417;
 }
 
 actor
@@ -2954,6 +3177,7 @@ actor
 	rotations = 8;
 	standSprite = "SSOFW1";
 	patrolSprite = "SSOFA1";
+	oldnum = 304;
 }
 
 actor
@@ -2962,30 +3186,35 @@ actor
 	rotations = 8;
 	standSprite = "ZSSVW1";
 	patrolSprite = "ZSSVA1";
+	oldnum = 198;
 }
 
 actor
 {
 	name = "Skeleton";
 	standSprite = "SKELA0";
+	oldnum = 224;
 }
 
 actor
 {
 	name = "Hans";
 	standSprite = "HANSA0";
+	oldnum = 233;
 }
 
 actor
 {
 	name = "UberSkeleton";
 	standSprite = "UBSKA0";
+	oldnum = 234;
 }
 
 actor
 {
 	name = "MutantHitler";
 	standSprite = "MHTLA0";
+	oldnum = 235;
 }
 
 actor

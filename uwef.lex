@@ -34,6 +34,7 @@ name                      { return TOK_NAME; }
 rotations                 { return TOK_ROTATIONS; }
 standSprite               { return TOK_STANDSPRITE; }
 patrolSprite              { return TOK_PATROLSPRITE; }
+oldnum                    { return TOK_OLDNUM; }
 textureEast               { return TOK_TEXTUREEAST; }
 textureNorth              { return TOK_TEXTURENORTH; }
 textureSouth              { return TOK_TEXTURESOUTH; }

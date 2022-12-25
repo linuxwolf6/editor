@@ -61,7 +61,7 @@ adddefaultmap
 
 // Episode 1
 
-episode "EMAP01"
+episode "MAP01"
 {
 	lookup = "MY EPISODE"
 	picname = "M_EPIS2"
@@ -74,35 +74,35 @@ cluster 1
 	exittextislump
 }
 
-map "EMAP01"
-{
-	next = "EMAP02"
-	secretnext = "EMAP02"
-	floornumber = 1
-	par = 90
-	music = ""
-	cluster = 1
-	DefaultLighting = 194
-	DefaultVisibility = 7.0
-	parallaxsky = "SKYA0000", "SKYA0001", "SKYA0002", "SKYA0003", "SKYA0004", "SKYA0005", "SKYA0006", "SKYA0007", "SKYA0008", "SKYA0009", "SKYA0010", "SKYA0011", "SKYA0012", "SKYA0013", "SKYA0014", "SKYA0015"
-	//ParallaxDecals = true
-	atmosrain = 1
-}
-
-map "EMAP02"
-{
-	next = "MAP01"
-	secretnext = "MAP01"
-	floornumber = 1
-	par = 90
-	music = ""
-	cluster = 1
-	DefaultLighting = 194
-	DefaultVisibility = 7.0
-	parallaxsky = "SKYA0000", "SKYA0001", "SKYA0002", "SKYA0003", "SKYA0004", "SKYA0005", "SKYA0006", "SKYA0007", "SKYA0008", "SKYA0009", "SKYA0010", "SKYA0011", "SKYA0012", "SKYA0013", "SKYA0014", "SKYA0015"
-	//ParallaxDecals = true
-	atmosrain = 1
-}
+//map "EMAP01"
+//{
+//	next = "EMAP02"
+//	secretnext = "EMAP02"
+//	floornumber = 1
+//	par = 90
+//	music = ""
+//	cluster = 1
+//	DefaultLighting = 194
+//	DefaultVisibility = 7.0
+//	parallaxsky = "SKYA0000", "SKYA0001", "SKYA0002", "SKYA0003", "SKYA0004", "SKYA0005", "SKYA0006", "SKYA0007", "SKYA0008", "SKYA0009", "SKYA0010", "SKYA0011", "SKYA0012", "SKYA0013", "SKYA0014", "SKYA0015"
+//	//ParallaxDecals = true
+//	atmosrain = 1
+//}
+//
+//map "EMAP02"
+//{
+//	next = "MAP01"
+//	secretnext = "MAP01"
+//	floornumber = 1
+//	par = 90
+//	music = ""
+//	cluster = 1
+//	DefaultLighting = 194
+//	DefaultVisibility = 7.0
+//	parallaxsky = "SKYA0000", "SKYA0001", "SKYA0002", "SKYA0003", "SKYA0004", "SKYA0005", "SKYA0006", "SKYA0007", "SKYA0008", "SKYA0009", "SKYA0010", "SKYA0011", "SKYA0012", "SKYA0013", "SKYA0014", "SKYA0015"
+//	//ParallaxDecals = true
+//	atmosrain = 1
+//}
 
 map "MAP01"
 {

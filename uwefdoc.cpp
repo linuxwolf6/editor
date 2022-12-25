@@ -15,7 +15,8 @@ Actor::Actor() :
     name("-"),
     rotations(1),
     standSprite("-"),
-    patrolSprite("-")
+    patrolSprite("-"),
+    oldnum(0)
 {
 }
 

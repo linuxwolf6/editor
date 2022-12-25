@@ -41,6 +41,7 @@ namespace UwefDoc
 %token TOK_ROTATIONS
 %token TOK_STANDSPRITE
 %token TOK_PATROLSPRITE
+%token TOK_OLDNUM
 %token TOK_TEXTUREEAST
 %token TOK_TEXTURENORTH
 %token TOK_TEXTURESOUTH
@@ -127,6 +128,7 @@ actorprop:       TOK_NAME '=' TOK_STRING ';'           { UwefDoc::actor->name = 
                | TOK_ROTATIONS '=' TOK_NUM ';'         { UwefDoc::actor->rotations = $3; }
                | TOK_STANDSPRITE '=' TOK_STRING ';'    { UwefDoc::actor->standSprite = $3; }
                | TOK_PATROLSPRITE '=' TOK_STRING ';'   { UwefDoc::actor->patrolSprite = $3; }
+               | TOK_OLDNUM '=' TOK_NUM ';'            { UwefDoc::actor->oldnum = $3; }
                ;
 
 tilemode:        TOK_TILEMODE '{' tilemodepropseq '}'
