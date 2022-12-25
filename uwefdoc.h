@@ -8,6 +8,8 @@
 
 namespace UwefDoc
 {
+    extern const char *NULL_NAME;
+
     class Actor
     {
     public:

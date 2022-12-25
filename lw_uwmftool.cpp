@@ -4505,7 +4505,8 @@ void UwmfTool::startup()
 
 bool UwmfTool::requestsDefaultRun() const
 {
-	return priv.uwefDoc && priv.uwefDoc->numMaps > 0;
+	return false;
+	//return priv.uwefDoc && priv.uwefDoc->numMaps > 0;
 }
 
 namespace UwmfToolLib

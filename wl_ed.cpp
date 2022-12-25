@@ -739,6 +739,12 @@ ED_t ED_New(void)
 		pickerDelegateAPI
 		);
 
+	if (priv->uwefDoc)
+	{
+		priv->resourceInfoMan = new ResourceLib::ResourceInfoMan(*(priv->uwefDoc));
+		priv->resourceMgr = new ResourceLib::ResourceMgr(priv->resourceInfoMan);
+	}
+
 	priv->mapTool = new lwlib::MapTool(
 		priv->gl,
 		tileViewer,
@@ -746,14 +752,10 @@ ED_t ED_New(void)
 		priv->keys,
 		priv->edit,
 		priv->font,
-		priv->picker
+		priv->picker,
+		priv->uwefDoc,
+		priv->resourceMgr
 		);
-
-	if (priv->uwefDoc)
-	{
-		priv->resourceInfoMan = new ResourceLib::ResourceInfoMan(*(priv->uwefDoc));
-		priv->resourceMgr = new ResourceLib::ResourceMgr(priv->resourceInfoMan);
-	}
 
 	priv->uwefPicker = new UwefPickerLib::Picker(
 		priv->keys,

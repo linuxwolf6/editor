@@ -13,10 +13,19 @@ namespace UwefDoc
 
 namespace ResourceLib
 {
+	using OldNum = int;
+
 	class ResourceInfoMan
 	{
 	public:
 		using ResId = unsigned int;
+
+		using Dir4 = int;
+		struct OldActorInfo
+		{
+			std::string name;
+			Dir4 dir;
+		};
 
 		class Record
 		{
@@ -43,6 +52,7 @@ namespace ResourceLib
 		std::map<std::string, Record> m;
 		std::map<ResId, std::string> resIdToNameMap;
 		ResId runningResId;
+		std::map<OldNum, OldActorInfo> oldNumToNameMap;
 
 		explicit ResourceInfoMan(const UwefDoc::Document &uwefDoc);
 
@@ -126,6 +136,8 @@ namespace ResourceLib
 		}
 
 		ResourceInfoMan *getInfoman() { return infoman; }
+
+		lwlib::Img_t getTextureForOldNum(OldNum oldnum, int &dirnum, TexFormat::e texFormat = TexFormat::TrueColor);
 	};
 }
 

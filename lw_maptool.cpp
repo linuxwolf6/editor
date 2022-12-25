@@ -1486,8 +1486,36 @@ void MapTool::drawTiles()
 
 			maptile = MAPSPOT(x, y, 1);
 
+			Img_t resImg = NULL;
+			if (priv.resourceMgr && maptile != 0)
+			{
+				int dir = -1;
+
+				resImg = priv.resourceMgr->getTextureForOldNum(maptile, dir);
+				if (!resImg)
+				{
+					char maptilestr[32] = {0};
+					snprintf(maptilestr, sizeof(maptilestr), "%d", (int)maptile);
+					resImg = captionImg(maptilestr);
+				}
+
+				if (resImg != NULL)
+				{
+					resImg->drawScaled(gl, x * grid, y * grid, grid, grid, true);
+				}
+
+				if (dir != -1)
+				{
+					Point4b col = vec4b(0, 0xff, 0, 0xc0);
+					gl->drawBoxArrow(x * grid + (grid / 2), 
+						y * grid + (grid / 2),
+						grid / 4, grid / 8, grid / 4, 
+						col, dir);
+				}
+			}
+
 			type = ED_ActorStatInfo(ed, maptile);
-			if (type != -1)
+			if (!priv.resourceMgr && type != -1)
 			{
 				img = ED_ExtSprImg(ed, ED_STATINFO[type].picnum);
 
@@ -1511,7 +1539,7 @@ void MapTool::drawTiles()
 			}
 
 			spawn = ED_ActorSpawn(ed, maptile);
-			if (spawn != NULL)
+			if (!priv.resourceMgr && spawn != NULL)
 			{
 				img = ED_ExtSprImg(ed, spawn->startState);
 
@@ -1575,7 +1603,7 @@ void MapTool::drawTiles()
 			}
 			// card #1 "For objects with no art available display text name
 			// instead"
-			else if (spawn == NULL && type == -1 && maptile != 0)
+			else if (!priv.resourceMgr && spawn == NULL && type == -1 && maptile != 0)
 			{
 				std::stringstream ss;
 				ss << maptile;
@@ -1855,7 +1883,9 @@ MapTool::MapTool(
 	lwlib_Keys_t keys,
 	Edit *edit,
 	Font *font,
-	Picker *picker
+	Picker *picker,
+	UwefDoc::Document *uwefDoc,
+	ResourceLib::ResourceMgr *resourceMgr
 	)
 {
 	lwlib_Zero(priv);
@@ -1867,6 +1897,8 @@ MapTool::MapTool(
 	priv.edit = edit;
 	priv.font = font;
 	priv.picker = picker;
+	priv.uwefDoc = uwefDoc;
+	priv.resourceMgr = resourceMgr;
 
 	priv.commandSet.yankTile = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,

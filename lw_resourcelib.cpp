@@ -133,6 +133,45 @@ ResourceInfoMan::ResourceInfoMan(const UwefDoc::Document &uwefDoc) : runningResI
 	addNativeToIndex(uwefDoc.nativeTextures, Record::texture);
 	addExtToIndex(uwefDoc.extSpritePath, uwefDoc.extSprites, Record::sprite);
 	addExtToIndex(uwefDoc.extTexturePath, uwefDoc.extTextures, Record::texture);
+
+	// populate oldNumToNameMap
+	for (const auto &actor : uwefDoc.actors)
+	{
+		if (actor.oldnum != 0)
+		{
+			auto oldnum = actor.oldnum;
+			if (actor.rotations == 8)
+			{
+				if (actor.standSprite != UwefDoc::NULL_NAME)
+				{
+					for (int i = 0; i < 4; ++i)
+					{
+						oldNumToNameMap.insert(std::begin(oldNumToNameMap),
+								{oldnum, {actor.standSprite,i}});
+						++oldnum;
+					}
+				}
+				else
+				{
+					oldnum += 4;
+				}
+				if (actor.patrolSprite != UwefDoc::NULL_NAME)
+				{
+					for (int i = 0; i < 4; ++i)
+					{
+						oldNumToNameMap.insert(std::begin(oldNumToNameMap),
+								{oldnum, {actor.patrolSprite,i}});
+						++oldnum;
+					}
+				}
+			}
+			else
+			{
+				oldNumToNameMap.insert(std::begin(oldNumToNameMap),
+						{oldnum, {actor.standSprite,-1}});
+			}
+		}
+	}
 }
 
 void ResourceInfoMan::addNativeToIndex(const std::vector<std::string> &names, Record::Type type)
@@ -350,3 +389,14 @@ Img_t ResourceMgr::captionImg(const std::string &str)
 	return img;
 }
 
+lwlib::Img_t ResourceMgr::getTextureForOldNum(OldNum oldnum, int& dirnum,
+		TexFormat::e texFormat)
+{
+	auto it = infoman->oldNumToNameMap.find(oldnum);
+	if (it != std::end(infoman->oldNumToNameMap))
+	{
+		dirnum = it->second.dir;
+		return getTexture(it->second.name, texFormat);
+	}
+	return lwlib::Img_t{};
+}

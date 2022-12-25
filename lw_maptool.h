@@ -25,6 +25,7 @@
 #include "lw_mouse.h"
 #include "lw_keys.h"
 #include "lw_picker.h"
+#include "lw_resourcelib.h"
 
 namespace lwlib
 {
@@ -247,6 +248,8 @@ namespace lwlib
 			Point2i pfEnd;
 			MapTool_PfBlockSeq_t pfBlockSeq;
 			MapTool_View3D_t view3D;
+			UwefDoc::Document *uwefDoc;
+			ResourceLib::ResourceMgr *resourceMgr;
 		} priv;
 		MapToolDisp disp;
 		std::map<int, bool> pfBlockActorMap;
@@ -355,7 +358,9 @@ namespace lwlib
 			lwlib_Keys_t keys,
 			Edit *edit,
 			Font *font,
-			Picker *picker
+			Picker *picker,
+			UwefDoc::Document *uwefDoc,
+			ResourceLib::ResourceMgr *resourceMgr
 			);
 
 		virtual ~MapTool();

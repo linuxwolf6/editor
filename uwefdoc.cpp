@@ -1,6 +1,11 @@
 #include "uwefdoc.h"
 using namespace UwefDoc;
 
+namespace UwefDoc
+{
+    const char *NULL_NAME = "-";
+}
+
 Document::Document() :
     nativeGameExt("-"),
     extSpritePath("sprites/"),
@@ -12,10 +17,10 @@ Document::Document() :
 }
 
 Actor::Actor() :
-    name("-"),
+    name(NULL_NAME),
     rotations(1),
-    standSprite("-"),
-    patrolSprite("-"),
+    standSprite(NULL_NAME),
+    patrolSprite(NULL_NAME),
     oldnum(0)
 {
 }
