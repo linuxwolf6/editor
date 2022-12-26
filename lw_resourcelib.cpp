@@ -134,7 +134,7 @@ ResourceInfoMan::ResourceInfoMan(const UwefDoc::Document &uwefDoc) : runningResI
 	addExtToIndex(uwefDoc.extSpritePath, uwefDoc.extSprites, Record::sprite);
 	addExtToIndex(uwefDoc.extTexturePath, uwefDoc.extTextures, Record::texture);
 
-	// populate oldNumToNameMap
+	// populate oldNumToInfoMap
 	for (const auto &actor : uwefDoc.actors)
 	{
 		if (actor.oldnum != 0)
@@ -146,8 +146,8 @@ ResourceInfoMan::ResourceInfoMan(const UwefDoc::Document &uwefDoc) : runningResI
 				{
 					for (int i = 0; i < 4; ++i)
 					{
-						oldNumToNameMap.insert(std::begin(oldNumToNameMap),
-								{oldnum, {actor.standSprite,i}});
+						oldNumToInfoMap.insert(std::begin(oldNumToInfoMap),
+								{oldnum, {actor.standSprite,i,actor.name}});
 						++oldnum;
 					}
 				}
@@ -159,16 +159,16 @@ ResourceInfoMan::ResourceInfoMan(const UwefDoc::Document &uwefDoc) : runningResI
 				{
 					for (int i = 0; i < 4; ++i)
 					{
-						oldNumToNameMap.insert(std::begin(oldNumToNameMap),
-								{oldnum, {actor.patrolSprite,i}});
+						oldNumToInfoMap.insert(std::begin(oldNumToInfoMap),
+								{oldnum, {actor.patrolSprite,i,actor.name}});
 						++oldnum;
 					}
 				}
 			}
 			else
 			{
-				oldNumToNameMap.insert(std::begin(oldNumToNameMap),
-						{oldnum, {actor.standSprite,-1}});
+				oldNumToInfoMap.insert(std::begin(oldNumToInfoMap),
+						{oldnum, {actor.standSprite,-1,actor.name}});
 			}
 		}
 	}
@@ -392,11 +392,11 @@ Img_t ResourceMgr::captionImg(const std::string &str)
 lwlib::Img_t ResourceMgr::getTextureForOldNum(OldNum oldnum, int& dirnum,
 		TexFormat::e texFormat)
 {
-	auto it = infoman->oldNumToNameMap.find(oldnum);
-	if (it != std::end(infoman->oldNumToNameMap))
+	auto it = infoman->oldNumToInfoMap.find(oldnum);
+	if (it != std::end(infoman->oldNumToInfoMap))
 	{
 		dirnum = it->second.dir;
-		return getTexture(it->second.name, texFormat);
+		return getTexture(it->second.resName, texFormat);
 	}
 	return lwlib::Img_t{};
 }

@@ -2149,3 +2149,14 @@ actor BrokenDome
 			stop
 	}
 }
+
+actor PigFeed
+{
+	+SOLID
+	states
+	{
+		Spawn:
+			PFED A -1
+			stop
+	}
+}

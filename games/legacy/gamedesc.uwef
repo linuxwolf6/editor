@@ -458,7 +458,8 @@ nativeSprites
 
 	"SPR_BULLFEED_1", "SPR_BULLFEED_2", "SPR_BULLFEED_3", "SPR_BULLFEED_4",
 
-	"SPR_PIGFEED_1", "SPR_PIGFEED_2", "SPR_PIGFEED_3", "SPR_PIGFEED_4",
+	// Pig Feed
+	"PFEDA0", "PFEDB0", "PFEDC0", "PFEDD0",
 
 	"SPR_PIGSTAND_1", "SPR_PIGSTAND_2", "SPR_PIGSTAND_3",
 
@@ -466,7 +467,7 @@ nativeSprites
 
 	"SPR_CAT_1", "SPR_MONKEY_EXTRA", "SPR_CAT_2", "SPR_CAT_3",
 
-	"SPR_POSTS_SEAGULL", "SPR_POSTS",
+	"T121A0", "T122A0",
 
 	"BLP1A0", "BLP2A0",
 
@@ -2764,6 +2765,13 @@ actor
 	name = "FenceVert";
 	standSprite = "T120A0";
 	oldnum = 179;
+}
+
+actor
+{
+	name = "PostsSeaGullHorz";
+	standSprite = "PFEDA0";
+	oldnum = 184;
 }
 
 actor

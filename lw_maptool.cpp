@@ -1060,8 +1060,20 @@ void MapTool::drawTileInfo()
 
 	maptile = CURMAPSPOT(1);
 
+	if (priv.resourceMgr)
+	{
+		auto infoman = priv.resourceMgr->getInfoman();
+		auto it = infoman->oldNumToInfoMap.find(maptile);
+		if(it != std::end(infoman->oldNumToInfoMap))
+		{
+			lwlib_Snprintf(tmpStr, "actor.name: \"%s\"\n", 
+				it->second.actorName.c_str());
+			pos = priv.font->printPosFit(pos, tmpStr);
+		}
+	}
+
 	type = ED_ActorStatInfo(ed, maptile);
-	if (type != -1)
+	if (!priv.resourceMgr && type != -1)
 	{
 		lwlib_Snprintf(tmpStr, "statInfo.name: \"%s\"\n", 
 			ED_STATINFO[type].name);
@@ -1069,13 +1081,13 @@ void MapTool::drawTileInfo()
 	}
 
 	spawn = ED_ActorSpawn(ed, maptile);
-	if (spawn != NULL)
+	if (!priv.resourceMgr && spawn != NULL)
 	{
 		lwlib_Snprintf(tmpStr, "spawn.enemyName: \"%s\"\n", 
 			spawn->enemyName);
 		pos = priv.font->printPosFit(pos, tmpStr);
 	}
-	if (spawn != NULL && spawn->skill > 0 && spawn->skill < 4)
+	if (!priv.resourceMgr && spawn != NULL && spawn->skill > 0 && spawn->skill < 4)
 	{
 		const char *skillNames[4] = { "baby", "easy", "medium", "hard" };
 		lwlib_Snprintf(tmpStr, "spawn.skill: \"%s\"\n", 

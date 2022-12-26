@@ -1437,4 +1437,5 @@ things
 	{202, WolfensteinSS,           4, PATHING|HOLOWALL, 3}
 	{216, LegacyMutant,            4, HOLOWALL, 1}
 	{220, LegacyMutant,            4, PATHING|HOLOWALL, 1}
+	{184, PigFeed,                 0, 0, 0}
 }

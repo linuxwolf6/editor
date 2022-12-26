@@ -23,8 +23,9 @@ namespace ResourceLib
 		using Dir4 = int;
 		struct OldActorInfo
 		{
-			std::string name;
+			std::string resName;
 			Dir4 dir;
+			std::string actorName;
 		};
 
 		class Record
@@ -52,7 +53,7 @@ namespace ResourceLib
 		std::map<std::string, Record> m;
 		std::map<ResId, std::string> resIdToNameMap;
 		ResId runningResId;
-		std::map<OldNum, OldActorInfo> oldNumToNameMap;
+		std::map<OldNum, OldActorInfo> oldNumToInfoMap;
 
 		explicit ResourceInfoMan(const UwefDoc::Document &uwefDoc);
 
