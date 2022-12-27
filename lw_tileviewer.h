@@ -23,6 +23,7 @@
 #include "lw_keys.h"
 #include "lw_edit.h"
 #include "lw_tool.h"
+#include "lw_resourcelib.h"
 #include "wl_ed.h"
 
 namespace lwlib
@@ -63,6 +64,8 @@ namespace lwlib
 			lwlib_IntMap_t diagWallImgMap;
 			TileViewer_StatInfoMaker_t statInfoMaker;
 			TileViewer_StatInfoReport_t statInfoReport;
+			UwefDoc::Document *uwefDoc;
+			ResourceLib::ResourceMgr *resourceMgr;
 		} priv;
 
 		ED_Sprite_t *selectedSprite();
@@ -70,7 +73,10 @@ namespace lwlib
 		void drawTileInfo();
 	
 	public:
-		TileViewer();
+		TileViewer(
+			UwefDoc::Document *uwefDoc,
+			ResourceLib::ResourceMgr *resourceMgr
+			);
 
 		~TileViewer();
 

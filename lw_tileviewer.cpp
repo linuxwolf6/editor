@@ -18,6 +18,7 @@
 #include "lw_tileviewer.h"
 #include "lw_img.h"
 #include "lw_intmap.h"
+#include "uwefdoc.h"
 #include "wl_def.h"
 using namespace lwlib;
 
@@ -102,14 +103,34 @@ void TileViewer::drawTileInfo()
 	ED_Sprite_t *sprite;
 	lwlib_String_t tmpStr;
 
-	sprite = selectedSprite();
-	if (sprite != NULL)
+	if (priv.uwefDoc)
 	{
-		lwlib_Snprintf(tmpStr, "%d: \"%s\"", priv.tileSelector - PMSpriteStart, sprite->name);
+		if (priv.tileSelector >= PMSpriteStart &&
+				priv.tileSelector - PMSpriteStart < priv.uwefDoc->nativeSprites.size())
+		{
+			auto it = std::begin(priv.uwefDoc->nativeSprites) +
+				priv.tileSelector - PMSpriteStart;
+			lwlib_Snprintf(tmpStr, "%d: \"%s\"",
+					priv.tileSelector - PMSpriteStart, it->c_str());
+		}
+		else
+		{
+			lwlib_Snprintf(tmpStr, "%d", priv.tileSelector);
+		}
 	}
-	else
+
+	if (!priv.uwefDoc)
 	{
-		lwlib_Snprintf(tmpStr, "%d", priv.tileSelector);
+		sprite = selectedSprite();
+		if (sprite != NULL)
+		{
+			lwlib_Snprintf(tmpStr, "%d: \"%s\"",
+					priv.tileSelector - PMSpriteStart, sprite->name);
+		}
+		else
+		{
+			lwlib_Snprintf(tmpStr, "%d", priv.tileSelector);
+		}
 	}
 
 	priv.font->printPosFit(vec2i(0, 0), tmpStr);
@@ -142,12 +163,17 @@ static void lwlib_TileViewer_StatInfoReport_AddToEdit(
 		&statInfoReport->generateReport);
 }
 
-TileViewer::TileViewer()
+TileViewer::TileViewer(
+	UwefDoc::Document *uwefDoc,
+	ResourceLib::ResourceMgr *resourceMgr
+	)
 {
 	lwlib_Zero(priv);
 
 	priv.tilesAcross = 4;
 	priv.tilesDown = 1;
+	priv.uwefDoc = uwefDoc;
+	priv.resourceMgr = resourceMgr;
 }
 
 TileViewer::~TileViewer()

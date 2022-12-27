@@ -674,6 +674,22 @@ ED_t ED_New(void)
 
 	lwlib_GetPriv(ED_Priv_t, ed);
 
+	{
+		FILE *fp = fopen(ED_GAMEDESC_UWEF, "r");
+		if (fp != NULL)
+		{
+			priv->uwefDoc = new UwefDoc::Document();
+			parse(fp, *(priv->uwefDoc));
+			fclose(fp);
+		}
+	}
+
+	if (priv->uwefDoc)
+	{
+		priv->resourceInfoMan = new ResourceLib::ResourceInfoMan(*(priv->uwefDoc));
+		priv->resourceMgr = new ResourceLib::ResourceMgr(priv->resourceInfoMan);
+	}
+
 	priv->gl = new lwlib::Gl();
 
 	priv->keys = lwlib_Keys_New();
@@ -693,7 +709,7 @@ ED_t ED_New(void)
 		lwlib::vec2i(screenWidth, screenHeight));
 	priv->mouse->setEdit(priv->edit);
 
-	tileViewer = new lwlib::TileViewer();
+	tileViewer = new lwlib::TileViewer(priv->uwefDoc, priv->resourceMgr);
 	tileViewer->setGl(priv->gl);
 	tileViewer->setKeys(priv->keys);
 	tileViewer->setFont(priv->font);
@@ -718,16 +734,6 @@ ED_t ED_New(void)
 	vec_push(priv->commandSet.all, lwlib::CommandPtr_t,
 		priv->commandSet.quit);
 
-	{
-		FILE *fp = fopen(ED_GAMEDESC_UWEF, "r");
-		if (fp != NULL)
-		{
-			priv->uwefDoc = new UwefDoc::Document();
-			parse(fp, *(priv->uwefDoc));
-			fclose(fp);
-		}
-	}
-
 	priv->picker = new lwlib::Picker(
 		priv->keys,
 		priv->gl,
@@ -738,12 +744,6 @@ ED_t ED_New(void)
 		priv->palette,
 		pickerDelegateAPI
 		);
-
-	if (priv->uwefDoc)
-	{
-		priv->resourceInfoMan = new ResourceLib::ResourceInfoMan(*(priv->uwefDoc));
-		priv->resourceMgr = new ResourceLib::ResourceMgr(priv->resourceInfoMan);
-	}
 
 	priv->mapTool = new lwlib::MapTool(
 		priv->gl,
