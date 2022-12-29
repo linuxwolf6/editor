@@ -668,22 +668,29 @@ sprites
 
 	"T119A0", "T120A0",
 
-	"TNT1597", "TNT1598", "TNT1599",
+	// Brown Horse
+	"BWNHA0", "BWNHB0", "BWNHC0",
 
-	"TNT1600", "TNT1601", "TNT1602", "TNT1603",
+	// Black Horse
+	"BLKHA0", "BLKHB0", "BLKHC0", "BLKHD0",
 
-	"TNT1604", "TNT1605", "TNT1606", "TNT1607",
+	// Bull Stand
+	"BSTAA0", "BSTAB0", "BSTAC0", "BSTAD0",
 
-	"TNT1608", "TNT1609", "TNT1610", "TNT1611",
+	// Bull Feed
+	"BFEDA0", "BFEDB0", "BFEDC0", "BFEDD0",
 
 	// Pig Feed
 	"PFEDA0", "PFEDB0", "PFEDC0", "PFEDD0",
 
-	"TNT1616", "TNT1617", "TNT1618",
+	// Pig Stand
+	"PSTAA0", "PSTAB0", "PSTAC0",
 
-	"TNT1619", "TNT1620", "TNT1621", "TNT1622",
+	// Monkey
+	"MNKYA0", "MNKYB0", "MNKYC0", "MNKYD0",
 
-	"TNT1623", "TNT1624", "TNT1625", "TNT1626",
+	// Cat
+	"BCATA0", "TNT1624", "BCATB0", "BCATC0",
 
 	"T121A0", "T122A0",
 

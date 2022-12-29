@@ -1437,5 +1437,12 @@ things
 	{202, WolfensteinSS,           4, PATHING|HOLOWALL, 3}
 	{216, LegacyMutant,            4, HOLOWALL, 1}
 	{220, LegacyMutant,            4, PATHING|HOLOWALL, 1}
+	{180, BrownHorse,              0, 0, 0}
+	{181, BlackHorse,              0, 0, 0}
+	{182, BullStand,               0, 0, 0}
+	{183, BullFeed,                0, 0, 0}
 	{184, PigFeed,                 0, 0, 0}
+	{185, PigStand,                0, 0, 0}
+	{186, Monkey,                  0, 0, 0}
+	{273, Cat,                     0, 0, 0}
 }

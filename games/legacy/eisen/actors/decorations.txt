@@ -2150,6 +2150,50 @@ actor BrokenDome
 	}
 }
 
+actor BrownHorse
+{
+	+SOLID
+	states
+	{
+		Spawn:
+			BWNH A -1
+			stop
+	}
+}
+
+actor BlackHorse
+{
+	+SOLID
+	states
+	{
+		Spawn:
+			BLKH A -1
+			stop
+	}
+}
+
+actor BullStand
+{
+	+SOLID
+	states
+	{
+		Spawn:
+			BSTA A -1
+			stop
+	}
+}
+
+actor BullFeed
+{
+	+SOLID
+	states
+	{
+		Spawn:
+			BFED A -1
+			stop
+	}
+}
+
 actor PigFeed
 {
 	+SOLID
@@ -2157,6 +2201,39 @@ actor PigFeed
 	{
 		Spawn:
 			PFED A -1
+			stop
+	}
+}
+
+actor PigStand
+{
+	+SOLID
+	states
+	{
+		Spawn:
+			PSTA A -1
+			stop
+	}
+}
+
+actor Monkey
+{
+	+SOLID
+	states
+	{
+		Spawn:
+			MNKY A -1
+			stop
+	}
+}
+
+actor Cat
+{
+	+SOLID
+	states
+	{
+		Spawn:
+			BCAT A -1
 			stop
 	}
 }

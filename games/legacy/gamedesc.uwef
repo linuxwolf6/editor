@@ -451,28 +451,28 @@ nativeSprites
 	"T119A0", "T120A0",
 
 	// Brown Horse
-	"BRWHA", "BRWHB", "BRWHC",
+	"BRWHA0", "BRWHB0", "BRWHC0",
 
 	// Black Horse
-	"BLKHA", "BLKHB", "BLKHC", "BLKHD",
+	"BLKHA0", "BLKHB0", "BLKHC0", "BLKHD0",
 
 	// Bull Stand
-	"BSTAA", "BSTAB", "BSTAC", "BSTAD",
+	"BSTAA0", "BSTAB0", "BSTAC0", "BSTAD0",
 
 	// Bull Feed
-	"BFEDA", "BFEDB", "BFEDC", "BFEDD",
+	"BFEDA0", "BFEDB0", "BFEDC0", "BFEDD0",
 
 	// Pig Feed
 	"PFEDA0", "PFEDB0", "PFEDC0", "PFEDD0",
 
 	// Pig Stand
-	"PSTAA", "PSTAB", "PSTAC",
+	"PSTAA0", "PSTAB0", "PSTAC0",
 
 	// Monkey
-	"MNKYA", "MNKYB", "MNKYC", "MNKYD",
+	"MNKYA0", "MNKYB0", "MNKYC0", "MNKYD0",
 
 	// Cat
-	"BCATA", "SPR_MONKEY_EXTRA", "BCATB", "BCATC",
+	"BCATA0", "SPR_MONKEY_EXTRA", "BCATB0", "BCATC0",
 
 	"T121A0", "T122A0",
 
@@ -2776,9 +2776,58 @@ actor
 
 actor
 {
-	name = "PostsSeaGullHorz";
+	name = "BrownHorse";
+	standSprite = "BRWHA0";
+	oldnum = 180;
+}
+
+actor
+{
+	name = "BlackHorse";
+	standSprite = "BLKHA0";
+	oldnum = 181;
+}
+
+actor
+{
+	name = "BullStand";
+	standSprite = "BSTAA0";
+	oldnum = 182;
+}
+
+actor
+{
+	name = "BullFeed";
+	standSprite = "BFEDA0";
+	oldnum = 183;
+}
+
+actor
+{
+	name = "PigFeed";
 	standSprite = "PFEDA0";
 	oldnum = 184;
+}
+
+actor
+{
+	name = "PigStand";
+	standSprite = "PSTAA0";
+	oldnum = 185;
+}
+
+actor
+{
+	name = "Monkey";
+	standSprite = "MNKYA0";
+	oldnum = 186;
+}
+
+actor
+{
+	name = "Cat";
+	standSprite = "BCATA0";
+	oldnum = 273;
 }
 
 actor
