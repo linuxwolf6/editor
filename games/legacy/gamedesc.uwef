@@ -672,10 +672,16 @@ nativeSprites
 
 	"TCHAA0", "TCROA0", "TCRWA0",
 
-	"SPR_VILLAGER1_1", "SPR_VILLAGER1_2", "SPR_VILLAGER1_3", "SPR_VILLAGER1_4",
-	"SPR_VILLAGER1_5", "SPR_VILLAGER1_6", "SPR_VILLAGER1_7", "SPR_VILLAGER1_8",
-	"SPR_VILLAGER1_9", "SPR_VILLAGER1_10", "SPR_VILLAGER1_11", "SPR_VILLAGER1_12",
-	"SPR_VILLAGER1_13", "SPR_VILLAGER1_14", "SPR_VILLAGER1_15",
+	// Villager
+	// SL : SLouch
+	// UN : UNsure
+	// ST : STand
+	// RE : REfuse
+	// SH : SHrug
+	"VISLA0", "VISLB0", "VISLC0", "VIUNH0",
+	"VIUNG0", "VIUNF0", "VIUNE0", "VIUND0",
+	"VIUNC0", "VIUNB0", "VIUNA0", "VIREA0",
+	"VIREB0", "VISHA0", "VISTA0",
 
 	"SPR_VILLAGER2_1",
 
@@ -1909,7 +1915,7 @@ actor
 actor
 {
 	name = "SilverKey";
-	standSprite = "CAG4A0";
+	standSprite = "SKEYA0";
 	oldnum = 44;
 }
 
@@ -2828,6 +2834,13 @@ actor
 	name = "Cat";
 	standSprite = "BCATA0";
 	oldnum = 273;
+}
+
+actor
+{
+	name = "Villager";
+	standSprite = "VISLA0";
+	oldnum = 296;
 }
 
 actor

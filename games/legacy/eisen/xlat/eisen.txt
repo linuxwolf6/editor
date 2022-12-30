@@ -1445,4 +1445,5 @@ things
 	{185, PigStand,                0, 0, 0}
 	{186, Monkey,                  0, 0, 0}
 	{273, Cat,                     0, 0, 0}
+	{296, Villager,                0, 0, 0}
 }

@@ -893,10 +893,16 @@ sprites
 
 	"TCHAA0", "TCROA0", "TCRWA0",
 
-	"TNT1991", "TNT1992", "TNT1993", "TNT1994",
-	"TNT1995", "TNT1996", "TNT1997", "TNT1998",
-	"TNT1999", "TNT2000", "TNT2001", "TNT2002",
-	"TNT2003", "TNT2004", "TNT2005",
+	// Villager
+	// SL : SLouch
+	// UN : UNsure
+	// ST : STand
+	// RE : REfuse
+	// SH : SHrug
+	"VISLA0", "VISLB0", "VISLC0", "VIUNH0",
+	"VIUNG0", "VIUNF0", "VIUNE0", "VIUND0",
+	"VIUNC0", "VIUNB0", "VIUNA0", "VIREA0",
+	"VIREB0", "VISHA0", "VISTA0",
 
 	"TNT2006",
 
