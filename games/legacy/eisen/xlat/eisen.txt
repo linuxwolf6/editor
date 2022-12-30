@@ -38,7 +38,6 @@ tiles
 		action = "Door_Open";
 		arg1 = 16;
 		arg2 = 300;
-		arg3 = 1;
 		playeruse = true;
 		monsteruse = true;
 		repeatable = true;
@@ -50,7 +49,6 @@ tiles
 		action = "Door_Open";
 		arg1 = 16;
 		arg2 = 300;
-		arg3 = 1;
 		arg4 = 1;
 		playeruse = true;
 		monsteruse = true;
@@ -1216,6 +1214,12 @@ things
 	trigger 99
 	{
 		action = "Exit_VictorySpin";
+		playercross = true;
+	}
+
+	trigger 100
+	{
+		action = "Exit_Normal";
 		playercross = true;
 	}
 
