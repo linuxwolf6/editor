@@ -131,6 +131,8 @@ map "MAP02"
 	defaultvisibility = 5
 	music = "PLODDING"
 	cluster = 1
+	resetinventory
+	extrainventoryplayerclass = "NewBJPlayerAddPistol"
 }
 
 map "MAP03"

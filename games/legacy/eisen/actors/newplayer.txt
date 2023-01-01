@@ -5,8 +5,8 @@ actor NewBJPlayer : PlayerPawn
 	player.movebob 0.18
 	player.viewheight 32
 	player.displayname "BJ Blazkowicz"
-	player.startitem "PistolLoad", 8
-	player.startitem "Clip", 4
+	//player.startitem "PistolLoad", 8
+	//player.startitem "Clip", 4
 	//player.startitem "LegacyPistol"
 	player.startitem "LegacyKnife"
 	player.weaponslot 1, "LegacyKnife"
@@ -45,4 +45,11 @@ actor NewBJPlayer : PlayerPawn
 			PLAY N -1
 			stop
 	}
+}
+
+actor NewBJPlayerAddPistol : PlayerPawn
+{
+	player.startitem "PistolLoad", 8
+	player.startitem "Clip", 4
+	player.startitem "LegacyPistol"
 }
