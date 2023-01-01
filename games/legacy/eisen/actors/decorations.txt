@@ -554,7 +554,7 @@ actor FuelTank
 	}
 }
 
-actor LegacyChalice
+actor LegacyChalice : Chalice
 {
 	states
 	{
@@ -564,7 +564,7 @@ actor LegacyChalice
 	}
 }
 
-actor LegacyCross
+actor LegacyCross : Cross
 {
 	states
 	{
@@ -574,7 +574,7 @@ actor LegacyCross
 	}
 }
 
-actor LegacyCrown
+actor LegacyCrown : Crown
 {
 	states
 	{
@@ -584,8 +584,11 @@ actor LegacyCrown
 	}
 }
 
-actor Tome
+actor Tome : ScoreItem
 {
+	inventory.amount 500
+	inventory.pickupsound "treasure/cross/pickup"
+	inventory.pickupmessage "$GOTTOME"
 	states
 	{
 		Spawn:
@@ -594,7 +597,7 @@ actor Tome
 	}
 }
 
-actor GreenTome
+actor GreenTome : Tome
 {
 	states
 	{
@@ -604,7 +607,7 @@ actor GreenTome
 	}
 }
 
-actor SwastikaBookBlue
+actor SwastikaBookBlue : Tome
 {
 	states
 	{
@@ -614,7 +617,7 @@ actor SwastikaBookBlue
 	}
 }
 
-actor Bible
+actor Bible : Tome
 {
 	states
 	{
@@ -624,7 +627,7 @@ actor Bible
 	}
 }
 
-actor BlueSkullTome
+actor BlueSkullTome : Tome
 {
 	states
 	{
@@ -634,7 +637,7 @@ actor BlueSkullTome
 	}
 }
 
-actor RedBoneTome
+actor RedBoneTome : Tome
 {
 	states
 	{

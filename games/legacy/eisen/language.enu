@@ -13,3 +13,5 @@ GOTGEWEHRAMMO = "You found Gewehr Rifle rounds.";
 GOTROCKETAMMO = "You found a Rocket.";
 GOTROCKETAMMOBOX = "You found a Panzerschreck ammo box.";
 GOTFLAMERGAS = "You found Flammenwerfer gas.";
+
+GOTTOME = "Tome: 500 points.";
