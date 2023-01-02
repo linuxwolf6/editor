@@ -474,8 +474,12 @@ actor GoodFood : Food
 	}
 }
 
-actor LegacyMedkit
+actor LegacyMedkit : Inventory
 {
+	inventory.amount 1
+	inventory.maxamount 8
+	inventory.pickupsound "misc/health_pkup"
+	inventory.pickupmessage "$GOTMEDKIT"
 	states
 	{
 		Spawn:

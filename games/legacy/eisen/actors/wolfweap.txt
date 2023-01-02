@@ -97,7 +97,6 @@ actor LegacyReloadableWeapon : LegacyWeapon
 
 actor LegacyKnife : Knife
 {
-	weapon.selectionorder 1800
 	meleehitsound "weapon/knife/meleehitsound"
 	states
 	{
