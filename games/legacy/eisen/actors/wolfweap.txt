@@ -107,6 +107,23 @@ actor LegacyKnife : Knife
 	}
 }
 
+actor WireCutters : Knife
+{
+	states
+	{
+		Spawn:
+			WIRC A -1
+			stop
+		Ready:
+			WIRA A 1 A_WeaponReady
+			loop
+		Fire:
+			WIRA B 8 A_CustomPunch(random(0,15), true, CPF_ALWAYSPLAYSOUND)
+			WIRA A 3
+			goto Ready
+	}
+}
+
 actor LegacyPistol : LegacyReloadableWeapon
 {
 	weapon.selectionorder 1900

@@ -1859,16 +1859,6 @@ actor LegacyDeadRat
 	}
 }
 
-actor WireCutters
-{
-	states
-	{
-		Spawn:
-			T137 A -1
-			stop
-	}
-}
-
 actor OpenWireFenceHorz
 {
 	states
