@@ -118,7 +118,7 @@ actor WireCutters : Knife
 			WIRA A 1 A_WeaponReady
 			loop
 		Fire:
-			WIRA B 8 A_CustomPunch(random(0,15), true, CPF_ALWAYSPLAYSOUND)
+			WIRA B 8 A_CustomPunch(random(5,10), true, CPF_ALWAYSPLAYSOUND|CPF_WIRECUTTERS)
 			WIRA A 3
 			goto Ready
 	}

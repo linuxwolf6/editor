@@ -1882,22 +1882,32 @@ actor OpenWireFenceVert
 
 actor WireFenceHorz
 {
+	health 4
 	+BILLBOARD
+	+SOLID
 	states
 	{
 		Spawn:
 			T140 A -1
+			stop
+		Death:
+			T138 A -1
 			stop
 	}
 }
 
 actor WireFenceVert
 {
+	health 4
 	+BILLBOARD
+	+SOLID
 	states
 	{
 		Spawn:
 			T141 A -1
+			stop
+		Death:
+			T139 A -1
 			stop
 	}
 }
