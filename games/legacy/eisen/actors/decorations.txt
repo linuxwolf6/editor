@@ -1911,7 +1911,7 @@ actor WireFenceVert
 actor PortableMedKit : Inventory
 {
 	inventory.amount 1
-	inventory.maxamount 10
+	inventory.maxamount 5
 	inventory.pickupsound "misc/health_pkup"
 	inventory.pickupmessage "$GOTPORTABLEMEDKIT"
 	states
@@ -1922,12 +1922,16 @@ actor PortableMedKit : Inventory
 	}
 }
 
-actor HealthBackpack
+actor HealthBackpack : PortableMedkitBackpack
 {
+	inventory.amount 4
+	inventory.maxamount 0
+	inventory.pickupsound "misc/health_pkup"
+	inventory.pickupmessage "$GOTPORTABLEMEDKIT"
 	states
 	{
 		Spawn:
-			T143 A -1
+			HEBP A -1
 			stop
 	}
 }
