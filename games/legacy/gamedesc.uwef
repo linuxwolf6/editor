@@ -1879,7 +1879,7 @@ actor
 
 actor
 {
-	name = "LegacyMedkit";
+	name = "LegacyMedikit";
 	standSprite = "MGUNA0";
 	oldnum = 48;
 }
@@ -3006,7 +3006,7 @@ actor
 
 actor
 {
-	name = "MedKit";
+	name = "PortableMedKit";
 	standSprite = "T142A0";
 	oldnum = 360;
 }

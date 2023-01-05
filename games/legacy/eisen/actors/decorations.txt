@@ -474,12 +474,8 @@ actor GoodFood : Food
 	}
 }
 
-actor LegacyMedkit : Inventory
+actor LegacyMedikit : Medikit
 {
-	inventory.amount 1
-	inventory.maxamount 10
-	inventory.pickupsound "misc/health_pkup"
-	inventory.pickupmessage "$GOTMEDKIT"
 	states
 	{
 		Spawn:
@@ -1912,8 +1908,12 @@ actor WireFenceVert
 	}
 }
 
-actor MedKit
+actor PortableMedKit : Inventory
 {
+	inventory.amount 1
+	inventory.maxamount 10
+	inventory.pickupsound "misc/health_pkup"
+	inventory.pickupmessage "$GOTPORTABLEMEDKIT"
 	states
 	{
 		Spawn:

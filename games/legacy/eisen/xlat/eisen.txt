@@ -1272,7 +1272,7 @@ things
 	{45,  Bed,                     0, 0, 0}
 	{29,  LegacyDogFood,           0, 0, 0}
 	{47,  GoodFood,                0, 0, 0}
-	{48,  LegacyMedkit,            0, 0, 0}
+	{48,  LegacyMedikit,           0, 0, 0}
 	{56,  LegacyOneUp,             0, 0, 0}
 	{55,  HelmetArmor,             0, 0, 0}
 	{279, BodyArmor,               0, 0, 0}
@@ -1403,7 +1403,7 @@ things
 	{357, OpenWireFenceVert,       0, 0, 0}
 	{358, WireFenceHorz,           0, 0, 0, minangle=90}
 	{359, WireFenceVert,           0, 0, 0}
-	{360, MedKit,                  0, 0, 0}
+	{360, PortableMedKit,          0, 0, 0}
 	{361, HealthBackpack,          0, 0, 0}
 	{362, AmmoBackpack,            0, 0, 0}
 	{380, Cyringe,                 0, 0, 0}
