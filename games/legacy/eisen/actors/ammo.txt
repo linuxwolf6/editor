@@ -4,8 +4,14 @@ actor PistolLoad : Ammo
 	inventory.maxamount 8
 }
 
-actor LegacyClip : Clip replaces Clip
+actor LegacyClip : Ammo replaces Clip
 {
+	inventory.amount 8
+	inventory.maxamount 100
+	inventory.pickupmessage "$GOTCLIP"
+	ammo.backpackamount 35
+	ammo.backpackboostamount 50
+	ammo.backpackmaxamount 250
 	states
 	{
 		Spawn:
@@ -25,6 +31,9 @@ actor Kar98kAmmo : Ammo
 	inventory.pickupmessage "$GOTKAR98KAMMO"
 	inventory.amount 8
 	inventory.maxamount 50
+	ammo.backpackamount 25
+	ammo.backpackboostamount 30
+	ammo.backpackmaxamount 120
 	states
 	{
 		Spawn:
@@ -44,6 +53,9 @@ actor ShotgunAmmo : Ammo
 	inventory.pickupmessage "$GOTSHOTGUNAMMO"
 	inventory.amount 8
 	inventory.maxamount 50
+	ammo.backpackamount 25
+	ammo.backpackboostamount 20
+	ammo.backpackmaxamount 100
 	states
 	{
 		Spawn:
@@ -62,7 +74,10 @@ actor STG44AmmoClip : Ammo
 {
 	inventory.pickupmessage "$GOTSTG44AMMO"
 	inventory.amount 10
-	inventory.maxamount 99
+	inventory.maxamount 100
+	ammo.backpackamount 50
+	ammo.backpackboostamount 100
+	ammo.backpackmaxamount 300
 	states
 	{
 		Spawn:
@@ -87,7 +102,10 @@ actor ChaingunAmmoPack : Ammo
 {
 	inventory.pickupmessage "$GOTCHAINGUNAMMO"
 	inventory.amount 50
-	inventory.maxamount 199
+	inventory.maxamount 200
+	ammo.backpackamount 125
+	ammo.backpackboostamount 100
+	ammo.backpackmaxamount 400
 	states
 	{
 		Spawn:
@@ -119,7 +137,10 @@ actor RocketAmmo : Ammo
 {
 	inventory.pickupmessage "$GOTROCKETAMMO"
 	inventory.amount 1
-	inventory.maxamount 40
+	inventory.maxamount 15
+	ammo.backpackamount 5
+	ammo.backpackboostamount 5
+	ammo.backpackmaxamount 25
 	states
 	{
 		Spawn:

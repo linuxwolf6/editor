@@ -1936,12 +1936,23 @@ actor HealthBackpack : PortableMedkitBackpack
 	}
 }
 
-actor AmmoBackpack
+actor AmmoBackpack : CustomInventory
 {
+	+inventory.AUTOACTIVATE
+	+inventory.ALWAYSPICKUP
+	inventory.pickupmessage "$GOTAMMOBACKPACK"
 	states
 	{
 		Spawn:
-			T144 A -1
+			AMBP A -1
+			stop
+		Pickup:
+			TNT1 A 0 A_GiveInventory("LegacyClip", 0, OWNER_SELF, GIF_BACKPACKAMMO)
+			TNT1 A 0 A_GiveInventory("Kar98kAmmo", 0, OWNER_SELF, GIF_BACKPACKAMMO)
+			TNT1 A 0 A_GiveInventory("ShotgunAmmo", 0, OWNER_SELF, GIF_BACKPACKAMMO)
+			TNT1 A 0 A_GiveInventory("STG44AmmoClip", 0, OWNER_SELF, GIF_BACKPACKAMMO)
+			TNT1 A 0 A_GiveInventory("ChaingunAmmoPack", 0, OWNER_SELF, GIF_BACKPACKAMMO)
+			TNT1 A 0 A_GiveInventory("RocketAmmo", 0, OWNER_SELF, GIF_BACKPACKAMMO)
 			stop
 	}
 }

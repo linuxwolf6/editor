@@ -1232,7 +1232,7 @@ things
 	{43,  GoldKey,                 0, 0, 0}
 	{44,  SilverKey,               0, 0, 0}
 	{46,  BlueCeilingLight,        0, 0, 0}
-	{49,  Clip,                    0, 0, 0}
+	{49,  LegacyClip,              0, 0, 0}
 	{50,  MachineGun,              0, 0, 0}
 	{51,  GatlingGunUpgrade,       0, 0, 0}
 	{57,  OrangeCeilingLight,      0, 0, 0}

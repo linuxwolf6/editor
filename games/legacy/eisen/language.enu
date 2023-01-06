@@ -15,4 +15,5 @@ GOTROCKETAMMOBOX = "You found a Panzerschreck ammo box.";
 GOTFLAMERGAS = "You found Flammenwerfer gas.";
 
 GOTTOME = "Tome: 500 points.";
-GOTPORTABLEMEDKIT = "Portable Med Kit";
+GOTPORTABLEMEDKIT = "You found a Portable Med Kit.";
+GOTAMMOBACKPACK = "You found an Ammo Backpack.";
