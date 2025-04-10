@@ -16,6 +16,7 @@
 *************************************************************************/
 
 #include "lw_edit.h"
+#include "lw_misc.h"
 #include "lw_strmap.h"
 #include "lw_font.h"
 #include "lw_timer.h"
@@ -206,16 +207,15 @@ void Edit::resetItemSelectors()
 		}
 	}
 
-	vec_free(priv.groupItemPath, lwlib_Str_t);
+	vec_free(priv.groupItemPath, lwlib_String_t);
 	lwlib_Copy(priv.groupItemPath, path);
 
-	if (!lwlib_Edit_Item_Exists(priv.nav, priv.selectedItemName))
+	if (!lwlib_Edit_Item_Exists(priv.nav, priv.selectedItemName.v))
 	{
-		lwlib_StrCopy(priv.selectedItemName, "");
+		priv.selectedItemName = "";
 		if (vec_size(priv.nav->groupItems) > 0)
 		{
-			lwlib_StrCopy(priv.selectedItemName, 
-				vec_at(priv.nav->groupItems, 0)->name);
+			priv.selectedItemName = vec_at(priv.nav->groupItems, 0)->name;
 		}
 	}
 
@@ -238,7 +238,7 @@ bool Edit::navigateItemByPath(lwlib_StrSeq_t itemPath)
 }
 
 void Edit::item_DisplayString(Edit_Item_t *item, 
-	lwlib_String_t dispStr)
+	lwlib_String_t &dispStr)
 {
 	int index;
 	int enumValue;
@@ -355,8 +355,8 @@ void Edit::item_DisplayString(Edit_Item_t *item,
 
 bool Edit::item_Selected(Edit_Item_t *item)
 {
-	return strcmp(item->name, priv.selectedItemName) == 0 ||
-		(priv.selectedItemName[0] == '\0' && item->itemGroupIndex == 0);
+	return strcmp(item->name, priv.selectedItemName.v) == 0 ||
+		(priv.selectedItemName.v[0] == '\0' && item->itemGroupIndex == 0);
 }
 
 int Edit::item_CursorCol(Edit_Item_t *item)
@@ -564,7 +564,7 @@ void Edit::item_HandleIntEditKeys(Edit_Item_t *item)
 		priv.cursorCol = 0;
 	}
 
-	lwlib_Snprintf(tmpStr.v, "%d", intValue);
+	lwlib_Snprintf(tmpStr, "%d", intValue);
 	colRange = vec2i(intValue < 0 ? 1 : 0, strlen(tmpStr.v));
 	priv.cursorCol = lwlib_CLIP(priv.cursorCol, lwlib_X(colRange), lwlib_Y(colRange) - 1);
 
@@ -656,7 +656,7 @@ void Edit::item_HandleShortEditKeys(Edit_Item_t *item)
 		priv.cursorCol = 0;
 	}
 
-	lwlib_Snprintf(tmpStr.v, "%hi", shortValue);
+	lwlib_Snprintf(tmpStr, "%hi", shortValue);
 	colRange = vec2i(shortValue < 0 ? 1 : 0, strlen(tmpStr.v));
 	priv.cursorCol = lwlib_CLIP(priv.cursorCol, lwlib_X(colRange), lwlib_Y(colRange) - 1);
 
@@ -743,7 +743,7 @@ void Edit::item_HandleUCharEditKeys(Edit_Item_t *item)
 		priv.cursorCol = 0;
 	}
 
-	lwlib_Snprintf(tmpStr.v, "%hhi", ucharValue);
+	lwlib_Snprintf(tmpStr, "%hhi", ucharValue);
 	colRange = vec2i(0, strlen(tmpStr.v));
 	priv.cursorCol = lwlib_CLIP(priv.cursorCol, lwlib_X(colRange), lwlib_Y(colRange) - 1);
 
@@ -851,7 +851,7 @@ void Edit::item_HandleDoubleEditKeys(Edit_Item_t *item)
 		priv.cursorCol = 0;
 	}
 
-	lwlib_Snprintf(tmpStr.v, "%.2f", doubleValue);
+	lwlib_Snprintf(tmpStr, "%.2f", doubleValue);
 	colRange = vec2i(doubleValue < 0.0 ? 1 : 0, strlen(tmpStr.v));
 	priv.cursorCol = lwlib_CLIP(priv.cursorCol, lwlib_X(colRange), lwlib_Y(colRange) - 1);
 
@@ -957,7 +957,7 @@ void Edit::item_HandleStringEditKeys(Edit_Item_t *item)
 	{
 		if (strlen(tmpStr.v) > 0 && priv.cursorCol > 0)
 		{
-			priv.cursorCol = lwlib_CLIP(priv.cursorCol - 1, 0, strlen(tmpStr.v) - 1);
+			priv.cursorCol = lwlib_CLIP(priv.cursorCol - 1, 0, strlen(tmpStr) - 1);
 			tmpStr = lwlib_Str_DeleteChar(tmpStr, priv.cursorCol);
 			tmpStrModified = true;
 		}
@@ -1036,7 +1036,7 @@ void Edit::item_HandleGroupEditKeys(Edit_Item_t *item)
 
 	if (lwlib_Edit_KeyRepeat(EnterGroup))
 	{
-		vec_push(priv.groupItemPath, lwlib_Str_t, lwlib_Str(priv.selectedItemName));
+		vec_push(priv.groupItemPath, lwlib_String_t, priv.selectedItemName);
 		if (item->groupType == Edit_ItemGroupType::Vec)
 		{
 			vecsize = vec_size(*(item->groupVec->core));
@@ -1046,7 +1046,7 @@ void Edit::item_HandleGroupEditKeys(Edit_Item_t *item)
 				item->groupVec->selector = lwlib_CLIP(
 					item->groupVec->selector, 0, vecsize - 1);
 				lwlib_VaString(tmpStr, "%s:%d", item->parentItem->name, item->groupVec->selector);
-				vec_push(priv.groupItemPath, lwlib_Str_t, lwlib_Str(tmpStr));
+				vec_push(priv.groupItemPath, lwlib_String_t, tmpStr);
 			}
 		}
 	}
@@ -1102,7 +1102,7 @@ void Edit::vecChangeNotify()
 	newCore.sz = core->sz;
 	if (doInsert)
 	{
-		selector = lwlib_CLIP(selector, 0, core->sz);
+		selector = lwlib_CLIP(selector, unsigned{0}, core->sz);
 		newCore.sz++;
 	}
 	else // doDelete
@@ -1203,14 +1203,14 @@ int Edit::navItemDepth()
 	return depth;
 }
 
-const char *Edit::navItemDepthSpacing(lwlib_String_t depthStr)
+const char *Edit::navItemDepthSpacing(lwlib_String_t &depthStr)
 {
 	int depth;
 
 	depth = navItemDepth();
 	depth *= LWLIB_EDIT_DEPTHSPACING;
 	depth = lwlib_MIN(depth, lwlib_StringSize - 1);
-	memset(depthStr, ' ', depth);
+	memset(depthStr.v, ' ', depth);
 	depthStr[depth] = '\0';
 
 	return depthStr;
@@ -1384,7 +1384,7 @@ Edit::~Edit()
 	}
 	lwlib_Edit_Item_Clear(priv.topItem);
 	free(priv.topItem);
-	vec_free(priv.groupItemPath, lwlib_Str_t);
+	vec_free(priv.groupItemPath, lwlib_String_t);
 	for (i = 0; (size_t)i < lwlib_CountArray(priv.copyRegisters); i++)
 	{
 		free(priv.copyRegisters[i].valueData);

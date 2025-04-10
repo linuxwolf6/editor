@@ -76,7 +76,7 @@ namespace lwlib
 			int length;
 		} priv;
 
-		void consumeLine(lwlib_String_t s);
+		void consumeLine(lwlib_String_t &s);
 		
 	public:
 		Fs(const char *fileName, Fs_FileMode::e fileMode);

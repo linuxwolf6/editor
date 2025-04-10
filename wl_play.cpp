@@ -503,7 +503,7 @@ void CheckKeys (void)
 {
     ScanCode scan;
     int i;
-    lwlib_String_t message;
+    lwlib_String_t message = {};
 
 
     if (screenfaded || demoplayback)    // don't do anything with a faded screen
@@ -514,8 +514,6 @@ void CheckKeys (void)
     if (Keyboard[sc_U])
     {
         int kr, sr, tr;
-
-        memset(message, '\0', sizeof(message));
 
         kr = sr = tr = 100;
         if (gamestate.killtotal)
@@ -1637,17 +1635,13 @@ lwlib::Point2f ComputeAmbientVolTile(ED_Ambient_t *ambient, int x, int y,
         tileCentre = lwlib::vec3f(x + 0.5, y + 0.5, 0.5);
         distSq = vec_dist_sq(playerPos, tileCentre);
 
-        contrib = 
-            lwlib_MAX
-                (
-                    1.0 - 
-                    (
-                        lwlib_MIN(distSq, lwlib_Sq(radius)) / 
-                        lwlib_Sq(radius)
-                    ),
-                    0.0
-                );
-        //contrib = 1.0f;
+        contrib =
+            lwlib_MAX(
+                1.0 -
+                    (lwlib_MIN(distSq, lwlib_Sq(static_cast<double>(radius))) /
+                     lwlib_Sq(radius)),
+                0.0);
+        // contrib = 1.0f;
 
         if (ambient->type != amb_scenery)
         {

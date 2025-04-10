@@ -1063,7 +1063,7 @@ void MapTool::drawTileInfo()
 	if (type != -1)
 	{
 		lwlib_Snprintf(tmpStr, "statInfo.name: \"%s\"\n", 
-			ED_STATINFO[type].name);
+			ED_STATINFO[type].name.v);
 		pos = priv.font->printPosFit(pos, tmpStr);
 	}
 
@@ -1071,7 +1071,7 @@ void MapTool::drawTileInfo()
 	if (spawn != NULL)
 	{
 		lwlib_Snprintf(tmpStr, "spawn.enemyName: \"%s\"\n", 
-			spawn->enemyName);
+			spawn->enemyName.v);
 		pos = priv.font->printPosFit(pos, tmpStr);
 	}
 	if (spawn != NULL && spawn->skill > 0 && spawn->skill < 4)
@@ -1488,7 +1488,7 @@ void MapTool::drawTiles()
 			type = ED_ActorStatInfo(ed, maptile);
 			if (type != -1)
 			{
-				img = ED_ExtSprImg(ed, ED_STATINFO[type].picnum);
+				img = ED_ExtSprImg(ed, ED_STATINFO[type].picnum.v);
 
 				if (img == NULL && ED_SPR(ED_STATINFO[type].picnum) != -1)
 				{
@@ -1500,7 +1500,7 @@ void MapTool::drawTiles()
 				// instead"
 				if (img == NULL)
 				{
-					img = captionImg(ED_STATINFO[type].picnum);
+					img = captionImg(ED_STATINFO[type].picnum.v);
 				}
 				if (img != NULL)
 				{
@@ -1512,7 +1512,7 @@ void MapTool::drawTiles()
 			spawn = ED_ActorSpawn(ed, maptile);
 			if (spawn != NULL)
 			{
-				img = ED_ExtSprImg(ed, spawn->startState);
+				img = ED_ExtSprImg(ed, spawn->startState.v);
 
 				tile = ED_SPR(spawn->startState);
 				if (tile != -1)

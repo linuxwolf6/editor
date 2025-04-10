@@ -22,6 +22,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include <string>
 #include "vec.h"
 #include "fixedptc.h"
 
@@ -115,23 +116,20 @@ static inline int lwlib_BitCount(unsigned int n)
 
 #define lwlib_GetPrivAssert(type, obj) \
 	lwlib_GetPriv(type, obj); \
-	assert(priv != NULL); \
+	assert(priv != NULL)
 
 #define lwlib_GetPrivAssertEx(type, obj, privEx) \
 	type *privEx = (type *)(obj).priv; \
-	assert(privEx != NULL); \
+	assert(privEx != NULL)
 
-#define lwlib_StrCopy(dest, src) \
-do { \
-	strncpy(dest, src, sizeof(dest) - 1); \
-	(dest)[sizeof(dest) - 1] = '\0'; \
-} while(0)
-
-#define lwlib_Snprintf(dest, fmt, ...) \
-do { \
-	snprintf(dest, sizeof(dest) - 1, fmt, __VA_ARGS__); \
-	dest[sizeof(dest) - 1] = '\0'; \
-} while(0)
+#if 0
+template <typename TStringType, typename... Args>
+inline void lwlib_Snprintf(TStringType& dest, const char* fmt, Args&&... args)
+{
+	snprintf(dest.v, sizeof(dest.v) - 1, fmt, std::forward<Args>(args)...);
+	dest.v[sizeof(dest.v) - 1] = '\0';
+}
+#endif
 
 #define lwlib_BitOn(value, index) (((value) & (1 << (index))) != 0)
 #define lwlib_BitOff(value, index) (!lwlib_BitOn(value, index))
@@ -167,31 +165,71 @@ do { \
 	}; \
 	const int type ## _ValCount = lwlib_CountArray(type ## _Val)
 
-#define lwlib_StringSize 128
+static constexpr auto lwlib_StringSize = 128;
 
-typedef char lwlib_String_t[lwlib_StringSize];
+struct lwlib_String_s {
+    char v[lwlib_StringSize] = {};
+    char &operator[](size_t ind) { return v[ind]; }
+    const char operator[](size_t ind) const { return v[ind]; }
+
+    lwlib_String_s() = default;
+
+    lwlib_String_s(const char *s)
+    {
+        snprintf(v, lwlib_StringSize, "%s", s);
+        v[sizeof(v)-1] = '\0';
+    }
+
+    operator char *() { return &v[0]; }
+    operator const char *() const { return &v[0]; }
+};
+using lwlib_String_t = lwlib_String_s;
+
+#ifdef __GNUC__
+// GCC/Clang specific usage
+inline int lwlib_Snprintf(lwlib_String_t &dest, const char *format, ...)
+    __attribute__((format(printf, 2, 3)));
+#endif
+
+inline int lwlib_Snprintf(lwlib_String_t &dest, const char *format, ...)
+{
+    va_list args;
+    va_start(args, format);
+    int result = vsnprintf(dest.v, sizeof(dest.v) - 1, format, args);
+    va_end(args);
+    return result;
+}
+
+inline void lwlib_StrCopy(char *dest, const char* src)
+{
+	strncpy(dest, src, lwlib_StringSize - 1);
+	//dest.v[lwlib_StringSize - 1] = '\0';
+}
+
+inline void lwlib_StrCopy(lwlib_String_t& dest, const char* src)
+{
+	strncpy(dest.v, src, sizeof(dest.v) - 1);
+	dest.v[sizeof(dest.v) - 1] = '\0';
+}
 
 extern char *lwlib_Va(const char *format, ...);
 
-extern char *lwlib_VaString(lwlib_String_t string, const char *format, ...);
+extern char *lwlib_VaString(lwlib_String_t &string, const char *format, ...);
 
-extern char *lwlib_StringToLower(lwlib_String_t string);
+extern char *lwlib_StringToLower(lwlib_String_t &string);
 
-extern char *lwlib_StringToUpper(lwlib_String_t string);
+extern char *lwlib_StringToUpper(lwlib_String_t &string);
 
 #define lwlib_BoolString(b) ((b) ? "true" : "false")
 
-typedef struct lwlib_Str_s
-{
-	lwlib_String_t v;
-} lwlib_Str_t;
+using lwlib_Str_t = lwlib_String_t;
 
 typedef vec_t(lwlib_Str_t) lwlib_StrSeq_t;
 
 static inline lwlib_Str_t lwlib_Str(const char *v)
 {
 	lwlib_Str_t str;
-	lwlib_StrCopy(str.v, v);
+	lwlib_StrCopy(str, v);
 	return str;
 }
 
@@ -232,7 +270,7 @@ static inline lwlib_Str_t lwlib_Str_SubStr(lwlib_Str_t a, int i, int j)
 static inline lwlib_Str_t lwlib_Str_Cat(lwlib_Str_t a, lwlib_Str_t b)
 {
 	lwlib_Str_t c;
-	lwlib_VaString(c.v, "%s%s", a.v, b.v);
+	lwlib_VaString(c, "%s%s", a.v, b.v);
 	return c;
 }
 

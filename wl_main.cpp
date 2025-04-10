@@ -1507,7 +1507,7 @@ static void InitGame()
     if(!didjukebox)
 #endif
 #endif
-        FinishSignon();
+        //FinishSignon();
 
 #ifdef NOTYET
     vdisp = (byte *) (0xa0000+PAGE1START);

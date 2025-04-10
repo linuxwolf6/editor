@@ -1,6 +1,7 @@
 // WL_ACT1.C
 
 #include "wl_def.h"
+#include "wl_ed.h"
 #pragma hdrstop
 
 /*
@@ -42,7 +43,7 @@ void InitStaticList (void)
 void SpawnStatic (int tilex, int tiley, int type)
 {
     SpawnSpecialStatic(tilex, tiley, none,
-        ED_SPR(ED_STATINFO[type].picnum), 0,
+        ED_SPR(ED_STATINFO[type].picnum.v), 0,
         0, "", type);
 }
 
@@ -57,7 +58,7 @@ void SpawnSpecialStatic (int tilex, int tiley, int type, short picnum,
     laststatobj->visspot = &spotvis[tilex][tiley];
     laststatobj->animframes = animframes;
     laststatobj->itemnumber = type;
-    laststatobj->bonusIndex = ED_BonusIndex(ed, bonusDef);
+    laststatobj->bonusIndex = ED_BonusIndex(ed, bonusDef.v);
     laststatobj->statInfoNum = statInfoNum;
 
     if (laststatobj->bonusIndex >= 0)
@@ -339,7 +340,7 @@ void OpenDoor (int door)
         if (doorobjlist[door].action == dr_closing && areabyplayer[area])
         {
             // WSJ: door was re-opened
-            PlayDoorSound(ED_GetThemedSound(ed, "OPENDOORSND"),door);
+            PlayDoorSound(ED_GetThemedSound(ed, ED_SoundDef_t{"OPENDOORSND"}), door);
         }
         doorobjlist[door].action = dr_opening;  // start it opening
     }
@@ -412,7 +413,7 @@ void CloseDoor (int door)
         +doorobjlist[door].tilex)-AREATILE;
     if (areabyplayer[area])
     {
-        PlayDoorSound(ED_GetThemedSound(ed, "CLOSEDOORSND"),door);
+        PlayDoorSound(ED_GetThemedSound(ed, ED_SoundDef_t{"CLOSEDOORSND"}), door);
     }
 
     doorobjlist[door].action = dr_closing;
@@ -580,7 +581,7 @@ void DoorOpening (int door)
                 ConnectAreas ();
 
             if (areabyplayer[area1])
-                PlayDoorSound(ED_GetThemedSound(ed, "OPENDOORSND"),door);
+                PlayDoorSound(ED_GetThemedSound(ed, ED_SoundDef_t{"OPENDOORSND"}),door);
         }
     }
 
