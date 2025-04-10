@@ -489,8 +489,8 @@ IN_Shutdown(void)
 	if (!IN_Started)
 		return;
 
-    if(Joystick)
-        SDL_JoystickClose(Joystick);
+	if(Joystick)
+		SDL_JoystickClose(Joystick);
 
 	IN_Started = false;
 }
@@ -547,10 +547,12 @@ IN_ReadControl(int player,ControlInfo *info)
     else if (Keyboard[KbdDefs.right])
         mx = motion_Right;
 
-    if (Keyboard[KbdDefs.button0])
+    if (Keyboard[KbdDefs.button0]) {
         buttons += 1 << 0;
-    if (Keyboard[KbdDefs.button1])
+    }
+    if (Keyboard[KbdDefs.button1]) {
         buttons += 1 << 1;
+    }
 
 	dx = mx * 127;
 	dy = my * 127;

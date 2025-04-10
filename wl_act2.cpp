@@ -192,7 +192,7 @@ bool ReboundProjectile(objtype *ob, lwlib::Plane3f plane,
     lwlib::Box3f tileBox;
 
     physobj = &ob->u.phys;
-    projPhys = ED_ProjPhys(ed, ob->proj->physName);
+    projPhys = ED_ProjPhys(ed, ob->proj->physName.v);
 
     const double eps = 0.0;
     const double secs = (double)(tics) / SEC2TICS(1);
@@ -244,9 +244,9 @@ bool ReboundProjectile(objtype *ob, lwlib::Plane3f plane,
                 return false;
             }
 
-            if (projPhys->bounceSound[0] != '\0')
+            if (projPhys->bounceSound.v[0] != '\0')
             {
-                PlaySoundLocActor(ED_SND(projPhys->bounceSound), ob);
+                PlaySoundLocActor(ED_SND(projPhys->bounceSound.v), ob);
             }
         }
     }

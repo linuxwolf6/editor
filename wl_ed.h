@@ -133,10 +133,10 @@ typedef struct ED_StatInfo_s
 
 typedef vec_t(ED_StatInfo_t) ED_StatInfoSeq_t;
 
-typedef lwlib_String_t ED_ThinkDef_t;
+typedef lwlib_String_t ED_ThinkDef_t;
 typedef void (*ED_ThinkFunc_t)(void *obj);
 
-typedef lwlib_String_t ED_StateKey_t;
+typedef lwlib_String_t ED_StateKey_t;
 
 typedef struct ED_SpriteRepl_s
 {
@@ -437,13 +437,13 @@ typedef vec_t(ED_Enemy_t) ED_EnemySeq_t;
 
 typedef struct ED_State_s
 {
-	ED_StateKey_t name;
+	ED_StateKey_t name;
 	int rotate;
-	ED_SpriteDef_t shapenum;
+	ED_SpriteDef_t shapenum;
 	short tictime;
-	ED_ThinkDef_t think;
-	ED_ThinkDef_t action;
-	ED_StateKey_t next;
+    ED_ThinkDef_t think;
+    ED_ThinkDef_t action;
+    ED_StateKey_t next;
 	bool fullbright;
 	ED_FeatureSeq_t features;
 	ED_PlayVoice_t *playVoice;
@@ -486,8 +486,8 @@ typedef struct ED_Proj_s
 	int rndDamageDivisor;
 	ED_StateKey_t explState;
 	bool playHitSound;
-	ED_SoundDef_t shootSound;
-	ED_SoundDef_t hitSound;
+    ED_SoundDef_t shootSound;
+    ED_SoundDef_t hitSound;
 	bool hitsPlayer;
 	bool hitsEnemies;
 	ED_StateKey_t smokeState;

@@ -1557,8 +1557,6 @@ lwlib_Str_t ED_SpawnPickerInfoString(ED_t ed, int spawnNum)
 	lwlib_String_t tmpStr[2];
 	lwlib_GetPrivAssert(ED_Priv_t, ed);
 
-	lwlib_Zero(infoStr);
-
 	if (spawnNum < 0 || (size_t)spawnNum >= vec_size(priv->spawns))
 	{
 		return lwlib_Str("");
@@ -1566,25 +1564,25 @@ lwlib_Str_t ED_SpawnPickerInfoString(ED_t ed, int spawnNum)
 
 	spawn = &vec_at(priv->spawns, spawnNum);
 
-	lwlib_Snprintf(infoStr, "actor: %d, %s", spawnNum, spawn->enemyName);
+	lwlib_Snprintf(infoStr, "actor: %d, %s", spawnNum, spawn->enemyName.v);
 	if (spawn->dir != 8)
 	{
 		lwlib_Copy(tmpStr[0], infoStr);
 		lwlib_Snprintf(tmpStr[1], ", dir %d", spawn->dir);
-		lwlib_Snprintf(infoStr, "%s%s", tmpStr[0], tmpStr[1]);
+		lwlib_Snprintf(infoStr, "%s%s", tmpStr[0].v, tmpStr[1].v);
 	}
 	if (spawn->patrol)
 	{
 		lwlib_Copy(tmpStr[0], infoStr);
 		lwlib_StrCopy(tmpStr[1], ", patrol");
-		lwlib_Snprintf(infoStr, "%s%s", tmpStr[0], tmpStr[1]);
+		lwlib_Snprintf(infoStr, "%s%s", tmpStr[0].v, tmpStr[1].v);
 	}
 	if (spawn->skill > 0 && spawn->skill < 4)
 	{
 		const char *skillNames[4] = { "baby", "easy", "medium", "hard" };
 		lwlib_Copy(tmpStr[0], infoStr);
 		lwlib_Snprintf(tmpStr[1], ", skill %s", skillNames[spawn->skill]);
-		lwlib_Snprintf(infoStr, "%s%s", tmpStr[0], tmpStr[1]);
+		lwlib_Snprintf(infoStr, "%s%s", tmpStr[0].v, tmpStr[1].v);
 	}
 
 	return lwlib_Str(infoStr);
@@ -1807,23 +1805,23 @@ bool ED_TileIsTruckTile(ED_t ed, int tile)
 		tile <= priv->tileInfo.lastTruckTile;
 }
 
-ED_SoundIndex_t ED_GetThemedSound(ED_t ed, const ED_SoundDef_t soundDef)
+ED_SoundIndex_t ED_GetThemedSound(ED_t ed, ED_SoundDef_t soundDef)
 {
-	bool isWood;
-	lwlib_GetPrivAssert(ED_Priv_t, ed);
+    bool isWood;
+    lwlib_GetPrivAssert(ED_Priv_t, ed);
 
-	isWood = (DOORPAGE_START == priv->tileInfo.woodenDoorStartTile);
+    isWood = (DOORPAGE_START == priv->tileInfo.woodenDoorStartTile);
 
-	if (strcmp(soundDef, "OPENDOORSND") == 0)
-	{
-		soundDef = isWood ? "OPENDOORWOODSND" : "OPENDOORMETALSND";
-	}
-	else if (strcmp(soundDef, "CLOSEDOORSND") == 0)
-	{
-		soundDef = isWood ? "CLOSEDOORWOODSND" : "CLOSEDOORMETALSND";
-	}
+    if (strcmp(soundDef, "OPENDOORSND") == 0)
+    {
+        soundDef = isWood ? "OPENDOORWOODSND" : "OPENDOORMETALSND";
+    }
+    else if (strcmp(soundDef, "CLOSEDOORSND") == 0)
+    {
+        soundDef = isWood ? "CLOSEDOORWOODSND" : "CLOSEDOORMETALSND";
+    }
 
-	return ED_SND(soundDef);
+    return ED_SND(soundDef);
 }
 
 bool ED_ActorIsBreakableWall(ED_t ed, int actor)
@@ -1905,14 +1903,15 @@ ED_State_t *ED_StateForSpawn(ED_t ed, const ED_Spawn_t &spawn)
 {
 	lwlib_GetPrivAssert(ED_Priv_t, ed);
 	static std::map<std::string, ED_State_t*> m;
-	if (m.find(spawn.startState) != m.end())
-		return m.find(spawn.startState)->second;
+    auto it = m.find(spawn.startState.v);
+	if (it != m.end())
+		return it->second;
 	
 	ED_State_t state;
 	lwlib_Zero(state);
 	state.rotate = spawn.rotate;
 	memcpy(state.shapenum, spawn.startState, sizeof(state.shapenum));
-	m[spawn.startState] = new ED_State_t(state);
+	m[spawn.startState.v] = new ED_State_t(state);
 
-	return m.find(spawn.startState)->second;
+	return m.find(spawn.startState.v)->second;
 }

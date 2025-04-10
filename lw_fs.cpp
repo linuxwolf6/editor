@@ -82,7 +82,7 @@ static bool lwlib_ReadFile(void *buffer, int len, FILE *fp)
 	return true;
 }
 
-void Fs::consumeLine(lwlib_String_t s)
+void Fs::consumeLine(lwlib_String_t &s)
 {
 	int c, l;
 	bool more;
@@ -93,17 +93,14 @@ void Fs::consumeLine(lwlib_String_t s)
 		c = fgetc(priv.fp);
 		more = (c != EOF && (char)c != '\n');
 
-		if (s != NULL && l < lwlib_StringSize - 1 && more)
+		if (l < lwlib_StringSize - 1 && more)
 		{
 			s[l] = c;
 			l++;
 		}
 	} while (more);
 
-	if (s != NULL)
-	{
-		s[l] = '\0';
-	}
+    s[l] = '\0';
 }
 
 Fs::Fs(const char *fileName, Fs_FileMode::e fileMode)

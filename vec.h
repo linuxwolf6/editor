@@ -46,7 +46,7 @@ static inline void *
 vecI_grow (unsigned membsz, unsigned *alloc, void *buf)
 {
     /* If *alloc is 0, set to 8, else grow by a factor of 2 */
-    *alloc = ((~!*alloc + 1) & 8) + (*alloc << 1);
+    *alloc = ((~(unsigned)(!*alloc) + 1) & 8) + (*alloc << 1);
     return realloc(buf, membsz * (*alloc));
 }
 

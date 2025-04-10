@@ -36,16 +36,16 @@ char *lwlib_Va(const char *format, ...)
 	return string;
 }
 
-char *lwlib_VaString(lwlib_String_t string, const char *format, ...)
+char *lwlib_VaString(lwlib_String_t &string, const char *format, ...)
 {
 	va_list argptr;
 
 	va_start(argptr, format);
-	vsnprintf(string, lwlib_StringSize - 1, format, argptr);
-	string[lwlib_StringSize - 1] = '\0';
+	vsnprintf(string.v, lwlib_StringSize - 1, format, argptr);
+	string.v[lwlib_StringSize - 1] = '\0';
 	va_end(argptr);
 
-	return string;
+	return string.v;
 }
 
 void *lwlib_Calloc(size_t size)
@@ -125,7 +125,7 @@ int lwlib_IndexOf(int val, const int *values, int numValues)
 	return i;
 }
 
-char *lwlib_StringToLower(lwlib_String_t string)
+char *lwlib_StringToLower(lwlib_String_t &string)
 {
 	int i;
 
@@ -137,7 +137,7 @@ char *lwlib_StringToLower(lwlib_String_t string)
 	return string;
 }
 
-char *lwlib_StringToUpper(lwlib_String_t string)
+char *lwlib_StringToUpper(lwlib_String_t &string)
 {
 	int i;
 
@@ -151,12 +151,12 @@ char *lwlib_StringToUpper(lwlib_String_t string)
 
 lwlib_Str_t lwlib_Str_ToLower(lwlib_Str_t a)
 {
-	lwlib_StringToLower(a.v);
+	lwlib_StringToLower(a);
 	return a;
 }
 
 lwlib_Str_t lwlib_Str_ToUpper(lwlib_Str_t a)
 {
-	lwlib_StringToUpper(a.v);
+	lwlib_StringToUpper(a);
 	return a;
 }

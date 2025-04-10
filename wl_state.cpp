@@ -1830,7 +1830,7 @@ boolean DamageActor (objtype *ob, objtype *attacker, unsigned damage, damage_t d
     {
         if (damagetype == dam_melee)
         {
-            damage = lwlib_MIN(ob->hitpoints, 80);
+            damage = lwlib_MIN(ob->hitpoints, short{80});
         }
         else
         {
@@ -1847,7 +1847,7 @@ boolean DamageActor (objtype *ob, objtype *attacker, unsigned damage, damage_t d
 
     if (ob->flags & FL_UNKILLABLE)
     {
-        ob->hitpoints = lwlib_MAX(ob->hitpoints, 1);
+        ob->hitpoints = lwlib_MAX(ob->hitpoints, short{1});
     }
 
     if (ob->hitpoints<=0)

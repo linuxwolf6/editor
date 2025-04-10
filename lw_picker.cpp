@@ -257,8 +257,8 @@ void Picker::drawTileInfo()
 
 		statInfo = &ED_STATINFO[tile];
 		lwlib_Copy(tmpStr[0], infoStr);
-		lwlib_Snprintf(tmpStr[1], "name = \"%s\"\n", statInfo->name);
-		lwlib_Snprintf(infoStr, "%s%s", tmpStr[0], tmpStr[1]);
+		lwlib_Snprintf(tmpStr[1], "name = \"%s\"\n", statInfo->name.v);
+		lwlib_Snprintf(infoStr, "%s%s", tmpStr[0].v, tmpStr[1].v);
 		break;
 	case Picker_ObjType::EnemyActor:
 		lwlib_Snprintf(infoStr, "%s", 
@@ -275,7 +275,7 @@ void Picker::drawTileInfo()
 			lwlib_Copy(tmpStr[0], infoStr);
 			lwlib_Snprintf(tmpStr[1], "surpriseatk = \"%s\"\n", 
 				surpriseatktype_Str[tile]);
-			lwlib_Snprintf(infoStr, "%s%s", tmpStr[0], tmpStr[1]);
+			lwlib_Snprintf(infoStr, "%s%s", tmpStr[0].v, tmpStr[1].v);
 		}
 
 		if (tile < villager_max)
@@ -283,7 +283,7 @@ void Picker::drawTileInfo()
 			lwlib_Copy(tmpStr[0], infoStr);
 			lwlib_Snprintf(tmpStr[1], "villager = \"%s\"\n", 
 				villagertype_Str[tile]);
-			lwlib_Snprintf(infoStr, "%s%s", tmpStr[0], tmpStr[1]);
+			lwlib_Snprintf(infoStr, "%s%s", tmpStr[0].v, tmpStr[1].v);
 		}
 		break;
 	case Picker_ObjType::ColorIndex:
@@ -292,7 +292,7 @@ void Picker::drawTileInfo()
 		lwlib_Copy(tmpStr[0], infoStr);
 		lwlib_Snprintf(tmpStr[1], "(r,g,b) = (%d,%d,%d)\n", 
 			gamepal[tile].r, gamepal[tile].g, gamepal[tile].b);
-		lwlib_Snprintf(infoStr, "%s%s", tmpStr[0], tmpStr[1]);
+		lwlib_Snprintf(infoStr, "%s%s", tmpStr[0].v, tmpStr[1].v);
 		break;
 	}
 

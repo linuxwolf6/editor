@@ -26,9 +26,24 @@
 /* common */
 
 #define lwlib_EPSILON 0.00001
-#define lwlib_MIN(a,b) ((a) < (b) ? (a) : (b))
-#define lwlib_MAX(a,b) ((a) > (b) ? (a) : (b))
-#define lwlib_MINMAX(a,b,c) ((c) ? ((a) > (b) ? (a) : (b)) : ((a) < (b) ? (a) : (b)))
+//#define lwlib_MIN(a,b) ((a) < (b) ? (a) : (b))
+//#define lwlib_MAX(a,b) ((a) > (b) ? (a) : (b))
+
+template <typename T, typename U>
+auto lwlib_MIN(const T &a, const U &b) -> decltype(b < a ? b : a)
+{
+    return (b < a) ? b : a;
+}
+
+template <typename T, typename U>
+auto lwlib_MAX(const T &a, const U &b) -> decltype(b > a ? b : a)
+{
+    return (b > a) ? b : a;
+}
+
+//#define lwlib_MIN std::min
+//#define lwlib_MAX std::max
+
 #define lwlib_CLIP(x,a,b) lwlib_MIN(lwlib_MAX(x,a), b)
 
 #define lwlib_plane_origin(plane) (plane).p[0]
@@ -597,22 +612,21 @@ namespace lwlib
 	}
 
 	template <typename T, int N>
-	char *vec_to_string(lwlib_String_t string, const char *fmt,
+	char *vec_to_string(lwlib_String_t &string, const char *fmt,
 		Point<T, N> a)
 	{
 		int i;
 		lwlib_String_t partStr, fmtStr;
 
-		strcpy(string, "(");
+		strcpy(string.v, "(");
 		for (i = 0; i < N; i++)
 		{
-			lwlib_StrCopy(partStr, string);
+			lwlib_StrCopy(partStr.v, string.v);
 			lwlib_VaString(fmtStr, fmt, a.v[i]);
 			lwlib_VaString(string, "%s%s%s", partStr, fmtStr, 
 				(i == N - 1 ? ")" : ","));
 		}
-
-		return string;
+        return string.v;
 	}
 
 	template <typename T, typename R, int N>
@@ -845,9 +859,9 @@ namespace lwlib
 		int state;
 
 		i = 0;
-		lwlib_StrCopy(tmpstr, string);
+		lwlib_StrCopy(tmpstr.v, string);
 		pos = vec_zero<T, N>();
-		p = tmpstr;
+		p = tmpstr.v;
 		state = 0;
 
 		while (1)
@@ -1452,28 +1466,28 @@ namespace lwlib
 	}
 
 	template <typename T, int N>
-	char *mat_to_string(lwlib_String_t string, const char *fmt,
+	char *mat_to_string(lwlib_String_t &string, const char *fmt,
 		const Mat<T, N> &a)
 	{
 		int row, col;
 		lwlib_String_t partStr, valStr;
 
-		lwlib_StrCopy(string, "(\n");
+		lwlib_StrCopy(string.v, "(\n");
 		for (row = 0; row < a.rows; row++)
 		{
             for (col = 0; col < a.cols; col++)
             {
-                lwlib_StrCopy(partStr, string);
+                lwlib_StrCopy(partStr.v, string.v);
                 lwlib_VaString(valStr, fmt, mat_elem(a, row, col));
-                lwlib_VaString(string, "%s%s, ", partStr, valStr);
+                lwlib_VaString(string, "%s%s, ", partStr.v, valStr.v);
             }
-            lwlib_StrCopy(partStr, string);
-            lwlib_VaString(string, "%s\n", partStr);
+            lwlib_StrCopy(partStr.v, string.v);
+            lwlib_VaString(string, "%s\n", partStr.v);
 		}
-        lwlib_StrCopy(partStr, string);
-        lwlib_VaString(string, "%s)\n", partStr);
+        lwlib_StrCopy(partStr.v, string.v);
+        lwlib_VaString(string, "%s)\n", partStr.v);
 
-		return string;
+		return string.v;
 	}
 
 	template <typename T, int N>
@@ -1645,7 +1659,7 @@ namespace lwlib
 	}
 
 	template <typename T, int N>
-	char *box_to_string(lwlib_String_t string, const char *fmt,
+	char *box_to_string(lwlib_String_t &string, const char *fmt,
 		PointPair<T, N> a)
 	{
 		lwlib_String_t lowerStr, upperStr;

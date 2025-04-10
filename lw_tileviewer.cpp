@@ -105,7 +105,7 @@ void TileViewer::drawTileInfo()
 	sprite = selectedSprite();
 	if (sprite != NULL)
 	{
-		lwlib_Snprintf(tmpStr, "%d: \"%s\"", priv.tileSelector - PMSpriteStart, sprite->name);
+		lwlib_Snprintf(tmpStr, "%d: \"%s\"", priv.tileSelector - PMSpriteStart, sprite->name.v);
 	}
 	else
 	{

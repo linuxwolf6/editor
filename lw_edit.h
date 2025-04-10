@@ -199,7 +199,7 @@ namespace lwlib
 			Timer timeNow;
 			Edit_Item_t *topItem;
 			Edit_Item_t *nav;
-			vec_t(lwlib_Str_t) groupItemPath;
+			vec_t(lwlib_String_t) groupItemPath;
 			lwlib_String_t selectedItemName;
 			bool active;
 			Timer cursorDrawTimer;
@@ -230,7 +230,7 @@ namespace lwlib
 		bool navigateItemByPath(lwlib_StrSeq_t itemPath);
 
 		void item_DisplayString(Edit_Item_t *item, 
-			lwlib_String_t dispStr);
+			lwlib_String_t &dispStr);
 
 		bool item_Selected(Edit_Item_t *item);
 
@@ -258,7 +258,7 @@ namespace lwlib
 
 		int navItemDepth();
 
-		const char *navItemDepthSpacing(lwlib_String_t depthStr);
+		const char *navItemDepthSpacing(lwlib_String_t &depthStr);
 
 		Point2i drawGroupItems(Edit_Item_t *item, Point2i pos);
 
