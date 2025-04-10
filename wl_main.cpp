@@ -1,5 +1,7 @@
 // WL_MAIN.C
 
+#include <iostream>
+#include <filesystem>
 #ifdef _WIN32
     #include <io.h>
 #else
@@ -2092,6 +2094,22 @@ void CheckParameters(int argc, char *argv[])
 #endif
 }
 
+std::filesystem::path GetParentPath(int argc, char *argv[])
+{
+    // Get the path to the executable
+    std::filesystem::path exe_path = std::filesystem::current_path() / argv[0];
+    std::filesystem::path exe_dir = exe_path.parent_path();
+
+    std::cout << exe_dir << std::endl;
+    return exe_dir;
+    //std::ostringstream ss;
+    //ss << exe_dir;
+    //auto parent_path = ss.str();
+    //// std::cout << "Executable Directory: " << parent_path << std::endl;
+
+    //return parent_path;
+}
+
 /*
 ==========================
 =
@@ -2110,7 +2128,8 @@ int main (int argc, char *argv[])
 #else
     CheckParameters(argc, argv);
 #endif
-	ed = ED_New();
+    auto parentPath = GetParentPath(argc, argv);
+	ed = ED_New(parentPath / "data");
 
     CheckForEpisodes();
 
