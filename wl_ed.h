@@ -7,6 +7,7 @@
 #ifndef WL_ED_H
 #define WL_ED_H
 
+#include <filesystem>
 #include <string>
 #include "lw_misc.h"
 #include "lw_intmap.h"
@@ -693,7 +694,7 @@ typedef struct ED_s
 	void *priv;
 } ED_t;
 
-ED_t ED_New(void);
+ED_t ED_New(const std::filesystem::path &programDataPath);
 
 ED_t ED_Free(ED_t ed);
 
