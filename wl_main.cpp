@@ -116,6 +116,7 @@ boolean param_goodtimes = false;
 boolean param_ignorenumchunks = true;
 boolean param_editmode = true;
 boolean param_gl = false;
+const char *param_game = nullptr;
 
 ED_t    ed;
 
@@ -2033,6 +2034,15 @@ void CheckParameters(int argc, char *argv[])
 			param_editmode = true;
 		else IFARG("--gl")
 			param_gl = true;
+        else IFARG("--game")
+        {
+            if(++i >= argc)
+            {
+                printf("The game option is missing the game argument!\n");
+                hasError = true;
+            }
+            else param_game = argv[i];
+        }
         else hasError = true;
     }
     if(hasError || showHelp)
@@ -2081,6 +2091,7 @@ void CheckParameters(int argc, char *argv[])
 #endif
 			" --editmode             Run built-in editor\n"
 			" --gl                   Enable editing in OpenGL\n"
+            " --game <game>          Game specific data folder name\n"
             , defaultSampleRate
         );
         exit(1);
@@ -2129,7 +2140,12 @@ int main (int argc, char *argv[])
     CheckParameters(argc, argv);
 #endif
     auto parentPath = GetParentPath(argc, argv);
-	ed = ED_New(parentPath / "data");
+    auto gameSpecificDataPath = parentPath / "data";
+    if (param_game != nullptr)
+    {
+        gameSpecificDataPath = gameSpecificDataPath / "games"/ param_game;
+    }
+    ed = ED_New(parentPath / "data", gameSpecificDataPath);
 
     CheckForEpisodes();
 

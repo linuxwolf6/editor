@@ -66,6 +66,8 @@ SKILL         ?= --hard
 NOSOUND       ?= --nosound
 #ENABLEGL      ?= --gl
 #IGNORENUMCHUNKS ?= --ignorenumchunks
+GAME_FOLDER   = sod1_eisenXtreme
+GAME_ARG      = --game $(GAME_FOLDER)
 
 VERSION       = V1.00
 EXENAME       = Legacy
@@ -121,7 +123,8 @@ ifeq ($(USE_SPEARPAL),y)
 CFLAGS += -DUSE_SPEARPAL
 endif
 
-RUN_GAME_DIR  ?= games/spear
+#RUN_GAME_DIR  ?= games/spear
+RUN_GAME_DIR  ?= $(HOME)/tasks/tr/sodextreme/games/$(GAME_FOLDER)
 CEW3D_DIR ?= chaosedit/mapobjects/Wolfenstein 3D
 
 ifneq ($(LEGACYENGINE_CROSSCOMPILE),y)
@@ -141,7 +144,7 @@ endif
 CFLAGS += -DSDL_TRUE_COLOR
 
 RUN_GAME_ARGS ?= $(WINDOWED) $(GAME_RES) $(NOSOUND) \
-	$(RES) $(TEDLEVEL) $(ENABLEGL) $(IGNORENUMCHUNKS)
+	$(RES) $(TEDLEVEL) $(ENABLEGL) $(IGNORENUMCHUNKS) $(GAME_ARG)
 #VALGRIND      := valgrind -v #--tool=massif
 
 CFLAGS += $(CFLAGS_SDL)

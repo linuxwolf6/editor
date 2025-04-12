@@ -488,11 +488,11 @@ static void ED_RefreshEditItems(ED_t ed)
 	ED_AddToEdit(ed, priv->edit);
 }
 
-static void ED_Load(ED_t ed, const std::filesystem::path &programDataPath)
+static void ED_Load(ED_t ed, const std::filesystem::path &gameSpecificDataPath)
 {
 	lwlib_GetPrivAssert(ED_Priv_t, ed);
 
-	lwlib_StrCopy(priv->persist.fileName, (programDataPath / ED_STATEFILE).string().c_str());
+	lwlib_StrCopy(priv->persist.fileName, (gameSpecificDataPath / ED_STATEFILE).string().c_str());
 	priv->persist.fileMode = lwlib::Fs_FileMode::ReadText;
 	priv->persist.commit = true;
 
@@ -574,7 +574,7 @@ static int ED_PickerDelegateGetDoorTile(void *obj, int lock)
 	return priv->mapTool->getPickerDoorTile(lock);
 }
 
-ED_t ED_New(const std::filesystem::path &programDataPath)
+ED_t ED_New(const std::filesystem::path &programDataPath, const std::filesystem::path &gameSpecificDataPath)
 {
 	int i, j;
 	ED_Sprite_t *sprite;
@@ -670,7 +670,7 @@ ED_t ED_New(const std::filesystem::path &programDataPath)
 	vec_push(priv->toolPtrs, lwlib::ToolPtr_t, priv->picViewer);
 	vec_push(priv->toolPtrs, lwlib::ToolPtr_t, priv->picker);
 
-	ED_Load(ed, programDataPath);
+	ED_Load(ed, gameSpecificDataPath);
 	ED_RefreshEditItems(ed);
 
 	for (i = 0; (size_t)i < vec_size(priv->sprites); i++)

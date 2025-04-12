@@ -694,7 +694,7 @@ typedef struct ED_s
 	void *priv;
 } ED_t;
 
-ED_t ED_New(const std::filesystem::path &programDataPath);
+ED_t ED_New(const std::filesystem::path &programDataPath, const std::filesystem::path &gameSpecificDataPath);
 
 ED_t ED_Free(ED_t ed);
 
