@@ -166,6 +166,12 @@ typedef struct ED_SDLApp_s
 	bool keyboardFocus;
 } ED_SDLApp_t;
 
+typedef struct ED_NonPODData_s
+{
+    std::filesystem::path programDataPath;
+    std::filesystem::path gameSpecificDataPath;
+} ED_NonPODData_t;
+
 typedef struct ED_Priv_s
 {
 	lwlib::Gl *gl;
@@ -218,6 +224,7 @@ typedef struct ED_Priv_s
 	int lrPack;
 	ED_AmbientSettings_t ambientSettings;
 	lwlib_String_t gameExt;
+    ED_NonPODData_t *nonPODDataPtr;
 } ED_Priv_t;
 
 extern byte signon[];
@@ -601,6 +608,11 @@ ED_t ED_New(const std::filesystem::path &programDataPath, const std::filesystem:
 
 	lwlib_GetPriv(ED_Priv_t, ed);
 
+    priv->nonPODDataPtr = new ED_NonPODData_t{};
+    auto privNonPOD = priv->nonPODDataPtr;
+    privNonPOD->programDataPath = programDataPath;
+    privNonPOD->gameSpecificDataPath = gameSpecificDataPath;
+
 	priv->gl = new lwlib::Gl();
 
 	priv->keys = lwlib_Keys_New();
@@ -609,7 +621,6 @@ ED_t ED_New(const std::filesystem::path &programDataPath, const std::filesystem:
 	priv->palette = gamepal;
 
     auto fontPath = programDataPath / ED_FONTPATH;
-    std::cout << fontPath  << std::endl;
 	priv->font = new lwlib::Font(fontPath.string().c_str(), priv->palette);
 	priv->font->setColorRemap(priv->colorRemap);
 	priv->font->setGl(priv->gl);
@@ -844,6 +855,7 @@ ED_t ED_Free(ED_t ed)
 		lwlib_Keys_Free(priv->keys);
 		delete priv->signonImg;
 		delete priv->gl;
+        delete priv->nonPODDataPtr;
 		free(priv);
 	}
 
@@ -1859,39 +1871,41 @@ bool ED_ExtSprPath(ED_t ed, std::string name, std::string &path)
 		return true;
 	}
 
-	return false;
+    path = key;
+	return true;
 }
 
 lwlib::Img_t ED_ExtSprImg(ED_t ed, std::string name)
 {
+	lwlib_GetPrivAssert(ED_Priv_t, ed);
 	lwlib::Img_t img = NULL;
 
 	std::string path;
-	if (ED_ExtSprPath(ed, name, path))
-	{
-		static std::map<std::string, lwlib::Img_t> m;
-		if (m.find(name) == m.end())
-		{
-			path = GAMESPRDIR "sprites/" + path;
-			SDL_Surface *surf = SDL_LoadBMP(path.c_str());
-			if (surf != NULL)
-			{
-				byte *source = lwlib_CallocMany(byte,
-					TEXTURESIZE * TEXTURESIZE);
-				memcpy(source, surf->pixels, TEXTURESIZE * TEXTURESIZE);
-				img = new lwlib::Img();
-				img->fromSource(source, TEXTURESIZE, TEXTURESIZE, 1,
-					TEXTURESIZE, true, gamepal);
-				img->expandPalette(true);
-			}
+    static std::map<std::string, lwlib::Img_t> m;
+    if (m.find(name) == m.end())
+    {
+        if (ED_ExtSprPath(ed, name, path))
+        {
+            path = (priv->nonPODDataPtr->gameSpecificDataPath / "sprites" / (path + ".bmp")).string();
 
-			m[name] = img;
-		}
-		else
-		{
-			img = m[name];
-		}
+            SDL_Surface *surf = SDL_LoadBMP(path.c_str());
+            if (surf != NULL)
+            {
+                byte *source = lwlib_CallocMany(byte,
+                    TEXTURESIZE * TEXTURESIZE);
+                memcpy(source, surf->pixels, TEXTURESIZE * TEXTURESIZE);
+                img = new lwlib::Img();
+                img->fromSource(source, TEXTURESIZE, TEXTURESIZE, 1,
+                    TEXTURESIZE, true, gamepal);
+                img->expandPalette(true);
+            }
+        }
+        m[name] = img;
 	}
+    else
+    {
+        img = m[name];
+    }
 
 	return img;
 }
