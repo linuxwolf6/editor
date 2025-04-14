@@ -242,6 +242,7 @@ namespace lwlib
 			lwlib_MapTool_TileReplace_t tileReplace;
 			lwlib_MapTool_InsertActorBlock_t insertActorBlock;
 			bool showGrid;
+			MapTool_FileFormat::e initialLoadFormat;
 			int seekActors[3];
 			Point2i pfStart;
 			Point2i pfEnd;
@@ -260,7 +261,7 @@ namespace lwlib
 
 		void loadMaps_FileFormatRaw();
 
-		void loadMaps();
+		void loadMaps(MapTool_FileFormat::e fileFormat);
 
 		void updateMapChecksums();
 
@@ -277,7 +278,7 @@ namespace lwlib
 
 		void saveMaps_FileFormatGame();
 
-		void saveMaps_FileFormatRaw();
+		void saveMaps_FileFormatRaw(const char *rawFileName = nullptr);
 
 		void saveMaps();
 
@@ -322,6 +323,8 @@ namespace lwlib
 		void tileReplace_AddToEdit(Edit *edit);
 
 		void insertActorBlock_AddToEdit(Edit *edit);
+
+		void saveLoad_AddToEdit(Edit *edit);
 
 		void view3D_AddToEdit(Edit *edit);
 

@@ -187,38 +187,34 @@ void MapTool::loadMaps_FileFormatGame()
 
 void MapTool::loadMaps_FileFormatRaw()
 {
-	int i, j;
-	FILE *fp;
-	MapTool_Map_t *map;
-	char tmpStr[32];
+    int j;
+    FILE* fp;
+    MapTool_Map_t* map;
+    char tmpStr[32];
 
-	fp = fopen(priv.rawFileName, "rb");
-	if (fp == NULL)
-	{
-		return;
-	}
+    fp = fopen(priv.rawFileName, "rb");
+    if (fp == NULL)
+    {
+        return;
+    }
 
-	for (i = 0; i < NUMMAPS; i++)
-	{
-		map = &priv.maps[i];
-		fread(tmpStr, 32, 1, fp);
-		fread(&map->width, sizeof(map->width), 1, fp);
-		fread(&map->height, sizeof(map->height), 1, fp);
-		fread(map->name, sizeof(map->name), 1, fp);
-		for (j = 0; j < MAPPLANES; j++)
-		{
-			fread(tmpStr, 32, 1, fp);
-			fread(map->planes[j], sizeof(map->planes[j]), 1, fp);
-		}
-	}
+    map = &priv.maps[priv.mapIndex];
+    fread(tmpStr, 32, 1, fp);
+    fread(&map->width, sizeof(map->width), 1, fp);
+    fread(&map->height, sizeof(map->height), 1, fp);
+    fread(map->name, sizeof(map->name), 1, fp);
+    for (j = 0; j < MAPPLANES; j++)
+    {
+        fread(tmpStr, 32, 1, fp);
+        fread(map->planes[j], sizeof(map->planes[j]), 1, fp);
+    }
 
-	fclose(fp);
+    fclose(fp);
 }
 
-void MapTool::loadMaps()
+void MapTool::loadMaps(MapTool_FileFormat::e fileFormat)
 {
-
-	switch (priv.fileFormat)
+	switch (fileFormat)
 	{
 	case MapTool_FileFormat::Game:
 		loadMaps_FileFormatGame();
@@ -425,57 +421,42 @@ void MapTool::saveMaps_FileFormatGame()
 	close(handle);
 }
 
-void MapTool::saveMaps_FileFormatRaw()
+void MapTool::saveMaps_FileFormatRaw(const char *rawFileName)
 {
-	int i, j;
-	FILE *fp;
-	MapTool_Map_t *map;
-	lwlib_String_t tmpStr;
+    int j;
+    FILE* fp;
+    MapTool_Map_t* map;
+    lwlib_String_t tmpStr;
 
-	fp = fopen(priv.rawFileName, "wb");
-	if (fp == NULL)
-	{
-		return;
-	}
+    if (!rawFileName)
+    {
+        rawFileName = priv.rawFileName;
+    }
 
-	for (i = 0; i < NUMMAPS; i++)
-	{
-		map = &priv.maps[i];
-		lwlib_Zero(tmpStr);
-		fwrite(lwlib_VaString(tmpStr, "MAP%d", i), 32, 1, fp);
-		fwrite(&map->width, sizeof(map->width), 1, fp);
-		fwrite(&map->height, sizeof(map->height), 1, fp);
-		fwrite(map->name, sizeof(map->name), 1, fp);
-		for (j = 0; j < MAPPLANES; j++)
-		{
-			#if 0
-			if (j == 2)
-			{
-				int k;
-				unsigned top, bot;
+    fp = fopen(rawFileName, "wb");
+    if (fp == NULL)
+    {
+        return;
+    }
 
-				for (k = 0; k < maparea; k++)
-				{
-					top = map->planes[j][k] >> 8;
-					bot = map->planes[j][k] & 0xff;
-					top += (top != 0 ? 3 : 0);
-					bot += (bot != 0 ? 3 : 0);
-					map->planes[j][k] = (top << 8) + bot;
-				}
-			}
-			#endif
-			lwlib_Zero(tmpStr);
-			fwrite(lwlib_VaString(tmpStr, "MAP%d,PLANE%d", i, j), 32, 1, fp);
-			fwrite(map->planes[j], sizeof(map->planes[j]), 1, fp);
-		}
-	}
+    map = &priv.maps[priv.mapIndex];
+    lwlib_Zero(tmpStr);
+    fwrite(lwlib_VaString(tmpStr, "MAP"), 32, 1, fp);
+    fwrite(&map->width, sizeof(map->width), 1, fp);
+    fwrite(&map->height, sizeof(map->height), 1, fp);
+    fwrite(map->name, sizeof(map->name), 1, fp);
+    for (j = 0; j < MAPPLANES; j++)
+    {
+        lwlib_Zero(tmpStr);
+        fwrite(lwlib_VaString(tmpStr, "MAP,PLANE%d", j), 32, 1, fp);
+        fwrite(map->planes[j], sizeof(map->planes[j]), 1, fp);
+    }
 
-	fclose(fp);
+    fclose(fp);
 }
 
 void MapTool::saveMaps()
 {
-
 	switch (priv.fileFormat)
 	{
 	case MapTool_FileFormat::Game:
@@ -1722,6 +1703,15 @@ void MapTool::tileReplace_AddToEdit(Edit *edit)
 	edit->addItem_bool("go", &priv.tileReplace.go);
 }
 
+void MapTool::saveLoad_AddToEdit(Edit *edit)
+{
+	edit->addItem_enum("fileFormat",
+		(int *)&priv.fileFormat, MapTool_FileFormat_Str,
+		NULL, lwlib_CountArray(MapTool_FileFormat_Str));
+	edit->addItem_string("rawFileName", 
+		priv.rawFileName, sizeof(priv.rawFileName));
+}
+
 void MapTool::insertActorBlock_AddToEdit(Edit *edit)
 {
 
@@ -2029,6 +2019,8 @@ void MapTool::addToEdit(Edit *edit)
 	lwlib_Edit_AddGroup(edit, "tileReplace",
 		tileReplace_AddToEdit(edit));
 	edit->addItem_bool("showGrid", &priv.showGrid);
+	lwlib_Edit_AddGroup(edit, "saveLoad",
+		saveLoad_AddToEdit(edit));
 	edit->addItem_int("seekActors[0]", &priv.seekActors[0]);
 	edit->addItem_int("seekActors[1]", &priv.seekActors[1]);
 	edit->addItem_int("seekActors[2]", &priv.seekActors[2]);
@@ -2044,12 +2036,6 @@ void MapTool::updateEdit(Edit *edit)
 	edit->addItem_group("map");
 	map_UpdateEdit(edit);
 	edit->navigateBack();
-
-	edit->addItem_enum("fileFormat",
-		(int *)&priv.fileFormat, MapTool_FileFormat_Str,
-		NULL, lwlib_CountArray(MapTool_FileFormat_Str));
-	edit->addItem_string("rawFileName", 
-		priv.rawFileName, sizeof(priv.rawFileName));
 }
 
 void MapTool::seekActor(int actor)
@@ -2218,6 +2204,7 @@ void MapTool::updateFrame()
 	ED_Spawn_t *spawn;
 	MapTool_Map_t *map;
 	lwlib_MapTool_Yank_t *yank;
+	MapTool_FileFormat::e loadFormat;
 
 	map = &priv.maps[priv.mapIndex];
 	yank = &priv.yank;
@@ -2225,7 +2212,17 @@ void MapTool::updateFrame()
 	if (priv.loadMaps)
 	{
 		priv.loadMaps = false;
-		loadMaps();
+        loadFormat = priv.fileFormat;
+		// still load once from game files to start with
+		if (loadFormat == MapTool_FileFormat::Raw &&
+			priv.initialLoadFormat == MapTool_FileFormat::Game)
+		{
+			priv.initialLoadFormat = loadFormat; // Raw is okay for logic to work
+			loadFormat = MapTool_FileFormat::Game;
+			priv.loadMaps = true; // do it again for single Raw map in next iteration!
+		}
+
+		loadMaps(loadFormat);
 		updatePfMap();
 	}
 
