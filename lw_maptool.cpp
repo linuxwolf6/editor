@@ -20,6 +20,7 @@
 #include <sstream>
 #include <iomanip>
 #include <iostream>
+#include <filesystem>
 #include <sys/types.h>
 #if defined _WIN32
 	#include <io.h>
@@ -192,7 +193,9 @@ void MapTool::loadMaps_FileFormatRaw()
     MapTool_Map_t* map;
     char tmpStr[32];
 
-    fp = fopen(priv.rawFileName, "rb");
+    auto rawpath = (priv.nonPodData->programDataPath / "rawmaps" / priv.rawFileName.v).string();
+
+    fp = fopen(rawpath.c_str(), "rb");
     if (fp == NULL)
     {
         return;
@@ -433,7 +436,9 @@ void MapTool::saveMaps_FileFormatRaw(const char *rawFileName)
         rawFileName = priv.rawFileName;
     }
 
-    fp = fopen(rawFileName, "wb");
+    auto rawpath = (priv.nonPodData->programDataPath / "rawmaps" / rawFileName).string();
+
+    fp = fopen(rawpath.c_str(), "wb");
     if (fp == NULL)
     {
         return;
@@ -1837,18 +1842,11 @@ void MapTool::checkInsertActorBlock()
 	}
 }
 
-MapTool::MapTool(
-	Gl *gl,
-	TileViewer *tileViewer,
-	Mouse_t mouse,
-	lwlib_Keys_t keys,
-	Edit *edit,
-	Font *font,
-	Picker *picker
-	)
+MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t keys, Edit *edit,
+                 Font *font, Picker *picker, const std::filesystem::path &programDataPath)
 {
 	lwlib_Zero(priv);
-
+
 	priv.gl = gl;
 	priv.tileViewer = tileViewer;
 	priv.mouse = mouse;
@@ -1857,6 +1855,8 @@ MapTool::MapTool(
 	priv.font = font;
 	priv.picker = picker;
 	priv.loadMaps = true;
+    using TPodType = typename std::remove_pointer<decltype(priv.nonPodData)>::type;
+    priv.nonPodData = new TPodType{programDataPath};
 
 	priv.commandSet.yankTile = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
@@ -1990,6 +1990,8 @@ MapTool::~MapTool()
 {
 	vec_repeat(priv.commandSet.all, CommandPtr_t, delete x);
 	vec_free(priv.commandSet.all, CommandPtr_t);
+
+    delete priv.nonPodData;
 }
 
 void MapTool_PfBlock_AddToEdit(void *elem, lwlib::Edit *edit)

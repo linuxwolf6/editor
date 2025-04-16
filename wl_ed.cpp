@@ -665,15 +665,9 @@ ED_t ED_New(const std::filesystem::path &programDataPath, const std::filesystem:
 		pickerDelegateAPI
 		);
 
-	priv->mapTool = new lwlib::MapTool(
-		priv->gl,
-		tileViewer,
-		priv->mouse,
-		priv->keys,
-		priv->edit,
-		priv->font,
-		priv->picker
-		);
+    priv->mapTool = new lwlib::MapTool(priv->gl, tileViewer, priv->mouse, priv->keys,
+                                       priv->edit, priv->font, priv->picker,
+                                       programDataPath);
 
 	// create generic vector of tools
 	vec_push(priv->toolPtrs, lwlib::ToolPtr_t, priv->mapTool);

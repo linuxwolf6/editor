@@ -19,6 +19,7 @@
 #define LWLIB_MAPTOOL_H
 
 #include <map>
+#include <filesystem>
 #include "lw_edit.h"
 #include "lw_tool.h"
 #include "lw_tileviewer.h"
@@ -248,6 +249,9 @@ namespace lwlib
 			Point2i pfEnd;
 			MapTool_PfBlockSeq_t pfBlockSeq;
 			MapTool_View3D_t view3D;
+            struct {
+                std::filesystem::path programDataPath;
+            } *nonPodData;
 		} priv;
 		MapToolDisp disp;
 		std::map<int, bool> pfBlockActorMap;
@@ -351,17 +355,11 @@ namespace lwlib
 		void ignoreMButtonsView3D(std::vector<Mouse_Button::e> &v) const;
 
 	public:
-		MapTool(
-			Gl *gl,
-			TileViewer *tileViewer,
-			Mouse_t mouse,
-			lwlib_Keys_t keys,
-			Edit *edit,
-			Font *font,
-			Picker *picker
-			);
+        MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse,
+                lwlib_Keys_t keys, Edit *edit, Font *font, Picker *picker,
+                const std::filesystem::path &programDataPath);
 
-		virtual ~MapTool();
+		virtual ~MapTool();
 
 		virtual void addToEdit(Edit *edit);
 

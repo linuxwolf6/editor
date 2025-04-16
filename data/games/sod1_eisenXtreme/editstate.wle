@@ -9027,6 +9027,10 @@ false                            mouseEnabled
 false                        go
                          [tileReplace]
 false                    showGrid
+                         [saveLoad]
+"Raw"                        fileFormat
+"test.map"                   rawFileName
+                         [saveLoad]
 43                       seekActors[0]
 44                       seekActors[1]
 0                        seekActors[2]
