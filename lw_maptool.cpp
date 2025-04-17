@@ -42,8 +42,6 @@ using namespace lwlib;
 #define LWLIB_MAPTOOL_WHITE 8
 #define LWLIB_MAPTOOL_OTHER 9
 
-#define lwlib_MapTool_FileFormat(name) LWLIB_MAPTOOL_FILEFORMAT_ ## name
-
 #ifdef MAPSPOT
 #undef MAPSPOT
 #endif
