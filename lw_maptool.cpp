@@ -28,6 +28,7 @@
 	#include <sys/uio.h>
 	#include <unistd.h>
 #endif
+#include "lw_nbmap.h"
 #include "lw_maptool.h"
 #include "lw_timer.h"
 #include "lw_command.h"
@@ -435,6 +436,10 @@ void MapTool::saveMaps_FileFormatRaw(const char *rawFileName)
     }
 
     auto rawpath = (priv.nonPodData->programDataPath / "rawmaps" / rawFileName).string();
+
+    //lwlib::CNbMap nbmap(lwlib::vec2i(64,64));
+    //nbmap.WriteMapFile(rawpath.c_str());
+    //return;
 
     fp = fopen(rawpath.c_str(), "wb");
     if (fp == NULL)
