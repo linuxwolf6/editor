@@ -67,7 +67,7 @@ void CNbMap::StoreTileInfo(TTileInfo til, int x, int y)
     map->tile[y*MAP_WIDTH + x] = til;
 }
 
-void CNbMap::StoreMarker(NbInfoEnums::MarkerType markerType, float x, float y)
+void CNbMap::StoreMarker(int entry, float x, float y, NbInfoEnums::MarkerInfoId infoId)
 {
     // FIXME: why is this swap required to get player spawned on the correct location?
     std::swap(x,y);
@@ -76,7 +76,21 @@ void CNbMap::StoreMarker(NbInfoEnums::MarkerType markerType, float x, float y)
     y += m_originTilePos.v[1];
 
     auto map = &m_map;
-    map->marker[markerType] = {x, y, 0};
+    map->marker[entry] = {x, y, static_cast<char>(infoId)};
+}
+
+void CNbMap::AddMarker(float x, float y, NbInfoEnums::MarkerInfoId infoId)
+{
+    x += m_originTilePos.v[0];
+    y += m_originTilePos.v[1];
+
+    auto map = &m_map;
+    if (map->markerCount >= MAX_MARKER)
+    {
+        std::cerr << "Not enough markers allocated to format" << std::endl;
+        return;
+    }
+    map->marker[map->markerCount++] = {x, y, static_cast<char>(infoId)};
 }
 
 constexpr char kMapFileMagicNumber[] = {'N', 'B', 'M', 'A', 'P', '2', '4'};
