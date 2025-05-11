@@ -35,6 +35,7 @@ namespace lwlib
 		{
 			Game,
 			Raw,
+			Nb,
 		};
 	}
 
@@ -283,6 +284,8 @@ namespace lwlib
 		void saveMaps_FileFormatGame();
 
 		void saveMaps_FileFormatRaw(const char *rawFileName = nullptr);
+
+		void saveMaps_FileFormatNb(const char *rawFileName = nullptr);
 
 		void saveMaps();
 

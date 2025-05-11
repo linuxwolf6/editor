@@ -442,7 +442,7 @@ enum PickupType
 class CNbMap
 {
 public:
-    using TTileType = NbInfoEnums::TileType;
+    using TTileInfo = NbInfoEnums::TileInfoId;
 
     static constexpr auto MAP_WIDTH = 256;
     static constexpr auto MAP_HEIGHT = 256;
@@ -468,7 +468,9 @@ public:
 
     Map &GetMap() { return m_map; }
 
-    void StoreTileType(TTileType tlt, int x, int y);
+    void StoreTileInfo(TTileInfo til, int x, int y);
+
+    void StoreMarker(NbInfoEnums::MarkerType markerType, float x, float y);
 
     bool WriteMapFile(const std::string& outPath) const;
 

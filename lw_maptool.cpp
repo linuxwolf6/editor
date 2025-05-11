@@ -63,6 +63,7 @@ lwlib_EnumStr(
 	MapTool_FileFormat,
 	"Game",
 	"Raw",
+	"Nb",
 );
 
 lwlib_EnumStr(
@@ -223,6 +224,9 @@ void MapTool::loadMaps(MapTool_FileFormat::e fileFormat)
 		break;
 	case MapTool_FileFormat::Raw:
 		loadMaps_FileFormatRaw();
+		break;
+	case MapTool_FileFormat::Nb:
+		//loadMaps_FileFormatNb();
 		break;
 	}
 }
@@ -436,11 +440,6 @@ void MapTool::saveMaps_FileFormatRaw(const char *rawFileName)
     }
 
     auto rawpath = (priv.nonPodData->programDataPath / "rawmaps" / rawFileName).string();
-
-    //lwlib::CNbMap nbmap(lwlib::vec2i(64,64));
-    //nbmap.WriteMapFile(rawpath.c_str());
-    //return;
-
     fp = fopen(rawpath.c_str(), "wb");
     if (fp == NULL)
     {
@@ -463,6 +462,56 @@ void MapTool::saveMaps_FileFormatRaw(const char *rawFileName)
     fclose(fp);
 }
 
+void MapTool::saveMaps_FileFormatNb(const char *rawFileName)
+{
+    MapTool_Map_t* map;
+
+    if (!rawFileName)
+    {
+        rawFileName = priv.rawFileName;
+    }
+
+    auto rawpath = (priv.nonPodData->programDataPath / "rawmaps" / rawFileName).string();
+
+    lwlib::CNbMap nbmap(lwlib::vec2i(64,64));
+    map = &priv.maps[priv.mapIndex];
+    for (int x = 0; x < map->width; ++x)
+    {
+        for (int y = 0; y < map->height; ++y)
+        {
+            auto maptile = MAPSPOT(x, y, 0);
+            if (maptile >= DOORTILE_FIRST && maptile <= DOORTILE_LAST)
+            {
+                bool vertical;
+                int lock;
+				vertical = (maptile % 2 == 0);
+				lock = (maptile - DOORTILE_FIRST) / 2;
+
+                const auto til = (vertical ? CNbMap::TTileInfo::til_DoorTileNS : CNbMap::TTileInfo::til_DoorTileEW);
+                nbmap.StoreTileInfo(til, x, y);
+            }
+            else if (
+                (maptile > 0 && maptile < AMBUSHTILE) &&
+                !(
+                    MAPSPOT_ISSOLID(x - 1, y) &&
+                    MAPSPOT_ISSOLID(x + 1, y) &&
+                    MAPSPOT_ISSOLID(x, y - 1) &&
+                    MAPSPOT_ISSOLID(x, y + 1)))
+            {
+                nbmap.StoreTileInfo(CNbMap::TTileInfo::til_WallTile1, x, y);
+            }
+
+			maptile = MAPSPOT(x, y, 1);
+            if (maptile >= PLAYERSPAWNTILE && maptile <= PLAYERSPAWNTILE + 4)
+            {
+                nbmap.StoreMarker(NbInfoEnums::mkt_PlayerSpawnPoint, x + 0.5, y + 0.5);
+            }
+        }
+    }
+
+    nbmap.WriteMapFile(rawpath.c_str());
+}
+
 void MapTool::saveMaps()
 {
 	switch (priv.fileFormat)
@@ -472,6 +521,9 @@ void MapTool::saveMaps()
 		break;
 	case MapTool_FileFormat::Raw:
 		saveMaps_FileFormatRaw();
+		break;
+	case MapTool_FileFormat::Nb:
+		saveMaps_FileFormatNb();
 		break;
 	}
 }

@@ -58,13 +58,25 @@ CNbMap::CNbMap(lwlib::Point2i originTilePos)
     map->exitName2[0] = '\0';
 }
 
-void CNbMap::StoreTileType(TTileType tlt, int x, int y)
+void CNbMap::StoreTileInfo(TTileInfo til, int x, int y)
 {
     x += m_originTilePos.v[0];
     y += m_originTilePos.v[1];
 
     auto map = &m_map;
-    map->tile[y*MAP_WIDTH + x] = tlt;
+    map->tile[y*MAP_WIDTH + x] = til;
+}
+
+void CNbMap::StoreMarker(NbInfoEnums::MarkerType markerType, float x, float y)
+{
+    // FIXME: why is this swap required to get player spawned on the correct location?
+    std::swap(x,y);
+
+    x += m_originTilePos.v[0];
+    y += m_originTilePos.v[1];
+
+    auto map = &m_map;
+    map->marker[markerType] = {x, y, 0};
 }
 
 constexpr char kMapFileMagicNumber[] = {'N', 'B', 'M', 'A', 'P', '2', '4'};
