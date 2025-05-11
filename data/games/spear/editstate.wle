@@ -3075,6 +3075,7 @@ false                    showGrid
                          [saveLoad]
 1                            fileFormat 1:Raw
 "test.map"                   rawFileName
+""                           nbFileName
                          [saveLoad]
 43                       seekActors[0]
 44                       seekActors[1]

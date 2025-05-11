@@ -446,6 +446,7 @@ public:
 
     static constexpr auto MAP_WIDTH = 256;
     static constexpr auto MAP_HEIGHT = 256;
+    static constexpr auto MAX_MARKER = 256;
 
     struct Marker
     {
@@ -459,7 +460,7 @@ public:
         char tile[MAP_WIDTH * MAP_HEIGHT];
 
         size_t markerCount;
-        Marker marker[256];
+        Marker marker[MAX_MARKER];
         char exitName1[128];
         char exitName2[128];
     };
@@ -470,7 +471,9 @@ public:
 
     void StoreTileInfo(TTileInfo til, int x, int y);
 
-    void StoreMarker(NbInfoEnums::MarkerType markerType, float x, float y);
+    void StoreMarker(int entry, float x, float y, NbInfoEnums::MarkerInfoId infoId);
+
+    void AddMarker(float x, float y, NbInfoEnums::MarkerInfoId infoId);
 
     bool WriteMapFile(const std::string& outPath) const;
 

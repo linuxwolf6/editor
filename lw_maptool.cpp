@@ -226,7 +226,8 @@ void MapTool::loadMaps(MapTool_FileFormat::e fileFormat)
 		loadMaps_FileFormatRaw();
 		break;
 	case MapTool_FileFormat::Nb:
-		//loadMaps_FileFormatNb();
+        // only load raw, nb is write-only
+		loadMaps_FileFormatRaw();
 		break;
 	}
 }
@@ -462,16 +463,16 @@ void MapTool::saveMaps_FileFormatRaw(const char *rawFileName)
     fclose(fp);
 }
 
-void MapTool::saveMaps_FileFormatNb(const char *rawFileName)
+void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
 {
     MapTool_Map_t* map;
 
-    if (!rawFileName)
+    if (!nbFileName)
     {
-        rawFileName = priv.rawFileName;
+        nbFileName = priv.nbFileName;
     }
 
-    auto rawpath = (priv.nonPodData->programDataPath / "rawmaps" / rawFileName).string();
+    auto rawpath = (priv.nonPodData->programDataPath / "rawmaps" / nbFileName).string();
 
     lwlib::CNbMap nbmap(lwlib::vec2i(64,64));
     map = &priv.maps[priv.mapIndex];
@@ -483,9 +484,9 @@ void MapTool::saveMaps_FileFormatNb(const char *rawFileName)
             if (maptile >= DOORTILE_FIRST && maptile <= DOORTILE_LAST)
             {
                 bool vertical;
-                int lock;
-				vertical = (maptile % 2 == 0);
-				lock = (maptile - DOORTILE_FIRST) / 2;
+                // int lock;
+                vertical = (maptile % 2 == 0);
+                // lock = (maptile - DOORTILE_FIRST) / 2;
 
                 const auto til = (vertical ? CNbMap::TTileInfo::til_DoorTileNS : CNbMap::TTileInfo::til_DoorTileEW);
                 nbmap.StoreTileInfo(til, x, y);
@@ -501,10 +502,28 @@ void MapTool::saveMaps_FileFormatNb(const char *rawFileName)
                 nbmap.StoreTileInfo(CNbMap::TTileInfo::til_WallTile1, x, y);
             }
 
-			maptile = MAPSPOT(x, y, 1);
+            maptile = MAPSPOT(x, y, 1);
             if (maptile >= PLAYERSPAWNTILE && maptile <= PLAYERSPAWNTILE + 4)
             {
-                nbmap.StoreMarker(NbInfoEnums::mkt_PlayerSpawnPoint, x + 0.5, y + 0.5);
+                //markerType = NbInfoEnums::mkt_PlayerSpawnPoint;
+                //infoId = NbInfoEnums::mrk_PlayerSpawnPoint;
+                nbmap.StoreMarker(0, x + 0.5, y + 0.5, NbInfoEnums::mrk_PlayerSpawnPoint);
+            }
+            else
+            {
+                NbInfoEnums::MarkerInfoId infoId = NbInfoEnums::mrk_COUNT;
+                if (auto spawn = ED_ActorSpawn(ed, maptile))
+                {
+                    if (strcmp(spawn->enemyName, "guard") == 0)
+                    {
+                        //markerType = NbInfoEnums::mkt_ActorSpawn;
+                        infoId = NbInfoEnums::mrk_TestMobObj;
+                    }
+                }
+                if (infoId != NbInfoEnums::mrk_COUNT)
+                {
+                    nbmap.AddMarker(x + 0.5, y + 0.5, infoId);
+                }
             }
         }
     }
@@ -521,8 +540,10 @@ void MapTool::saveMaps()
 		break;
 	case MapTool_FileFormat::Raw:
 		saveMaps_FileFormatRaw();
-		break;
-	case MapTool_FileFormat::Nb:
+        break;
+    case MapTool_FileFormat::Nb:
+        // write out both formats
+		saveMaps_FileFormatRaw();
 		saveMaps_FileFormatNb();
 		break;
 	}
@@ -1770,6 +1791,8 @@ void MapTool::saveLoad_AddToEdit(Edit *edit)
 		NULL, lwlib_CountArray(MapTool_FileFormat_Str));
 	edit->addItem_string("rawFileName", 
 		priv.rawFileName, sizeof(priv.rawFileName));
+	edit->addItem_string("nbFileName", 
+		priv.nbFileName, sizeof(priv.nbFileName));
 }
 
 void MapTool::insertActorBlock_AddToEdit(Edit *edit)
@@ -2271,7 +2294,7 @@ void MapTool::updateFrame()
 		priv.loadMaps = false;
         loadFormat = priv.fileFormat;
 		// still load once from game files to start with
-		if (loadFormat == MapTool_FileFormat::Raw &&
+		if ((loadFormat == MapTool_FileFormat::Raw || loadFormat == MapTool_FileFormat::Nb) &&
 			priv.initialLoadFormat == MapTool_FileFormat::Game)
 		{
 			priv.initialLoadFormat = loadFormat; // Raw is okay for logic to work

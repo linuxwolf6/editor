@@ -219,6 +219,7 @@ namespace lwlib
 			bool saveMaps;
 			MapTool_FileFormat::e fileFormat;
 			lwlib_String_t rawFileName;
+			lwlib_String_t nbFileName;
 			Gl *gl;
 			TileViewer *tileViewer;
 			Point2i tilePos;
@@ -285,7 +286,7 @@ namespace lwlib
 
 		void saveMaps_FileFormatRaw(const char *rawFileName = nullptr);
 
-		void saveMaps_FileFormatNb(const char *rawFileName = nullptr);
+		void saveMaps_FileFormatNb(const char *nbFileName = nullptr);
 
 		void saveMaps();
 
