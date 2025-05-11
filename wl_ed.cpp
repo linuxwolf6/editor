@@ -9,6 +9,7 @@
 #include <iostream>
 #include "lw_glfw.h"
 #include "lw.h"
+#include "lw_nbmap.h"
 #include "wl_def.h"
 #include "wl_shade.h"
 
@@ -34,6 +35,20 @@ lwlib_EnumStr(
 	"tileViewer",
 	"picViewer",
 	"picker",
+);
+
+lwlib_EnumStr(
+	NbInfoEnums_MarkerInfoId,
+    "PlayerSpawnPoint",
+    "TestMobObj",
+    "Barrel",
+    "ShotgunPickup",
+    "RocketLauncherPickup",
+    "PistolBulletsPickup",
+    "ShotgunShellsPickup",
+    "RocketsPickup",
+    "MedkitPickup",
+    "RedKeyPickup",
 );
 
 typedef struct ED_StateHandler_s
@@ -419,6 +434,9 @@ static void ED_Spawn_AddToEdit(void *elem, lwlib::Edit *edit)
 	edit->addItem_int("skill", &spawn->skill);
 	edit->addItem_int("actor", &spawn->actor);
 	edit->addItem_int("rotate", &spawn->rotate);
+	edit->addItem_enum("nbMrkId",
+		(int *)&spawn->nbMrkId, NbInfoEnums_MarkerInfoId_Str,
+		NULL, lwlib_CountArray(NbInfoEnums_MarkerInfoId_Str));
 }
 
 static void ED_Inject_AddToEdit(ED_Inject_t *inject, lwlib::Edit *edit)
@@ -455,7 +473,14 @@ static void ED_AddToEdit(ED_t ed, lwlib::Edit *edit)
 	lwlib::Tool *tool;
 	lwlib_GetPrivAssert(ED_Priv_t, ed);
 
-	edit->navigateTop();
+    auto initSpawnElem = [](void *elem)
+    {
+        auto spawn = reinterpret_cast<ED_Spawn_t *>(elem);
+        memset(spawn, 0, sizeof(*spawn));
+        spawn->nbMrkId = lwlib::NbInfoEnums::mrk_NONE;
+    };
+
+    edit->navigateTop();
 	lwlib_Edit_AddVec(edit, "sprites", priv->sprites, 
 		NULL, NULL, ED_Sprite_AddToEdit);
 	lwlib_Edit_AddVec(edit, "extSprs", priv->extSprs, 
@@ -464,7 +489,7 @@ static void ED_AddToEdit(ED_t ed, lwlib::Edit *edit)
 	lwlib_Edit_AddVec(edit, "statInfos", priv->statInfos, 
 		NULL, NULL, ED_StatInfo_AddToEdit);
 	lwlib_Edit_AddVec(edit, "spawns", priv->spawns,
-		NULL, NULL, ED_Spawn_AddToEdit);
+		initSpawnElem, NULL, ED_Spawn_AddToEdit);
 	edit->addItem_enum("activeTool", (int *)&priv->activeTool,
 		ED_ToolId_Str, NULL, lwlib_CountArray(ED_ToolId_Str));
 	for (i = 0; (size_t)i < vec_size(priv->toolPtrs); i++)

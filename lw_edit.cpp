@@ -289,11 +289,11 @@ void Edit::item_DisplayString(Edit_Item_t *item,
 				lwlib_VaString(dispStr, "%s", item->name);
 			}
 		}
-		else
+        else
 		{
-			assert(enumValue >= 0 && enumValue < item->enumNumValues);
+			assert(enumValue >= -1 && enumValue < item->enumNumValues);
 			lwlib_VaString(dispStr, "%s %d:%s", item->name, 
-				enumValue, item->enumValueNames[enumValue]);
+                           enumValue, (enumValue == -1 ? "NONE" : item->enumValueNames[enumValue]));
 		}
 		break;
 	case Edit_ItemType::Group:
@@ -302,19 +302,19 @@ void Edit::item_DisplayString(Edit_Item_t *item,
 		{
 			lwlib_VaString(groupValueStr, "(%.2f, %.2f, %.2f)", 
 				lwlib_ExpandVector(lwlib_Edit_AccessItem(item, tPoint3f)));
-			lwlib_VaString(dispStr, "%s %s", item->name, groupValueStr);
+			lwlib_VaString(dispStr, "%s %s", item->name, groupValueStr.v);
 		}
 		else if (item->groupType == Edit_ItemGroupType::TPoint2f)
 		{
 			lwlib_VaString(groupValueStr, "(%.2f, %.2f)", 
-				lwlib_ExpandVector(lwlib_Edit_AccessItem(item, tPoint2f)));
-			lwlib_VaString(dispStr, "%s %s", item->name, groupValueStr);
+				lwlib_ExpandVector2(lwlib_Edit_AccessItem(item, tPoint2f)));
+			lwlib_VaString(dispStr, "%s %s", item->name, groupValueStr.v);
 		}
 		else if (item->groupType == Edit_ItemGroupType::TPoint2i)
 		{
 			lwlib_VaString(groupValueStr, "(%d, %d)", 
-				lwlib_ExpandVector(lwlib_Edit_AccessItem(item, tPoint2i)));
-			lwlib_VaString(dispStr, "%s %s", item->name, groupValueStr);
+				lwlib_ExpandVector2(lwlib_Edit_AccessItem(item, tPoint2i)));
+			lwlib_VaString(dispStr, "%s %s", item->name, groupValueStr.v);
 		}
 		else if (item->groupType == Edit_ItemGroupType::TPlane3f)
 		{
@@ -323,7 +323,7 @@ void Edit::item_DisplayString(Edit_Item_t *item,
 				lwlib_ExpandVector(lwlib_plane_origin(tPlane3fValue)),
 				lwlib_ExpandVector(lwlib_plane_normal(tPlane3fValue))
 				);
-			lwlib_VaString(dispStr, "%s %s", item->name, groupValueStr);
+			lwlib_VaString(dispStr, "%s %s", item->name, groupValueStr.v);
 		}
 		else if (item->groupType == Edit_ItemGroupType::TSphere3f)
 		{
@@ -332,7 +332,7 @@ void Edit::item_DisplayString(Edit_Item_t *item,
 				lwlib_ExpandVector(tSphere3fValue.origin),
 				tSphere3fValue.radius
 				);
-			lwlib_VaString(dispStr, "%s %s", item->name, groupValueStr);
+			lwlib_VaString(dispStr, "%s %s", item->name, groupValueStr.v);
 		}
 		else if (item->groupType == Edit_ItemGroupType::Vec)
 		{
@@ -1427,7 +1427,7 @@ bool Edit::navigateBack()
 
 	navItemDepthSpacing(depthStr);
 	lwlib_Fs_CommitBlock(priv.fs, NULL, 0, Fs_VarType::Informative,
-		lwlib_VaString(tmpStr, "%s[%s]", depthStr, oldNav->name));
+		lwlib_VaString(tmpStr, "%s[%s]", depthStr.v, oldNav->name));
 
 	return found;
 }
@@ -1443,7 +1443,7 @@ void Edit::addItem_int(const char *itemName, int *value)
 
 	navItemDepthSpacing(depthStr);
 	lwlib_Fs_CommitVar(priv.fs, value, Fs_VarType::Int, 
-		lwlib_VaString(tmpStr, "%s%s", depthStr, itemName));
+		lwlib_VaString(tmpStr, "%s%s", depthStr.v, itemName));
 }
 
 void Edit::addItem_short(const char *itemName, short *value)
@@ -1457,7 +1457,7 @@ void Edit::addItem_short(const char *itemName, short *value)
 
 	navItemDepthSpacing(depthStr);
 	lwlib_Fs_CommitVar(priv.fs, value, Fs_VarType::Short, 
-		lwlib_VaString(tmpStr, "%s%s", depthStr, itemName));
+		lwlib_VaString(tmpStr, "%s%s", depthStr.v, itemName));
 }
 
 void Edit::addItem_uchar(const char *itemName, unsigned char *value)
@@ -1471,7 +1471,7 @@ void Edit::addItem_uchar(const char *itemName, unsigned char *value)
 
 	navItemDepthSpacing(depthStr);
 	lwlib_Fs_CommitVar(priv.fs, value, Fs_VarType::UChar, 
-		lwlib_VaString(tmpStr, "%s%s", depthStr, itemName));
+		lwlib_VaString(tmpStr, "%s%s", depthStr.v, itemName));
 }
 
 void Edit::addItem_double(const char *itemName, double *value)
@@ -1485,7 +1485,7 @@ void Edit::addItem_double(const char *itemName, double *value)
 
 	navItemDepthSpacing(depthStr);
 	lwlib_Fs_CommitVar(priv.fs, value, Fs_VarType::Double,
-		lwlib_VaString(tmpStr, "%s%s", depthStr, itemName));
+		lwlib_VaString(tmpStr, "%s%s", depthStr.v, itemName));
 }
 
 void Edit::addItem_string(const char *itemName, char *value, 
@@ -1512,7 +1512,7 @@ void Edit::addItem_string(const char *itemName, char *value,
 
 	navItemDepthSpacing(depthStr);
 	lwlib_Fs_CommitBlock(priv.fs, value, len, Fs_VarType::String,
-		lwlib_VaString(tmpStr, "%s%s", depthStr, itemName));
+		lwlib_VaString(tmpStr, "%s%s", depthStr.v, itemName));
 
 	if (priv.fs != NULL &&
 		priv.fs->getFileMode() == Fs_FileMode::ReadText)
@@ -1531,7 +1531,7 @@ void Edit::addItem_bool(const char *itemName, bool *value)
 	newItem->boolValue = value;
 	navItemDepthSpacing(depthStr);
 	lwlib_Fs_CommitVar(priv.fs, value, Fs_VarType::Bool, 
-		lwlib_VaString(tmpStr, "%s%s", depthStr, itemName));
+		lwlib_VaString(tmpStr, "%s%s", depthStr.v, itemName));
 }
 
 void Edit::addItem_enum(const char *itemName, int *value, 
@@ -1550,7 +1550,7 @@ void Edit::addItem_enum(const char *itemName, int *value,
 	navItemDepthSpacing(depthStr);
 	item_DisplayString(newItem, dispStr);
 	lwlib_Fs_CommitVar(priv.fs, value, Fs_VarType::Int, 
-		lwlib_VaString(tmpStr, "%s%s", depthStr, dispStr));
+		lwlib_VaString(tmpStr, "%s%s", depthStr.v, dispStr.v));
 }
 
 void Edit::addItem_group(const char *itemName)
@@ -1559,7 +1559,7 @@ void Edit::addItem_group(const char *itemName)
 
 	navItemDepthSpacing(depthStr);
 	lwlib_Fs_CommitBlock(priv.fs, NULL, 0, Fs_VarType::Informative,
-		lwlib_VaString(tmpStr, "%s[%s]", depthStr, itemName));
+		lwlib_VaString(tmpStr, "%s[%s]", depthStr.v, itemName));
 
 	addItem(itemName, Edit_ItemType::Group);
 	navigateItem(itemName);
@@ -1600,7 +1600,7 @@ void Edit::addItem_vec(const char *itemName, lwlib_VoidVec_t *value,
 	lwlib_Snprintf(descStr, "%s:vecsize", itemName);
 	navItemDepthSpacing(depthStr);
 	lwlib_Fs_CommitVar(priv.fs, &sz, Fs_VarType::Int, 
-		lwlib_VaString(tmpStr, "%s%s", depthStr, descStr));
+		lwlib_VaString(tmpStr, "%s%s", depthStr.v, descStr.v));
 
 	// handle growing or shrinking vector
 	if ((size_t)sz != value->sz)
@@ -1922,6 +1922,7 @@ void Edit::updateFrame()
 			{
 				if (selectedItem->enumValues != NULL)
 				{
+                    assert(enumValue != -1);
 					index = lwlib_IndexOf(enumValue, selectedItem->enumValues,
 						selectedItem->enumNumValues);
 					if (index != -1)
@@ -1937,8 +1938,9 @@ void Edit::updateFrame()
 				}
 				else
 				{
-					enumValue = (enumValue + selectedItem->enumNumValues + enumChange) % 
-						selectedItem->enumNumValues;
+                    // handles changes to enum values in range [-1,N).
+					enumValue = (((enumValue + 1) + (selectedItem->enumNumValues + 1) + enumChange) % 
+                                 (selectedItem->enumNumValues + 1)) - 1;
 				}
 			}
 

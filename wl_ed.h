@@ -13,6 +13,7 @@
 #include "lw_intmap.h"
 #include "lw_vec.h"
 #include "lw_img.h"
+#include "lw_nbmap.h"
 
 #define ED_SPR(name) ED_SpriteNum(ed, name)
 #define ED_STATINFO ED_GetStatInfos(ed)
@@ -163,6 +164,7 @@ typedef struct ED_Spawn_s
 	int skill;
 	int actor;
 	int rotate;
+    lwlib::NbInfoEnums::MarkerInfoId nbMrkId;
 } ED_Spawn_t;
 
 typedef vec_t(ED_Spawn_t) ED_SpawnSeq_t;
