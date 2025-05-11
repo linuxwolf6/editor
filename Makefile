@@ -223,6 +223,7 @@ SRCS += lw_picker.cpp
 SRCS += lw_command.cpp
 SRCS += lw_camera.cpp
 SRCS += lw_color.cpp
+SRCS += lw_nbmap.cpp
 SRCS += asmcomp.cpp
 SRCS += vieasm.cpp
 ifneq ($(USE_GLFW),)
