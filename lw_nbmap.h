@@ -18,6 +18,8 @@
 #pragma once
 
 #include <cstddef>
+#include <string>
+#include "lw_vec.h"
 
 namespace lwlib
 {
@@ -440,6 +442,8 @@ enum PickupType
 class CNbMap
 {
 public:
+    using TTileType = NbInfoEnums::TileType;
+
     static constexpr auto MAP_WIDTH = 256;
     static constexpr auto MAP_HEIGHT = 256;
 
@@ -460,11 +464,18 @@ public:
         char exitName2[128];
     };
 
-    CNbMap();
+    explicit CNbMap(lwlib::Point2i originTilePos);
 
     Map &GetMap() { return m_map; }
 
+    void StoreTileType(TTileType tlt, int x, int y);
+
+    bool WriteMapFile(const std::string& outPath) const;
+
+    bool ReadMapFile(const std::string& path);
+
 private:
     Map m_map;
+    lwlib::Point2i m_originTilePos = {};
 };
 }
