@@ -70,7 +70,7 @@ void CNbMap::StoreTileInfo(TTileInfo til, int x, int y)
 void CNbMap::StoreMarker(int entry, float x, float y, NbInfoEnums::MarkerInfoId infoId)
 {
     // FIXME: why is this swap required to get player spawned on the correct location?
-    std::swap(x,y);
+    //std::swap(x,y);
 
     x += m_originTilePos.v[0];
     y += m_originTilePos.v[1];
@@ -198,11 +198,11 @@ bool CNbMap::WriteMapFile(const std::string &outPath) const
     }
 
     // Write the EXIT chunk
-    int64_t exitChunkSize =
-        /*Size        */ kChunkSizeSize +
-        /*Type        */ kChunkTypeSize +
-        /*Exit name 1 */ kExitName1Size +
-        /*Exit name 2 */ kExitName2Size;
+    //int64_t exitChunkSize =
+    //    /*Size        */ kChunkSizeSize +
+    //    /*Type        */ kChunkTypeSize +
+    //    /*Exit name 1 */ kExitName1Size +
+    //    /*Exit name 2 */ kExitName2Size;
     fs.write(reinterpret_cast<char *>(&markerChunkSize), kChunkSizeSize);
     fs.write(kExitChunkType, kChunkTypeSize);
     fs.write(map.exitName1, 128);

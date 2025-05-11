@@ -623,7 +623,7 @@ namespace lwlib
 		{
 			lwlib_StrCopy(partStr.v, string.v);
 			lwlib_VaString(fmtStr, fmt, a.v[i]);
-			lwlib_VaString(string, "%s%s%s", partStr, fmtStr, 
+			lwlib_VaString(string, "%s%s%s", partStr.v, fmtStr.v, 
 				(i == N - 1 ? ")" : ","));
 		}
         return string.v;

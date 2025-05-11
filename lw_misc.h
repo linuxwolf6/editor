@@ -212,9 +212,16 @@ inline void lwlib_StrCopy(lwlib_String_t& dest, const char* src)
 	dest.v[sizeof(dest.v) - 1] = '\0';
 }
 
+#ifdef __GNUC__
+// GCC/Clang specific usage
+extern char *lwlib_Va(const char *format, ...)
+    __attribute__((format(printf, 1, 2)));
+extern char *lwlib_VaString(lwlib_String_t &string, const char *format, ...)
+    __attribute__((format(printf, 2, 3)));
+#else
 extern char *lwlib_Va(const char *format, ...);
-
 extern char *lwlib_VaString(lwlib_String_t &string, const char *format, ...);
+#endif
 
 extern char *lwlib_StringToLower(lwlib_String_t &string);
 

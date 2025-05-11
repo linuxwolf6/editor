@@ -267,7 +267,8 @@ enum MarkerInfoId
     mrk_RocketsPickup = 7,
     mrk_MedkitPickup = 8,
     mrk_RedKeyPickup = 9,
-    mrk_COUNT = 10
+    mrk_COUNT = 10,
+    mrk_NONE = -1,
 };
 
 enum SpriteInfoId

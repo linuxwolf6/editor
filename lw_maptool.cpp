@@ -502,25 +502,28 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
                 nbmap.StoreTileInfo(CNbMap::TTileInfo::til_WallTile1, x, y);
             }
 
+            bool useExistingMarker = false;
+            NbInfoEnums::MarkerInfoId infoId = NbInfoEnums::mrk_NONE;
             maptile = MAPSPOT(x, y, 1);
-            if (maptile >= PLAYERSPAWNTILE && maptile <= PLAYERSPAWNTILE + 4)
+            if (auto spawn = ED_ActorSpawn(ed, maptile))
             {
-                //markerType = NbInfoEnums::mkt_PlayerSpawnPoint;
-                //infoId = NbInfoEnums::mrk_PlayerSpawnPoint;
-                nbmap.StoreMarker(0, x + 0.5, y + 0.5, NbInfoEnums::mrk_PlayerSpawnPoint);
-            }
-            else
-            {
-                NbInfoEnums::MarkerInfoId infoId = NbInfoEnums::mrk_COUNT;
-                if (auto spawn = ED_ActorSpawn(ed, maptile))
+                if(spawn->nbMrkId != NbInfoEnums::mrk_NONE)
                 {
-                    if (strcmp(spawn->enemyName, "guard") == 0)
+                    //markerType = NbInfoEnums::mkt_ActorSpawn;
+                    infoId = spawn->nbMrkId;
+                    if (infoId == NbInfoEnums::mrk_PlayerSpawnPoint)
                     {
-                        //markerType = NbInfoEnums::mkt_ActorSpawn;
-                        infoId = NbInfoEnums::mrk_TestMobObj;
+                        useExistingMarker = true; // use existing marker
                     }
                 }
-                if (infoId != NbInfoEnums::mrk_COUNT)
+            }
+            if (infoId != NbInfoEnums::mrk_NONE)
+            {
+                if (useExistingMarker)
+                {
+                    nbmap.StoreMarker(0, x + 0.5, y + 0.5, infoId);
+                }
+                else
                 {
                     nbmap.AddMarker(x + 0.5, y + 0.5, infoId);
                 }
