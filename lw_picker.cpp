@@ -102,6 +102,12 @@ Img_t Picker::getTileImg(int tile)
 		}
 		else
 		{
+            img = ED_ExtTextureImg(ed, tile, boost::none);
+            if (img != nullptr)
+            {
+                tile = -1;
+                break;
+            }
 			tile = horizwall[tile];
 		}
 		break;
