@@ -1959,9 +1959,10 @@ lwlib::Img_t read_png(const char *file_name)
     png_byte color_type = png_get_color_type(png, info);
 
     //std::cout << "Width: " << width << ", Height: " << height << ", Bit Depth: " << (int)bit_depth << std::endl;
+    //printf("color-type = %02x\n", (int)color_type);
 
     // Check that the image is in 8-bit color format
-    if (bit_depth != 8 || color_type != PNG_COLOR_TYPE_RGBA)
+    if (bit_depth != 8 || (color_type != PNG_COLOR_TYPE_PALETTE && color_type != PNG_COLOR_TYPE_RGBA))
     {
         std::cerr << "Unsupported format: Bit depth must be 8 and color type must be PALETTE or RGBA." << std::endl;
         png_destroy_read_struct(&png, &info, nullptr);
@@ -1973,6 +1974,49 @@ lwlib::Img_t read_png(const char *file_name)
 
     png_uint_32 rowbytes;
     rowbytes = png_get_rowbytes(png, info);
+
+    // 8-bit palette PNG
+    if (color_type == PNG_COLOR_TYPE_PALETTE)
+    {
+        png_colorp palette;
+        int num_palette;
+        png_get_PLTE(png, info, &palette, &num_palette);
+
+        png_bytep *row_pointers = (png_bytep *)malloc(sizeof(png_bytep) * height);
+        for (int y = 0; y < height; y++)
+        {
+            row_pointers[y] = (png_byte *)malloc(png_get_rowbytes(png, info));
+        }
+
+        png_read_image(png, row_pointers);
+
+        unsigned char *image_data = reinterpret_cast<unsigned char *>(malloc(width * height * 4));
+        for (int y = 0; y < height; y++)
+        {
+            png_bytep row = row_pointers[y];
+            for (int x = 0; x < width; x++)
+            {
+                unsigned char index = row[x];
+                image_data[(y * width + x) * 4] = palette[index].red;
+                image_data[(y * width + x) * 4 + 1] = palette[index].green;
+                image_data[(y * width + x) * 4 + 2] = palette[index].blue;
+                image_data[(y * width + x) * 4 + 3] = 0xff;
+            }
+        }
+
+        png_read_end(png, NULL);
+
+        for (int y = 0; y < height; y++) {
+            free(row_pointers[y]);
+        }
+        free(row_pointers);
+
+        auto img = new lwlib::Img();
+        img->fromSource(image_data, width, height, 4,
+                        rowbytes, true, gamepal);
+        return img;
+    }
+    // 8-bit RGBA
 
     // Create a vector to hold the pixel data
     unsigned char *image_data = reinterpret_cast<unsigned char *>(malloc(rowbytes * height));
@@ -2038,7 +2082,11 @@ lwlib::Img_t ED_ExtSprImg(ED_t ed, std::string name)
     static std::map<std::string, lwlib::Img_t> m;
     if (m.find(name) == m.end())
     {
-        if (ED_ExtSprPath(ed, name, path))
+        // first try for PNG on the key
+        path = (priv->nonPODDataPtr->gameSpecificDataPath / "sprites" / (name + ".png")).string();
+        img = read_png(path.c_str());
+
+        if (img == nullptr && ED_ExtSprPath(ed, name, path))
         {
             path = (priv->nonPODDataPtr->gameSpecificDataPath / "sprites" / (path + ".bmp")).string();
 
