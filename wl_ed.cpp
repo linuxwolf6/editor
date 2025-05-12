@@ -1982,6 +1982,13 @@ lwlib::Img_t read_png(const char *file_name)
         int num_palette;
         png_get_PLTE(png, info, &palette, &num_palette);
 
+        unsigned char background_index = 0x00;
+        png_color_16p background_color;
+        if (png_get_bKGD(png, info, &background_color)) {
+            background_index = background_color->index;
+            //printf("bkgd - %d\n", (int)background_color->index);
+        }
+
         png_bytep *row_pointers = (png_bytep *)malloc(sizeof(png_bytep) * height);
         for (int y = 0; y < height; y++)
         {
@@ -2000,7 +2007,7 @@ lwlib::Img_t read_png(const char *file_name)
                 image_data[(y * width + x) * 4] = palette[index].red;
                 image_data[(y * width + x) * 4 + 1] = palette[index].green;
                 image_data[(y * width + x) * 4 + 2] = palette[index].blue;
-                image_data[(y * width + x) * 4 + 3] = 0xff;
+                image_data[(y * width + x) * 4 + 3] = (index == background_index ? 0 : 0xff);
             }
         }
 
@@ -2014,6 +2021,8 @@ lwlib::Img_t read_png(const char *file_name)
         auto img = new lwlib::Img();
         img->fromSource(image_data, width, height, 4,
                         rowbytes, true, gamepal);
+
+        fclose(fp);
         return img;
     }
     // 8-bit RGBA
