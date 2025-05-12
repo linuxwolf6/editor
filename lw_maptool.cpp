@@ -476,6 +476,12 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
 
     lwlib::CNbMap nbmap(lwlib::vec2i(64,64));
     map = &priv.maps[priv.mapIndex];
+
+    auto isSolidNotPw = [map](int x, int y)
+    {
+        return MAPSPOT_ISSOLID(x, y) && MAPSPOT(x, y, 1) != PUSHABLETILE;
+    };
+
     for (int x = 0; x < map->width; ++x)
     {
         for (int y = 0; y < map->height; ++y)
@@ -491,13 +497,17 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
                 const auto til = (vertical ? CNbMap::TTileInfo::til_DoorTileNS : CNbMap::TTileInfo::til_DoorTileEW);
                 nbmap.StoreTileInfo(til, x, y);
             }
+            else if (MAPSPOT(x, y, 1) == PUSHABLETILE)
+            {
+                nbmap.StoreTileInfo(CNbMap::TTileInfo::til_PushWallTile, x, y);
+            }
             else if (
                 (maptile > 0 && maptile < AMBUSHTILE) &&
                 !(
-                    MAPSPOT_ISSOLID(x - 1, y) &&
-                    MAPSPOT_ISSOLID(x + 1, y) &&
-                    MAPSPOT_ISSOLID(x, y - 1) &&
-                    MAPSPOT_ISSOLID(x, y + 1)))
+                    isSolidNotPw(x - 1, y) &&
+                    isSolidNotPw(x + 1, y) &&
+                    isSolidNotPw(x, y - 1) &&
+                    isSolidNotPw(x, y + 1)))
             {
                 nbmap.StoreTileInfo(CNbMap::TTileInfo::til_WallTile1, x, y);
             }
@@ -505,7 +515,16 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
             bool useExistingMarker = false;
             NbInfoEnums::MarkerInfoId infoId = NbInfoEnums::mrk_NONE;
             maptile = MAPSPOT(x, y, 1);
-            if (auto spawn = ED_ActorSpawn(ed, maptile))
+            auto type = ED_ActorStatInfo(ed, maptile);
+			if (type != -1)
+			{
+                auto statInfo = &ED_STATINFO[type];
+                if (statInfo->nbMrkId != NbInfoEnums::mrk_NONE)
+                {
+                    infoId = statInfo->nbMrkId;
+                }
+            }
+            else if (auto spawn = ED_ActorSpawn(ed, maptile))
             {
                 if(spawn->nbMrkId != NbInfoEnums::mrk_NONE)
                 {
