@@ -4,6 +4,7 @@
 //	By Linux Wolf - Team RayCAST
 //
 
+#include "wl_ed.h"
 #include <map>
 #include <string>
 #include <iostream>
@@ -417,6 +418,9 @@ static void ED_StatInfo_AddToEdit(void *elem, lwlib::Edit *edit)
 	edit->addItem_string("picnum", statInfo->picnum, 
 		sizeof(statInfo->picnum));
 	edit->addItem_int("actor", &statInfo->actor);
+	edit->addItem_enum("nbMrkId",
+		(int *)&statInfo->nbMrkId, NbInfoEnums_MarkerInfoId_Str,
+		NULL, lwlib_CountArray(NbInfoEnums_MarkerInfoId_Str));
 }
 
 static void ED_Spawn_AddToEdit(void *elem, lwlib::Edit *edit)
@@ -480,6 +484,13 @@ static void ED_AddToEdit(ED_t ed, lwlib::Edit *edit)
         spawn->nbMrkId = lwlib::NbInfoEnums::mrk_NONE;
     };
 
+    auto initStatInfoElem = [](void *elem)
+    {
+        auto statInfo = reinterpret_cast<ED_StatInfo_t *>(elem);
+        memset(statInfo, 0, sizeof(*statInfo));
+        statInfo->nbMrkId = lwlib::NbInfoEnums::mrk_NONE;
+    };
+
     edit->navigateTop();
 	lwlib_Edit_AddVec(edit, "sprites", priv->sprites, 
 		NULL, NULL, ED_Sprite_AddToEdit);
@@ -487,7 +498,7 @@ static void ED_AddToEdit(ED_t ed, lwlib::Edit *edit)
 		NULL, NULL, ED_ExtSpr_AddToEdit);
 	edit->addPersistGroup(&priv->persist);
 	lwlib_Edit_AddVec(edit, "statInfos", priv->statInfos, 
-		NULL, NULL, ED_StatInfo_AddToEdit);
+		initStatInfoElem, NULL, ED_StatInfo_AddToEdit);
 	lwlib_Edit_AddVec(edit, "spawns", priv->spawns,
 		initSpawnElem, NULL, ED_Spawn_AddToEdit);
 	edit->addItem_enum("activeTool", (int *)&priv->activeTool,
