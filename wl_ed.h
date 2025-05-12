@@ -9,6 +9,7 @@
 
 #include <filesystem>
 #include <string>
+#include <boost/optional.hpp>
 #include "lw_misc.h"
 #include "lw_intmap.h"
 #include "lw_vec.h"
@@ -836,6 +837,8 @@ int ED_LRPack(ED_t ed);
 ED_AmbientSettings_t *ED_AmbientSettings(ED_t ed);
 
 bool ED_ExtSprPath(ED_t ed, std::string name, std::string &path);
+
+lwlib::Img_t ED_ExtTextureImg(ED_t ed, short maptile, boost::optional<bool> vertwall);
 
 lwlib::Img_t ED_ExtSprImg(ED_t ed, std::string name);
 

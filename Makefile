@@ -167,7 +167,7 @@ CXXFLAGS += $(CFLAGS)
 
 LDFLAGS += $(LDFLAGS_SDL)
 
-LDFLAGS += -lSDL_mixer
+LDFLAGS += -lSDL_mixer -lpng
 ifeq ($(USE_GLFW),)
 LDFLAGS += -lGL -lGLU
 endif

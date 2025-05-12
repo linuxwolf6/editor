@@ -1538,7 +1538,11 @@ void MapTool::drawTiles()
 					}
 				}
 #else
-				img = priv.tileViewer->getTileImg(tile);
+                img = ED_ExtTextureImg(ed, maptile, boost::none);
+                if (img == nullptr)
+                {
+                    img = priv.tileViewer->getTileImg(tile);
+                }
 				if (img != NULL)
 				{
 					img->drawScaled(gl, x * grid, y * grid, grid, 

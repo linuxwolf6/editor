@@ -8,6 +8,11 @@
 #include <map>
 #include <string>
 #include <iostream>
+#include <png.h>
+#include <iostream>
+#include <fstream>
+#include <vector>
+#include <boost/optional.hpp>
 #include "lw_glfw.h"
 #include "lw.h"
 #include "lw_nbmap.h"
@@ -1903,6 +1908,125 @@ bool ED_ExtSprPath(ED_t ed, std::string name, std::string &path)
 
     path = key;
 	return true;
+}
+
+lwlib::Img_t read_png(const char *file_name)
+{
+    FILE *fp = fopen(file_name, "rb");
+    if (!fp)
+    {
+        //std::cerr << "File could not be opened for reading: " << file_name << std::endl;
+        return nullptr;
+    }
+
+    unsigned char sig[8];
+    fread(sig, 1, 8, fp);
+    if (!png_check_sig(sig, 8))
+        return nullptr;   /* bad signature */
+
+    png_structp png = png_create_read_struct(PNG_LIBPNG_VER_STRING, nullptr, nullptr, nullptr);
+    if (!png)
+    {
+        std::cerr << "png_create_read_struct failed" << std::endl;
+        fclose(fp);
+        return nullptr;
+    }
+
+    png_infop info = png_create_info_struct(png);
+    if (!info)
+    {
+        std::cerr << "png_create_info_struct failed" << std::endl;
+        png_destroy_read_struct(&png, nullptr, nullptr);
+        fclose(fp);
+        return nullptr;
+    }
+
+    if (setjmp(png_jmpbuf(png)))
+    {
+        std::cerr << "Error during init_io" << std::endl;
+        png_destroy_read_struct(&png, &info, nullptr);
+        fclose(fp);
+        return nullptr;
+    }
+
+    png_init_io(png, fp);
+    png_set_sig_bytes(png, 8);
+    png_read_info(png, info);
+
+    int width = png_get_image_width(png, info);
+    int height = png_get_image_height(png, info);
+    png_byte bit_depth = png_get_bit_depth(png, info);
+    png_byte color_type = png_get_color_type(png, info);
+
+    //std::cout << "Width: " << width << ", Height: " << height << ", Bit Depth: " << (int)bit_depth << std::endl;
+
+    // Check that the image is in 8-bit color format
+    if (bit_depth != 8 || color_type != PNG_COLOR_TYPE_RGBA)
+    {
+        std::cerr << "Unsupported format: Bit depth must be 8 and color type must be PALETTE or RGBA." << std::endl;
+        png_destroy_read_struct(&png, &info, nullptr);
+        fclose(fp);
+        return nullptr;
+    }
+
+    png_read_update_info(png, info); // Update info structure for reading
+
+    png_uint_32 rowbytes;
+    rowbytes = png_get_rowbytes(png, info);
+
+    // Create a vector to hold the pixel data
+    unsigned char *image_data = reinterpret_cast<unsigned char *>(malloc(rowbytes * height));
+
+    // Read the image data into row pointers
+    std::vector<png_bytep> row_pointers(height);
+    for (int y = 0; y < height; y++)
+    {
+        row_pointers[y] = &image_data[y * rowbytes]; // Point to the correct row in image_data
+    }
+
+    png_read_image(png, row_pointers.data());
+    png_read_end(png, NULL);
+
+    auto img = new lwlib::Img();
+    img->fromSource(image_data, width, height, 4,
+                    rowbytes, true, gamepal);
+    //img->expandPalette(true);
+
+    fclose(fp);
+
+    // Now 'image_data' contains the pixel data in row-major order
+    // Example access: Get the pixel value at (x, y)
+    // unsigned char pixel_value = image_data[y * width + x];  // Grayscale value
+    return img;
+}
+
+lwlib::Img_t ED_ExtTextureImg(ED_t ed, short maptile, boost::optional<bool> vertwall)
+{
+	lwlib_GetPrivAssert(ED_Priv_t, ed);
+	lwlib::Img_t img = NULL;
+
+    std::stringstream ss;
+    ss << maptile;
+    if (vertwall.has_value())
+    {
+        ss << "_" << (vertwall.get() ? "vert" : "horiz");
+    }
+    const std::string name = ss.str();
+
+	std::string path;
+    static std::map<std::string, lwlib::Img_t> m;
+    if (m.find(name) == m.end())
+    {
+        path = (priv->nonPODDataPtr->gameSpecificDataPath / "textures" / (name + ".png")).string();
+        img = read_png(path.c_str());
+        m[name] = img;
+	}
+    else
+    {
+        img = m[name];
+    }
+
+	return img;
 }
 
 lwlib::Img_t ED_ExtSprImg(ED_t ed, std::string name)
