@@ -116,6 +116,10 @@ constexpr char kExitChunkType[] = {'E', 'X', 'I', 'T'};
 constexpr size_t kExitName1Size = 128 * sizeof(char);
 constexpr size_t kExitName2Size = 128 * sizeof(char);
 
+constexpr char kGlobalFogChunkType[] = {'G', 'F', 'O', 'G'};
+constexpr size_t kGlobalFogColorSize = sizeof(uint32_t);
+constexpr size_t kGlobalFogStrengthSize = sizeof(float);
+
 /*
 HEADER:
     0..6: Magic
@@ -143,6 +147,10 @@ MARK:
 CHUNK->EXIT:
     N..N+127:     Exit Name 1
     N+128..N+255: Exit Name 2
+
+CHUNK->GFOG:
+    N..N+3 :   Color
+    N+4..N+7 : Strength
 */
 
 bool CNbMap::WriteMapFile(const std::string &outPath) const
@@ -198,16 +206,29 @@ bool CNbMap::WriteMapFile(const std::string &outPath) const
     }
 
     // Write the EXIT chunk
-    //int64_t exitChunkSize =
-    //    /*Size        */ kChunkSizeSize +
-    //    /*Type        */ kChunkTypeSize +
-    //    /*Exit name 1 */ kExitName1Size +
-    //    /*Exit name 2 */ kExitName2Size;
-    fs.write(reinterpret_cast<char *>(&markerChunkSize), kChunkSizeSize);
+    int64_t exitChunkSize =
+        /*Size        */ kChunkSizeSize +
+        /*Type        */ kChunkTypeSize +
+        /*Exit name 1 */ kExitName1Size +
+        /*Exit name 2 */ kExitName2Size;
+    fs.write(reinterpret_cast<char *>(&exitChunkSize), kChunkSizeSize);
     fs.write(kExitChunkType, kChunkTypeSize);
     fs.write(map.exitName1, 128);
     fs.write(map.exitName2, 128);
 
+    // Write the GFOG chunk
+    int64_t gfogChunkSize =
+        /*Size     */ kChunkSizeSize +
+        /*Type     */ kChunkTypeSize +
+        /*Color    */ kGlobalFogColorSize +
+        /*Strength */ kGlobalFogStrengthSize;
+    fs.write(reinterpret_cast<const char*>(&gfogChunkSize), kChunkSizeSize);
+    fs.write(kGlobalFogChunkType, kChunkTypeSize);
+    fs.write(reinterpret_cast<const char*>(&map.globalFog.color),
+             kGlobalFogColorSize);
+    fs.write(reinterpret_cast<const char*>(&map.globalFog.strength),
+             kGlobalFogStrengthSize);
+    
     fs.close();
 
     return true;
@@ -270,6 +291,13 @@ bool CNbMap::ReadMapFile(const std::string &path)
     fs.read(chunkType, kChunkTypeSize);
     fs.read(map->exitName1, sizeof(char) * 128);
     fs.read(map->exitName2, sizeof(char) * 128);
+
+    // Read GFOG chunk
+    int64_t gfogChunkSize;
+    fs.read(reinterpret_cast<char*>(&gfogChunkSize), kChunkSizeSize);
+    fs.read(chunkType, kChunkTypeSize);
+    fs.read(reinterpret_cast<char*>(&map->globalFog.color), kGlobalFogColorSize);
+    fs.read(reinterpret_cast<char*>(&map->globalFog.strength), kGlobalFogStrengthSize);
 
     fs.close();
     return true;
