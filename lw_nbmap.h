@@ -456,6 +456,11 @@ public:
         char infoId;
     };
 
+    struct Fog {
+        uint32_t color;
+        float strength;
+    };
+
     struct Map
     {
         char tile[MAP_WIDTH * MAP_HEIGHT];
@@ -464,6 +469,7 @@ public:
         Marker marker[MAX_MARKER];
         char exitName1[128];
         char exitName2[128];
+        Fog globalFog;
     };
 
     explicit CNbMap(lwlib::Point2i originTilePos);
