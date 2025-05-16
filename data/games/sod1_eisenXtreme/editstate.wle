@@ -1428,19 +1428,19 @@ false                    commit
 "First aid"                  name
 "SPR_STAT_25"                picnum
 48                           actor
-8                            nbMrkId 8:MedkitPickup
+9                            nbMrkId 9:MedkitPickup
                          [statInfos:25]
                          [statInfos:26]
 "Clip"                       name
 "SPR_STAT_26"                picnum
 49                           actor
-5                            nbMrkId 5:PistolBulletsPickup
+6                            nbMrkId 6:PistolBulletsPickup
                          [statInfos:26]
                          [statInfos:27]
 "Machine gun"                name
 "SPR_STAT_27"                picnum
 50                           actor
-3                            nbMrkId 3:ShotgunPickup
+4                            nbMrkId 4:ShotgunPickup
                          [statInfos:27]
                          [statInfos:28]
 "Gatling gun"                name
