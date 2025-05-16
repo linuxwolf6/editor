@@ -481,6 +481,24 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
     {
         return MAPSPOT_ISSOLID(x, y) && MAPSPOT(x, y, 1) != PUSHABLETILE;
     };
+    auto isValidAreaTile = [map](int x, int y) {
+        if (!TILEINMAP(x, y))
+            return false;
+        const auto tile = MAPSPOT(x, y, 0);
+        return (tile >= AREATILE && tile <= AREATILE + NUMAREAS);
+    };
+    auto getNearValidAreaTile = [map, isValidAreaTile](int x, int y) {
+        if (isValidAreaTile(x + 1, y))
+            return MAPSPOT(x + 1, y, 0);
+        else if (isValidAreaTile(x - 1, y))
+            return MAPSPOT(x - 1, y, 0);
+        else if (isValidAreaTile(x, y + 1))
+            return MAPSPOT(x, y + 1, 0);
+        else if (isValidAreaTile(x, y - 1))
+            return MAPSPOT(x, y - 1, 0);
+        else
+            return word{AREATILE};
+    };
 
     for (int x = 0; x < map->width; ++x)
     {
@@ -501,13 +519,22 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
             {
                 nbmap.StoreTileInfo(CNbMap::TTileInfo::til_PushWallTile, x, y);
             }
-            else if (
-                (maptile > 0 && maptile < AMBUSHTILE) &&
-                !(
-                    isSolidNotPw(x - 1, y) &&
-                    isSolidNotPw(x + 1, y) &&
-                    isSolidNotPw(x, y - 1) &&
-                    isSolidNotPw(x, y + 1)))
+            else if (maptile == AMBUSHTILE ||
+                     (maptile >= AREATILE && maptile < AREATILE + NUMAREAS))
+            {
+                if (maptile == AMBUSHTILE) maptile = getNearValidAreaTile(x, y);
+                constexpr auto firstNbFloor = CNbMap::TTileInfo::til_FloorTile1;
+                constexpr auto lastNbFloor = CNbMap::TTileInfo::til_FloorTile7;
+                constexpr auto numNbFloors = (lastNbFloor - firstNbFloor) + 1;
+                const auto floor_til = static_cast<CNbMap::TTileInfo>(
+                    firstNbFloor + ((maptile - AREATILE) % numNbFloors));
+                // printf("spawning floor %d %d %d %d %d\n", (int)firstNbFloor,
+                // (int)lastNbFloor, (int)numNbFloors, (int)maptile, (int)floor_til);
+                nbmap.StoreTileInfo(floor_til, x, y);
+            }
+            else if ((maptile > 0 && maptile < AMBUSHTILE) &&
+                     !(isSolidNotPw(x - 1, y) && isSolidNotPw(x + 1, y) &&
+                       isSolidNotPw(x, y - 1) && isSolidNotPw(x, y + 1)))
             {
                 nbmap.StoreTileInfo(CNbMap::TTileInfo::til_WallTile1, x, y);
             }
