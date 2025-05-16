@@ -1982,7 +1982,7 @@ lwlib::Img_t read_png(const char *file_name)
         int num_palette;
         png_get_PLTE(png, info, &palette, &num_palette);
 
-        unsigned char background_index = 0x00;
+        unsigned char background_index = 0xff;
         png_color_16p background_color;
         if (png_get_bKGD(png, info, &background_color)) {
             background_index = background_color->index;

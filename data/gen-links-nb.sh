@@ -20,7 +20,7 @@ cd $EDITOR_GAME_DIR || ( echo "Failed to change to directory $EDITOR_GAME_DIR"; 
 
 # NB walls
 mkdir -p textures/
-( cd textures/; ln -sf $NB_GAME_DIR/Textures/wall_001.png 24.png )
+( cd textures/; ln -sf $NB_GAME_DIR/Textures/wall_001.png 8.png )
 
 # NB sprites
 mkdir -p sprites/
