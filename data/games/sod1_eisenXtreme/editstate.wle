@@ -1488,7 +1488,7 @@ false                    commit
 "barrel"                     name
 "SPR_STAT_35"                picnum
 58                           actor
--1                           nbMrkId -1:NONE
+3                            nbMrkId 3:Barrel
                          [statInfos:35]
                          [statInfos:36]
 "well"                       name

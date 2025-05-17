@@ -47,6 +47,7 @@ lwlib_EnumStr(
 	NbInfoEnums_MarkerInfoId,
     "PlayerSpawnPoint",
     "TestMobObj",
+    "Cultist",
     "Barrel",
     "ShotgunPickup",
     "RocketLauncherPickup",
@@ -2039,6 +2040,20 @@ lwlib::Img_t read_png(const char *file_name)
 
     png_read_image(png, row_pointers.data());
     png_read_end(png, NULL);
+
+    // i am shitted that i need to do this to get the transparent effect - but whatever..
+    const unsigned char transparent_pixel[4] = {0x98, 0x0, 0x88, 0xff};
+    for (int x = 0; x < width; ++x)
+    {
+        for (int y = 0; y < height; ++y)
+        {
+            size_t offset = y * rowbytes + x * 4;
+            if (memcmp(image_data + offset, transparent_pixel, 4) == 0)
+            {
+                image_data[offset + 3] = 0x00;
+            }
+        }
+    }
 
     auto img = new lwlib::Img();
     img->fromSource(image_data, width, height, 4,
