@@ -609,11 +609,13 @@ static void ED_UpdateFrame(ED_t ed)
 	if (priv->mapTool->pickerPending())
 	{
 		priv->activeTool = ED_ToolId_Picker;
+        priv->mouse->centreCursorMode();
 	}
 
 	if (priv->picker->mapToolPending())
 	{
 		priv->activeTool = ED_ToolId_MapTool;
+        priv->mouse->freeCursorMode();
 	}
 }
 

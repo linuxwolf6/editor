@@ -251,6 +251,19 @@ namespace lwlib
 	struct Point
 	{
 		T v[N];
+
+        bool operator==(const Point &pt) const
+        {
+            for (int i = 0; i < N; i++)
+                if (v[i] != pt.v[i])
+                    return false;
+            return true;
+        }
+
+        bool operator!=(const Point &pt) const
+        {
+            return !(*this == pt);
+        }
 	};
 
 	typedef Point<double, 2> Point2f;

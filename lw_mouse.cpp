@@ -63,7 +63,8 @@ void Mouse::activate()
 #ifdef USE_GLFW
 		lwlib::Glfw::disableCursor();
 #else
-		SDL_ShowCursor(SDL_DISABLE);
+		//SDL_ShowCursor(SDL_DISABLE);
+		SDL_ShowCursor(SDL_ENABLE);
 #endif
 		priv.active = true;
 	}
@@ -109,6 +110,7 @@ void Mouse::pollState()
 		SDL_GetRelativeMouseState(&lwlib_X(pos), &lwlib_Y(pos));
 #endif
 		mPos = vec2i_zero();
+        priv.isCentred = true;
 		priv.stuck++;
 	}
 	else
@@ -122,8 +124,17 @@ void Mouse::pollState()
 #else
 		SDL_GetRelativeMouseState(&lwlib_X(pos), &lwlib_Y(pos));
 		sdlButtons = SDL_GetMouseState(&lwlib_X(pos), &lwlib_Y(pos));
+        // for some reason mouse state is not at centre for a frame
+        // after mouse is warped
+        if (priv.pendingCentre)
+        {
+            priv.pendingCentre = false;
+            pos = centerPos;
+        }
 		mPos = vec_sub(pos, centerPos);
-		if (!priv.ignore)
+        if (!priv.isCentred)
+            mPos = vec2i_zero();
+		if (priv.isCentred && !priv.ignore)
 			SDL_WarpMouse(lwlib_ExpandVector2(centerPos));
 #endif
 	}
@@ -147,11 +158,13 @@ void Mouse::pollState()
 		priv.move = vec2f_int(
 			vec_scale(vec2i_float(mousePos), priv.sensitivity)
 			);
+        //printf("move updated (%d,%d)\n", priv.move.v[0], priv.move.v[1]);
+        priv.pos = pos;
 	}
 
 	if (priv.debugMove)
 	{
-		if (!vec_equal(mPos, vec2i_zero(), 0))
+		if (!vec_equal(mPos, vec2i_zero(), 0))
 		{
 			lwlib_String_t tmpStr[2];
 			printf("%s -> %s\n", vec_to_string(tmpStr[0], "%d", mPos), 
@@ -193,6 +206,30 @@ void Mouse::addToEdit(Edit *edit)
 Point2i Mouse::getMove()
 {
 	return priv.move;
+}
+
+Point2i Mouse::getPos()
+{
+	return priv.pos;
+}
+
+void Mouse::centreCursorMode()
+{
+	Point2i centerPos;
+	centerPos = vec_divide(priv.vidDims, 2);
+    SDL_WarpMouse(lwlib_ExpandVector2(centerPos));
+    if (priv.debugMove)
+    {
+        printf("centred mouse\n");
+    }
+    priv.isCentred = priv.pendingCentre = true;
+    SDL_ShowCursor(SDL_DISABLE);
+}
+
+void Mouse::freeCursorMode()
+{
+    priv.isCentred = false;
+    SDL_ShowCursor(SDL_ENABLE);
 }
 
 void Mouse::updateFrame()

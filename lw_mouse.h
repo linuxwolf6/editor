@@ -72,11 +72,14 @@ namespace lwlib
 			bool filter;
 			double sensitivity;
 			Point2i move;
+            Point2i pos;
 			bool debugMove;
 			Edit *edit;
 			int buttonState;
 			int newButtons;
 			int activeStatus;
+            bool isCentred;
+            bool pendingCentre;
 			std::vector<Mouse_Button::e> *ignoreMButtons;
 		} priv;
 
@@ -96,6 +99,14 @@ namespace lwlib
 		void addToEdit(Edit *edit);
 
 		Point2i getMove();
+
+		Point2i getPos();
+
+        void centreCursorMode();
+
+        void freeCursorMode();
+
+        bool isCursorCentred() const { return priv.isCentred; }
 
 		void updateFrame();
 
