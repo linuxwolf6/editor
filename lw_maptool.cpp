@@ -536,7 +536,12 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
                      !(isSolidNotPw(x - 1, y) && isSolidNotPw(x + 1, y) &&
                        isSolidNotPw(x, y - 1) && isSolidNotPw(x, y + 1)))
             {
-                nbmap.StoreTileInfo(CNbMap::TTileInfo::til_WallTile1, x, y);
+                constexpr auto firstNbWall = CNbMap::TTileInfo::til_WallTile1;
+                constexpr auto lastNbWall = CNbMap::TTileInfo::til_WallTile6;
+                constexpr auto numNbWalls = (lastNbWall - firstNbWall) + 1;
+                const auto wall_til = static_cast<CNbMap::TTileInfo>(
+                    firstNbWall + ((maptile - 1) % numNbWalls));
+                nbmap.StoreTileInfo(wall_til, x, y);
             }
 
             bool useExistingMarker = false;
