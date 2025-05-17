@@ -607,16 +607,36 @@ void MapTool::tilePosMotion()
 {
 	int i;
 	bool panning;
-	Point2i mouseMove;
+	Point2i mouseMove, mousePos;
 
 	panning = priv.commandSet.panView->pending();
+    if (panning && !priv.mouse->isCursorCentred())
+    {
+        priv.mouse->centreCursorMode();
+        return;
+    }
+    else if (!panning && priv.mouse->isCursorCentred())
+    {
+        priv.mouse->freeCursorMode();
+        return;
+    }
 
 	mouseMove = priv.mouse->getMove();
+	mousePos = priv.mouse->getPos();
+
 	for (i = 0; i < 2; i++)
 	{
-		if (lwlib_C(mouseMove, i) == 0)
-		{
-			continue;
+        if (!panning)
+        {
+            auto pos = (lwlib_C(mousePos, i) - static_cast<int>(lwlib_C(priv.pan, i)));
+            lwlib_C(priv.tilePos, i) = pos / priv.grid;
+            lwlib_C(priv.tileMove, i) = static_cast<double>(pos % priv.grid) / priv.grid;
+            continue;
+        }
+
+        if (lwlib_C(mouseMove, i) == 0)
+        {
+            continue;
 		}
 
 		lwlib_C(priv.tileMove, i) += (double)lwlib_C(mouseMove, i) *
