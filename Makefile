@@ -110,6 +110,9 @@ endif
 ifeq ($(USE_DIAGWALLS),y)
 CFLAGS += -DUSE_DIAGWALLS
 endif
+ifeq ($(USE_NBDOORS),y)
+CFLAGS += -DUSE_NBDOORS
+endif
 
 ifeq ($(PROFILING),y)
 CFLAGS += -pg

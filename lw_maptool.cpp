@@ -508,11 +508,27 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
             if (maptile >= DOORTILE_FIRST && maptile <= DOORTILE_LAST)
             {
                 bool vertical;
-                // int lock;
+                int lock;
                 vertical = (maptile % 2 == 0);
-                // lock = (maptile - DOORTILE_FIRST) / 2;
+                lock = (maptile - DOORTILE_FIRST) / 2;
 
-                const auto til = (vertical ? CNbMap::TTileInfo::til_DoorTileNS : CNbMap::TTileInfo::til_DoorTileEW);
+                using namespace lwlib::NbInfoEnums;
+                using TLockPair = std::pair<NbInfoEnums::TileInfoId, NbInfoEnums::TileInfoId>;
+                constexpr auto MAX_NB_DOORS = 6;
+                constexpr std::array<TLockPair, MAX_NB_DOORS> NB_DOOR_TILES = {
+                    TLockPair{til_DoorTileNS, til_DoorTileEW}, // dr_normal
+                    TLockPair{til_KeyDoorRedNS, til_KeyDoorRedEW}, // dr_lock1
+                    TLockPair{til_SwitchDoorANSExt, til_SwitchDoorAEWExt}, // dr_lock2
+                    TLockPair{til_SwitchDoorANSInt, til_SwitchDoorAEWInt}, // dr_lock3
+                    TLockPair{til_DoorTileNS, til_DoorTileEW}, // dr_lock4
+                    TLockPair{til_BarDoorTileNS, til_BarDoorTileEW}, // dr_elevator
+                    //TLockPair{til_BarDoorTileExtNS, til_BarDoorTileExtEW},
+                };
+
+                const auto nbDoorInd = (lock % MAX_NB_DOORS);
+                const auto nbDoor = NB_DOOR_TILES[nbDoorInd];
+
+                const auto til = (vertical ? nbDoor.first : nbDoor.second);
                 nbmap.StoreTileInfo(til, x, y);
             }
             else if (MAPSPOT(x, y, 1) == PUSHABLETILE)
@@ -1500,6 +1516,9 @@ void MapTool::drawTiles()
 				else
 				{
 					tile = DOORWALL;
+#ifdef USE_NBDOORS
+                    tile += lock;
+#else
 					if (lock >= 1 && lock <= 4)
 						tile += 6;
 					else if (lock == 5)
@@ -1515,9 +1534,16 @@ void MapTool::drawTiles()
 							"T2KSPR_INCINDOOR_HORZ");
 					}
 					tile += vertical;
+#endif
 				}
 
-				if (img == NULL)
+                bool transparent = false;
+                if (img == nullptr)
+                {
+                    img = ED_ExtTextureImg(ed, tile, boost::none);
+                    transparent = true;
+                }
+				if (img == nullptr)
 				{
 					img = priv.tileViewer->getTileImg(tile);
 				}
@@ -1525,7 +1551,7 @@ void MapTool::drawTiles()
 				if (img != NULL)
 				{
 					img->drawScaled(gl, x * grid, y * grid, grid, 
-						grid, false);
+						grid, transparent);
 				}
 
 				// display gold/silver key over door

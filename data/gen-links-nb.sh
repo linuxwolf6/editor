@@ -33,8 +33,13 @@ for i in $(seq 64); do
     wallid=$(printf "%03d" $wallind)
     ( cd textures/; ln -sf $NB_GAME_DIR/Textures/wall_${wallid}.png $i.png )
 done
+# NB doors
+( cd textures/; ln -sf $NB_GAME_DIR/Textures/Door.png 126.png )
+( cd textures/; ln -sf $NB_GAME_DIR/Textures/KeyDoorRed.png 127.png )
+( cd textures/; ln -sf $NB_GAME_DIR/Textures/barDoor.png 131.png )
 
 # NB sprites
 #mkdir -p sprites/
 ( cd sprites/; ln -sf $NB_GAME_DIR/Textures/rguard_w1_1.png SPR_GRD_S_1.png )
 ( cd sprites/; ln -sf $NB_GAME_DIR/Textures/Barrel.png SPR_STAT_35.png )
+
