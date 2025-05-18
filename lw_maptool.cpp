@@ -548,6 +548,10 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
                 // (int)lastNbFloor, (int)numNbFloors, (int)maptile, (int)floor_til);
                 nbmap.StoreTileInfo(floor_til, x, y);
             }
+            else if (maptile == 21 && (isValidAreaTile(x - 1, y) || isValidAreaTile(x + 1, y)))
+            {
+                nbmap.StoreTileInfo(NbInfoEnums::til_Exit1, x, y);
+            }
             else if ((maptile > 0 && maptile < AMBUSHTILE) &&
                      !(isSolidNotPw(x - 1, y) && isSolidNotPw(x + 1, y) &&
                        isSolidNotPw(x, y - 1) && isSolidNotPw(x, y + 1)))
@@ -1616,7 +1620,14 @@ void MapTool::drawTiles()
 					}
 				}
 #else
-                img = ED_ExtTextureImg(ed, maptile, boost::none);
+                boost::optional<bool> vertwall = boost::none;
+                if (maptile == 21)
+                {
+                    vertwall = false;
+                    if (!MAPSPOT_ISSOLID(x - 1, y) || !MAPSPOT_ISSOLID(x + 1, y))
+                        vertwall = true;
+                }
+                img = ED_ExtTextureImg(ed, maptile, vertwall);
                 if (img == nullptr)
                 {
                     img = priv.tileViewer->getTileImg(tile);

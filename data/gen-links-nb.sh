@@ -38,6 +38,10 @@ done
 ( cd textures/; ln -sf $NB_GAME_DIR/Textures/KeyDoorRed.png 127.png )
 ( cd textures/; ln -sf $NB_GAME_DIR/Textures/barDoor.png 131.png )
 
+# NB elevator switch walls
+( cd textures/; ln -sf $NB_GAME_DIR/Textures/wall_001.png 21_horiz.png )
+( cd textures/; ln -sf $NB_GAME_DIR/Textures/Exit1.png 21_vert.png )
+
 # NB sprites
 #mkdir -p sprites/
 ( cd sprites/; ln -sf $NB_GAME_DIR/Textures/rguard_w1_1.png SPR_GRD_S_1.png )
