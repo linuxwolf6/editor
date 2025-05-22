@@ -125,6 +125,15 @@ void MapTool::map_UpdateEdit(Edit *edit)
 	}
 
 	edit->addItem_int("secretLevelIndex", &map->secretLevelIndex);
+
+    auto add_fog = [edit](auto fog) {
+        edit->addItem_double("strength", &fog->strength);
+        edit->addItem_TColorRgb("color", &fog->color);
+    };
+
+    edit->addItem_group("fog");
+    add_fog(&map->fog);
+    edit->navigateBack();
 }
 
 int MapTool::map_ComputeSecretLevel(MapTool_Map_t *map)
@@ -203,14 +212,7 @@ void MapTool::loadMaps_FileFormatRaw()
 
     map = &priv.maps[priv.mapIndex];
     fread(tmpStr, 32, 1, fp);
-    fread(&map->width, sizeof(map->width), 1, fp);
-    fread(&map->height, sizeof(map->height), 1, fp);
-    fread(map->name, sizeof(map->name), 1, fp);
-    for (j = 0; j < MAPPLANES; j++)
-    {
-        fread(tmpStr, 32, 1, fp);
-        fread(map->planes[j], sizeof(map->planes[j]), 1, fp);
-    }
+    fread(map, sizeof(*map), 1, fp);
 
     fclose(fp);
 }
@@ -450,15 +452,7 @@ void MapTool::saveMaps_FileFormatRaw(const char *rawFileName)
     map = &priv.maps[priv.mapIndex];
     lwlib_Zero(tmpStr);
     fwrite(lwlib_VaString(tmpStr, "MAP"), 32, 1, fp);
-    fwrite(&map->width, sizeof(map->width), 1, fp);
-    fwrite(&map->height, sizeof(map->height), 1, fp);
-    fwrite(map->name, sizeof(map->name), 1, fp);
-    for (j = 0; j < MAPPLANES; j++)
-    {
-        lwlib_Zero(tmpStr);
-        fwrite(lwlib_VaString(tmpStr, "MAP,PLANE%d", j), 32, 1, fp);
-        fwrite(map->planes[j], sizeof(map->planes[j]), 1, fp);
-    }
+    fwrite(map, sizeof(*map), 1, fp);
 
     fclose(fp);
 }
@@ -602,6 +596,12 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
         }
     }
 
+    auto col = vec_convert<unsigned char, uint32_t, 3>(map->fog.color);
+    uint32_t nbfogcolor = col.v[0] + (col.v[1] << 8) + (col.v[2] << 16);
+    float nbfogstrength = static_cast<float>(map->fog.strength);
+    nbmap.GetMap().globalFog = CNbMap::Fog{nbfogcolor, nbfogstrength};
+    //    .color = 0x00200000;
+    // nbmap.GetMap().globalFog.strength = 5.0;
     nbmap.WriteMapFile(rawpath.c_str());
 }
 

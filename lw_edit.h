@@ -117,6 +117,7 @@ namespace lwlib
 			TPoint2f,
 			TPoint2i,
 			TBox3f,
+			TPoint3b,
 			Vec,
 			VecElem,
 		};
@@ -183,6 +184,8 @@ namespace lwlib
 		Point2i *tPoint2iValue;
 		// Edit_ItemGroupType(TBox3f)
 		Box3f *tBox3fValue;
+		// Edit_ItemGroupType(TPoint3b)
+		Point3b *tPoint3bValue;
 	} Edit_Item_t;
 
 	typedef struct Edit_CopyRegister_s
@@ -312,6 +315,8 @@ namespace lwlib
 		void addItem_TBox3f(const char *itemName, Box3f *value);
 
 		void addItem_TSphere3f(const char *itemName, Sphere3f *value);
+
+		void addItem_TColorRgb(const char *itemName, Point3b *value);
 
 		void addItem_persist(Edit_Persist_t *persist);
 
