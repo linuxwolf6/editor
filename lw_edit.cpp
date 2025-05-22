@@ -334,6 +334,12 @@ void Edit::item_DisplayString(Edit_Item_t *item,
 				);
 			lwlib_VaString(dispStr, "%s %s", item->name, groupValueStr.v);
 		}
+		else if (item->groupType == Edit_ItemGroupType::TPoint3b)
+		{
+			lwlib_VaString(groupValueStr, "(%d, %d, %d)", 
+				lwlib_ExpandVector(lwlib_Edit_AccessItem(item, tPoint3b)));
+			lwlib_VaString(dispStr, "%s %s", item->name, groupValueStr.v);
+		}
 		else if (item->groupType == Edit_ItemGroupType::Vec)
 		{
 			LWLIB_EDIT_CHECKGROUPVEC(item);
@@ -1729,6 +1735,17 @@ void Edit::addItem_TSphere3f(const char *itemName, Sphere3f *value)
 	priv.nav->tSphere3fValue = value;
 	addItem_TPoint3f("origin", &value->origin);
 	addItem_double("radius", &value->radius);
+	navigateBack();
+}
+
+void Edit::addItem_TColorRgb(const char *itemName, Point3b *value)
+{
+	addItem_group(itemName);
+	priv.nav->groupType = Edit_ItemGroupType::TPoint3b;
+	priv.nav->tPoint3bValue = value;
+	addItem_uchar("r", &value->v[0]);
+	addItem_uchar("g", &value->v[1]);
+	addItem_uchar("b", &value->v[2]);
 	navigateBack();
 }
 

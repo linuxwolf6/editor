@@ -26,6 +26,7 @@
 #include "lw_mouse.h"
 #include "lw_keys.h"
 #include "lw_picker.h"
+#include "lw_vec.h"
 
 namespace lwlib
 {
@@ -52,6 +53,12 @@ namespace lwlib
 			Max,
 		};
 	}
+
+    struct CMapFog
+    {
+        double strength;
+        Point3b color;
+    };
 
 	namespace MapTool_Const
 	{
@@ -86,6 +93,7 @@ namespace lwlib
 		char name[MapTool_Const::MaxTitleChars];
 		MapTool_Planes_t planes;
 		int secretLevelIndex;
+        CMapFog fog;
 	} MapTool_Map_t;
 
 	typedef struct MapTool_CommandSet_s
