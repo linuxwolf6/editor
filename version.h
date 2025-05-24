@@ -64,4 +64,7 @@
 
 //#define LOADGAME_CONFIRMATION
 
+// nb format
+//#define USE_NBDOORS
+
 #endif
