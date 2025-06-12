@@ -197,7 +197,6 @@ void MapTool::loadMaps_FileFormatGame()
 
 void MapTool::loadMaps_FileFormatRaw()
 {
-    int j;
     FILE* fp;
     MapTool_Map_t* map;
     char tmpStr[32];
@@ -432,7 +431,6 @@ void MapTool::saveMaps_FileFormatGame()
 
 void MapTool::saveMaps_FileFormatRaw(const char *rawFileName)
 {
-    int j;
     FILE* fp;
     MapTool_Map_t* map;
     lwlib_String_t tmpStr;
@@ -534,7 +532,7 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
             {
                 if (maptile == AMBUSHTILE) maptile = getNearValidAreaTile(x, y);
                 constexpr auto firstNbFloor = CNbMap::TTileInfo::til_FloorTile1;
-                constexpr auto lastNbFloor = CNbMap::TTileInfo::til_FloorTile7;
+                constexpr auto lastNbFloor = CNbMap::TTileInfo::til_FloorTile1C;
                 constexpr auto numNbFloors = (lastNbFloor - firstNbFloor) + 1;
                 const auto floor_til = static_cast<CNbMap::TTileInfo>(
                     firstNbFloor + ((maptile - AREATILE) % numNbFloors));
@@ -599,7 +597,7 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
     auto col = vec_convert<unsigned char, uint32_t, 3>(map->fog.color);
     uint32_t nbfogcolor = col.v[0] + (col.v[1] << 8) + (col.v[2] << 16);
     float nbfogstrength = static_cast<float>(map->fog.strength);
-    nbmap.GetMap().globalFog = CNbMap::Fog{nbfogcolor, nbfogstrength};
+    nbmap.GetMap().options.globalFog = CNbMap::Fog{nbfogcolor, nbfogstrength};
     //    .color = 0x00200000;
     // nbmap.GetMap().globalFog.strength = 5.0;
     nbmap.WriteMapFile(rawpath.c_str());

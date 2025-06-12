@@ -45,17 +45,22 @@ lwlib_EnumStr(
 
 lwlib_EnumStr(
 	NbInfoEnums_MarkerInfoId,
-    "PlayerSpawnPoint",
-    "TestMobObj",
-    "Cultist",
-    "Barrel",
-    "ShotgunPickup",
-    "RocketLauncherPickup",
-    "PistolBulletsPickup",
-    "ShotgunShellsPickup",
-    "RocketsPickup",
-    "MedkitPickup",
-    "RedKeyPickup",
+    "mrk_PlayerSpawnPoint",
+    "mrk_TestMobObj",
+    "mrk_Cultist",
+    "mrk_Soldier",
+    "mrk_Barrel",
+    "mrk_SmgPickup",
+    "mrk_ShotgunPickup",
+    "mrk_RocketLauncherPickup",
+    "mrk_PistolBulletsPickup",
+    "mrk_SmgBulletsPickup",
+    "mrk_ShotgunShellsPickup",
+    "mrk_RocketsPickup",
+    "mrk_MedkitPickup",
+    "mrk_RedKeyPickup",
+    "mrk_CultistTalker",
+    "mrk_DeadSoldier",
 );
 
 typedef struct ED_StateHandler_s

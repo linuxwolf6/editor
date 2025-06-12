@@ -224,9 +224,9 @@ bool CNbMap::WriteMapFile(const std::string &outPath) const
         /*Strength */ kGlobalFogStrengthSize;
     fs.write(reinterpret_cast<const char*>(&gfogChunkSize), kChunkSizeSize);
     fs.write(kGlobalFogChunkType, kChunkTypeSize);
-    fs.write(reinterpret_cast<const char*>(&map.globalFog.color),
+    fs.write(reinterpret_cast<const char*>(&map.options.globalFog.color),
              kGlobalFogColorSize);
-    fs.write(reinterpret_cast<const char*>(&map.globalFog.strength),
+    fs.write(reinterpret_cast<const char*>(&map.options.globalFog.strength),
              kGlobalFogStrengthSize);
     
     fs.close();
@@ -296,8 +296,8 @@ bool CNbMap::ReadMapFile(const std::string &path)
     int64_t gfogChunkSize;
     fs.read(reinterpret_cast<char*>(&gfogChunkSize), kChunkSizeSize);
     fs.read(chunkType, kChunkTypeSize);
-    fs.read(reinterpret_cast<char*>(&map->globalFog.color), kGlobalFogColorSize);
-    fs.read(reinterpret_cast<char*>(&map->globalFog.strength), kGlobalFogStrengthSize);
+    fs.read(reinterpret_cast<char *>(&map->options.globalFog.color), kGlobalFogColorSize);
+    fs.read(reinterpret_cast<char *>(&map->options.globalFog.strength), kGlobalFogStrengthSize);
 
     fs.close();
     return true;
