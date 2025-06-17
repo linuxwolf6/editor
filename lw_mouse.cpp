@@ -61,7 +61,8 @@ void Mouse::activate()
 	if (!priv.active)
 	{
 #ifdef USE_GLFW
-		lwlib::Glfw::disableCursor();
+	  //lwlib::Glfw::disableCursor();
+	  lwlib::Glfw::enableCursor();
 #else
 		//SDL_ShowCursor(SDL_DISABLE);
 		SDL_ShowCursor(SDL_ENABLE);
@@ -119,7 +120,12 @@ void Mouse::pollState()
 		lwlib::Glfw::getCursorPos(pos.v[0], pos.v[1]);
 		mPos = vec_sub(pos, centerPos);
 		if (!priv.ignore)
+                if (!priv.isCentred)
+                   mPos = vec2i_zero();
+		if (priv.isCentred && !priv.ignore)
+		  {
 			lwlib::Glfw::setCursorPos(centerPos.v[0], centerPos.v[1]);
+		  }
 		sdlButtons = lwlib::Glfw::getMouseButtons();
 #else
 		SDL_GetRelativeMouseState(&lwlib_X(pos), &lwlib_Y(pos));
@@ -215,8 +221,13 @@ Point2i Mouse::getPos()
 
 void Mouse::centreCursorMode()
 {
-	Point2i centerPos;
-	centerPos = vec_divide(priv.vidDims, 2);
+  Point2i centerPos;
+  centerPos = vec_divide(priv.vidDims, 2);
+#ifdef USE_GLFW
+  lwlib::Glfw::setCursorPos(centerPos.v[0], centerPos.v[1]);
+  priv.isCentred = true;
+  lwlib::Glfw::disableCursor();
+#else
     SDL_WarpMouse(lwlib_ExpandVector2(centerPos));
     if (priv.debugMove)
     {
@@ -224,12 +235,18 @@ void Mouse::centreCursorMode()
     }
     priv.isCentred = priv.pendingCentre = true;
     SDL_ShowCursor(SDL_DISABLE);
+#endif
 }
 
 void Mouse::freeCursorMode()
 {
+#ifdef USE_GLFW
+  priv.isCentred = false;
+  lwlib::Glfw::enableCursor();
+#else
     priv.isCentred = false;
     SDL_ShowCursor(SDL_ENABLE);
+#endif
 }
 
 void Mouse::updateFrame()
