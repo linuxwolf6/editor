@@ -199,6 +199,25 @@ typedef struct ED_NonPODData_s
     std::filesystem::path gameSpecificDataPath;
 } ED_NonPODData_t;
 
+typedef struct ED_NbTileMapping_s
+{
+    static constexpr auto MAX_TILES = 256;
+    std::array<short, MAX_TILES> table;
+
+    inline bool RemapTile(short &maptile)
+    {
+        if (maptile > 0 && maptile < MAX_TILES)
+        {
+            if (auto nbtile = table.at(maptile))
+            {
+                maptile = nbtile;
+                return true;
+            }
+        }
+        return false;
+    }
+} ED_NbTileMapping_t;
+
 typedef struct ED_Priv_s
 {
 	lwlib::Gl *gl;
@@ -252,6 +271,7 @@ typedef struct ED_Priv_s
 	ED_AmbientSettings_t ambientSettings;
 	lwlib_String_t gameExt;
     ED_NonPODData_t *nonPODDataPtr;
+    ED_NbTileMapping_t nbTileMapping;
 } ED_Priv_t;
 
 extern byte signon[];
@@ -835,6 +855,11 @@ ED_t ED_New(const std::filesystem::path &programDataPath, const std::filesystem:
 	priv->ambientSettings.radius = 
 		lwlib_MIN(priv->ambientSettings.radius, 
 		ED_VISFACTOR_MATRIX_SIZE / 2);
+
+    static constexpr auto NB_TILES = std::array<short, ED_NbTileMapping_t::MAX_TILES>{
+        0, 1, 2, 3, 4, 0, 5,
+    };
+    priv->nbTileMapping.table = NB_TILES;
 
 	return ed;
 }
@@ -2075,10 +2100,19 @@ lwlib::Img_t read_png(const char *file_name)
     return img;
 }
 
+bool ED_NbRemapTile(ED_t ed, short &maptile)
+{
+	lwlib_GetPrivAssert(ED_Priv_t, ed);
+    return priv->nbTileMapping.RemapTile(maptile);
+}
+
 lwlib::Img_t ED_ExtTextureImg(ED_t ed, short maptile, boost::optional<bool> vertwall)
 {
 	lwlib_GetPrivAssert(ED_Priv_t, ed);
 	lwlib::Img_t img = NULL;
+
+    if (!priv->nbTileMapping.RemapTile(maptile))
+        return NULL;
 
     std::stringstream ss;
     ss << maptile;
