@@ -28,8 +28,8 @@ fi
 # NB walls
 #mkdir -p textures/
 #( cd textures/; ln -sf $NB_GAME_DIR/Textures/wall_001.png 8.png )
-for i in $(seq 64); do
-    wallind=$((((i - 1) % 6)+1))
+for i in $(seq 6); do
+    wallind=$i
     wallid=$(printf "%03d" $wallind)
     ( cd textures/; ln -sf $NB_GAME_DIR/Textures/wall_${wallid}.png $i.png )
 done

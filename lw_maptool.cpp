@@ -21,6 +21,7 @@
 #include <iomanip>
 #include <iostream>
 #include <filesystem>
+#include "wl_ed.h"
 #include <sys/types.h>
 #if defined _WIN32
 	#include <io.h>
@@ -496,7 +497,7 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
     {
         for (int y = 0; y < map->height; ++y)
         {
-            auto maptile = MAPSPOT(x, y, 0);
+            short maptile = MAPSPOT(x, y, 0);
             if (maptile >= DOORTILE_FIRST && maptile <= DOORTILE_LAST)
             {
                 bool vertical;
@@ -548,6 +549,7 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
                      !(isSolidNotPw(x - 1, y) && isSolidNotPw(x + 1, y) &&
                        isSolidNotPw(x, y - 1) && isSolidNotPw(x, y + 1)))
             {
+                ED_NbRemapTile(ed, maptile);
                 constexpr auto firstNbWall = CNbMap::TTileInfo::til_WallTile1;
                 constexpr auto lastNbWall = CNbMap::TTileInfo::til_WallTile6;
                 constexpr auto numNbWalls = (lastNbWall - firstNbWall) + 1;
