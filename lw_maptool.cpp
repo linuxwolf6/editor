@@ -60,6 +60,9 @@ using namespace lwlib;
 #define BOX_USE_LINES true
 #endif
 
+// Do not undefine this.
+#define PANVIEW_MAP_BOUNDARY
+
 lwlib_EnumStr(
 	MapTool_FileFormat,
 	"Game",
@@ -648,9 +651,30 @@ void MapTool::tilePosMotion()
 	{
         if (!panning)
         {
+            auto oldPos = priv.tilePos;
+            auto oldMove = priv.tileMove;
+
             auto pos = (lwlib_C(mousePos, i) - static_cast<int>(lwlib_C(priv.pan, i)));
             lwlib_C(priv.tilePos, i) = pos / priv.grid;
             lwlib_C(priv.tileMove, i) = static_cast<double>(pos % priv.grid) / priv.grid;
+
+            // Do not let mouse move tile out of window boundary, to mitigate issue with view
+            // panning off to infinity.
+#ifdef PANVIEW_MAP_BOUNDARY
+            auto glDims = priv.gl->getDims();
+            if (lwlib_C(priv.tilePos, i) * priv.grid < -lwlib_C(priv.pan, i))
+            {
+                priv.tilePos = oldPos;
+                priv.tileMove = oldMove;
+            }
+            else if ((lwlib_C(priv.tilePos, i) + 1) * priv.grid >
+                     -lwlib_C(priv.pan, i) + lwlib_C(glDims, i))
+            {
+                priv.tilePos = oldPos;
+                priv.tileMove = oldMove;
+            }
+#endif
+
             continue;
         }
 
@@ -703,7 +727,7 @@ void MapTool::panMotion()
 		priv.pan.v[0] = -priv.tilePos.v[0] * priv.grid + (glDims.v[0]/2);
 		priv.pan.v[1] = -priv.tilePos.v[1] * priv.grid + (glDims.v[1]/2);
 	}
-
+#ifdef PANVIEW_MAP_BOUNDARY
 	for (i = 0; i < 2; i++)
 	{
 		if (lwlib_C(priv.tilePos, i) * priv.grid < 
@@ -719,6 +743,7 @@ void MapTool::panMotion()
 				((lwlib_C(priv.tilePos, i) + 1) * priv.grid);
 		}
 	}
+#endif
 
 	if (priv.commandSet.zoomIn->pending())
 	{
