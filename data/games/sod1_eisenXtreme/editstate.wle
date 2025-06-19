@@ -9712,7 +9712,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [prevMap]
                              [moveTileLeft]
-""                               key
+"shift-left-arrow"               key
 false                            go
 3                                event 3:Repeat
 false                            mouseEnabled
@@ -9720,7 +9720,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [moveTileLeft]
                              [moveTileRight]
-""                               key
+"shift-right-arrow"              key
 false                            go
 3                                event 3:Repeat
 false                            mouseEnabled
@@ -9728,7 +9728,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [moveTileRight]
                              [moveTileUp]
-""                               key
+"shift-up-arrow"                 key
 false                            go
 3                                event 3:Repeat
 false                            mouseEnabled
@@ -9736,7 +9736,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [moveTileUp]
                              [moveTileDown]
-""                               key
+"shift-down-arrow"               key
 false                            go
 3                                event 3:Repeat
 false                            mouseEnabled
@@ -9776,7 +9776,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [moveViewDown]
                              [shiftTileLeft]
-"shift-left-arrow"               key
+""                               key
 false                            go
 3                                event 3:Repeat
 false                            mouseEnabled
@@ -9784,7 +9784,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [shiftTileLeft]
                              [shiftTileRight]
-"shift-right-arrow"              key
+""                               key
 false                            go
 3                                event 3:Repeat
 false                            mouseEnabled
@@ -9792,7 +9792,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [shiftTileRight]
                              [shiftTileUp]
-"shift-up-arrow"                 key
+""                               key
 false                            go
 3                                event 3:Repeat
 false                            mouseEnabled
@@ -9800,7 +9800,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [shiftTileUp]
                              [shiftTileDown]
-"shift-down-arrow"               key
+""                               key
 false                            go
 3                                event 3:Repeat
 false                            mouseEnabled
