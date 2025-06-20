@@ -102,7 +102,10 @@ Img_t Picker::getTileImg(int tile)
 		}
 		else
 		{
-            img = ED_ExtTextureImg(ed, tile, boost::none);
+            if (priv.useExternalLoader)
+            {
+                img = ED_ExtTextureImg(ed, tile, boost::none);
+            }
             if (img != nullptr)
             {
                 tile = -1;
@@ -383,6 +386,7 @@ Picker::Picker(
 	priv.tilesDown = 1;
 	priv.tileMoveSensitivity = 0.005;
 	priv.tileCursorSize = 0.2;
+    priv.useExternalLoader = true;
 	priv.commandSet.wall = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.wall);
@@ -462,6 +466,7 @@ void Picker::updateEdit(Edit *edit)
 	edit->addItem_int("objMove", &priv.objMove);
 	edit->setItemEnabled("objMove", priv.curObjType == 
 		Picker_ObjType::StatActor);
+	edit->addItem_bool("useExternalLoader", &priv.useExternalLoader);
 }
 
 void Picker::updateFrame()

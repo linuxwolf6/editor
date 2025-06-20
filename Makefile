@@ -293,3 +293,9 @@ run: $(BINARY)
 
 debug-run: $(BINARY)
 	( cd $(RUN_GAME_DIR); gdb --args $(shell pwd)/wolf3d $(RUN_GAME_ARGS) )
+
+NB_GAMEDIR ?= $(HOME)/tasks/tr/nbilling_raycaster/raycaster
+
+run-nb:
+	cp data/rawmaps/testnb.map $(NB_GAMEDIR)/Maps/testMap.map
+	( cd $(NB_GAMEDIR); wine Game.exe )
