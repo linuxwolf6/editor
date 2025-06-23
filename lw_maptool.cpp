@@ -593,7 +593,8 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
                 }
                 else
                 {
-                    nbmap.AddMarker(x + 0.5, y + 0.5, infoId);
+                    auto &marker = nbmap.AddMarker(x + 0.5, y + 0.5, infoId);
+					marker.spawnFlags = NbInfoEnums::SpawnFlags::spf_Easy;
                 }
             }
         }
