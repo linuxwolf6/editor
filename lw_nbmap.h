@@ -711,6 +711,26 @@ enum DialogInfoId
     dlg_CultistTalker4 = 3,
     dlg_COUNT = 4
 };
+
+enum SpawnFlags {
+  spf_None   = 0,
+  spf_Easy   = 1 << 0,
+  spf_Medium = 1 << 1,
+  spf_Hard   = 1 << 2,
+  // 3..8 reserved
+  spf_Deaf   = 1 << 9,
+};
+
+enum SpawnDir {
+    spd_E  = 0,
+    spd_NE = 1,
+    spd_N  = 2,
+    spd_NW = 3,
+    spd_W  = 4,
+    spd_SW = 5,
+    spd_S  = 6,
+    spd_SE = 7,
+};
 } // namespace NbInfoEnums
 
 class CNbMap
@@ -728,6 +748,8 @@ class CNbMap
         float x;
         float y;
         char infoId;
+        uint32_t spawnFlags;
+        char spawnDir;
     };
 
     struct Fog
@@ -759,9 +781,9 @@ class CNbMap
 
     void StoreTileInfo(TTileInfo til, int x, int y);
 
-    void StoreMarker(int entry, float x, float y, NbInfoEnums::MarkerInfoId infoId);
+    Marker &StoreMarker(int entry, float x, float y, NbInfoEnums::MarkerInfoId infoId);
 
-    void AddMarker(float x, float y, NbInfoEnums::MarkerInfoId infoId);
+    Marker &AddMarker(float x, float y, NbInfoEnums::MarkerInfoId infoId);
 
     bool WriteMapFile(const std::string &outPath) const;
 
