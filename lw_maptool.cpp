@@ -500,6 +500,7 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
     {
         for (int y = 0; y < map->height; ++y)
         {
+            bool isDeafTile = false;
             short maptile = MAPSPOT(x, y, 0);
             if (maptile >= DOORTILE_FIRST && maptile <= DOORTILE_LAST)
             {
@@ -534,7 +535,11 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
             else if (maptile == AMBUSHTILE ||
                      (maptile >= AREATILE && maptile < AREATILE + NUMAREAS))
             {
-                if (maptile == AMBUSHTILE) maptile = getNearValidAreaTile(x, y);
+                if (maptile == AMBUSHTILE)
+                {
+                    maptile = getNearValidAreaTile(x, y);
+                    isDeafTile = true;
+                }
                 constexpr auto firstNbFloor = CNbMap::TTileInfo::til_FloorTile1;
                 constexpr auto lastNbFloor = CNbMap::TTileInfo::til_FloorTile1C;
                 constexpr auto numNbFloors = (lastNbFloor - firstNbFloor) + 1;
@@ -563,6 +568,8 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
 
             bool useExistingMarker = false;
             NbInfoEnums::MarkerInfoId infoId = NbInfoEnums::mrk_NONE;
+			auto spawnFlags = NbInfoEnums::SpawnFlags::spf_None;
+            auto spawnDir = NbInfoEnums::SpawnDir::spd_E;
             maptile = MAPSPOT(x, y, 1);
             auto type = ED_ActorStatInfo(ed, maptile);
 			if (type != -1)
@@ -583,6 +590,21 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
                     {
                         useExistingMarker = true; // use existing marker
                     }
+
+                    using namespace NbInfoEnums;
+                    enum SpawnFlags skills[4] = {
+                        spf_Easy, spf_Easy, spf_Medium, spf_Hard};
+                    for (int i = spawn->skill; i <= gd_hard; ++i) {
+                        spawnFlags = static_cast<decltype(spawnFlags)>(
+                            spawnFlags | skills[i]);
+                    }
+                    if (isDeafTile) {
+                        spawnFlags = static_cast<decltype(spawnFlags)>(
+                            spawnFlags | NbInfoEnums::spf_Deaf);
+                    }
+
+                    enum SpawnDir dirs[4] = {spd_E, spd_N, spd_W, spd_S};
+                    spawnDir = dirs[spawn->dir];
                 }
             }
             if (infoId != NbInfoEnums::mrk_NONE)
@@ -594,7 +616,8 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
                 else
                 {
                     auto &marker = nbmap.AddMarker(x + 0.5, y + 0.5, infoId);
-					marker.spawnFlags = NbInfoEnums::SpawnFlags::spf_Easy;
+					marker.spawnFlags = spawnFlags;
+                    marker.spawnDir = spawnDir;
                 }
             }
         }
