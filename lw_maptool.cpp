@@ -557,12 +557,20 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
                      !(isSolidNotPw(x - 1, y) && isSolidNotPw(x + 1, y) &&
                        isSolidNotPw(x, y - 1) && isSolidNotPw(x, y + 1)))
             {
-                ED_NbRemapTile(ed, maptile);
-                constexpr auto firstNbWall = CNbMap::TTileInfo::til_WallTile1;
-                constexpr auto lastNbWall = CNbMap::TTileInfo::til_WallTile6;
-                constexpr auto numNbWalls = (lastNbWall - firstNbWall) + 1;
-                const auto wall_til = static_cast<CNbMap::TTileInfo>(
-                    firstNbWall + ((maptile - 1) % numNbWalls));
+                auto wall_til = CNbMap::TTileInfo{};
+                if (ED_NbRemapTile(ed, maptile, true))
+                {
+                    wall_til = static_cast<CNbMap::TTileInfo>(maptile);
+                }
+                else
+                {
+                    ED_NbRemapTile(ed, maptile, false);
+                    constexpr auto firstNbWall = CNbMap::TTileInfo::til_WallTile1;
+                    constexpr auto lastNbWall = CNbMap::TTileInfo::til_WallTile6;
+                    constexpr auto numNbWalls = (lastNbWall - firstNbWall) + 1;
+                    wall_til = static_cast<CNbMap::TTileInfo>(
+                        firstNbWall + ((maptile - 1) % numNbWalls));
+                }
                 nbmap.StoreTileInfo(wall_til, x, y);
             }
 

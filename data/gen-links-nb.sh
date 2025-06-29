@@ -42,6 +42,10 @@ done
 ( cd textures/; ln -sf $NB_GAME_DIR/Textures/wall_001.png 21_horiz.png )
 ( cd textures/; ln -sf $NB_GAME_DIR/Textures/Exit1.png 21_vert.png )
 
+# NB tile fence ns/ew
+( cd textures/; ln -sf $NB_GAME_DIR/Textures/Fence.png 14_wid.png )
+( cd textures/; ln -sf $NB_GAME_DIR/Textures/Fence.png 15_wid.png )
+
 # NB sprites
 #mkdir -p sprites/
 ( cd sprites/; ln -sf $NB_GAME_DIR/Textures/rguard_w1_1.png SPR_GRD_S_1.png )

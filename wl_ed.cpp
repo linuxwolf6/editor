@@ -201,14 +201,30 @@ typedef struct ED_NonPODData_s
 
 typedef struct ED_NbTileMapping_s
 {
+    struct CTileInfoWrapper {
+		CTileInfoWrapper() = default;
+
+		constexpr CTileInfoWrapper(lwlib::NbInfoEnums::TileInfoId value)
+			: til(value) {}
+		
+		lwlib::NbInfoEnums::TileInfoId til = lwlib::NbInfoEnums::TileInfoId::til_COUNT;
+    };
     static constexpr auto MAX_TILES = 256;
     std::array<short, MAX_TILES> table;
+    std::array<CTileInfoWrapper, MAX_TILES> wallIdTable;
 
-    inline bool RemapTile(short &maptile)
+    inline bool RemapTile(short &maptile, bool mapToWallId)
     {
         if (maptile > 0 && maptile < MAX_TILES)
         {
-            if (auto nbtile = table.at(maptile))
+			if (mapToWallId) {
+				auto wall_id = wallIdTable.at(maptile);
+				if (wall_id.til != lwlib::NbInfoEnums::til_COUNT) {
+					maptile = static_cast<short>(wall_id.til);
+					return true;
+				}
+			}
+            else if (auto nbtile = table.at(maptile))
             {
                 maptile = nbtile;
                 return true;
@@ -859,7 +875,24 @@ ED_t ED_New(const std::filesystem::path &programDataPath, const std::filesystem:
     static constexpr auto NB_TILES = std::array<short, ED_NbTileMapping_t::MAX_TILES>{
         0, 1, 2, 3, 4, 0, 5,
     };
+	static constexpr auto NOWALL = ED_NbTileMapping_t::CTileInfoWrapper{};
+	static constexpr auto NB_WALLS =
+		std::array<ED_NbTileMapping_t::CTileInfoWrapper,
+				   ED_NbTileMapping_t::MAX_TILES>{
+		NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL,
+		NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL,
+		NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL,
+		NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL,
+		NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL,
+		NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL,
+		NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL,
+		lwlib::NbInfoEnums::til_FenceTileNS,
+		lwlib::NbInfoEnums::til_FenceTileEW, NOWALL, NOWALL, NOWALL,
+		NOWALL, NOWALL, NOWALL, NOWALL,
+	};
+
     priv->nbTileMapping.table = NB_TILES;
+    priv->nbTileMapping.wallIdTable = NB_WALLS;
 
 	return ed;
 }
@@ -2100,10 +2133,10 @@ lwlib::Img_t read_png(const char *file_name)
     return img;
 }
 
-bool ED_NbRemapTile(ED_t ed, short &maptile)
+bool ED_NbRemapTile(ED_t ed, short &maptile, bool mapToWallId)
 {
 	lwlib_GetPrivAssert(ED_Priv_t, ed);
-    return priv->nbTileMapping.RemapTile(maptile);
+    return priv->nbTileMapping.RemapTile(maptile, mapToWallId);
 }
 
 lwlib::Img_t ED_ExtTextureImg(ED_t ed, short maptile, boost::optional<bool> vertwall)
@@ -2111,11 +2144,18 @@ lwlib::Img_t ED_ExtTextureImg(ED_t ed, short maptile, boost::optional<bool> vert
 	lwlib_GetPrivAssert(ED_Priv_t, ed);
 	lwlib::Img_t img = NULL;
 
-    if (!priv->nbTileMapping.RemapTile(maptile))
+    std::stringstream ss;
+	bool mappedToWall = false;
+	if (priv->nbTileMapping.RemapTile(maptile, true))
+		mappedToWall = true;
+	else if (!priv->nbTileMapping.RemapTile(maptile, false))
         return NULL;
 
-    std::stringstream ss;
     ss << maptile;
+    if (mappedToWall)
+	{
+		ss << "_wid";
+	}
     if (vertwall.has_value())
     {
         ss << "_" << (vertwall.get() ? "vert" : "horiz");
