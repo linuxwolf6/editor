@@ -2185,7 +2185,7 @@ false                        patrol
 1                            skill
 116                          actor
 1                            rotate
--1                           nbMrkId -1:NONE
+1                            nbMrkId 1:mrk_TestMobObj
                          [spawns:24]
                          [spawns:25]
 "officer"                    enemyName
@@ -2195,7 +2195,7 @@ false                        patrol
 1                            skill
 117                          actor
 1                            rotate
--1                           nbMrkId -1:NONE
+1                            nbMrkId 1:mrk_TestMobObj
                          [spawns:25]
                          [spawns:26]
 "officer"                    enemyName
@@ -2205,7 +2205,7 @@ false                        patrol
 1                            skill
 118                          actor
 1                            rotate
--1                           nbMrkId -1:NONE
+1                            nbMrkId 1:mrk_TestMobObj
                          [spawns:26]
                          [spawns:27]
 "officer"                    enemyName
@@ -2215,7 +2215,7 @@ false                        patrol
 1                            skill
 119                          actor
 1                            rotate
--1                           nbMrkId -1:NONE
+1                            nbMrkId 1:mrk_TestMobObj
                          [spawns:27]
                          [spawns:28]
 "officer"                    enemyName
@@ -2225,7 +2225,7 @@ true                         patrol
 1                            skill
 120                          actor
 1                            rotate
--1                           nbMrkId -1:NONE
+1                            nbMrkId 1:mrk_TestMobObj
                          [spawns:28]
                          [spawns:29]
 "officer"                    enemyName
@@ -2235,7 +2235,7 @@ true                         patrol
 1                            skill
 121                          actor
 1                            rotate
--1                           nbMrkId -1:NONE
+1                            nbMrkId 1:mrk_TestMobObj
                          [spawns:29]
                          [spawns:30]
 "officer"                    enemyName
@@ -2245,7 +2245,7 @@ true                         patrol
 1                            skill
 122                          actor
 1                            rotate
--1                           nbMrkId -1:NONE
+1                            nbMrkId 1:mrk_TestMobObj
                          [spawns:30]
                          [spawns:31]
 "officer"                    enemyName
@@ -2255,7 +2255,7 @@ true                         patrol
 1                            skill
 123                          actor
 1                            rotate
--1                           nbMrkId -1:NONE
+1                            nbMrkId 1:mrk_TestMobObj
                          [spawns:31]
                          [spawns:32]
 "officer"                    enemyName
@@ -2265,7 +2265,7 @@ false                        patrol
 2                            skill
 152                          actor
 1                            rotate
--1                           nbMrkId -1:NONE
+1                            nbMrkId 1:mrk_TestMobObj
                          [spawns:32]
                          [spawns:33]
 "officer"                    enemyName
@@ -2275,7 +2275,7 @@ false                        patrol
 2                            skill
 153                          actor
 1                            rotate
--1                           nbMrkId -1:NONE
+1                            nbMrkId 1:mrk_TestMobObj
                          [spawns:33]
                          [spawns:34]
 "officer"                    enemyName
@@ -2285,7 +2285,7 @@ false                        patrol
 2                            skill
 154                          actor
 1                            rotate
--1                           nbMrkId -1:NONE
+1                            nbMrkId 1:mrk_TestMobObj
                          [spawns:34]
                          [spawns:35]
 "officer"                    enemyName
@@ -2295,7 +2295,7 @@ false                        patrol
 2                            skill
 155                          actor
 1                            rotate
--1                           nbMrkId -1:NONE
+1                            nbMrkId 1:mrk_TestMobObj
                          [spawns:35]
                          [spawns:36]
 "officer"                    enemyName
@@ -2305,7 +2305,7 @@ true                         patrol
 2                            skill
 156                          actor
 1                            rotate
--1                           nbMrkId -1:NONE
+1                            nbMrkId 1:mrk_TestMobObj
                          [spawns:36]
                          [spawns:37]
 "officer"                    enemyName
@@ -2315,7 +2315,7 @@ true                         patrol
 2                            skill
 157                          actor
 1                            rotate
--1                           nbMrkId -1:NONE
+1                            nbMrkId 1:mrk_TestMobObj
                          [spawns:37]
                          [spawns:38]
 "officer"                    enemyName
@@ -2325,7 +2325,7 @@ true                         patrol
 2                            skill
 158                          actor
 1                            rotate
--1                           nbMrkId -1:NONE
+1                            nbMrkId 1:mrk_TestMobObj
                          [spawns:38]
                          [spawns:39]
 "officer"                    enemyName
@@ -2335,7 +2335,7 @@ true                         patrol
 2                            skill
 159                          actor
 1                            rotate
--1                           nbMrkId -1:NONE
+1                            nbMrkId 1:mrk_TestMobObj
                          [spawns:39]
                          [spawns:40]
 "officer"                    enemyName
@@ -2345,7 +2345,7 @@ false                        patrol
 3                            skill
 188                          actor
 1                            rotate
--1                           nbMrkId -1:NONE
+1                            nbMrkId 1:mrk_TestMobObj
                          [spawns:40]
                          [spawns:41]
 "officer"                    enemyName
@@ -2355,7 +2355,7 @@ false                        patrol
 3                            skill
 189                          actor
 1                            rotate
--1                           nbMrkId -1:NONE
+1                            nbMrkId 1:mrk_TestMobObj
                          [spawns:41]
                          [spawns:42]
 "officer"                    enemyName
@@ -2365,7 +2365,7 @@ false                        patrol
 3                            skill
 190                          actor
 1                            rotate
--1                           nbMrkId -1:NONE
+1                            nbMrkId 1:mrk_TestMobObj
                          [spawns:42]
                          [spawns:43]
 "officer"                    enemyName
@@ -2375,7 +2375,7 @@ false                        patrol
 3                            skill
 191                          actor
 1                            rotate
--1                           nbMrkId -1:NONE
+1                            nbMrkId 1:mrk_TestMobObj
                          [spawns:43]
                          [spawns:44]
 "officer"                    enemyName
@@ -2385,7 +2385,7 @@ true                         patrol
 3                            skill
 192                          actor
 1                            rotate
--1                           nbMrkId -1:NONE
+1                            nbMrkId 1:mrk_TestMobObj
                          [spawns:44]
                          [spawns:45]
 "officer"                    enemyName
@@ -2395,7 +2395,7 @@ true                         patrol
 3                            skill
 193                          actor
 1                            rotate
--1                           nbMrkId -1:NONE
+1                            nbMrkId 1:mrk_TestMobObj
                          [spawns:45]
                          [spawns:46]
 "officer"                    enemyName
@@ -2405,7 +2405,7 @@ true                         patrol
 3                            skill
 194                          actor
 1                            rotate
--1                           nbMrkId -1:NONE
+1                            nbMrkId 1:mrk_TestMobObj
                          [spawns:46]
                          [spawns:47]
 "officer"                    enemyName
@@ -2415,7 +2415,7 @@ true                         patrol
 3                            skill
 195                          actor
 1                            rotate
--1                           nbMrkId -1:NONE
+1                            nbMrkId 1:mrk_TestMobObj
                          [spawns:47]
                          [spawns:48]
 "ss"                         enemyName
