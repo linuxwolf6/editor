@@ -464,7 +464,9 @@ enum MarkerInfoId
     mrk_RedKeyPickup = 13,
     mrk_CultistTalker = 14,
     mrk_DeadSoldier = 15,
-    mrk_COUNT = 16,
+    mrk_BlasterPickup = 16,
+    mrk_BlasterCellsPickup = 17,
+    mrk_COUNT = 18,
     mrk_NONE = -1
 };
 
