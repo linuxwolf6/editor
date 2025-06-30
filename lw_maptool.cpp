@@ -63,6 +63,16 @@ using namespace lwlib;
 // Do not undefine this.
 #define PANVIEW_MAP_BOUNDARY
 
+struct CCorner {
+    int x{}, y{};
+    constexpr CCorner(int x0, int y0) : x(x0), y(y0) {}
+};
+// The order of entries matters.
+static constexpr std::array<CCorner, 8> CORNERS = {
+    CCorner{-1, 0}, {1, 0},  {0, 1}, {0, -1},
+    {-1, -1},       {-1, 1}, {1, 1}, {1, -1}};
+
+
 lwlib_EnumStr(
 	MapTool_FileFormat,
 	"Game",
@@ -484,16 +494,11 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
         return (tile >= AREATILE && tile <= AREATILE + NUMAREAS);
     };
     auto getNearValidAreaTile = [map, isValidAreaTile](int x, int y) {
-        if (isValidAreaTile(x + 1, y))
-            return MAPSPOT(x + 1, y, 0);
-        else if (isValidAreaTile(x - 1, y))
-            return MAPSPOT(x - 1, y, 0);
-        else if (isValidAreaTile(x, y + 1))
-            return MAPSPOT(x, y + 1, 0);
-        else if (isValidAreaTile(x, y - 1))
-            return MAPSPOT(x, y - 1, 0);
-        else
-            return word{AREATILE};
+        for (auto corner : CORNERS) {
+            if (isValidAreaTile(x + corner.x, y + corner.y))
+                return MAPSPOT(x + corner.x, corner.y + y, 0);
+        } 
+        return word{};
     };
 
     for (int x = 0; x < map->width; ++x)
@@ -537,7 +542,8 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
             {
                 if (maptile == AMBUSHTILE)
                 {
-                    maptile = getNearValidAreaTile(x, y);
+                    const auto near_area_tile = getNearValidAreaTile(x, y);
+                    maptile = (near_area_tile ? near_area_tile : AREATILE);
                     isDeafTile = true;
                 }
                 constexpr auto firstNbFloor = CNbMap::TTileInfo::til_FloorTile1;
@@ -554,8 +560,7 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
                 nbmap.StoreTileInfo(NbInfoEnums::til_Exit1, x, y);
             }
             else if ((maptile > 0 && maptile < AMBUSHTILE) &&
-                     !(isSolidNotPw(x - 1, y) && isSolidNotPw(x + 1, y) &&
-                       isSolidNotPw(x, y - 1) && isSolidNotPw(x, y + 1)))
+                      getNearValidAreaTile(x, y) != 0)
             {
                 auto wall_til = CNbMap::TTileInfo{};
                 if (ED_NbRemapTile(ed, maptile, true))
@@ -1445,6 +1450,20 @@ void MapTool::drawTiles()
 	map = &priv.drawCache;
 	yank = &priv.yank;
 
+    auto isValidAreaTile = [map](int x, int y) {
+        if (!TILEINMAP(x, y))
+            return false;
+        const auto tile = MAPSPOT(x, y, 0);
+        return (tile >= AREATILE && tile <= AREATILE + NUMAREAS);
+    };
+    auto getNearValidAreaTile = [map, isValidAreaTile](int x, int y) {
+        for (auto corner : CORNERS) {
+            if (isValidAreaTile(x + corner.x, y + corner.y))
+                return MAPSPOT(x + corner.x, corner.y + y, 0);
+        } 
+        return word{};
+    };
+
 	lwlib_Copy(map->planes, priv.maps[priv.mapIndex].planes);
 
 	if (yank->mode == MapTool_YankMode::TileBox && 
@@ -1630,17 +1649,10 @@ void MapTool::drawTiles()
 					img->drawScaled(gl, x * grid, y * grid, grid, 
 						grid, true);
 				}
-			}
-			else if
-				(
-					((maptile > 0 && maptile < AMBUSHTILE)||maptile>=256) &&
-					!(
-						MAPSPOT_ISSOLID(x - 1, y) &&
-						MAPSPOT_ISSOLID(x + 1, y) &&
-						MAPSPOT_ISSOLID(x, y - 1) &&
-						MAPSPOT_ISSOLID(x, y + 1)
-					)
-				)
+            }
+            else if (((maptile > 0 && maptile < AMBUSHTILE) ||
+                      maptile >= 256) &&
+                     getNearValidAreaTile(x, y) != 0)
 			{
 #ifndef USE_NOELEVATORS
 				// elevator sides fix
