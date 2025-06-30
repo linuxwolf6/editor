@@ -61,6 +61,8 @@ lwlib_EnumStr(
     "mrk_RedKeyPickup",
     "mrk_CultistTalker",
     "mrk_DeadSoldier",
+    "mrk_BlasterPickup",
+    "mrk_BlasterCellsPickup"
 );
 
 typedef struct ED_StateHandler_s

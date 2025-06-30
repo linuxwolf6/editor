@@ -1608,7 +1608,7 @@ false                    commit
 "stg44"                      name
 "LGYSPR_STAT_53"             picnum
 322                          actor
--1                           nbMrkId -1:NONE
+16                           nbMrkId 16:mrk_BlasterPickup
                          [statInfos:55]
                          [statInfos:56]
 "25clip2"                    name
@@ -1632,7 +1632,7 @@ false                    commit
 "stg44 ammo"                 name
 "LGYSPR_MP40_AMMO_CLIP"         picnum
 326                          actor
--1                           nbMrkId -1:NONE
+17                           nbMrkId 17:mrk_BlasterCellsPickup
                          [statInfos:59]
                          [statInfos:60]
 "dual wielded mg42"          name
