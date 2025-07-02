@@ -90,6 +90,8 @@ lwlib_EnumStr(
 	"TileBox",
 );
 
+lwlib_EnumStr(NbInfoEnums_SkyboxInfoId, "sky_StarrySky");
+
 void MapTool::map_UpdateEdit(Edit *edit)
 {
 	int i;
@@ -148,6 +150,10 @@ void MapTool::map_UpdateEdit(Edit *edit)
     edit->addItem_group("fog");
     add_fog(&map->fog);
     edit->navigateBack();
+
+    edit->addItem_enum("skyTexture", (int *)&map->skyTexture, NbInfoEnums_SkyboxInfoId_Str,
+                       NULL, lwlib_CountArray(NbInfoEnums_SkyboxInfoId_Str));
+
 }
 
 int MapTool::map_ComputeSecretLevel(MapTool_Map_t *map)
@@ -483,10 +489,10 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
     lwlib::CNbMap nbmap(lwlib::vec2i(64,64));
     map = &priv.maps[priv.mapIndex];
 
-    auto isSolidNotPw = [map](int x, int y)
-    {
-        return MAPSPOT_ISSOLID(x, y) && MAPSPOT(x, y, 1) != PUSHABLETILE;
-    };
+    //auto isSolidNotPw = [map](int x, int y)
+    //{
+    //    return MAPSPOT_ISSOLID(x, y) && MAPSPOT(x, y, 1) != PUSHABLETILE;
+    //};
     auto isValidAreaTile = [map](int x, int y) {
         if (!TILEINMAP(x, y))
             return false;
@@ -581,8 +587,8 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
 
             bool useExistingMarker = false;
             NbInfoEnums::MarkerInfoId infoId = NbInfoEnums::mrk_NONE;
-			auto spawnFlags = NbInfoEnums::SpawnFlags::spf_None;
-            auto spawnDir = NbInfoEnums::SpawnDir::spd_E;
+			auto spawnFlags = NbMap::SpawnFlags::spf_None;
+            auto spawnDir = NbMap::SpawnDir::spd_E;
             maptile = MAPSPOT(x, y, 1);
             auto type = ED_ActorStatInfo(ed, maptile);
 			if (type != -1)
@@ -604,7 +610,7 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
                         useExistingMarker = true; // use existing marker
                     }
 
-                    using namespace NbInfoEnums;
+                    using namespace NbMap;
                     enum SpawnFlags skills[4] = {
                         spf_Easy, spf_Easy, spf_Medium, spf_Hard};
                     for (int i = spawn->skill; i <= gd_hard; ++i) {
@@ -613,7 +619,7 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
                     }
                     if (isDeafTile) {
                         spawnFlags = static_cast<decltype(spawnFlags)>(
-                            spawnFlags | NbInfoEnums::spf_Deaf);
+                            spawnFlags | NbMap::spf_Deaf);
                     }
 
                     enum SpawnDir dirs[4] = {spd_E, spd_N, spd_W, spd_S};
@@ -639,9 +645,16 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
     auto col = vec_convert<unsigned char, uint32_t, 3>(map->fog.color);
     uint32_t nbfogcolor = col.v[0] + (col.v[1] << 8) + (col.v[2] << 16);
     float nbfogstrength = static_cast<float>(map->fog.strength);
-    nbmap.GetMap().options.globalFog = CNbMap::Fog{nbfogcolor, nbfogstrength};
+    nbmap.GetMap().options.globalFog = NbMap::Fog{nbfogcolor, nbfogstrength};
     //    .color = 0x00200000;
     // nbmap.GetMap().globalFog.strength = 5.0;
+
+    const auto nbskytex = map->skyTexture;
+    if (nbskytex != NbInfoEnums::sky_NONE)
+    {
+        nbmap.GetMap().options.skyboxId = nbskytex;
+    }
+
     nbmap.WriteMapFile(rawpath.c_str());
 }
 

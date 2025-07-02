@@ -132,7 +132,7 @@ constexpr size_t kExitName2Size = 128 * sizeof(char);
 constexpr char kMoptChunkType[] = {'M', 'O', 'P', 'T'};
 constexpr size_t kGlobalFogColorSize = sizeof(uint32_t);
 constexpr size_t kGlobalFogStrengthSize = sizeof(float);
-constexpr size_t kSkyboxTexIdSize = sizeof(NbInfoEnums::TextureInfoId);
+constexpr size_t kSkyboxIdSize = sizeof(lwlib::NbInfoEnums::TextureInfoId);
 
 /*
 HEADER:
@@ -167,7 +167,7 @@ CHUNK->EXIT:
 CHUNK->MOPT:
     N..N+3   : Global fog color
     N+4..N+7 : Global fog strength
-    N+8..N+11: Skybox tex id
+    N+8..N+11: Skybox id
 */
 
 bool WriteMapFileNb(const Map& map, const std::string& outPath) {
@@ -176,7 +176,7 @@ bool WriteMapFileNb(const Map& map, const std::string& outPath) {
                                            // std::ios::trunc);
   if (!fs.is_open()) {
     std::cout << "Failed to open file for writing: '" << outPath
-              << "'." << std::endl;
+              << "\n";
     return false;
   }
 
@@ -237,15 +237,15 @@ bool WriteMapFileNb(const Map& map, const std::string& outPath) {
       /*Type     */ kChunkTypeSize +
       /*Color    */ kGlobalFogColorSize +
       /*Strength */ kGlobalFogStrengthSize +
-      /*Skybox   */ kSkyboxTexIdSize;
+      /*Skybox   */ kSkyboxIdSize;
   fs.write(reinterpret_cast<const char*>(&moptChunkSize), kChunkSizeSize);
   fs.write(kMoptChunkType, kChunkTypeSize);
   fs.write(reinterpret_cast<const char*>(&map.options.globalFog.color),
            kGlobalFogColorSize);
   fs.write(reinterpret_cast<const char*>(&map.options.globalFog.strength),
            kGlobalFogStrengthSize);
-  fs.write(reinterpret_cast<const char*>(&map.options.skyboxTexId),
-           kSkyboxTexIdSize);
+  fs.write(reinterpret_cast<const char*>(&map.options.skyboxId),
+           kSkyboxIdSize);
 
   fs.close();
 
@@ -312,7 +312,7 @@ Map* ReadMapFileNb(const std::string& path) {
   fs.read(chunkType, kChunkTypeSize);
   fs.read(reinterpret_cast<char*>(&map->options.globalFog.color), kGlobalFogColorSize);
   fs.read(reinterpret_cast<char*>(&map->options.globalFog.strength), kGlobalFogStrengthSize);
-  fs.read(reinterpret_cast<char*>(&map->options.skyboxTexId), kSkyboxTexIdSize);
+  fs.read(reinterpret_cast<char*>(&map->options.skyboxId), kSkyboxIdSize);
 
   fs.close();
 
