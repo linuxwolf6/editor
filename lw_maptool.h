@@ -21,6 +21,7 @@
 #include <map>
 #include <filesystem>
 #include "lw_edit.h"
+#include "lw_nbmap.h"
 #include "lw_tool.h"
 #include "lw_tileviewer.h"
 #include "lw_mouse.h"
@@ -94,6 +95,7 @@ namespace lwlib
 		MapTool_Planes_t planes;
 		int secretLevelIndex;
         CMapFog fog;
+        NbInfoEnums::SkyboxInfoId skyTexture;
 	} MapTool_Map_t;
 
 	typedef struct MapTool_CommandSet_s
