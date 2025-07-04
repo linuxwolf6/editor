@@ -46,6 +46,11 @@ done
 ( cd textures/; ln -sf $NB_GAME_DIR/Textures/Fence.png 14_wid.png )
 ( cd textures/; ln -sf $NB_GAME_DIR/Textures/Fence.png 15_wid.png )
 
+# NB space tiles
+( cd textures/; ln -sf $NB_GAME_DIR/Textures/SpaceWall.png 30_wid.png )
+( cd textures/; ln -sf $NB_GAME_DIR/Textures/SpaceComputerOn.png 39_wid.png )
+( cd textures/; ln -sf $NB_GAME_DIR/Textures/SpaceComputerOff.png 39_wid.png )
+
 # NB sprites
 #mkdir -p sprites/
 ( cd sprites/; ln -sf $NB_GAME_DIR/Textures/rguard_w1_1.png SPR_GRD_S_1.png )
