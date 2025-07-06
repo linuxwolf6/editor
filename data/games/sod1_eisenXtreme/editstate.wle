@@ -1428,13 +1428,13 @@ false                    commit
 "First aid"                  name
 "SPR_STAT_25"                picnum
 48                           actor
-20                           nbMrkId 20:mrk_MedkitPickup
+12                           nbMrkId 12:mrk_MedkitPickup
                          [statInfos:25]
                          [statInfos:26]
 "Clip"                       name
 "SPR_STAT_26"                picnum
 49                           actor
-16                           nbMrkId 16:mrk_PistolBulletsPickup
+8                            nbMrkId 8:mrk_PistolBulletsPickup
                          [statInfos:26]
                          [statInfos:27]
 "Machine gun"                name
@@ -1488,7 +1488,7 @@ false                    commit
 "barrel"                     name
 "SPR_STAT_35"                picnum
 58                           actor
-5                            nbMrkId 5:mrk_Barrel
+4                            nbMrkId 4:mrk_Barrel
                          [statInfos:35]
                          [statInfos:36]
 "well"                       name
@@ -1602,13 +1602,13 @@ false                    commit
 "rifle"                      name
 "LGYSPR_STAT_49"             picnum
 321                          actor
-14                           nbMrkId 14:mrk_ShotgunPickup
+6                            nbMrkId 6:mrk_ShotgunPickup
                          [statInfos:54]
                          [statInfos:55]
 "stg44"                      name
 "LGYSPR_STAT_53"             picnum
 322                          actor
-24                           nbMrkId 24:mrk_BlasterPickup
+16                           nbMrkId 16:mrk_BlasterPickup
                          [statInfos:55]
                          [statInfos:56]
 "25clip2"                    name
@@ -1626,13 +1626,13 @@ false                    commit
 "rifle ammo"                 name
 "LGYSPR_KAR98_AMMO"          picnum
 325                          actor
-18                           nbMrkId 18:mrk_ShotgunShellsPickup
+10                           nbMrkId 10:mrk_ShotgunShellsPickup
                          [statInfos:58]
                          [statInfos:59]
 "stg44 ammo"                 name
 "LGYSPR_MP40_AMMO_CLIP"         picnum
 326                          actor
-25                           nbMrkId 25:mrk_BlasterCellsPickup
+17                           nbMrkId 17:mrk_BlasterCellsPickup
                          [statInfos:59]
                          [statInfos:60]
 "dual wielded mg42"          name

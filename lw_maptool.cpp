@@ -524,12 +524,12 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
                 using TLockPair = std::pair<NbInfoEnums::TileInfoId, NbInfoEnums::TileInfoId>;
                 constexpr auto MAX_NB_DOORS = 6;
                 constexpr std::array<TLockPair, MAX_NB_DOORS> NB_DOOR_TILES = {
-                    TLockPair{til_SpaceDoorNS, til_SpaceDoorEW}, // dr_normal
-                    TLockPair{til_SpaceKeyDoorRedNS, til_SpaceKeyDoorRedEW}, // dr_lock1
-                    TLockPair{til_SpaceSwitchDoorANS, til_SpaceSwitchDoorAEW}, // dr_lock2
-                    TLockPair{til_SpaceSwitchDoorBNS, til_SpaceSwitchDoorBEW}, // dr_lock3
-                    TLockPair{til_SpaceDoorNS, til_SpaceDoorEW}, // dr_lock4
-                    TLockPair{til_SpaceBarDoorTileNS, til_SpaceBarDoorTileEW}, // dr_elevator
+                    TLockPair{til_DoorTileNS, til_DoorTileEW}, // dr_normal
+                    TLockPair{til_KeyDoorRedNS, til_KeyDoorRedEW}, // dr_lock1
+                    TLockPair{til_SwitchDoorANSExt, til_SwitchDoorAEWExt}, // dr_lock2
+                    TLockPair{til_SwitchDoorANSInt, til_SwitchDoorAEWInt}, // dr_lock3
+                    TLockPair{til_DoorTileNS, til_DoorTileEW}, // dr_lock4
+                    TLockPair{til_BarDoorTileNS, til_BarDoorTileEW}, // dr_elevator
                     //TLockPair{til_BarDoorTileExtNS, til_BarDoorTileExtEW},
                 };
 
@@ -541,7 +541,7 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
             }
             else if (MAPSPOT(x, y, 1) == PUSHABLETILE)
             {
-                nbmap.StoreTileInfo(CNbMap::TTileInfo::til_SpacePushWall, x, y);
+                nbmap.StoreTileInfo(CNbMap::TTileInfo::til_PushWallTile, x, y);
             }
             else if (maptile == AMBUSHTILE ||
                      (maptile >= AREATILE && maptile < AREATILE + NUMAREAS))
@@ -552,8 +552,8 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
                     maptile = (near_area_tile ? near_area_tile : AREATILE);
                     isDeafTile = true;
                 }
-                constexpr auto firstNbFloor = CNbMap::TTileInfo::til_SpaceFloorDark;
-                constexpr auto lastNbFloor = CNbMap::TTileInfo::til_SpaceFloorGlass;
+                constexpr auto firstNbFloor = CNbMap::TTileInfo::til_FloorTile1;
+                constexpr auto lastNbFloor = CNbMap::TTileInfo::til_FloorTile1C;
                 constexpr auto numNbFloors = (lastNbFloor - firstNbFloor) + 1;
                 const auto floor_til = static_cast<CNbMap::TTileInfo>(
                     firstNbFloor + ((maptile - AREATILE) % numNbFloors));
@@ -563,7 +563,7 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
             }
             else if (maptile == 21 && (isValidAreaTile(x - 1, y) || isValidAreaTile(x + 1, y)))
             {
-                nbmap.StoreTileInfo(NbInfoEnums::til_SpaceExit1, x, y);
+                nbmap.StoreTileInfo(NbInfoEnums::til_Exit1, x, y);
             }
             else if ((maptile > 0 && maptile < AMBUSHTILE) &&
                       getNearValidAreaTile(x, y) != 0)
@@ -576,8 +576,8 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
                 else
                 {
                     ED_NbRemapTile(ed, maptile, false);
-                    constexpr auto firstNbWall = CNbMap::TTileInfo::til_SpaceWall;
-                    constexpr auto lastNbWall = CNbMap::TTileInfo::til_SpaceWall;
+                    constexpr auto firstNbWall = CNbMap::TTileInfo::til_WallTile1;
+                    constexpr auto lastNbWall = CNbMap::TTileInfo::til_WallTile6;
                     constexpr auto numNbWalls = (lastNbWall - firstNbWall) + 1;
                     wall_til = static_cast<CNbMap::TTileInfo>(
                         firstNbWall + ((maptile - 1) % numNbWalls));
