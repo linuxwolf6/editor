@@ -12,7 +12,6 @@
 #include <iostream>
 #include <fstream>
 #include <vector>
-#include <sstream>
 #include <boost/optional.hpp>
 #include "lw_glfw.h"
 #include "lw.h"
@@ -50,15 +49,7 @@ lwlib_EnumStr(
     "mrk_TestMobObj",
     "mrk_Cultist",
     "mrk_Soldier",
-    "mrk_BlasterCultist",
     "mrk_Barrel",
-    "mrk_CeilingLight",
-    "mrk_Bed",
-    "mrk_HangingBones",
-    "mrk_FloorBones",
-    "mrk_BonePile",
-    "mrk_HangingCage",
-    "mrk_HangingCageFull",
     "mrk_SmgPickup",
     "mrk_ShotgunPickup",
     "mrk_RocketLauncherPickup",
@@ -71,7 +62,7 @@ lwlib_EnumStr(
     "mrk_CultistTalker",
     "mrk_DeadSoldier",
     "mrk_BlasterPickup",
-    "mrk_BlasterCellsPickup",
+    "mrk_BlasterCellsPickup"
 );
 
 typedef struct ED_StateHandler_s
@@ -891,15 +882,15 @@ ED_t ED_New(const std::filesystem::path &programDataPath, const std::filesystem:
 	static constexpr auto NB_WALLS =
 		std::array<ED_NbTileMapping_t::CTileInfoWrapper,
 				   ED_NbTileMapping_t::MAX_TILES>{
-		NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, til_SpaceComputerOff, NOWALL, NOWALL,
+		NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, til_SpaceComputerOn/*Off*/, NOWALL, NOWALL,
 		til_SpaceWall, til_SpaceComputerOn, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL,
 		NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL,
 		NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL,
 		NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL,
 		NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL,
 		NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL,
-		til_SpaceFenceTileNS,
-		til_SpaceFenceTileEW, NOWALL, NOWALL, NOWALL,
+		til_FenceTileNS,
+		til_FenceTileEW, NOWALL, NOWALL, NOWALL,
 		NOWALL, NOWALL, NOWALL, NOWALL,
 	};
 

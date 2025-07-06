@@ -34,24 +34,24 @@ CNbMap::CNbMap(lwlib::Point2i originTilePos)
     int x, y;
     for (x = 0; x < MAP_WIDTH; x++)
         for (y = 0; y < MAP_HEIGHT; y++)
-            map->tile[y * MAP_WIDTH + x] = nbenums::til_Void;
+            map->tile[y * MAP_WIDTH + x] = nbenums::til_FloorTile1C;
     for (int i = 0; i < 256; i++)
     {
         x = i;
         y = 0;
-        map->tile[y * MAP_WIDTH + x] = nbenums::til_SpaceWall;
+        map->tile[y * MAP_WIDTH + x] = nbenums::til_WallTile1;
 
         x = i;
         y = MAP_HEIGHT - 1;
-        map->tile[y * MAP_WIDTH + x] = nbenums::til_SpaceWall;
+        map->tile[y * MAP_WIDTH + x] = nbenums::til_WallTile1;
 
         x = 0;
         y = i;
-        map->tile[y * MAP_WIDTH + x] = nbenums::til_SpaceWall;
+        map->tile[y * MAP_WIDTH + x] = nbenums::til_WallTile1;
 
         x = MAP_WIDTH - 1;
         y = i;
-        map->tile[y * MAP_WIDTH + x] = nbenums::til_SpaceWall;
+        map->tile[y * MAP_WIDTH + x] = nbenums::til_WallTile1;
     }
 
     map->exitName1[0] = '\0';
