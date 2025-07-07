@@ -299,3 +299,6 @@ NB_GAMEDIR ?= $(HOME)/tasks/tr/nbilling_raycaster/raycaster
 run-nb:
 	cp data/rawmaps/testnb.map $(NB_GAMEDIR)/Maps/testMap.map
 	( cd $(NB_GAMEDIR); wine Game.exe )
+gen-links-nb:
+	rm -f data/games/$(GAME_FOLDER)/textures/*.png
+	( cd data/games/$(GAME_FOLDER); ../../gen-links-nb.sh $(NB_GAMEDIR) )
