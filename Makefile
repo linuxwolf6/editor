@@ -302,3 +302,8 @@ run-nb:
 gen-links-nb:
 	rm -f data/games/$(GAME_FOLDER)/textures/*.png
 	( cd data/games/$(GAME_FOLDER); ../../gen-links-nb.sh $(NB_GAMEDIR) )
+	rm -f data/games/$(EDITOR_GAME)/textures/*.png
+	( cd data/games/$(EDITOR_GAME); ../../gen-links-nb.sh $(NB_GAMEDIR) )
+
+get-latest-map:
+	cp $(NB_GAMEDIR)/EditorMaps/lw1.map data/rawmaps/test.map 

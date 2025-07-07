@@ -1428,13 +1428,13 @@ false                    commit
 "First aid"                  name
 "SPR_STAT_25"                picnum
 48                           actor
-12                           nbMrkId 12:mrk_MedkitPickup
+22                           nbMrkId 22:mrk_MedkitPickup
                          [statInfos:25]
                          [statInfos:26]
 "Clip"                       name
 "SPR_STAT_26"                picnum
 49                           actor
-8                            nbMrkId 8:mrk_PistolBulletsPickup
+18                           nbMrkId 18:mrk_PistolBulletsPickup
                          [statInfos:26]
                          [statInfos:27]
 "Machine gun"                name
@@ -1488,7 +1488,7 @@ false                    commit
 "barrel"                     name
 "SPR_STAT_35"                picnum
 58                           actor
-4                            nbMrkId 4:mrk_Barrel
+6                            nbMrkId 6:mrk_Barrel
                          [statInfos:35]
                          [statInfos:36]
 "well"                       name
@@ -1602,13 +1602,13 @@ false                    commit
 "rifle"                      name
 "LGYSPR_STAT_49"             picnum
 321                          actor
-6                            nbMrkId 6:mrk_ShotgunPickup
+16                           nbMrkId 16:mrk_ShotgunPickup
                          [statInfos:54]
                          [statInfos:55]
 "stg44"                      name
 "LGYSPR_STAT_53"             picnum
 322                          actor
-16                           nbMrkId 16:mrk_BlasterPickup
+25                           nbMrkId 25:mrk_BlasterPickup
                          [statInfos:55]
                          [statInfos:56]
 "25clip2"                    name
@@ -1626,13 +1626,13 @@ false                    commit
 "rifle ammo"                 name
 "LGYSPR_KAR98_AMMO"          picnum
 325                          actor
-10                           nbMrkId 10:mrk_ShotgunShellsPickup
+20                           nbMrkId 20:mrk_ShotgunShellsPickup
                          [statInfos:58]
                          [statInfos:59]
 "stg44 ammo"                 name
 "LGYSPR_MP40_AMMO_CLIP"         picnum
 326                          actor
-17                           nbMrkId 17:mrk_BlasterCellsPickup
+26                           nbMrkId 26:mrk_BlasterCellsPickup
                          [statInfos:59]
                          [statInfos:60]
 "dual wielded mg42"          name
@@ -1945,7 +1945,7 @@ false                        patrol
 1                            skill
 108                          actor
 1                            rotate
-2                            nbMrkId 2:mrk_Cultist
+3                            nbMrkId 3:mrk_FireballCultist
                          [spawns:0]
                          [spawns:1]
 "guard"                      enemyName
@@ -1955,7 +1955,7 @@ false                        patrol
 1                            skill
 109                          actor
 1                            rotate
-2                            nbMrkId 2:mrk_Cultist
+3                            nbMrkId 3:mrk_FireballCultist
                          [spawns:1]
                          [spawns:2]
 "guard"                      enemyName
@@ -1965,7 +1965,7 @@ false                        patrol
 1                            skill
 110                          actor
 1                            rotate
-2                            nbMrkId 2:mrk_Cultist
+3                            nbMrkId 3:mrk_FireballCultist
                          [spawns:2]
                          [spawns:3]
 "guard"                      enemyName
@@ -1975,7 +1975,7 @@ false                        patrol
 1                            skill
 111                          actor
 1                            rotate
-2                            nbMrkId 2:mrk_Cultist
+3                            nbMrkId 3:mrk_FireballCultist
                          [spawns:3]
                          [spawns:4]
 "guard"                      enemyName
@@ -1985,7 +1985,7 @@ true                         patrol
 1                            skill
 112                          actor
 1                            rotate
-2                            nbMrkId 2:mrk_Cultist
+3                            nbMrkId 3:mrk_FireballCultist
                          [spawns:4]
                          [spawns:5]
 "guard"                      enemyName
@@ -1995,7 +1995,7 @@ true                         patrol
 1                            skill
 113                          actor
 1                            rotate
-2                            nbMrkId 2:mrk_Cultist
+3                            nbMrkId 3:mrk_FireballCultist
                          [spawns:5]
                          [spawns:6]
 "guard"                      enemyName
@@ -2005,7 +2005,7 @@ true                         patrol
 1                            skill
 114                          actor
 1                            rotate
-2                            nbMrkId 2:mrk_Cultist
+3                            nbMrkId 3:mrk_FireballCultist
                          [spawns:6]
                          [spawns:7]
 "guard"                      enemyName
@@ -2015,7 +2015,7 @@ true                         patrol
 1                            skill
 115                          actor
 1                            rotate
-2                            nbMrkId 2:mrk_Cultist
+3                            nbMrkId 3:mrk_FireballCultist
                          [spawns:7]
                          [spawns:8]
 "guard"                      enemyName
@@ -2025,7 +2025,7 @@ false                        patrol
 2                            skill
 144                          actor
 1                            rotate
-2                            nbMrkId 2:mrk_Cultist
+3                            nbMrkId 3:mrk_FireballCultist
                          [spawns:8]
                          [spawns:9]
 "guard"                      enemyName
@@ -2035,7 +2035,7 @@ false                        patrol
 2                            skill
 145                          actor
 1                            rotate
-2                            nbMrkId 2:mrk_Cultist
+3                            nbMrkId 3:mrk_FireballCultist
                          [spawns:9]
                          [spawns:10]
 "guard"                      enemyName
@@ -2045,7 +2045,7 @@ false                        patrol
 2                            skill
 146                          actor
 1                            rotate
-2                            nbMrkId 2:mrk_Cultist
+3                            nbMrkId 3:mrk_FireballCultist
                          [spawns:10]
                          [spawns:11]
 "guard"                      enemyName
@@ -2055,7 +2055,7 @@ false                        patrol
 2                            skill
 147                          actor
 1                            rotate
-2                            nbMrkId 2:mrk_Cultist
+3                            nbMrkId 3:mrk_FireballCultist
                          [spawns:11]
                          [spawns:12]
 "guard"                      enemyName
@@ -2065,7 +2065,7 @@ true                         patrol
 2                            skill
 148                          actor
 1                            rotate
-2                            nbMrkId 2:mrk_Cultist
+3                            nbMrkId 3:mrk_FireballCultist
                          [spawns:12]
                          [spawns:13]
 "guard"                      enemyName
@@ -2075,7 +2075,7 @@ true                         patrol
 2                            skill
 149                          actor
 1                            rotate
-2                            nbMrkId 2:mrk_Cultist
+3                            nbMrkId 3:mrk_FireballCultist
                          [spawns:13]
                          [spawns:14]
 "guard"                      enemyName
@@ -2085,7 +2085,7 @@ true                         patrol
 2                            skill
 150                          actor
 1                            rotate
-2                            nbMrkId 2:mrk_Cultist
+3                            nbMrkId 3:mrk_FireballCultist
                          [spawns:14]
                          [spawns:15]
 "guard"                      enemyName
@@ -2095,7 +2095,7 @@ true                         patrol
 2                            skill
 151                          actor
 1                            rotate
-2                            nbMrkId 2:mrk_Cultist
+3                            nbMrkId 3:mrk_FireballCultist
                          [spawns:15]
                          [spawns:16]
 "guard"                      enemyName
@@ -2105,7 +2105,7 @@ false                        patrol
 3                            skill
 180                          actor
 1                            rotate
-2                            nbMrkId 2:mrk_Cultist
+3                            nbMrkId 3:mrk_FireballCultist
                          [spawns:16]
                          [spawns:17]
 "guard"                      enemyName
@@ -2115,7 +2115,7 @@ false                        patrol
 3                            skill
 181                          actor
 1                            rotate
-2                            nbMrkId 2:mrk_Cultist
+3                            nbMrkId 3:mrk_FireballCultist
                          [spawns:17]
                          [spawns:18]
 "guard"                      enemyName
@@ -2125,7 +2125,7 @@ false                        patrol
 3                            skill
 182                          actor
 1                            rotate
-2                            nbMrkId 2:mrk_Cultist
+3                            nbMrkId 3:mrk_FireballCultist
                          [spawns:18]
                          [spawns:19]
 "guard"                      enemyName
@@ -2135,7 +2135,7 @@ false                        patrol
 3                            skill
 183                          actor
 1                            rotate
-2                            nbMrkId 2:mrk_Cultist
+3                            nbMrkId 3:mrk_FireballCultist
                          [spawns:19]
                          [spawns:20]
 "guard"                      enemyName
@@ -2145,7 +2145,7 @@ true                         patrol
 3                            skill
 184                          actor
 1                            rotate
-2                            nbMrkId 2:mrk_Cultist
+3                            nbMrkId 3:mrk_FireballCultist
                          [spawns:20]
                          [spawns:21]
 "guard"                      enemyName
@@ -2155,7 +2155,7 @@ true                         patrol
 3                            skill
 185                          actor
 1                            rotate
-2                            nbMrkId 2:mrk_Cultist
+3                            nbMrkId 3:mrk_FireballCultist
                          [spawns:21]
                          [spawns:22]
 "guard"                      enemyName
@@ -2165,7 +2165,7 @@ true                         patrol
 3                            skill
 186                          actor
 1                            rotate
-2                            nbMrkId 2:mrk_Cultist
+3                            nbMrkId 3:mrk_FireballCultist
                          [spawns:22]
                          [spawns:23]
 "guard"                      enemyName
@@ -2175,7 +2175,7 @@ true                         patrol
 3                            skill
 187                          actor
 1                            rotate
-2                            nbMrkId 2:mrk_Cultist
+3                            nbMrkId 3:mrk_FireballCultist
                          [spawns:23]
                          [spawns:24]
 "officer"                    enemyName
@@ -2185,7 +2185,7 @@ false                        patrol
 1                            skill
 116                          actor
 1                            rotate
-1                            nbMrkId 1:mrk_TestMobObj
+1                            nbMrkId 1:mrk_PistolCultist
                          [spawns:24]
                          [spawns:25]
 "officer"                    enemyName
@@ -2195,7 +2195,7 @@ false                        patrol
 1                            skill
 117                          actor
 1                            rotate
-1                            nbMrkId 1:mrk_TestMobObj
+1                            nbMrkId 1:mrk_PistolCultist
                          [spawns:25]
                          [spawns:26]
 "officer"                    enemyName
@@ -2205,7 +2205,7 @@ false                        patrol
 1                            skill
 118                          actor
 1                            rotate
-1                            nbMrkId 1:mrk_TestMobObj
+1                            nbMrkId 1:mrk_PistolCultist
                          [spawns:26]
                          [spawns:27]
 "officer"                    enemyName
@@ -2215,7 +2215,7 @@ false                        patrol
 1                            skill
 119                          actor
 1                            rotate
-1                            nbMrkId 1:mrk_TestMobObj
+1                            nbMrkId 1:mrk_PistolCultist
                          [spawns:27]
                          [spawns:28]
 "officer"                    enemyName
@@ -2225,7 +2225,7 @@ true                         patrol
 1                            skill
 120                          actor
 1                            rotate
-1                            nbMrkId 1:mrk_TestMobObj
+1                            nbMrkId 1:mrk_PistolCultist
                          [spawns:28]
                          [spawns:29]
 "officer"                    enemyName
@@ -2235,7 +2235,7 @@ true                         patrol
 1                            skill
 121                          actor
 1                            rotate
-1                            nbMrkId 1:mrk_TestMobObj
+1                            nbMrkId 1:mrk_PistolCultist
                          [spawns:29]
                          [spawns:30]
 "officer"                    enemyName
@@ -2245,7 +2245,7 @@ true                         patrol
 1                            skill
 122                          actor
 1                            rotate
-1                            nbMrkId 1:mrk_TestMobObj
+1                            nbMrkId 1:mrk_PistolCultist
                          [spawns:30]
                          [spawns:31]
 "officer"                    enemyName
@@ -2255,7 +2255,7 @@ true                         patrol
 1                            skill
 123                          actor
 1                            rotate
-1                            nbMrkId 1:mrk_TestMobObj
+1                            nbMrkId 1:mrk_PistolCultist
                          [spawns:31]
                          [spawns:32]
 "officer"                    enemyName
@@ -2265,7 +2265,7 @@ false                        patrol
 2                            skill
 152                          actor
 1                            rotate
-1                            nbMrkId 1:mrk_TestMobObj
+1                            nbMrkId 1:mrk_PistolCultist
                          [spawns:32]
                          [spawns:33]
 "officer"                    enemyName
@@ -2275,7 +2275,7 @@ false                        patrol
 2                            skill
 153                          actor
 1                            rotate
-1                            nbMrkId 1:mrk_TestMobObj
+1                            nbMrkId 1:mrk_PistolCultist
                          [spawns:33]
                          [spawns:34]
 "officer"                    enemyName
@@ -2285,7 +2285,7 @@ false                        patrol
 2                            skill
 154                          actor
 1                            rotate
-1                            nbMrkId 1:mrk_TestMobObj
+1                            nbMrkId 1:mrk_PistolCultist
                          [spawns:34]
                          [spawns:35]
 "officer"                    enemyName
@@ -2295,7 +2295,7 @@ false                        patrol
 2                            skill
 155                          actor
 1                            rotate
-1                            nbMrkId 1:mrk_TestMobObj
+1                            nbMrkId 1:mrk_PistolCultist
                          [spawns:35]
                          [spawns:36]
 "officer"                    enemyName
@@ -2305,7 +2305,7 @@ true                         patrol
 2                            skill
 156                          actor
 1                            rotate
-1                            nbMrkId 1:mrk_TestMobObj
+1                            nbMrkId 1:mrk_PistolCultist
                          [spawns:36]
                          [spawns:37]
 "officer"                    enemyName
@@ -2315,7 +2315,7 @@ true                         patrol
 2                            skill
 157                          actor
 1                            rotate
-1                            nbMrkId 1:mrk_TestMobObj
+1                            nbMrkId 1:mrk_PistolCultist
                          [spawns:37]
                          [spawns:38]
 "officer"                    enemyName
@@ -2325,7 +2325,7 @@ true                         patrol
 2                            skill
 158                          actor
 1                            rotate
-1                            nbMrkId 1:mrk_TestMobObj
+1                            nbMrkId 1:mrk_PistolCultist
                          [spawns:38]
                          [spawns:39]
 "officer"                    enemyName
@@ -2335,7 +2335,7 @@ true                         patrol
 2                            skill
 159                          actor
 1                            rotate
-1                            nbMrkId 1:mrk_TestMobObj
+1                            nbMrkId 1:mrk_PistolCultist
                          [spawns:39]
                          [spawns:40]
 "officer"                    enemyName
@@ -2345,7 +2345,7 @@ false                        patrol
 3                            skill
 188                          actor
 1                            rotate
-1                            nbMrkId 1:mrk_TestMobObj
+1                            nbMrkId 1:mrk_PistolCultist
                          [spawns:40]
                          [spawns:41]
 "officer"                    enemyName
@@ -2355,7 +2355,7 @@ false                        patrol
 3                            skill
 189                          actor
 1                            rotate
-1                            nbMrkId 1:mrk_TestMobObj
+1                            nbMrkId 1:mrk_PistolCultist
                          [spawns:41]
                          [spawns:42]
 "officer"                    enemyName
@@ -2365,7 +2365,7 @@ false                        patrol
 3                            skill
 190                          actor
 1                            rotate
-1                            nbMrkId 1:mrk_TestMobObj
+1                            nbMrkId 1:mrk_PistolCultist
                          [spawns:42]
                          [spawns:43]
 "officer"                    enemyName
@@ -2375,7 +2375,7 @@ false                        patrol
 3                            skill
 191                          actor
 1                            rotate
-1                            nbMrkId 1:mrk_TestMobObj
+1                            nbMrkId 1:mrk_PistolCultist
                          [spawns:43]
                          [spawns:44]
 "officer"                    enemyName
@@ -2385,7 +2385,7 @@ true                         patrol
 3                            skill
 192                          actor
 1                            rotate
-1                            nbMrkId 1:mrk_TestMobObj
+1                            nbMrkId 1:mrk_PistolCultist
                          [spawns:44]
                          [spawns:45]
 "officer"                    enemyName
@@ -2395,7 +2395,7 @@ true                         patrol
 3                            skill
 193                          actor
 1                            rotate
-1                            nbMrkId 1:mrk_TestMobObj
+1                            nbMrkId 1:mrk_PistolCultist
                          [spawns:45]
                          [spawns:46]
 "officer"                    enemyName
@@ -2405,7 +2405,7 @@ true                         patrol
 3                            skill
 194                          actor
 1                            rotate
-1                            nbMrkId 1:mrk_TestMobObj
+1                            nbMrkId 1:mrk_PistolCultist
                          [spawns:46]
                          [spawns:47]
 "officer"                    enemyName
@@ -2415,7 +2415,7 @@ true                         patrol
 3                            skill
 195                          actor
 1                            rotate
-1                            nbMrkId 1:mrk_TestMobObj
+1                            nbMrkId 1:mrk_PistolCultist
                          [spawns:47]
                          [spawns:48]
 "ss"                         enemyName
