@@ -46,10 +46,20 @@ lwlib_EnumStr(
 lwlib_EnumStr(
 	NbInfoEnums_MarkerInfoId,
     "mrk_PlayerSpawnPoint",
-    "mrk_TestMobObj",
-    "mrk_Cultist",
-    "mrk_Soldier",
+    "mrk_PistolCultist",
+    "mrk_MachinegunCultist",
+    "mrk_FireballCultist",
+    "mrk_BlasterCultist",
+    "mrk_ShotgunCultist",
     "mrk_Barrel",
+    "mrk_CeilingLight",
+    "mrk_Bed",
+    "mrk_HangingBones",
+    "mrk_FloorBones",
+    "mrk_BonePile",
+    "mrk_HangingCage",
+    "mrk_HangingCageFull",
+    "mrk_PistolPickup",
     "mrk_SmgPickup",
     "mrk_ShotgunPickup",
     "mrk_RocketLauncherPickup",
@@ -60,9 +70,8 @@ lwlib_EnumStr(
     "mrk_MedkitPickup",
     "mrk_RedKeyPickup",
     "mrk_CultistTalker",
-    "mrk_DeadSoldier",
     "mrk_BlasterPickup",
-    "mrk_BlasterCellsPickup"
+    "mrk_BlasterCellsPickup",
 );
 
 typedef struct ED_StateHandler_s
