@@ -891,7 +891,7 @@ ED_t ED_New(const std::filesystem::path &programDataPath, const std::filesystem:
 	static constexpr auto NB_WALLS =
 		std::array<ED_NbTileMapping_t::CTileInfoWrapper,
 				   ED_NbTileMapping_t::MAX_TILES>{
-		NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, til_SpaceComputerOn/*Off*/, NOWALL, NOWALL,
+		NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, til_SpaceComputerOff, NOWALL, NOWALL,
 		til_SpaceWall, til_SpaceComputerOn, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL,
 		NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL,
 		NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL,

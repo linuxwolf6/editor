@@ -552,11 +552,18 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
                     maptile = (near_area_tile ? near_area_tile : AREATILE);
                     isDeafTile = true;
                 }
-                constexpr auto firstNbFloor = CNbMap::TTileInfo::til_FloorTile1;
-                constexpr auto lastNbFloor = CNbMap::TTileInfo::til_FloorTile1C;
-                constexpr auto numNbFloors = (lastNbFloor - firstNbFloor) + 1;
-                const auto floor_til = static_cast<CNbMap::TTileInfo>(
-                    firstNbFloor + ((maptile - AREATILE) % numNbFloors));
+                using namespace NbInfoEnums;
+                static constexpr std::array<CNbMap::TTileInfo, 7> NB_FLOORS = {
+                    til_Void,
+                    til_NewSpaceFloorDark,
+                    til_FloorTile1B,
+                    til_FloorTile1C,
+                    til_FloorTile1,
+                    til_NewSpaceFloorLight,
+                    til_NewSpaceFloorGlass,
+                };
+                constexpr auto numNbFloors = NB_FLOORS.size();
+                const auto floor_til = NB_FLOORS[(maptile - AREATILE) % numNbFloors];
                 // printf("spawning floor %d %d %d %d %d\n", (int)firstNbFloor,
                 // (int)lastNbFloor, (int)numNbFloors, (int)maptile, (int)floor_til);
                 nbmap.StoreTileInfo(floor_til, x, y);
@@ -575,12 +582,18 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
                 }
                 else
                 {
+                    using namespace NbInfoEnums;
+                    constexpr std::array<NbInfoEnums::TileInfoId, 6> NB_TILES = {
+                        til_WallTile1,
+                        til_WallTile2,
+                        til_WallTile3,
+                        til_WallTile4,
+                        til_WallTile5,
+                        til_WallTile6,
+                    };
                     ED_NbRemapTile(ed, maptile, false);
-                    constexpr auto firstNbWall = CNbMap::TTileInfo::til_WallTile1;
-                    constexpr auto lastNbWall = CNbMap::TTileInfo::til_WallTile6;
-                    constexpr auto numNbWalls = (lastNbWall - firstNbWall) + 1;
-                    wall_til = static_cast<CNbMap::TTileInfo>(
-                        firstNbWall + ((maptile - 1) % numNbWalls));
+                    constexpr auto numNbWalls = NB_TILES.size();
+                    wall_til = NB_TILES[(maptile - 1) % numNbWalls];
                 }
                 nbmap.StoreTileInfo(wall_til, x, y);
             }
