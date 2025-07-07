@@ -28,11 +28,18 @@ fi
 # NB walls
 #mkdir -p textures/
 #( cd textures/; ln -sf $NB_GAME_DIR/Textures/wall_001.png 8.png )
-for i in $(seq 6); do
-    wallind=$i
-    wallid=$(printf "%03d" $wallind)
-    ( cd textures/; ln -sf $NB_GAME_DIR/Textures/wall_${wallid}.png $i.png )
-done
+#for i in $(seq 6); do
+#    wallind=$i
+#    wallid=$(printf "%03d" $wallind)
+#    ( cd textures/; ln -sf $NB_GAME_DIR/Textures/wall_${wallid}.png $i.png )
+#done
+( cd textures/; ln -sf $NB_GAME_DIR/Textures/wall_001.png 7_wid.png )
+( cd textures/; ln -sf $NB_GAME_DIR/Textures/wall_002.png 8_wid.png )
+( cd textures/; ln -sf $NB_GAME_DIR/Textures/wall_003.png 9_wid.png )
+( cd textures/; ln -sf $NB_GAME_DIR/Textures/wall_004.png 10_wid.png )
+( cd textures/; ln -sf $NB_GAME_DIR/Textures/wall_005.png 11_wid.png )
+( cd textures/; ln -sf $NB_GAME_DIR/Textures/wall_006.png 12_wid.png )
+
 # NB doors
 ( cd textures/; ln -sf $NB_GAME_DIR/Textures/Door.png 126.png )
 ( cd textures/; ln -sf $NB_GAME_DIR/Textures/KeyDoorRed.png 127.png )

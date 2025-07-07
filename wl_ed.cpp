@@ -221,7 +221,6 @@ typedef struct ED_NbTileMapping_s
 		lwlib::NbInfoEnums::TileInfoId til = lwlib::NbInfoEnums::TileInfoId::til_COUNT;
     };
     static constexpr auto MAX_TILES = 256;
-    std::array<short, MAX_TILES> table;
     std::array<CTileInfoWrapper, MAX_TILES> wallIdTable;
 
     inline bool RemapTile(short &maptile, bool mapToWallId)
@@ -235,11 +234,6 @@ typedef struct ED_NbTileMapping_s
 					return true;
 				}
 			}
-            else if (auto nbtile = table.at(maptile))
-            {
-                maptile = nbtile;
-                return true;
-            }
         }
         return false;
     }
@@ -883,15 +877,12 @@ ED_t ED_New(const std::filesystem::path &programDataPath, const std::filesystem:
 		lwlib_MIN(priv->ambientSettings.radius, 
 		ED_VISFACTOR_MATRIX_SIZE / 2);
 
-    static constexpr auto NB_TILES = std::array<short, ED_NbTileMapping_t::MAX_TILES>{
-        0, 1, 2, 3, 4, 0, 5,
-    };
     using namespace lwlib::NbInfoEnums;
 	static constexpr auto NOWALL = ED_NbTileMapping_t::CTileInfoWrapper{};
 	static constexpr auto NB_WALLS =
 		std::array<ED_NbTileMapping_t::CTileInfoWrapper,
 				   ED_NbTileMapping_t::MAX_TILES>{
-		NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, til_SpaceComputerOff, NOWALL, NOWALL,
+		NOWALL, til_WallTile1, til_WallTile2, til_WallTile3, til_WallTile4, til_SpaceComputerOff, til_WallTile5, NOWALL,
 		til_SpaceWall, til_SpaceComputerOn, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL,
 		NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL,
 		NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL, NOWALL,
@@ -903,7 +894,6 @@ ED_t ED_New(const std::filesystem::path &programDataPath, const std::filesystem:
 		NOWALL, NOWALL, NOWALL, NOWALL,
 	};
 
-    priv->nbTileMapping.table = NB_TILES;
     priv->nbTileMapping.wallIdTable = NB_WALLS;
 
 	return ed;
