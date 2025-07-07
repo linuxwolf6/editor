@@ -49,7 +49,7 @@ done
 # NB space tiles
 ( cd textures/; ln -sf $NB_GAME_DIR/Textures/SpaceWall.png 30_wid.png )
 ( cd textures/; ln -sf $NB_GAME_DIR/Textures/SpaceComputerOn.png 39_wid.png )
-( cd textures/; ln -sf $NB_GAME_DIR/Textures/SpaceComputerOff.png 39_wid.png )
+( cd textures/; ln -sf $NB_GAME_DIR/Textures/SpaceComputerOff.png 54_wid.png )
 
 # NB sprites
 #mkdir -p sprites/
