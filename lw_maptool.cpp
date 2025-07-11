@@ -552,18 +552,13 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
                     maptile = (near_area_tile ? near_area_tile : AREATILE);
                     isDeafTile = true;
                 }
-                using namespace NbInfoEnums;
-                static constexpr std::array<CNbMap::TTileInfo, 7> NB_FLOORS = {
-                    til_Void,
-                    til_NewSpaceFloorDark,
-                    til_FloorTile1B,
-                    til_FloorTile1C,
-                    til_FloorTile1,
-                    til_NewSpaceFloorLight,
-                    til_NewSpaceFloorGlass,
-                };
-                constexpr auto numNbFloors = NB_FLOORS.size();
-                const auto floor_til = NB_FLOORS[(maptile - AREATILE) % numNbFloors];
+
+                auto floor_til = CNbMap::TTileInfo{};
+                if (ED_NbRemapTile(ed, maptile, false, true))
+                {
+                    floor_til = static_cast<CNbMap::TTileInfo>(maptile);
+                }
+
                 // printf("spawning floor %d %d %d %d %d\n", (int)firstNbFloor,
                 // (int)lastNbFloor, (int)numNbFloors, (int)maptile, (int)floor_til);
                 nbmap.StoreTileInfo(floor_til, x, y);
@@ -576,7 +571,7 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
                       getNearValidAreaTile(x, y) != 0)
             {
                 auto wall_til = CNbMap::TTileInfo{};
-                if (ED_NbRemapTile(ed, maptile, true))
+                if (ED_NbRemapTile(ed, maptile, true, false))
                 {
                     wall_til = static_cast<CNbMap::TTileInfo>(maptile);
                 }
@@ -591,7 +586,6 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
                         til_WallTile5,
                         til_WallTile6,
                     };
-                    ED_NbRemapTile(ed, maptile, false);
                     constexpr auto numNbWalls = NB_TILES.size();
                     wall_til = NB_TILES[(maptile - 1) % numNbWalls];
                 }
@@ -1569,13 +1563,23 @@ void MapTool::drawTiles()
 
 			if ((maptile > AREATILE && maptile < AREATILE + NUMAREAS) || diagwall)
 			{
-				const int area = (diagwall ? diagarea : maptile - AREATILE);
-				const uint32_t col = area * 0x1000000 / NUMAREAS;
-				
-				priv.gl->drawBox(x * grid, y * grid, grid, grid, 
-					vec4b(col & 0xff, (col & 0xff00) >> 8,
-						(col & 0xff0000) >> 16, 128),
-					BOX_USE_LINES);
+                img = ED_ExtTextureImg(ed, maptile - AREATILE, boost::none, true);
+                if (img != nullptr)
+                {
+                    gl->setCurColor(vec4b(128, 128, 128, 255));
+                    img->drawScaled(gl, x * grid, y * grid, grid, grid, true);
+                    gl->resetCurColor();
+                }
+                else
+                {
+                    const int area = (diagwall ? diagarea : maptile - AREATILE);
+                    const uint32_t col = area * 0x1000000 / NUMAREAS;
+                    
+                    priv.gl->drawBox(x * grid, y * grid, grid, grid, 
+                                     vec4b(col & 0xff, (col & 0xff00) >> 8,
+                                           (col & 0xff0000) >> 16, 128),
+                                     BOX_USE_LINES);
+                }
 			}
 
 #ifdef USE_FLOORCEILINGTEX
@@ -1730,7 +1734,7 @@ void MapTool::drawTiles()
 				if (img != NULL)
 				{
 					img->drawScaled(gl, x * grid, y * grid, grid, 
-						grid, false);
+						grid, true);
 				}
 #endif
 

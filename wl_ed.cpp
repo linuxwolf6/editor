@@ -222,8 +222,9 @@ typedef struct ED_NbTileMapping_s
     };
     static constexpr auto MAX_TILES = 256;
     std::array<CTileInfoWrapper, MAX_TILES> wallIdTable;
+    std::array<CTileInfoWrapper, MAX_TILES> floorIdTable;
 
-    inline bool RemapTile(short &maptile, bool mapToWallId)
+    inline bool RemapTile(short &maptile, bool mapToWallId, bool mapToFloorId)
     {
         if (maptile > 0 && maptile < MAX_TILES)
         {
@@ -234,6 +235,14 @@ typedef struct ED_NbTileMapping_s
 					return true;
 				}
 			}
+            else if (mapToFloorId)
+            {
+				auto floor_id = floorIdTable.at(maptile);
+				if (floor_id.til != lwlib::NbInfoEnums::til_COUNT) {
+					maptile = static_cast<short>(floor_id.til);
+					return true;
+				}
+            }
         }
         return false;
     }
@@ -893,8 +902,12 @@ ED_t ED_New(const std::filesystem::path &programDataPath, const std::filesystem:
 		til_FenceTileEW, NOWALL, NOWALL, NOWALL,
 		NOWALL, NOWALL, NOWALL, NOWALL,
 	};
-
+    static constexpr std::array<ED_NbTileMapping_t::CTileInfoWrapper, ED_NbTileMapping_t::MAX_TILES> NB_FLOORS = {
+        til_Void,       til_NewSpaceFloorDark,  til_FloorTile1B,        til_FloorTile1C,
+        til_FloorTile1, til_NewSpaceFloorLight, til_NewSpaceFloorGlass,
+    };
     priv->nbTileMapping.wallIdTable = NB_WALLS;
+    priv->nbTileMapping.floorIdTable = NB_FLOORS;
 
 	return ed;
 }
@@ -2135,22 +2148,22 @@ lwlib::Img_t read_png(const char *file_name)
     return img;
 }
 
-bool ED_NbRemapTile(ED_t ed, short &maptile, bool mapToWallId)
+bool ED_NbRemapTile(ED_t ed, short &maptile, bool mapToWallId, bool mapToFloorId)
 {
 	lwlib_GetPrivAssert(ED_Priv_t, ed);
-    return priv->nbTileMapping.RemapTile(maptile, mapToWallId);
+    return priv->nbTileMapping.RemapTile(maptile, mapToWallId, mapToFloorId);
 }
 
-lwlib::Img_t ED_ExtTextureImg(ED_t ed, short maptile, boost::optional<bool> vertwall)
+lwlib::Img_t ED_ExtTextureImg(ED_t ed, short maptile, boost::optional<bool> vertwall, bool mapToFloorId)
 {
 	lwlib_GetPrivAssert(ED_Priv_t, ed);
 	lwlib::Img_t img = NULL;
 
     std::stringstream ss;
-	bool mappedToWall = false;
-	if (priv->nbTileMapping.RemapTile(maptile, true))
-		mappedToWall = true;
-	else if (!priv->nbTileMapping.RemapTile(maptile, false))
+    bool mappedToWall = false;
+    if (priv->nbTileMapping.RemapTile(maptile, !mapToFloorId, mapToFloorId))
+        mappedToWall = true;
+    else if (!priv->nbTileMapping.RemapTile(maptile, false, false))
         return NULL;
 
     ss << maptile;

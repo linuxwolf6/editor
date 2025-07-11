@@ -838,9 +838,10 @@ ED_AmbientSettings_t *ED_AmbientSettings(ED_t ed);
 
 bool ED_ExtSprPath(ED_t ed, std::string name, std::string &path);
 
-bool ED_NbRemapTile(ED_t ed, short &maptile, bool mapToWallId);
+bool ED_NbRemapTile(ED_t ed, short &maptile, bool mapToWallId, bool mapToFloorId);
 
-lwlib::Img_t ED_ExtTextureImg(ED_t ed, short maptile, boost::optional<bool> vertwall);
+lwlib::Img_t ED_ExtTextureImg(ED_t ed, short maptile, boost::optional<bool> vertwall,
+                              bool mapToFloorId = false);
 
 lwlib::Img_t ED_ExtSprImg(ED_t ed, std::string name);
 
