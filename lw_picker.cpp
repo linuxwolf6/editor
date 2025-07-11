@@ -18,6 +18,7 @@
 #include "lw_picker.h"
 #include "lw_img.h"
 #include "lw_intmap.h"
+#include "lw_nbmap.h"
 #include "lw_tileviewer.h"
 #include "lw_command.h"
 #include "wl_def.h"
@@ -184,6 +185,15 @@ Img_t Picker::getTileImg(int tile)
 		}
 		else
 		{
+            if (priv.useExternalLoader)
+            {
+                img = ED_ExtTextureImg(ed, tile, boost::none, true);
+            }
+            if (img != NULL)
+            {
+                tile = -1;
+                break;
+            }
 			tile = PMSpriteStart;
 		}
 		break;
@@ -237,6 +247,7 @@ void Picker::drawTileInfo()
 	lwlib_String_t infoStr;
 	lwlib_String_t tmpStr[3];
 	ED_StatInfo_t *statInfo;
+    short maptile;
 
 	if (priv.edit->isActive())
 	{
@@ -279,6 +290,16 @@ void Picker::drawTileInfo()
 	case Picker_ObjType::Area:
 		lwlib_Snprintf(infoStr, "area: %d\n", tile);
 
+        maptile = tile;
+        if (ED_NbRemapTile(ed, maptile, false, true))
+        {
+            lwlib_Copy(tmpStr[0], infoStr);
+            lwlib_Snprintf(tmpStr[1], "nbtile = \"%s\"\n", 
+                           lwlib::NbInfoEnums_TileInfoId_Str[maptile]);
+            lwlib_Snprintf(infoStr, "%s%s", tmpStr[0].v, tmpStr[1].v);
+        }
+
+#if 0 // not needed anymore
 		if (tile < surpriseatk_max)
 		{
 			lwlib_Copy(tmpStr[0], infoStr);
@@ -294,6 +315,7 @@ void Picker::drawTileInfo()
 				villagertype_Str[tile]);
 			lwlib_Snprintf(infoStr, "%s%s", tmpStr[0].v, tmpStr[1].v);
 		}
+#endif
 		break;
 	case Picker_ObjType::ColorIndex:
 		lwlib_Snprintf(infoStr, "color index: %d (0x%02X)\n", tile, tile);

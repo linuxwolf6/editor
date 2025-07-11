@@ -18,6 +18,7 @@
 #pragma once
 
 #include "lw_vec.h"
+#include "lw_misc.h"
 #include <cstddef>
 #include <string>
 
@@ -1000,4 +1001,8 @@ class CNbMap
     Map m_map;
     lwlib::Point2i m_originTilePos = {};
 };
+
+lwlib_EnumStrExtern(NbInfoEnums_TileInfoId);
+lwlib_EnumStrExtern(NbInfoEnums_MarkerInfoId);
+
 } // namespace lwlib
