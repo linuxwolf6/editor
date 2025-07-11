@@ -43,37 +43,6 @@ lwlib_EnumStr(
 	"picker",
 );
 
-lwlib_EnumStr(
-	NbInfoEnums_MarkerInfoId,
-    "mrk_PlayerSpawnPoint",
-    "mrk_PistolCultist",
-    "mrk_MachinegunCultist",
-    "mrk_FireballCultist",
-    "mrk_BlasterCultist",
-    "mrk_ShotgunCultist",
-    "mrk_Barrel",
-    "mrk_CeilingLight",
-    "mrk_Bed",
-    "mrk_HangingBones",
-    "mrk_FloorBones",
-    "mrk_BonePile",
-    "mrk_HangingCage",
-    "mrk_HangingCageFull",
-    "mrk_PistolPickup",
-    "mrk_SmgPickup",
-    "mrk_ShotgunPickup",
-    "mrk_RocketLauncherPickup",
-    "mrk_PistolBulletsPickup",
-    "mrk_SmgBulletsPickup",
-    "mrk_ShotgunShellsPickup",
-    "mrk_RocketsPickup",
-    "mrk_MedkitPickup",
-    "mrk_RedKeyPickup",
-    "mrk_CultistTalker",
-    "mrk_BlasterPickup",
-    "mrk_BlasterCellsPickup",
-);
-
 typedef struct ED_StateHandler_s
 {
 	const char *name;
@@ -480,8 +449,8 @@ static void ED_StatInfo_AddToEdit(void *elem, lwlib::Edit *edit)
 		sizeof(statInfo->picnum));
 	edit->addItem_int("actor", &statInfo->actor);
 	edit->addItem_enum("nbMrkId",
-		(int *)&statInfo->nbMrkId, NbInfoEnums_MarkerInfoId_Str,
-		NULL, lwlib_CountArray(NbInfoEnums_MarkerInfoId_Str));
+                       (int *)&statInfo->nbMrkId, lwlib::NbInfoEnums_MarkerInfoId_Str,
+                       NULL, lwlib::NbInfoEnums_MarkerInfoId_StrCount);
 }
 
 static void ED_Spawn_AddToEdit(void *elem, lwlib::Edit *edit)
@@ -500,8 +469,8 @@ static void ED_Spawn_AddToEdit(void *elem, lwlib::Edit *edit)
 	edit->addItem_int("actor", &spawn->actor);
 	edit->addItem_int("rotate", &spawn->rotate);
 	edit->addItem_enum("nbMrkId",
-		(int *)&spawn->nbMrkId, NbInfoEnums_MarkerInfoId_Str,
-		NULL, lwlib_CountArray(NbInfoEnums_MarkerInfoId_Str));
+                       (int *)&spawn->nbMrkId, lwlib::NbInfoEnums_MarkerInfoId_Str,
+                       NULL, lwlib::NbInfoEnums_MarkerInfoId_StrCount);
 }
 
 static void ED_Inject_AddToEdit(ED_Inject_t *inject, lwlib::Edit *edit)
@@ -904,7 +873,7 @@ ED_t ED_New(const std::filesystem::path &programDataPath, const std::filesystem:
 	};
     static constexpr std::array<ED_NbTileMapping_t::CTileInfoWrapper, ED_NbTileMapping_t::MAX_TILES> NB_FLOORS = {
         til_Void,       til_NewSpaceFloorDark,  til_FloorTile1B,        til_FloorTile1C,
-        til_FloorTile1, til_NewSpaceFloorLight, til_NewSpaceFloorGlass,
+        til_FloorTile1, til_NewSpaceFloorLight, til_NewSpaceFloorGlass, til_OldSpaceFloor, til_OldSpaceFloorDark, til_OldSpaceFloorLight, til_OldSpaceFloorGlass,
     };
     priv->nbTileMapping.wallIdTable = NB_WALLS;
     priv->nbTileMapping.floorIdTable = NB_FLOORS;
