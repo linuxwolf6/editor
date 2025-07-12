@@ -786,9 +786,13 @@ int ED_StatInfoPickerTile(ED_t ed, int statInfoNum);
 
 bool ED_StatInfoPicNum(ED_t ed, int statInfoNum, std::string &picnum);
 
+ED_StatInfo_t *ED_StatInfo(ED_t ed, int statInfoNum);
+
 int ED_SpawnPickerTile(ED_t ed, int spawnNum);
 
 bool ED_SpawnStartState(ED_t ed, int spawnNum, std::string &name);
+
+ED_Spawn_t *ED_Spawn(ED_t ed, int spawnNum);
 
 lwlib_Str_t ED_SpawnPickerInfoString(ED_t ed, int spawnNum);
 
@@ -843,7 +847,9 @@ bool ED_NbRemapTile(ED_t ed, short &maptile, bool mapToWallId, bool mapToFloorId
 lwlib::Img_t ED_ExtTextureImg(ED_t ed, short maptile, boost::optional<bool> vertwall,
                               bool mapToFloorId = false);
 
-lwlib::Img_t ED_ExtSprImg(ED_t ed, std::string name);
+lwlib::Img_t
+ED_ExtSprImg(ED_t ed, std::string name,
+             lwlib::NbInfoEnums::MarkerInfoId mrkid = lwlib::NbInfoEnums::mrk_NONE);
 
 const char *ED_GameExtension(ED_t ed);
 

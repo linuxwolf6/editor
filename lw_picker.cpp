@@ -141,10 +141,9 @@ Img_t Picker::getTileImg(int tile)
 		break;
 	case Picker_ObjType::StatActor:
 		{
-			std::string name;
-			if (ED_StatInfoPicNum(ed, tile, name))
+			if (auto statInfo = ED_StatInfo(ed, tile))
 			{
-				img = ED_ExtSprImg(ed, name);
+				img = ED_ExtSprImg(ed, statInfo->picnum.v, statInfo->nbMrkId);
 				if (img != NULL)
 				{
 					tile = -1;
@@ -163,9 +162,9 @@ Img_t Picker::getTileImg(int tile)
 	case Picker_ObjType::EnemyActor:
 		{
 			std::string name;
-			if (ED_SpawnStartState(ed, tile, name))
+			if (auto spawn = ED_Spawn(ed, tile))
 			{
-				img = ED_ExtSprImg(ed, name);
+				img = ED_ExtSprImg(ed, spawn->startState.v, spawn->nbMrkId);
 				if (img != NULL)
 				{
 					tile = -1;
