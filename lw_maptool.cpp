@@ -1684,14 +1684,15 @@ void MapTool::drawTiles()
                       maptile >= 256) &&
                      getNearValidAreaTile(x, y) != 0)
 			{
+                tile = maptile;
 #ifndef USE_NOELEVATORS
 				// elevator sides fix
-				maptile &= ~0x40;
+				tile &= ~0x40;
 #endif
 
 				// TODO: use vertwall if only vertical wall would be visible on
 				// this tile
-				tile = horizwall[(byte)maptile];
+				tile = horizwall[(byte)tile];
 
 #ifndef USE_NOELEVATORS
 				// elevator switch fix

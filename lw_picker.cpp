@@ -261,7 +261,16 @@ void Picker::drawTileInfo()
 	switch (priv.curObjType)
 	{
 	case Picker_ObjType::Wall:
-		lwlib_Snprintf(infoStr, "wall: %d", tile);
+		lwlib_Snprintf(infoStr, "wall: %d\n", tile);
+
+        maptile = tile;
+        if (ED_NbRemapTile(ed, maptile, true, false))
+        {
+            lwlib_Copy(tmpStr[0], infoStr);
+            lwlib_Snprintf(tmpStr[1], "nbtile = \"%s\"\n", 
+                           lwlib::NbInfoEnums_TileInfoId_Str[maptile]);
+            lwlib_Snprintf(infoStr, "%s%s", tmpStr[0].v, tmpStr[1].v);
+        }
 		break;
 	case Picker_ObjType::Floor:
 		lwlib_Snprintf(infoStr, "floor: %d", tile);
