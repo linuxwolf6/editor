@@ -1765,7 +1765,8 @@ void MapTool::drawTiles()
 			type = ED_ActorStatInfo(ed, maptile);
 			if (type != -1)
 			{
-				img = ED_ExtSprImg(ed, ED_STATINFO[type].picnum.v);
+                const auto mrkid = ED_STATINFO[type].nbMrkId;
+				img = ED_ExtSprImg(ed, ED_STATINFO[type].picnum.v, mrkid);
 
 				if (img == NULL && ED_SPR(ED_STATINFO[type].picnum) != -1)
 				{
@@ -1789,7 +1790,7 @@ void MapTool::drawTiles()
 			spawn = ED_ActorSpawn(ed, maptile);
 			if (spawn != NULL)
 			{
-				img = ED_ExtSprImg(ed, spawn->startState.v);
+				img = ED_ExtSprImg(ed, spawn->startState.v, spawn->nbMrkId);
 
 				tile = ED_SPR(spawn->startState);
 				if (tile != -1)

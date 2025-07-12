@@ -1621,6 +1621,20 @@ bool ED_StatInfoPicNum(ED_t ed, int statInfoNum, std::string &picnum)
 	return true;
 }
 
+ED_StatInfo_t *ED_StatInfo(ED_t ed, int statInfoNum)
+{
+	ED_StatInfo_t *statInfo;
+	lwlib_GetPrivAssert(ED_Priv_t, ed);
+
+	if (statInfoNum < 0 || (size_t)statInfoNum >= vec_size(priv->statInfos))
+	{
+		return nullptr;
+	}
+
+	statInfo = &vec_at(priv->statInfos, statInfoNum);
+    return statInfo;
+}
+
 int ED_SpawnPickerTile(ED_t ed, int spawnNum)
 {
 	int spriteNum;
@@ -1656,6 +1670,20 @@ bool ED_SpawnStartState(ED_t ed, int spawnNum, std::string &name)
 	spawn = &vec_at(priv->spawns, spawnNum);
 	name = spawn->startState;
 	return true;
+}
+
+ED_Spawn_t *ED_Spawn(ED_t ed, int spawnNum)
+{
+	ED_Spawn_t *spawn;
+	lwlib_GetPrivAssert(ED_Priv_t, ed);
+
+	if (spawnNum < 0 || (size_t)spawnNum >= vec_size(priv->spawns))
+	{
+		return nullptr;
+	}
+
+	spawn = &vec_at(priv->spawns, spawnNum);
+	return spawn;
 }
 
 lwlib_Str_t ED_SpawnPickerInfoString(ED_t ed, int spawnNum)
@@ -2170,12 +2198,19 @@ lwlib::Img_t ED_ExtTextureImg(ED_t ed, short maptile, boost::optional<bool> vert
 	return img;
 }
 
-lwlib::Img_t ED_ExtSprImg(ED_t ed, std::string name)
+lwlib::Img_t ED_ExtSprImg(ED_t ed, std::string name, lwlib::NbInfoEnums::MarkerInfoId mrkid)
 {
 	lwlib_GetPrivAssert(ED_Priv_t, ed);
 	lwlib::Img_t img = NULL;
 
-	std::string path;
+    if (mrkid != lwlib::NbInfoEnums::mrk_NONE)
+    {
+        char path[32] = {};
+        snprintf(path, sizeof(path) - 1, "%d_mrk", static_cast<int>(mrkid));
+        name = path;
+    }
+    
+    std::string path;
     static std::map<std::string, lwlib::Img_t> m;
     if (m.find(name) == m.end())
     {

@@ -36,11 +36,6 @@ rm -f textures/*.png
 ( cd textures/; ln -sf $NB_GAME_DIR/Textures/wall_001.png 21_horiz.png )
 ( cd textures/; ln -sf $NB_GAME_DIR/Textures/Exit1.png 21_vert.png )
 
-# NB sprites
-#mkdir -p sprites/
-( cd sprites/; ln -sf $NB_GAME_DIR/Textures/rguard_w1_1.png SPR_GRD_S_1.png )
-( cd sprites/; ln -sf $NB_GAME_DIR/Textures/Barrel.png SPR_STAT_35.png )
-
 # NB walls, doors, floors semi-auto generated
 tex_barDoor="Textures/barDoor.png"
 tex_Barrel="Textures/Barrel.png"
@@ -752,3 +747,90 @@ til_NewSpaceComputerOn=55
 ( cd textures/; ln -sf $NB_GAME_DIR/$tex_Exit1 ${til_SpaceExit1}_wid.png )
 #til_SpaceSwitchA , tlt_Wall ,  tex_SpaceSwitchUp , tex_SpaceSwitchDown , tex_SpaceCeilingDark , tex_Transparen
 ( cd textures/; ln -sf $NB_GAME_DIR/$tex_SpaceSwitchUp ${til_SpaceSwitchA}_wid.png )
+
+## NB sprites
+
+mrk_PlayerSpawnPoint=0
+mrk_PistolCultist=1
+mrk_MachinegunCultist=2
+mrk_FireballCultist=3
+mrk_BlasterCultist=4
+mrk_ShotgunCultist=5
+mrk_Barrel=6
+mrk_CeilingLight=7
+mrk_Bed=8
+mrk_HangingBones=9
+mrk_FloorBones=10
+mrk_BonePile=11
+mrk_HangingCage=12
+mrk_HangingCageFull=13
+mrk_PistolPickup=14
+mrk_SmgPickup=15
+mrk_ShotgunPickup=16
+mrk_RocketLauncherPickup=17
+mrk_PistolBulletsPickup=18
+mrk_SmgBulletsPickup=19
+mrk_ShotgunShellsPickup=20
+mrk_RocketsPickup=21
+mrk_MedkitPickup=22
+mrk_RedKeyPickup=23
+mrk_CultistTalker=24
+mrk_BlasterPickup=25
+mrk_BlasterCellsPickup=26
+
+mkdir -p sprites/
+
+#mrk_PlayerSpawnPoint    mkt_PlayerSpawnPoint tex_PlayerSpawnPoint act_None
+( cd sprites/; ln -sf $NB_GAME_DIR/$tex_PlayerSpawnPoint ${mrk_PlayerSpawnPoint}_mrk.png )
+#mrk_PistolCultist       mkt_ActorSpawn tex_rguard_w1_1 act_PistolCultist
+( cd sprites/; ln -sf $NB_GAME_DIR/$tex_rguard_w1_1 ${mrk_PistolCultist}_mrk.png )
+#mrk_MachinegunCultist   mkt_ActorSpawn tex_ss_idle_1 act_MachinegunCultist
+( cd sprites/; ln -sf $NB_GAME_DIR/$tex_ss_idle_1 ${mrk_MachinegunCultist}_mrk.png )
+#mrk_FireballCultist     mkt_ActorSpawn tex_cultist_1_1 act_FireballCultist
+( cd sprites/; ln -sf $NB_GAME_DIR/$tex_cultist_1_1 ${mrk_FireballCultist}_mrk.png )
+#mrk_BlasterCultist      mkt_ActorSpawn tex_sectorpatrol_idle_1 act_BlasterCultist
+( cd sprites/; ln -sf $NB_GAME_DIR/$tex_sectorpatrol_idle_1 ${mrk_BlasterCultist}_mrk.png )
+#mrk_ShotgunCultist      mkt_ActorSpawn tex_starsentinel_idle_1 act_ShotgunCultist
+( cd sprites/; ln -sf $NB_GAME_DIR/$tex_starsentinel_idle_1 ${mrk_ShotgunCultist}_mrk.png )
+#mrk_Barrel              mkt_ActorSpawn tex_Barrel act_Barrel
+( cd sprites/; ln -sf $NB_GAME_DIR/$tex_Barrel ${mrk_Barrel}_mrk.png )
+#mrk_CeilingLight        mkt_ActorSpawn tex_ceilinglight act_CeilingLight
+( cd sprites/; ln -sf $NB_GAME_DIR/$tex_ceilinglight ${mrk_CeilingLight}_mrk.png )
+#mrk_Bed                 mkt_ActorSpawn tex_bed act_Bed
+( cd sprites/; ln -sf $NB_GAME_DIR/$tex_bed ${mrk_Bed}_mrk.png )
+#mrk_HangingBones        mkt_ActorSpawn tex_hangingbones act_HangingBones
+( cd sprites/; ln -sf $NB_GAME_DIR/$tex_hangingbones ${mrk_HangingBones}_mrk.png )
+#mrk_FloorBones          mkt_ActorSpawn tex_floorbones act_FloorBones
+( cd sprites/; ln -sf $NB_GAME_DIR/$tex_floorbones ${mrk_FloorBones}_mrk.png )
+#mrk_BonePile            mkt_ActorSpawn tex_bonepile act_BonePile
+( cd sprites/; ln -sf $NB_GAME_DIR/$tex_bonepile ${mrk_BonePile}_mrk.png )
+#mrk_HangingCage         mkt_ActorSpawn tex_hangingcage act_HangingCage
+( cd sprites/; ln -sf $NB_GAME_DIR/$tex_hangingcage ${mrk_HangingCage}_mrk.png )
+#mrk_HangingCageFull     mkt_ActorSpawn tex_hangingcagefull act_HangingCageFull
+( cd sprites/; ln -sf $NB_GAME_DIR/$tex_hangingcagefull ${mrk_HangingCageFull}_mrk.png )
+#mrk_PistolPickup        mkt_ActorSpawn tex_PistolPickup act_PistolPickup
+( cd sprites/; ln -sf $NB_GAME_DIR/$tex_PistolPickup ${mrk_PistolPickup}_mrk.png )
+#mrk_SmgPickup           mkt_ActorSpawn tex_SmgPickup act_SmgPickup
+( cd sprites/; ln -sf $NB_GAME_DIR/$tex_SmgPickup ${mrk_SmgPickup}_mrk.png )
+#mrk_ShotgunPickup       mkt_ActorSpawn tex_ShotgunPickup act_ShotgunPickup
+( cd sprites/; ln -sf $NB_GAME_DIR/$tex_ShotgunPickup ${mrk_ShotgunPickup}_mrk.png )
+#mrk_RocketLauncherPickup mkt_ActorSpawn tex_RocketLauncherPickup act_RocketLauncherPickup
+( cd sprites/; ln -sf $NB_GAME_DIR/$tex_RocketLauncherPickup ${mrk_RocketLauncherPickup}_mrk.png )
+#mrk_PistolBulletsPickup mkt_ActorSpawn tex_PistolBulletsPickup act_PistolBulletsPickup
+( cd sprites/; ln -sf $NB_GAME_DIR/$tex_PistolBulletsPickup ${mrk_PistolBulletsPickup}_mrk.png )
+#mrk_SmgBulletsPickup    mkt_ActorSpawn tex_SmgBulletsPickup act_SmgBulletsPickup
+( cd sprites/; ln -sf $NB_GAME_DIR/$tex_SmgBulletsPickup ${mrk_SmgBulletsPickup}_mrk.png )
+#mrk_ShotgunShellsPickup mkt_ActorSpawn tex_ShotgunShellsPickup act_ShotgunShellsPickup
+( cd sprites/; ln -sf $NB_GAME_DIR/$tex_ShotgunShellsPickup ${mrk_ShotgunShellsPickup}_mrk.png )
+#mrk_RocketsPickup       mkt_ActorSpawn tex_RocketsPickup act_RocketsPickup
+( cd sprites/; ln -sf $NB_GAME_DIR/$tex_RocketsPickup ${mrk_RocketsPickup}_mrk.png )
+#mrk_MedkitPickup        mkt_ActorSpawn tex_MedkitPickup act_MedkitPickup
+( cd sprites/; ln -sf $NB_GAME_DIR/$tex_MedkitPickup ${mrk_MedkitPickup}_mrk.png )
+#mrk_RedKeyPickup        mkt_ActorSpawn tex_RedKeyPickup act_RedKeyPickup
+( cd sprites/; ln -sf $NB_GAME_DIR/$tex_RedKeyPickup ${mrk_RedKeyPickup}_mrk.png )
+#mrk_CultistTalker       mkt_ActorSpawn tex_cultist_1_1 act_CultistTalker
+( cd sprites/; ln -sf $NB_GAME_DIR/$tex_cultist_1_1 ${mrk_CultistTalker}_mrk.png )
+#mrk_BlasterPickup       mkt_ActorSpawn tex_BlasterPickup act_BlasterPickup
+( cd sprites/; ln -sf $NB_GAME_DIR/$tex_BlasterPickup ${mrk_BlasterPickup}_mrk.png )
+#mrk_BlasterCellsPickup  mkt_ActorSpawn tex_BlasterCellsPickup act_BlasterCellsPickup
+( cd sprites/; ln -sf $NB_GAME_DIR/$tex_BlasterCellsPickup ${mrk_BlasterCellsPickup}_mrk.png )
