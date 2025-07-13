@@ -554,13 +554,12 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
                 }
 
                 auto floor_til = CNbMap::TTileInfo{};
+                maptile -= AREATILE;
                 if (ED_NbRemapTile(ed, maptile, false, true))
                 {
                     floor_til = static_cast<CNbMap::TTileInfo>(maptile);
                 }
 
-                // printf("spawning floor %d %d %d %d %d\n", (int)firstNbFloor,
-                // (int)lastNbFloor, (int)numNbFloors, (int)maptile, (int)floor_til);
                 nbmap.StoreTileInfo(floor_til, x, y);
             }
             else if (maptile == 21 && (isValidAreaTile(x - 1, y) || isValidAreaTile(x + 1, y)))
