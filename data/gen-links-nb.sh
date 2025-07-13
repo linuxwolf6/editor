@@ -371,6 +371,7 @@ tex_SpaceComputerOn="Textures/SpaceComputerOn.png"
 tex_SpaceDoor="Textures/SpaceDoor.png"
 tex_SpaceDoorframe="Textures/SpaceDoorframe.png"
 tex_SpaceFloor1="Textures/SpaceFloor1.png"
+tex_SpaceFloorLight="Textures/SpaceFloorLight.png"
 tex_SpacePushWall="Textures/SpacePushWall.png"
 tex_SpaceSwitchDown="Textures/SpaceSwitchDown.png"
 tex_SpaceSwitchUp="Textures/SpaceSwitchUp.png"
@@ -535,47 +536,47 @@ til_Void=49
 til_SpaceFloorDark=50
 til_SpaceFloorLight=51
 til_SpaceFloorGlass=52
-til_SpaceWall=53
-til_SpaceComputerOff=54
-til_SpaceComputerOn=55
-til_SpaceExtWindowN=56
-til_SpaceExtWindowS=57
-til_SpaceExtWindowE=58
-til_SpaceExtWindowW=59
-til_SpaceExtWindowBigN=60
-til_SpaceExtWindowBigS=61
-til_SpaceExtWindowBigE=62
-til_SpaceExtWindowBigW=63
-til_SpaceBulkheadNS=64
-til_SpaceBulkheadEW=65
-til_SpaceWindowBarsNS=66
-til_SpaceWindowBarsEW=67
-til_SpaceWindowBars2NS=68
-til_SpaceWindowBars2EW=69
-til_SpaceFenceTileNS=70
-til_SpaceFenceTileEW=71
-til_SpaceDoorNS=72
-til_SpaceDoorEW=73
-til_SpaceBarDoorTileNS=74
-til_SpaceBarDoorTileEW=75
-til_SpaceKeyDoorRedNS=76
-til_SpaceKeyDoorRedEW=77
-til_SpaceSwitchDoorANS=78
-til_SpaceSwitchDoorAEW=79
-til_SpaceSwitchDoorBNS=80
-til_SpaceSwitchDoorBEW=81
-til_SpacePushWall=82
-til_SpaceExit1=83
-til_SpaceSwitchA=84
+til_SpaceWall=58
+til_SpaceComputerOff=59
+til_SpaceComputerOn=60
+til_SpaceExtWindowN=61
+til_SpaceExtWindowS=62
+til_SpaceExtWindowE=63
+til_SpaceExtWindowW=64
+til_SpaceExtWindowBigN=65
+til_SpaceExtWindowBigS=66
+til_SpaceExtWindowBigE=67
+til_SpaceExtWindowBigW=68
+til_SpaceBulkheadNS=74
+til_SpaceBulkheadEW=75
+til_SpaceWindowBarsNS=76
+til_SpaceWindowBarsEW=77
+til_SpaceWindowBars2NS=78
+til_SpaceWindowBars2EW=79
+til_SpaceFenceTileNS=80
+til_SpaceFenceTileEW=81
+til_SpaceDoorNS=82
+til_SpaceDoorEW=83
+til_SpaceBarDoorTileNS=84
+til_SpaceBarDoorTileEW=85
+til_SpaceKeyDoorRedNS=86
+til_SpaceKeyDoorRedEW=87
+til_SpaceSwitchDoorANS=94
+til_SpaceSwitchDoorAEW=95
+til_SpaceSwitchDoorBNS=96
+til_SpaceSwitchDoorBEW=97
+til_SpacePushWall=102
+til_SpaceExit1=104
+til_SpaceSwitchA=106
 
 # duplicates
-til_NewSpaceDoorNS=72
-til_NewSpaceDoorEW=73
+til_NewSpaceDoorNS=82
+til_NewSpaceDoorEW=83
 til_NewSpaceFloorDark=50
 til_NewSpaceFloorLight=51
 til_NewSpaceFloorGlass=52
-til_NewSpaceWall=53
-til_NewSpaceComputerOn=55
+til_NewSpaceWall=58
+til_NewSpaceComputerOn=60
 
 #til_OldFloorTile1 , tlt_Floor , tex_wall_001 , tex_floor_001 , tex_Boards , tex_Transparent
 ( cd textures/; ln -sf $NB_GAME_DIR/$tex_floor_001 ${til_OldFloorTile1}_wid.png )
@@ -668,7 +669,7 @@ til_NewSpaceComputerOn=55
 #til_OldSpaceFloorDark , tlt_Floor ,  tex_Transparent , tex_SpaceFloor1 , tex_SpaceCeilingDark , tex_Transparent
 ( cd textures/; ln -sf $NB_GAME_DIR/$tex_SpaceFloor1 ${til_OldSpaceFloorDark}_wid.png )
 #til_OldSpaceFloorLight , tlt_Floor ,  tex_Transparent , tex_SpaceFloor1 , tex_SpaceCeilingLight , tex_Transparent
-( cd textures/; ln -sf $NB_GAME_DIR/$tex_SpaceFloor1 ${til_OldSpaceFloorLight}_wid.png )
+( cd textures/; ln -sf $NB_GAME_DIR/$tex_SpaceFloorLight ${til_OldSpaceFloorLight}_wid.png )
 #til_OldSpaceFloorGlass , tlt_Floor ,  tex_Transparent , tex_SpaceWindowBig2 , tex_SpaceWindowBig2 , tex_Transparent
 ( cd textures/; ln -sf $NB_GAME_DIR/$tex_SpaceWindowBig2 ${til_OldSpaceFloorGlass}_wid.png )
 #til_OldSwitchDoorBNSInt , tlt_ThinWall ,  tex_SwitchDoorB , tex_SpaceFloor1 , tex_SpaceCeilingDark , tex_SpaceDoorframe
@@ -680,7 +681,7 @@ til_NewSpaceComputerOn=55
 #til_NewSpaceFloorDark , tlt_Floor ,  tex_Transparent , tex_SpaceFloor1 , tex_SpaceCeilingDark , tex_Transparent
 ( cd textures/; ln -sf $NB_GAME_DIR/$tex_SpaceFloor1 ${til_NewSpaceFloorDark}_wid.png )
 #til_NewSpaceFloorLight , tlt_Floor ,  tex_Transparent , tex_SpaceFloor1 , tex_SpaceCeilingLight , tex_Transparent
-( cd textures/; ln -sf $NB_GAME_DIR/$tex_SpaceFloor1 ${til_NewSpaceFloorLight}_wid.png )
+( cd textures/; ln -sf $NB_GAME_DIR/$tex_SpaceFloorLight ${til_NewSpaceFloorLight}_wid.png )
 #til_NewSpaceFloorGlass , tlt_Floor ,  tex_Transparent , tex_SpaceWindowBig2 , tex_SpaceWindowBig2 , tex_Transparent
 ( cd textures/; ln -sf $NB_GAME_DIR/$tex_SpaceWindowBig2 ${til_NewSpaceFloorGlass}_wid.png )
 #til_NewSpaceWall , tlt_Wall ,  tex_SpaceWall , tex_SpaceFloor1 , tex_SpaceCeilingDark , tex_Transparent
