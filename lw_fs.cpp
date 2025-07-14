@@ -139,6 +139,8 @@ Fs::~Fs()
 	fclose(priv.fp);
 }
 
+bool g_disable_fs_commit = false;
+
 void Fs::commit(void *buf, int count, Fs_VarType::e varType, 
 	const char *desc)
 {
@@ -164,6 +166,9 @@ void Fs::commit(void *buf, int count, Fs_VarType::e varType,
 		fwrite(buf, count, 1, priv.fp);
 		break;
 	case Fs_FileMode::ReadText:
+        if (g_disable_fs_commit)
+            return;
+
 		switch (varType)
 		{
 		case Fs_VarType::Int:

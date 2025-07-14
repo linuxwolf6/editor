@@ -133,6 +133,7 @@ typedef struct ED_StatInfo_s
 	ED_SpriteDef_t picnum;
 	int actor;
     lwlib::NbInfoEnums::MarkerInfoId nbMrkId;
+    lwlib::NbInfoEnums::TileInfoId nbTileId;
 } ED_StatInfo_t;
 
 typedef vec_t(ED_StatInfo_t) ED_StatInfoSeq_t;

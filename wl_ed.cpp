@@ -274,6 +274,7 @@ typedef struct ED_Priv_s
 } ED_Priv_t;
 
 extern byte signon[];
+extern bool g_disable_fs_commit;
 
 lwlib_EnumStr(
 	ED_Stat,
@@ -451,6 +452,9 @@ static void ED_StatInfo_AddToEdit(void *elem, lwlib::Edit *edit)
 	edit->addItem_enum("nbMrkId",
                        (int *)&statInfo->nbMrkId, lwlib::NbInfoEnums_MarkerInfoId_Str,
                        NULL, lwlib::NbInfoEnums_MarkerInfoId_StrCount);
+	edit->addItem_enum("nbTileId",
+                       (int *)&statInfo->nbTileId, lwlib::NbInfoEnums_TileInfoId_Str,
+                       NULL, lwlib::NbInfoEnums_TileInfoId_StrCount);
 }
 
 static void ED_Spawn_AddToEdit(void *elem, lwlib::Edit *edit)
@@ -519,6 +523,7 @@ static void ED_AddToEdit(ED_t ed, lwlib::Edit *edit)
         auto statInfo = reinterpret_cast<ED_StatInfo_t *>(elem);
         memset(statInfo, 0, sizeof(*statInfo));
         statInfo->nbMrkId = lwlib::NbInfoEnums::mrk_NONE;
+        statInfo->nbTileId = lwlib::NbInfoEnums::til_NONE;
     };
 
     edit->navigateTop();

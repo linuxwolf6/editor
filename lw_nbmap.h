@@ -568,6 +568,7 @@ enum TileInfoId
     til_SpaceFloorGlass = til_OldSpaceFloorGlass,
     til_SwitchDoorBNSInt = til_OldSwitchDoorBNSInt,
     til_SwitchDoorBEWInt = til_OldSwitchDoorBEWInt,
+    til_NONE = -1,
 };
 
 enum MarkerType
