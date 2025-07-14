@@ -593,6 +593,7 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
 
             bool useExistingMarker = false;
             NbInfoEnums::MarkerInfoId infoId = NbInfoEnums::mrk_NONE;
+            NbInfoEnums::TileInfoId tileInfoId = NbInfoEnums::til_NONE;
 			auto spawnFlags = NbMap::SpawnFlags::spf_None;
             auto spawnDir = NbMap::SpawnDir::spd_E;
             maptile = MAPSPOT(x, y, 1);
@@ -603,6 +604,10 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
                 if (statInfo->nbMrkId != NbInfoEnums::mrk_NONE)
                 {
                     infoId = statInfo->nbMrkId;
+                }
+                if (statInfo->nbTileId != NbInfoEnums::til_NONE)
+                {
+                    tileInfoId = statInfo->nbTileId;
                 }
             }
             else if (auto spawn = ED_ActorSpawn(ed, maptile))
@@ -631,6 +636,10 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
                     enum SpawnDir dirs[4] = {spd_E, spd_N, spd_W, spd_S};
                     spawnDir = dirs[spawn->dir];
                 }
+            }
+            if (tileInfoId != NbInfoEnums::til_NONE)
+            {
+                nbmap.StoreTileInfo(tileInfoId, x, y);
             }
             if (infoId != NbInfoEnums::mrk_NONE)
             {

@@ -1279,660 +1279,770 @@ false                    commit
 "SPR_STAT_0"                 picnum
 23                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:0]
                          [statInfos:1]
 "Green Barrel"               name
 "SPR_STAT_1"                 picnum
 24                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:1]
                          [statInfos:2]
 "Table/chairs"               name
 "SPR_STAT_2"                 picnum
 25                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:2]
                          [statInfos:3]
 "Floor lamp"                 name
 "SPR_STAT_3"                 picnum
 26                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:3]
                          [statInfos:4]
 "Chandelier"                 name
 "SPR_STAT_4"                 picnum
 27                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:4]
                          [statInfos:5]
 "Hanged man"                 name
 "SPR_STAT_5"                 picnum
 28                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:5]
                          [statInfos:6]
 "Bad food"                   name
 "SPR_STAT_6"                 picnum
 29                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:6]
                          [statInfos:7]
 "Red pillar"                 name
 "SPR_STAT_7"                 picnum
 30                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:7]
                          [statInfos:8]
 "Tree"                       name
 "SPR_STAT_8"                 picnum
 31                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:8]
                          [statInfos:9]
 "Skeleton flat"              name
 "SPR_STAT_9"                 picnum
 32                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:9]
                          [statInfos:10]
 "Sink"                       name
 "SPR_STAT_10"                picnum
 33                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:10]
                          [statInfos:11]
 "Potted plant"               name
 "SPR_STAT_11"                picnum
 34                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:11]
                          [statInfos:12]
 "Urn"                        name
 "SPR_STAT_12"                picnum
 35                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:12]
                          [statInfos:13]
 "Bare table"                 name
 "SPR_STAT_13"                picnum
 36                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:13]
                          [statInfos:14]
 "Ceiling light"              name
 "SPR_STAT_14"                picnum
 37                           actor
 -1                           nbMrkId -1:NONE
+51                           nbTileId 51:til_NewSpaceFloorLight
                          [statInfos:14]
                          [statInfos:15]
 "Gibs!"                      name
 "SPR_STAT_15"                picnum
 38                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:15]
                          [statInfos:16]
 "suit of armor"              name
 "SPR_STAT_16"                picnum
 39                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:16]
                          [statInfos:17]
 "Hanging cage"               name
 "SPR_STAT_17"                picnum
 40                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:17]
                          [statInfos:18]
 "SkeletoninCage"             name
 "SPR_STAT_18"                picnum
 41                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:18]
                          [statInfos:19]
 "Skeleton relax"             name
 "SPR_STAT_19"                picnum
 42                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:19]
                          [statInfos:20]
 "Key 1"                      name
 "SPR_STAT_20"                picnum
 43                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:20]
                          [statInfos:21]
 "Key 2"                      name
 "SPR_STAT_21"                picnum
 44                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:21]
                          [statInfos:22]
 "gibs"                       name
 "SPR_STAT_22"                picnum
 45                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:22]
                          [statInfos:23]
 "stuff"                      name
 "SPR_STAT_23"                picnum
 46                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:23]
                          [statInfos:24]
 "Good food"                  name
 "SPR_STAT_24"                picnum
 47                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:24]
                          [statInfos:25]
 "First aid"                  name
 "SPR_STAT_25"                picnum
 48                           actor
 22                           nbMrkId 22:mrk_MedkitPickup
+-1                           nbTileId -1:NONE
                          [statInfos:25]
                          [statInfos:26]
 "Clip"                       name
 "SPR_STAT_26"                picnum
 49                           actor
 18                           nbMrkId 18:mrk_PistolBulletsPickup
+-1                           nbTileId -1:NONE
                          [statInfos:26]
                          [statInfos:27]
 "Machine gun"                name
 "SPR_STAT_27"                picnum
 50                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:27]
                          [statInfos:28]
 "Gatling gun"                name
 "SPR_STAT_28"                picnum
 51                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:28]
                          [statInfos:29]
 "Cross"                      name
 "SPR_STAT_29"                picnum
 52                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:29]
                          [statInfos:30]
 "Chalice"                    name
 "SPR_STAT_30"                picnum
 53                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:30]
                          [statInfos:31]
 "Bible"                      name
 "SPR_STAT_31"                picnum
 54                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:31]
                          [statInfos:32]
 "crown"                      name
 "SPR_STAT_32"                picnum
 55                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:32]
                          [statInfos:33]
 "one up"                     name
 "SPR_STAT_33"                picnum
 56                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:33]
                          [statInfos:34]
 "gibs"                       name
 "SPR_STAT_34"                picnum
 57                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:34]
                          [statInfos:35]
 "barrel"                     name
 "SPR_STAT_35"                picnum
 58                           actor
 6                            nbMrkId 6:mrk_Barrel
+-1                           nbTileId -1:NONE
                          [statInfos:35]
                          [statInfos:36]
 "well"                       name
 "SPR_STAT_36"                picnum
 59                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:36]
                          [statInfos:37]
 "Empty well"                 name
 "SPR_STAT_37"                picnum
 60                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:37]
                          [statInfos:38]
 "Gibs 2"                     name
 "SPR_STAT_38"                picnum
 61                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:38]
                          [statInfos:39]
 "flag"                       name
 "SPR_STAT_39"                picnum
 62                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:39]
                          [statInfos:40]
 "Red light"                  name
 "SPR_STAT_40"                picnum
 63                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:40]
                          [statInfos:41]
 "junk"                       name
 "SPR_STAT_41"                picnum
 64                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:41]
                          [statInfos:42]
 "junk 2"                     name
 "SPR_STAT_42"                picnum
 65                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:42]
                          [statInfos:43]
 "junk 3"                     name
 "SPR_STAT_43"                picnum
 66                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:43]
                          [statInfos:44]
 "Gibs!"                      name
 "SPR_STAT_44"                picnum
 67                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:44]
                          [statInfos:45]
 "stove"                      name
 "SPR_STAT_45"                picnum
 68                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:45]
                          [statInfos:46]
 "spears"                     name
 "SPR_STAT_46"                picnum
 69                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:46]
                          [statInfos:47]
 "vines"                      name
 "SPR_STAT_47"                picnum
 70                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:47]
                          [statInfos:48]
 "marble pillar"              name
 "SPR_STAT_48"                picnum
 71                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:48]
                          [statInfos:49]
 "bonus 25 clip"              name
 "SPR_STAT_49"                picnum
 72                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:49]
                          [statInfos:50]
 "truck"                      name
 "SPR_STAT_50"                picnum
 73                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:50]
                          [statInfos:51]
 "SPEAR OF DESTINY!"          name
 "SPR_STAT_51"                picnum
 74                           actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:51]
                          [statInfos:52]
 "dead guard"                 name
 "SPR_GRD_DEAD"               picnum
 124                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:52]
                          [statInfos:53]
 "unused"                     name
 ""                           picnum
 320                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:53]
                          [statInfos:54]
 "rifle"                      name
 "LGYSPR_STAT_49"             picnum
 321                          actor
 16                           nbMrkId 16:mrk_ShotgunPickup
+-1                           nbTileId -1:NONE
                          [statInfos:54]
                          [statInfos:55]
 "stg44"                      name
 "LGYSPR_STAT_53"             picnum
 322                          actor
 25                           nbMrkId 25:mrk_BlasterPickup
+-1                           nbTileId -1:NONE
                          [statInfos:55]
                          [statInfos:56]
 "25clip2"                    name
 "SPR_STAT_49"                picnum
 323                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:56]
                          [statInfos:57]
 "cleaver"                    name
 "SPR_CLEAVERPICKUP"          picnum
 324                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:57]
                          [statInfos:58]
 "rifle ammo"                 name
 "LGYSPR_KAR98_AMMO"          picnum
 325                          actor
 20                           nbMrkId 20:mrk_ShotgunShellsPickup
+-1                           nbTileId -1:NONE
                          [statInfos:58]
                          [statInfos:59]
 "stg44 ammo"                 name
 "LGYSPR_MP40_AMMO_CLIP"         picnum
 326                          actor
 26                           nbMrkId 26:mrk_BlasterCellsPickup
+-1                           nbTileId -1:NONE
                          [statInfos:59]
                          [statInfos:60]
 "dual wielded mg42"          name
 "SPR_STAT_28"                picnum
 327                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:60]
                          [statInfos:61]
 "area trigger 1"             name
 "SPR_AREA_TRIGGER"           picnum
 512                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:61]
                          [statInfos:62]
 "area trigger 2"             name
 "SPR_AREA_TRIGGER"           picnum
 513                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:62]
                          [statInfos:63]
 "area trigger 3"             name
 "SPR_AREA_TRIGGER"           picnum
 514                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:63]
                          [statInfos:64]
 "area trigger 4"             name
 "SPR_AREA_TRIGGER"           picnum
 515                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:64]
                          [statInfos:65]
 "area trigger 5"             name
 "SPR_AREA_TRIGGER"           picnum
 516                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:65]
                          [statInfos:66]
 "area trigger 6"             name
 "SPR_AREA_TRIGGER"           picnum
 517                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:66]
                          [statInfos:67]
 "area trigger 7"             name
 "SPR_AREA_TRIGGER"           picnum
 518                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:67]
                          [statInfos:68]
 "area trigger 8"             name
 "SPR_AREA_TRIGGER"           picnum
 519                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:68]
                          [statInfos:69]
 "stg44 ammo pack"            name
 "LGYSPR_MP40_AMMO_PACK"         picnum
 328                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:69]
                          [statInfos:70]
 "mg42"                       name
 "LGYSPR_STAT_48"             picnum
 329                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:70]
                          [statInfos:71]
 "mg42 ammo"                  name
 "SPR_MG42_AMMO"              picnum
 330                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:71]
                          [statInfos:72]
 "fturret"                    name
 "LGYSPR_STAT_48"             picnum
 331                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:72]
                          [statInfos:73]
 "napalm"                     name
 "LGYSPR_FLAMEGUN_AMMO"         picnum
 332                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:73]
                          [statInfos:74]
 "flamer"                     name
 "LGYSPR_STAT_51"             picnum
 333                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:74]
                          [statInfos:75]
 "switch areatrigger5"         name
 "SPR_SWITCHOFF_HORZ"         picnum
 470                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:75]
                          [statInfos:76]
 "alarm"                      name
 "SPR_SIREN_STAND"            picnum
 460                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:76]
                          [statInfos:77]
 "ghost mission"              name
 "SPR_STAT_GHOSTMISSION"         picnum
 334                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:77]
                          [statInfos:78]
 "hellpole ofc"               name
 "SPR_HELLPOLE_OFC"           picnum
 335                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:78]
                          [statInfos:79]
 "hellpole skull"             name
 "SPR_HELLPOLE_SKULL"         picnum
 336                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:79]
                          [statInfos:80]
 "hellpole empty"             name
 "SPR_HELLPOLE_EMPTY"         picnum
 337                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:80]
                          [statInfos:81]
 "hellpole ss"                name
 "SPR_HELLPOLE_SS"            picnum
 338                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:81]
                          [statInfos:82]
 "hellpole ssofc"             name
 "SPR_HELLPOLE_SSOFC"         picnum
 339                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:82]
                          [statInfos:83]
 "inferno mission"            name
 "SPR_STAT_GHOSTMISSION"         picnum
 340                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:83]
                          [statInfos:84]
 "zen mission"                name
 "SPR_STAT_GHOSTMISSION"         picnum
 341                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:84]
                          [statInfos:85]
 "gorilla mission"            name
 "SPR_STAT_GHOSTMISSION"         picnum
 342                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:85]
                          [statInfos:86]
 "thinning mission"           name
 "SPR_STAT_GHOSTMISSION"         picnum
 343                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:86]
                          [statInfos:87]
 "switch area30"              name
 "SPR_SWITCHOFF_HORZ"         picnum
 472                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:87]
                          [statInfos:88]
 "enemy block"                name
 "SPR_ENEMYBLOCK"             picnum
 101                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:88]
                          [statInfos:89]
 "ammo backpack"              name
 "LGYSPR_AMMO_BACKPACK"         picnum
 344                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:89]
                          [statInfos:90]
 "switch door 5,45"           name
 "SPR_SWITCHOFF_HORZ"         picnum
 474                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:90]
                          [statInfos:91]
 "sniping mission"            name
 "SPR_STAT_GHOSTMISSION"         picnum
 345                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:91]
                          [statInfos:92]
 "lfdude mission"             name
 "SPR_STAT_GHOSTMISSION"         picnum
 346                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:92]
                          [statInfos:93]
 "lfdude mission medal"         name
 "SPR_STAT_MISSIONMEDAL"         picnum
 347                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:93]
                          [statInfos:94]
 "spear keep keys"            name
 "SPR_STAT_51"                picnum
 348                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:94]
                          [statInfos:95]
 "sacrifice mission medal"         name
 "SPR_STAT_MISSIONMEDAL"         picnum
 349                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:95]
                          [statInfos:96]
 "sacrifice mission"          name
 "SPR_STAT_GHOSTMISSION"         picnum
 350                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:96]
                          [statInfos:97]
 "sacrifice gibs"             name
 "SPR_STAT_38"                picnum
 351                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:97]
                          [statInfos:98]
 "salvage point"              name
 "SPR_SALVAGE_PT"             picnum
 461                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:98]
                          [statInfos:99]
 "free prisoner"              name
 "SPR_FREE_PRISONER"          picnum
 352                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:99]
                          [statInfos:100]
 "player block"               name
 "SPR_PLAYER_BLOCK"           picnum
 353                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:100]
                          [statInfos:101]
 "rescue mission"             name
 "SPR_STAT_GHOSTMISSION"         picnum
 354                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:101]
                          [statInfos:102]
 "rescue mission medal"         name
 "SPR_STAT_MISSIONMEDAL"         picnum
 355                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:102]
                          [statInfos:103]
 "knight"                     name
 "SPR_KNIGHT_STAND"           picnum
 462                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:103]
                          [statInfos:104]
 "elevate prisoner"           name
 "SPR_SALVAGE_PT"             picnum
 356                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:104]
                          [statInfos:105]
 "elevator spacing"           name
 "SPR_SALVAGE_PT"             picnum
 463                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:105]
                          [statInfos:106]
 "elevator"                   name
 "SPR_SALVAGE_PT"             picnum
 464                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:106]
                          [statInfos:107]
 "fortified mission"          name
 "SPR_STAT_GHOSTMISSION"         picnum
 357                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:107]
                          [statInfos:108]
 "fortified mission medal"         name
 "SPR_STAT_MISSIONMEDAL"         picnum
 358                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:108]
                          [statInfos:109]
 "dual wielded chaingun"         name
 "SPR_STAT_28"                picnum
 359                          actor
 -1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:109]
                      [statInfos]
                      [spawns]
@@ -9541,8 +9651,8 @@ true                         patrol
 0                    activeTool 0:mapTool
                      [mapTool]
 0                        mapIndex
-44                       tilePos.x
-43                       tilePos.y
+30                       tilePos.x
+36                       tilePos.y
 0.020000                 tileMoveSensitivity
 32                       grid
 0.200000                 tileCursorSize
