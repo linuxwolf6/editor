@@ -1334,7 +1334,7 @@ false                    commit
 "Tree"                       name
 "SPR_STAT_8"                 picnum
 31                           actor
--1                           nbMrkId -1:NONE
+30                           nbMrkId 30:mrk_Plant2
 -1                           nbTileId -1:NONE
                          [statInfos:8]
                          [statInfos:9]
@@ -1355,7 +1355,7 @@ false                    commit
 "Potted plant"               name
 "SPR_STAT_11"                picnum
 34                           actor
--1                           nbMrkId -1:NONE
+27                           nbMrkId 27:mrk_Plant
 -1                           nbTileId -1:NONE
                          [statInfos:11]
                          [statInfos:12]
