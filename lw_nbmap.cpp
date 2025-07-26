@@ -52,6 +52,12 @@ lwlib_EnumStr(
     "mrk_CultistTalker",
     "mrk_BlasterPickup",
     "mrk_BlasterCellsPickup",
+    "mrk_Plant",
+    "mrk_Banner",
+    "mrk_Lamp1",
+    "mrk_Plant2",
+    "mrk_Torch",
+    "mrk_WBarrel",
 );
 
 lwlib_EnumStr(NbInfoEnums_TileInfoId,

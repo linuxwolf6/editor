@@ -2053,9 +2053,12 @@ lwlib::Img_t read_png(const char *file_name)
     //printf("color-type = %02x\n", (int)color_type);
 
     // Check that the image is in 8-bit color format
-    if (bit_depth != 8 || (color_type != PNG_COLOR_TYPE_PALETTE && color_type != PNG_COLOR_TYPE_RGBA))
+    if (bit_depth != 8 ||
+        (color_type != PNG_COLOR_TYPE_PALETTE && color_type != PNG_COLOR_TYPE_RGBA &&
+         color_type != PNG_COLOR_TYPE_RGB))
     {
-        std::cerr << "Unsupported format: Bit depth must be 8 and color type must be PALETTE or RGBA." << std::endl;
+        std::cerr << "Unsupported format: Bit depth must be 8 and color type must be PALETTE/RGB/RGBA." << std::endl;
+        std::cerr << ".. while loading file at path: " << file_name << std::endl;
         png_destroy_read_struct(&png, &info, nullptr);
         fclose(fp);
         return nullptr;
@@ -2116,7 +2119,18 @@ lwlib::Img_t read_png(const char *file_name)
         fclose(fp);
         return img;
     }
-    // 8-bit RGBA
+    // 8-bit RGB/RGBA
+
+    unsigned char *image_data_walpha = nullptr;
+    png_uint_32 rowbytes_walpha = 0;
+    if (color_type == PNG_COLOR_TYPE_RGB)
+    {
+        //std::cerr << "RGB format file: " << file_name << std::endl;
+        // from 192 to 256 bytes per row to include alpha channel
+        rowbytes_walpha = width * 4;
+        image_data_walpha =
+            reinterpret_cast<unsigned char *>(malloc(rowbytes_walpha * height));
+    }
 
     // Create a vector to hold the pixel data
     unsigned char *image_data = reinterpret_cast<unsigned char *>(malloc(rowbytes * height));
@@ -2131,16 +2145,40 @@ lwlib::Img_t read_png(const char *file_name)
     png_read_image(png, row_pointers.data());
     png_read_end(png, NULL);
 
-    // i am shitted that i need to do this to get the transparent effect - but whatever..
+    // set alpha channel data
     const unsigned char transparent_pixel[4] = {0x98, 0x0, 0x88, 0xff};
-    for (int x = 0; x < width; ++x)
+    if (image_data_walpha != nullptr)
     {
-        for (int y = 0; y < height; ++y)
+        for (int x = 0; x < width; ++x)
         {
-            size_t offset = y * rowbytes + x * 4;
-            if (memcmp(image_data + offset, transparent_pixel, 4) == 0)
+            for (int y = 0; y < height; ++y)
             {
-                image_data[offset + 3] = 0x00;
+                size_t offset = y * rowbytes_walpha + x * 4;
+                memcpy(image_data_walpha + offset, image_data + y * rowbytes + x * 3, 3);
+                image_data_walpha[offset + 3] = 0xff; // default alpha
+
+                if (memcmp(image_data_walpha + offset, transparent_pixel, 4) == 0)
+                {
+                    image_data_walpha[offset + 3] = 0x00;
+                }
+            }
+        }
+
+        std::swap(image_data, image_data_walpha);
+        std::swap(rowbytes, rowbytes_walpha);
+        free(image_data_walpha);
+    }
+    else
+    {
+        for (int x = 0; x < width; ++x)
+        {
+            for (int y = 0; y < height; ++y)
+            {
+                size_t offset = y * rowbytes + x * 4;
+                if (memcmp(image_data + offset, transparent_pixel, 4) == 0)
+                {
+                    image_data[offset + 3] = 0x00;
+                }
             }
         }
     }

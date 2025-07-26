@@ -607,7 +607,13 @@ enum MarkerInfoId
     mrk_CultistTalker=24,
     mrk_BlasterPickup=25,
     mrk_BlasterCellsPickup=26,
-    mrk_COUNT=27,
+    mrk_Plant=27,
+    mrk_Banner=28,
+    mrk_Lamp1=29,
+    mrk_Plant2=30,
+    mrk_Torch=31,
+    mrk_WBarrel=32,
+    mrk_COUNT=33,
     mrk_NONE = -1,
 };
 
