@@ -1299,7 +1299,7 @@ false                    commit
 "Floor lamp"                 name
 "SPR_STAT_3"                 picnum
 26                           actor
--1                           nbMrkId -1:NONE
+29                           nbMrkId 29:mrk_Lamp1
 -1                           nbTileId -1:NONE
                          [statInfos:3]
                          [statInfos:4]
@@ -1418,7 +1418,7 @@ false                    commit
 "Key 1"                      name
 "SPR_STAT_20"                picnum
 43                           actor
--1                           nbMrkId -1:NONE
+23                           nbMrkId 23:mrk_RedKeyPickup
 -1                           nbTileId -1:NONE
                          [statInfos:20]
                          [statInfos:21]
