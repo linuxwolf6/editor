@@ -1551,7 +1551,7 @@ false                    commit
 "flag"                       name
 "SPR_STAT_39"                picnum
 62                           actor
--1                           nbMrkId -1:NONE
+28                           nbMrkId 28:mrk_Banner
 -1                           nbTileId -1:NONE
                          [statInfos:39]
                          [statInfos:40]
