@@ -493,17 +493,21 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
     //{
     //    return MAPSPOT_ISSOLID(x, y) && MAPSPOT(x, y, 1) != PUSHABLETILE;
     //};
-    auto isValidAreaTile = [map](int x, int y) {
+    auto isValidAreaTile = [map](int x, int y, bool allow_ambush_tile) {
         if (!TILEINMAP(x, y))
             return false;
         const auto tile = MAPSPOT(x, y, 0);
-        return (tile >= AREATILE && tile <= AREATILE + NUMAREAS);
+        return (allow_ambush_tile && tile == AMBUSHTILE) ||
+               (tile >= AREATILE && tile <= AREATILE + NUMAREAS);
     };
-    auto getNearValidAreaTile = [map, isValidAreaTile](int x, int y) {
-        for (auto corner : CORNERS) {
-            if (isValidAreaTile(x + corner.x, y + corner.y))
+    auto getNearValidAreaTile =
+        [map, isValidAreaTile](int x, int y, bool allow_ambush_tile)
+    {
+        for (auto corner : CORNERS)
+        {
+            if (isValidAreaTile(x + corner.x, y + corner.y, allow_ambush_tile))
                 return MAPSPOT(x + corner.x, corner.y + y, 0);
-        } 
+        }
         return word{};
     };
 
@@ -548,7 +552,7 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
             {
                 if (maptile == AMBUSHTILE)
                 {
-                    const auto near_area_tile = getNearValidAreaTile(x, y);
+                    const auto near_area_tile = getNearValidAreaTile(x, y, false);
                     maptile = (near_area_tile ? near_area_tile : AREATILE);
                     isDeafTile = true;
                 }
@@ -562,12 +566,13 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
 
                 nbmap.StoreTileInfo(floor_til, x, y);
             }
-            else if (maptile == 21 && (isValidAreaTile(x - 1, y) || isValidAreaTile(x + 1, y)))
+            else if (maptile == 21 && (isValidAreaTile(x - 1, y, true) ||
+                                       isValidAreaTile(x + 1, y, true)))
             {
                 nbmap.StoreTileInfo(NbInfoEnums::til_Exit1, x, y);
             }
             else if ((maptile > 0 && maptile < AMBUSHTILE) &&
-                      getNearValidAreaTile(x, y) != 0)
+                     getNearValidAreaTile(x, y, true) != 0)
             {
                 auto wall_til = CNbMap::TTileInfo{};
                 if (ED_NbRemapTile(ed, maptile, true, false))
@@ -1482,7 +1487,7 @@ void MapTool::drawTiles()
         if (!TILEINMAP(x, y))
             return false;
         const auto tile = MAPSPOT(x, y, 0);
-        return (tile >= AREATILE && tile <= AREATILE + NUMAREAS);
+        return tile == AMBUSHTILE || (tile >= AREATILE && tile <= AREATILE + NUMAREAS);
     };
     auto getNearValidAreaTile = [map, isValidAreaTile](int x, int y) {
         for (auto corner : CORNERS) {
