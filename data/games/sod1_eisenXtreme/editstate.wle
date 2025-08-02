@@ -9718,7 +9718,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [pushWall]
                              [ambush]
-"a"                              key
+"m"                              key
 false                            go
 1                                event 1:Pressed
 false                            mouseEnabled
@@ -9997,6 +9997,22 @@ false                            mouseEnabled
 0                                mouseButton 0:Left
 0                                mouseEvent 0:Down
                              [toggle3DViewCaptureInput]
+                             [nbRaiseHeight]
+"a"                              key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [nbRaiseHeight]
+                             [nbLowerHeight]
+"z"                              key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [nbLowerHeight]
                          [commandSet]
                          [tileReplace]
 0                            sourceTileFirst

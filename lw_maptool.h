@@ -154,6 +154,8 @@ namespace lwlib
 		Command *pfAddBlockActor;
 		Command *toggle3DView;
 		Command *toggle3DViewCaptureInput;
+		Command *nbRaiseHeight;
+		Command *nbLowerHeight;
 		CommandPtrVec_t all;
 	} MapTool_CommandSet_t;
 
