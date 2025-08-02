@@ -89,6 +89,17 @@ namespace lwlib
 
 	typedef struct MapTool_Map_s
 	{
+        struct CHeightPair
+        {
+            enum
+            {
+                FLOOR = 0,
+                CEIL = 1
+            };
+            std::array<int, 2> v;
+        };
+        using THeightPlane = std::array<CHeightPair, MapTool_Const::MapArea>;
+
 		MapTool_Word_t width;
 		MapTool_Word_t height;
 		char name[MapTool_Const::MaxTitleChars];
@@ -96,6 +107,7 @@ namespace lwlib
 		int secretLevelIndex;
         CMapFog fog;
         NbInfoEnums::SkyboxInfoId skyTexture;
+        THeightPlane heightPlane;
 	} MapTool_Map_t;
 
 	typedef struct MapTool_CommandSet_s
@@ -160,6 +172,7 @@ namespace lwlib
 	typedef struct lwlib_MapTool_DrawCache_s
 	{
 		MapTool_Planes_t planes;
+        MapTool_Map_t::THeightPlane heightPlane;
 	} lwlib_MapTool_DrawCache_t;
 
 	typedef struct lwlib_MapTool_TileReplace_s

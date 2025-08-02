@@ -632,10 +632,13 @@ til_NewSpaceComputerOn=60
 
 #til_OldFloorTile1 , tlt_Floor , tex_wall_001 , tex_floor_001 , tex_Boards , tex_Transparent
 ( cd textures/; ln -sf $NB_GAME_DIR/$tex_floor_001 ${til_OldFloorTile1}_wid.png )
+( cd textures/; ln -sf $NB_GAME_DIR/$tex_Boards ${til_OldFloorTile1}_ceil_wid.png )
 #til_OldFloorTile1B , tlt_Floor , tex_wall_001 , tex_Boards , tex_floor_001 , tex_Transparent
 ( cd textures/; ln -sf $NB_GAME_DIR/$tex_Boards ${til_OldFloorTile1B}_wid.png )
+( cd textures/; ln -sf $NB_GAME_DIR/$tex_floor_001 ${til_OldFloorTile1B}_ceil_wid.png )
 #til_OldFloorTile1C , tlt_Floor ,  tex_wall_001 , tex_Boards , tex_floor_001 , tex_Transparent
 ( cd textures/; ln -sf $NB_GAME_DIR/$tex_Boards ${til_OldFloorTile1C}_wid.png )
+( cd textures/; ln -sf $NB_GAME_DIR/$tex_floor_001 ${til_OldFloorTile1C}_ceil_wid.png )
 #til_OldDoorTileNS , tlt_ThinWall ,  tex_Door , tex_floor_001 , tex_Boards , tex_Boards
 ( cd textures/; ln -sf $NB_GAME_DIR/$tex_Door ${til_OldDoorTileNS}_wid.png )
 #til_OldDoorTileEW , tlt_ThinWall ,  tex_Door , tex_floor_001 , tex_Boards , tex_Boards
@@ -698,6 +701,7 @@ til_NewSpaceComputerOn=60
 ( cd textures/; ln -sf $NB_GAME_DIR/$tex_SpaceDoor ${til_OldSpaceDoorEW}_wid.png )
 #til_OldSpaceFloor , tlt_Floor ,  tex_SpaceWall , tex_floor_001 , tex_wall_004 , tex_Transparent
 ( cd textures/; ln -sf $NB_GAME_DIR/$tex_floor_001 ${til_OldSpaceFloor}_wid.png )
+( cd textures/; ln -sf $NB_GAME_DIR/$tex_wall_004 ${til_OldSpaceFloor}_ceil_wid.png )
 #til_OldSpaceWindowTileN , tlt_ThinWall ,  tex_SpaceWindow , tex_WindowFloorN , tex_WindowCeilingN , tex_Transparent
 ( cd textures/; ln -sf $NB_GAME_DIR/$tex_SpaceWindow ${til_OldSpaceWindowTileN}_wid.png )
 #til_OldSpaceWindowTileS , tlt_ThinWall ,  tex_SpaceWindow , tex_WindowFloorS , tex_WindowCeilingS , tex_Transparent
@@ -708,6 +712,7 @@ til_NewSpaceComputerOn=60
 ( cd textures/; ln -sf $NB_GAME_DIR/$tex_SpaceWindow ${til_OldSpaceWindowTileW}_wid.png )
 #til_OldVoid , tlt_Floor ,  tex_Transparent , tex_Transparent , tex_Transparent , tex_Transparent
 ( cd textures/; ln -sf $NB_GAME_DIR/$tex_Transparent ${til_OldVoid}_wid.png )
+( cd textures/; ln -sf $NB_GAME_DIR/$tex_Transparent ${til_OldVoid}_ceil_wid.png )
 #til_OldSpaceComputerOn , tlt_Wall ,  tex_SpaceComputerOn , tex_floor_001 , tex_wall_004 , tex_Transparent
 ( cd textures/; ln -sf $NB_GAME_DIR/$tex_SpaceComputerOn ${til_OldSpaceComputerOn}_wid.png )
 #til_OldSpaceWindowBigTileN , tlt_ThinWall ,  tex_SpaceWindowBig2 , tex_HalfGlassN , tex_HalfGlassN , tex_Transparent
@@ -720,22 +725,29 @@ til_NewSpaceComputerOn=60
 ( cd textures/; ln -sf $NB_GAME_DIR/$tex_SpaceWindowBig2 ${til_OldSpaceWindowBigTileW}_wid.png )
 #til_OldSpaceFloorDark , tlt_Floor ,  tex_Transparent , tex_SpaceFloor1 , tex_SpaceCeilingDark , tex_Transparent
 ( cd textures/; ln -sf $NB_GAME_DIR/$tex_SpaceFloor1 ${til_OldSpaceFloorDark}_wid.png )
+( cd textures/; ln -sf $NB_GAME_DIR/$tex_SpaceCeilingDark ${til_OldSpaceFloorDark}_ceil_wid.png )
 #til_OldSpaceFloorLight , tlt_Floor ,  tex_Transparent , tex_SpaceFloor1 , tex_SpaceCeilingLight , tex_Transparent
 ( cd textures/; ln -sf $NB_GAME_DIR/$tex_SpaceFloorLight ${til_OldSpaceFloorLight}_wid.png )
+( cd textures/; ln -sf $NB_GAME_DIR/$tex_SpaceCeilingLight ${til_OldSpaceFloorLight}_ceil_wid.png )
 #til_OldSpaceFloorGlass , tlt_Floor ,  tex_Transparent , tex_SpaceWindowBig2 , tex_SpaceWindowBig2 , tex_Transparent
 ( cd textures/; ln -sf $NB_GAME_DIR/$tex_SpaceWindowBig2 ${til_OldSpaceFloorGlass}_wid.png )
+( cd textures/; ln -sf $NB_GAME_DIR/$tex_SpaceWindowBig2 ${til_OldSpaceFloorGlass}_ceil_wid.png )
 #til_OldSwitchDoorBNSInt , tlt_ThinWall ,  tex_SwitchDoorB , tex_SpaceFloor1 , tex_SpaceCeilingDark , tex_SpaceDoorframe
 ( cd textures/; ln -sf $NB_GAME_DIR/$tex_SwitchDoorB ${til_OldSwitchDoorBNSInt}_wid.png )
 #til_OldSwitchDoorBEWInt , tlt_ThinWall ,  tex_SwitchDoorB , tex_SpaceFloor1 , tex_SpaceCeilingDark , tex_SpaceDoorframe
 ( cd textures/; ln -sf $NB_GAME_DIR/$tex_SwitchDoorB ${til_OldSwitchDoorBEWInt}_wid.png )
 #til_Void , tlt_Floor ,  tex_Transparent , tex_Transparent , tex_Transparent , tex_Transparent
 ( cd textures/; ln -sf $NB_GAME_DIR/$tex_Transparent ${til_Void}_wid.png )
+( cd textures/; ln -sf $NB_GAME_DIR/$tex_Transparent ${til_Void}_ceil_wid.png )
 #til_NewSpaceFloorDark , tlt_Floor ,  tex_Transparent , tex_SpaceFloor1 , tex_SpaceCeilingDark , tex_Transparent
 ( cd textures/; ln -sf $NB_GAME_DIR/$tex_SpaceFloor1 ${til_NewSpaceFloorDark}_wid.png )
+( cd textures/; ln -sf $NB_GAME_DIR/$tex_SpaceCeilingDark ${til_NewSpaceFloorDark}_ceil_wid.png )
 #til_NewSpaceFloorLight , tlt_Floor ,  tex_Transparent , tex_SpaceFloor1 , tex_SpaceCeilingLight , tex_Transparent
 ( cd textures/; ln -sf $NB_GAME_DIR/$tex_SpaceFloorLight ${til_NewSpaceFloorLight}_wid.png )
+( cd textures/; ln -sf $NB_GAME_DIR/$tex_SpaceCeilingLight ${til_NewSpaceFloorLight}_ceil_wid.png )
 #til_NewSpaceFloorGlass , tlt_Floor ,  tex_Transparent , tex_SpaceWindowBig2 , tex_SpaceWindowBig2 , tex_Transparent
 ( cd textures/; ln -sf $NB_GAME_DIR/$tex_SpaceWindowBig2 ${til_NewSpaceFloorGlass}_wid.png )
+( cd textures/; ln -sf $NB_GAME_DIR/$tex_SpaceWindowBig2 ${til_NewSpaceFloorGlass}_ceil_wid.png )
 #til_NewSpaceWall , tlt_Wall ,  tex_SpaceWall , tex_SpaceFloor1 , tex_SpaceCeilingDark , tex_Transparent
 ( cd textures/; ln -sf $NB_GAME_DIR/$tex_SpaceWall ${til_NewSpaceWall}_wid.png )
 #til_SpaceComputerOff , tlt_Wall ,  tex_SpaceComputerOff , tex_SpaceFloor1 , tex_SpaceCeilingDark , tex_Transparent
