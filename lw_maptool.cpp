@@ -48,9 +48,15 @@ using namespace lwlib;
 #undef MAPSPOT
 #endif
 #define MAPSPOT(x, y, plane) map->planes[plane][(y) * MAPSIZE + (x)]
+#define MAPHEIGHT(x, y, floor)                                                           \
+    map->heightPlane[(y) * MAPSIZE + (x)].v[(floor) ? MapTool_Map_t::CHeightPair::FLOOR  \
+                                                    : MapTool_Map_t::CHeightPair::CEIL]
 #define CURMAPSPOT(plane) MAPSPOT(lwlib_X(priv.tilePos), \
 	lwlib_Y(priv.tilePos), plane)
-
+#define CURMAPHEIGHT(floor)                                                              \
+    map->heightPlane[priv.tilePos.v[1] * MAPSIZE + priv.tilePos.v[0]]                    \
+        .v[(floor) ? MapTool_Map_t::CHeightPair::FLOOR                                   \
+                   : MapTool_Map_t::CHeightPair::CEIL]
 #define CURMAPSPOT_ISSOLID() MAPSPOT_ISSOLID(lwlib_X(priv.tilePos), \
 	lwlib_Y(priv.tilePos))
 
@@ -122,6 +128,10 @@ void MapTool::map_UpdateEdit(Edit *edit)
 #ifdef USE_DIAGWALLS
 	edit->addItem_uchar("walltile", &((unsigned char *)&CURMAPSPOT(0))[0]);
 	edit->addItem_uchar("diagtile", &((unsigned char *)&CURMAPSPOT(0))[1]);
+#endif
+#ifdef USE_NBHEIGHTS
+    edit->addItem_int("floorheight", &CURMAPHEIGHT(true));
+    edit->addItem_int("ceilheight", &CURMAPHEIGHT(false));
 #endif
 
 	maptile = CURMAPSPOT(1);
@@ -1498,6 +1508,7 @@ void MapTool::drawTiles()
     };
 
 	lwlib_Copy(map->planes, priv.maps[priv.mapIndex].planes);
+	lwlib_Copy(map->heightPlane, priv.maps[priv.mapIndex].heightPlane);
 
 	if (yank->mode == MapTool_YankMode::TileBox && 
 		!yank->tileBoxForming)
@@ -1576,23 +1587,60 @@ void MapTool::drawTiles()
 
 			if ((maptile > AREATILE && maptile < AREATILE + NUMAREAS) || diagwall)
 			{
-                img = ED_ExtTextureImg(ed, maptile - AREATILE, boost::none, true);
+#ifdef USE_NBHEIGHTS
+                const auto floorheight = MAPHEIGHT(x, y, disp.floor);
+                const auto offsetx = (floorheight * grid / 32);
+                const auto offsety = offsetx;
+#else
+                const auto offsetx = 0;
+                const auto offsety = 0;
+#endif
+
+                const int area = (diagwall ? diagarea : maptile - AREATILE);
+                const uint32_t col = area * 0x1000000 / NUMAREAS;
+                    
+                img = ED_ExtTextureImg(ed, maptile - AREATILE, boost::none, true, disp.ceil);
                 if (img != nullptr)
                 {
                     gl->setCurColor(vec4b(128, 128, 128, 255));
-                    img->drawScaled(gl, x * grid, y * grid, grid, grid, true);
+                    img->drawScaled(gl, x * grid + offsetx, y * grid + offsety, grid, grid, true);
                     gl->resetCurColor();
                 }
                 else
                 {
-                    const int area = (diagwall ? diagarea : maptile - AREATILE);
-                    const uint32_t col = area * 0x1000000 / NUMAREAS;
-                    
-                    priv.gl->drawBox(x * grid, y * grid, grid, grid, 
+                    priv.gl->drawBox(x * grid + offsetx, y * grid + offsety, grid, grid, 
                                      vec4b(col & 0xff, (col & 0xff00) >> 8,
                                            (col & 0xff0000) >> 16, 128),
                                      BOX_USE_LINES);
                 }
+#ifdef USE_NBHEIGHTS
+                auto edge_col =
+                    vec4b(col & 0xff, (col & 0xff00) >> 8, (col & 0xff0000) >> 16, 128);
+                // top edge
+                if( y > 0 && floorheight != MAPHEIGHT(x,y-1,disp.floor) ) {
+                    priv.gl->drawLine(x * grid + offsetx, y * grid + offsety,
+                                      x * grid + offsetx + grid, y * grid + offsety,
+                                      edge_col);
+                }
+                // left edge
+                if( x > 0 && floorheight != MAPHEIGHT(x-1,y,disp.floor) ) {
+                    priv.gl->drawLine(x * grid + offsetx, y * grid + offsety,
+                                      x * grid + offsetx, y * grid + offsety + grid,
+                                      edge_col);
+                }
+                // right edge
+                if( x < MAPSIZE-1 && floorheight != MAPHEIGHT(x+1,y,disp.floor) ) {
+                    priv.gl->drawLine(x * grid + offsetx + grid, y * grid + offsety,
+                                      x * grid + offsetx + grid,
+                                      y * grid + offsety + grid, edge_col);
+                }
+                // bottom edge
+                if( y < MAPSIZE-1 && floorheight != MAPHEIGHT(x,y+1,disp.floor) ) {
+                    priv.gl->drawLine(x * grid + offsetx, y * grid + offsety + grid,
+                                      x * grid + offsetx + grid, y * grid + offsety + grid,
+                                      edge_col);
+                }
+#endif
 			}
 
 #ifdef USE_FLOORCEILINGTEX

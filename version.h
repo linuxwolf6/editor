@@ -66,5 +66,6 @@
 
 // nb format
 //#define USE_NBDOORS
+#define USE_NBHEIGHTS // Enables floor and ceiling heights using an extra plane.
 
 #endif

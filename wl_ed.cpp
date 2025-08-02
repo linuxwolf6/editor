@@ -2202,7 +2202,7 @@ bool ED_NbRemapTile(ED_t ed, short &maptile, bool mapToWallId, bool mapToFloorId
     return priv->nbTileMapping.RemapTile(maptile, mapToWallId, mapToFloorId);
 }
 
-lwlib::Img_t ED_ExtTextureImg(ED_t ed, short maptile, boost::optional<bool> vertwall, bool mapToFloorId)
+lwlib::Img_t ED_ExtTextureImg(ED_t ed, short maptile, boost::optional<bool> vertwall, bool mapToFloorId, bool useCeilTex)
 {
 	lwlib_GetPrivAssert(ED_Priv_t, ed);
 	lwlib::Img_t img = NULL;
@@ -2217,6 +2217,10 @@ lwlib::Img_t ED_ExtTextureImg(ED_t ed, short maptile, boost::optional<bool> vert
     ss << maptile;
     if (mappedToWall)
 	{
+        if (useCeilTex)
+        {
+            ss << "_ceil";
+        }
 		ss << "_wid";
 	}
     if (vertwall.has_value())
