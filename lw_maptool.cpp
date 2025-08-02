@@ -48,15 +48,10 @@ using namespace lwlib;
 #undef MAPSPOT
 #endif
 #define MAPSPOT(x, y, plane) map->planes[plane][(y) * MAPSIZE + (x)]
-#define MAPHEIGHT(x, y, floor)                                                           \
-    map->heightPlane[(y) * MAPSIZE + (x)].v[(floor) ? MapTool_Map_t::CHeightPair::FLOOR  \
-                                                    : MapTool_Map_t::CHeightPair::CEIL]
+#define MAPHEIGHT(x, y, floor) GetMapHeight(map, lwlib::vec2i(x,y), floor)
 #define CURMAPSPOT(plane) MAPSPOT(lwlib_X(priv.tilePos), \
 	lwlib_Y(priv.tilePos), plane)
-#define CURMAPHEIGHT(floor)                                                              \
-    map->heightPlane[priv.tilePos.v[1] * MAPSIZE + priv.tilePos.v[0]]                    \
-        .v[(floor) ? MapTool_Map_t::CHeightPair::FLOOR                                   \
-                   : MapTool_Map_t::CHeightPair::CEIL]
+#define CURMAPHEIGHT(floor) GetMapHeight(map, priv.tilePos, floor)
 #define CURMAPSPOT_ISSOLID() MAPSPOT_ISSOLID(lwlib_X(priv.tilePos), \
 	lwlib_Y(priv.tilePos))
 
@@ -65,6 +60,18 @@ using namespace lwlib;
 #else
 #define BOX_USE_LINES true
 #endif
+
+template <typename TMap> int &GetMapHeight(TMap *map, lwlib::Point2i tilePos, bool floor)
+{
+    if (!TILEINMAP(tilePos.v[0], tilePos.v[1]))
+    {
+        static int dummy_height = 0;
+        return dummy_height;
+    }
+    const auto floor_or_ceil =
+        (floor ? MapTool_Map_t::CHeightPair::FLOOR : MapTool_Map_t::CHeightPair::CEIL);
+    return map->heightPlane[tilePos.v[1] * MAPSIZE + tilePos.v[0]].v[floor_or_ceil];
+}
 
 // Do not undefine this.
 #define PANVIEW_MAP_BOUNDARY
@@ -1589,7 +1596,7 @@ void MapTool::drawTiles()
 			{
 #ifdef USE_NBHEIGHTS
                 const auto floorheight = MAPHEIGHT(x, y, disp.floor);
-                const auto offsetx = (floorheight * grid / 32);
+                const auto offsetx = -(floorheight * grid / 32);
                 const auto offsety = offsetx;
 #else
                 const auto offsetx = 0;
@@ -2046,6 +2053,10 @@ void MapTool::commandSet_AddToEdit(Edit *edit)
 		priv.commandSet.toggle3DView->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "toggle3DViewCaptureInput",
 		priv.commandSet.toggle3DViewCaptureInput->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "nbRaiseHeight",
+		priv.commandSet.nbRaiseHeight->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "nbLowerHeight",
+		priv.commandSet.nbLowerHeight->addToEdit(edit));
 }
 
 void MapTool::tileReplace_AddToEdit(Edit *edit)
@@ -2339,6 +2350,14 @@ MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t key
 	priv.commandSet.toggle3DViewCaptureInput = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.toggle3DViewCaptureInput);
+
+    auto addCommand = [&](auto &p)
+    {
+        p = new Command();
+        vec_push(priv.commandSet.all, CommandPtr_t, p);
+    };
+    addCommand(priv.commandSet.nbRaiseHeight);
+    addCommand(priv.commandSet.nbLowerHeight);
 }
 
 MapTool::~MapTool()
@@ -2862,7 +2881,18 @@ void MapTool::updateFrame()
 		priv.view3D.captureInput=(priv.view3D.activeDisplay?true:false);
 	}
 
-	checkTileReplace();
+#ifdef USE_NBHEIGHTS
+    if (priv.commandSet.nbRaiseHeight->pending())
+    {
+        CURMAPHEIGHT(true)++;
+    }
+    if (priv.commandSet.nbLowerHeight->pending())
+    {
+        CURMAPHEIGHT(true)--;
+    }
+#endif
+
+    checkTileReplace();
 	checkInsertActorBlock();
 
 	if (view3DHasFocus() && !priv.edit->isActive())
