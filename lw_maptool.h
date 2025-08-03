@@ -166,9 +166,11 @@ namespace lwlib
 		int actor;
 		int wallPatch;
 		int floorceil;
+        MapTool_Map_t::CHeightPair height;
 		bool tileBoxForming;
 		Box2i tileBox;
 		MapTool_Planes_t planes;
+        MapTool_Map_t::THeightPlane heightPlane;
 	} lwlib_MapTool_Yank_t;
 
 	typedef struct lwlib_MapTool_DrawCache_s
