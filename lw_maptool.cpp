@@ -73,6 +73,69 @@ template <typename TMap> int &GetMapHeight(TMap *map, lwlib::Point2i tilePos, bo
     return map->heightPlane[tilePos.v[1] * MAPSIZE + tilePos.v[0]].v[floor_or_ceil];
 }
 
+template <typename TMapDst, typename TMapSrc>
+void CopyMapHeights(TMapDst *dst, int dx, int dy, TMapSrc *src, int sx, int sy, int w,
+                    int h)
+{
+    int x, y;
+
+    auto trunc_sx_w = [](auto &sx, auto &w)
+    {
+        if (sx + w <= 0 || sx >= MAPSIZE)
+        {
+            return false;
+        }
+        if (sx + w > MAPSIZE)
+        {
+            w = MAPSIZE - sx;
+        }
+        if (sx < 0)
+        {
+            w += sx;
+            sx = 0;
+        }
+        return true;
+    };
+
+    const bool early_return = !trunc_sx_w(sx, w) || !trunc_sx_w(sy, h) ||
+                              !trunc_sx_w(dx, w) || !trunc_sx_w(dy, h);
+    if (early_return)
+    {
+        return;
+    }
+
+    for (x = 0; x < w; x++)
+    {
+        for (y = 0; y < h; y++)
+        {
+            for (int i = 0; i < 2; ++i)
+            {
+                const bool floor = (i == 0);
+                GetMapHeight(dst, vec2i(dx + x, dy + y), floor) =
+                    GetMapHeight(src, vec2i(sx + x, sy + y), floor);
+            }
+        }
+    }
+}
+
+template <typename TMap> void FlipMapHeights(TMap *dst, int w, int h)
+{
+    int x, y;
+
+    for (x = 0; x < w; x++)
+    {
+        for (y = 0; y < x; y++)
+        {
+            for (int i = 0; i < 2; i++)
+            {
+                const bool floor = (i == 0);
+                std::swap(GetMapHeight(dst, vec2i(x, y), floor),
+                          GetMapHeight(dst, vec2i(x, y), floor));
+            }
+        }
+    }
+}
+
 // Do not undefine this.
 #define PANVIEW_MAP_BOUNDARY
 
@@ -957,12 +1020,12 @@ void MapTool::setYankMode(MapTool_YankMode::e yankMode)
 
 void MapTool::yankTile()
 {
-	Point2i pos;
-	Vector2i span;
-	MapTool_Map_t *map;
-	lwlib_MapTool_Yank_t *yank;
+    Point2i pos;
+    Vector2i span;
+    MapTool_Map_t *map;
+    lwlib_MapTool_Yank_t *yank;
 
-	map = &priv.maps[priv.mapIndex];
+    map = &priv.maps[priv.mapIndex];
 	yank = &priv.yank;
 
 	if (yank->mode == MapTool_YankMode::TileBox)
@@ -977,8 +1040,10 @@ void MapTool::yankTile()
 		pos = lwlib_box_lower(yank->tileBox);
 		span = box_span(yank->tileBox);
 
-		CA_CopyPlanes(yank->planes, 0, 0, map->planes, lwlib_X(pos), 
-			lwlib_Y(pos), lwlib_X(span) + 1, lwlib_Y(span) + 1);
+        CA_CopyPlanes(yank->planes, 0, 0, map->planes, lwlib_X(pos), 
+                      lwlib_Y(pos), lwlib_X(span) + 1, lwlib_Y(span) + 1);
+        CopyMapHeights(yank, 0, 0, map, lwlib_X(pos), lwlib_Y(pos),
+                       lwlib_X(span) + 1, lwlib_Y(span) + 1);
 	}
 	else if (CURMAPSPOT_ISSOLID())
 	{
@@ -998,6 +1063,7 @@ void MapTool::yankTile()
 #ifdef USE_FLOORCEILINGTEX
 			priv.yank.floorceil = CURMAPSPOT(2);
 #endif
+            priv.yank.height = {};
 		}
 	}
 	else if (CURMAPSPOT(1) != 0)
@@ -1005,6 +1071,7 @@ void MapTool::yankTile()
 		setYankMode(MapTool_YankMode::Actor);
 		priv.yank.actor = CURMAPSPOT(1);
 		priv.yank.wall = CURMAPSPOT(0);
+        priv.yank.height = {};
 	}
 	else
 	{
@@ -1016,6 +1083,8 @@ void MapTool::yankTile()
 #endif
 		setYankMode(MapTool_YankMode::FloorCeil);
 		priv.yank.wall = CURMAPSPOT(0);
+        priv.yank.height.v[priv.yank.height.FLOOR] = CURMAPHEIGHT(true);
+        priv.yank.height.v[priv.yank.height.CEIL] = CURMAPHEIGHT(false);
 	}
 }
 
@@ -1166,6 +1235,8 @@ void MapTool::pasteTileBox()
 
 	CA_CopyPlanes(map->planes, lwlib_X(pos), lwlib_Y(pos), yank->planes, 
 		0, 0, lwlib_X(span) + 1, lwlib_Y(span) + 1);
+	CopyMapHeights(map, lwlib_X(pos), lwlib_Y(pos), yank, 
+                   0, 0, lwlib_X(span) + 1, lwlib_Y(span) + 1);
 }
 
 void MapTool::pasteTile()
@@ -1182,6 +1253,7 @@ void MapTool::pasteTile()
 #ifdef USE_FLOORCEILINGTEX
 		CURMAPSPOT(2) = priv.yank.floorceil;
 #endif
+        CURMAPHEIGHT(true) = CURMAPHEIGHT(false) = 0;
 		break;
 	case MapTool_YankMode::Actor:
 		if (!CURMAPSPOT_ISSOLID())
@@ -1213,6 +1285,8 @@ void MapTool::pasteTile()
 #endif
 
 		CURMAPSPOT(0) = priv.yank.wall;
+        CURMAPHEIGHT(true) = priv.yank.height.v[priv.yank.height.FLOOR];
+        CURMAPHEIGHT(false) = priv.yank.height.v[priv.yank.height.CEIL];
 		break;
 #ifdef USE_FLOORCEILINGTEX
 	case MapTool_YankMode::WallPatch:
@@ -1253,6 +1327,7 @@ void MapTool::flipXyTileBox()
 	span = box_span(yank->tileBox);
 
 	CA_FlipXyPlanes(yank->planes, lwlib_X(span)+1, lwlib_Y(span)+1);
+	FlipMapHeights(yank, lwlib_X(span)+1, lwlib_Y(span)+1);
 	std::swap(span.v[0], span.v[1]);
 	yank->tileBox.p[1] = vec_add(yank->tileBox.p[0], span);
 }
@@ -1525,6 +1600,8 @@ void MapTool::drawTiles()
 
 		CA_CopyPlanes(map->planes, lwlib_X(pos), lwlib_Y(pos), 
 			yank->planes, 0, 0, lwlib_X(span) + 1, lwlib_Y(span) + 1);
+		CopyMapHeights(map, lwlib_X(pos), lwlib_Y(pos), 
+			yank, 0, 0, lwlib_X(span) + 1, lwlib_Y(span) + 1);
 	}
 
 	gl = priv.gl;
@@ -2884,11 +2961,11 @@ void MapTool::updateFrame()
 #ifdef USE_NBHEIGHTS
     if (priv.commandSet.nbRaiseHeight->pending())
     {
-        CURMAPHEIGHT(true)++;
+        CURMAPHEIGHT(disp.floor)++;
     }
     if (priv.commandSet.nbLowerHeight->pending())
     {
-        CURMAPHEIGHT(true)--;
+        CURMAPHEIGHT(disp.floor)--;
     }
 #endif
 
