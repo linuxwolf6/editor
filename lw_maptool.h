@@ -55,6 +55,16 @@ namespace lwlib
 		};
 	}
 
+    namespace MapTool_SkyboxId
+    {
+        enum e
+        {
+            StarrySky = 0,
+            Max = 1,
+            NONE = -1,
+        };
+    }
+
     struct CMapFog
     {
         double strength;
@@ -106,7 +116,7 @@ namespace lwlib
 		MapTool_Planes_t planes;
 		int secretLevelIndex;
         CMapFog fog;
-        NbInfoEnums::SkyboxInfoId skyTexture;
+        MapTool_SkyboxId::e skyTexture;
         THeightPlane heightPlane;
 	} MapTool_Map_t;
 

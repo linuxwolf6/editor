@@ -166,7 +166,7 @@ lwlib_EnumStr(
 	"TileBox",
 );
 
-lwlib_EnumStr(NbInfoEnums_SkyboxInfoId, "sky_StarrySky");
+lwlib_EnumStr(MapTool_SkyboxId, "StarrySky");
 
 void MapTool::map_UpdateEdit(Edit *edit)
 {
@@ -231,8 +231,8 @@ void MapTool::map_UpdateEdit(Edit *edit)
     add_fog(&map->fog);
     edit->navigateBack();
 
-    edit->addItem_enum("skyTexture", (int *)&map->skyTexture, NbInfoEnums_SkyboxInfoId_Str,
-                       NULL, lwlib_CountArray(NbInfoEnums_SkyboxInfoId_Str));
+    edit->addItem_enum("skyTexture", (int *)&map->skyTexture, MapTool_SkyboxId_Str,
+                       NULL, lwlib_CountArray(MapTool_SkyboxId_Str));
 
 }
 
@@ -749,10 +749,10 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
     //    .color = 0x00200000;
     // nbmap.GetMap().globalFog.strength = 5.0;
 
-    const auto nbskytex = map->skyTexture;
-    if (nbskytex != NbInfoEnums::sky_NONE)
+    const auto skytex = map->skyTexture;
+    if (skytex != MapTool_SkyboxId::NONE)
     {
-        nbmap.GetMap().options.skyboxId = nbskytex;
+        //nbmap.GetMap().options.skyboxId = skytex;
     }
 
     nbmap.WriteMapFile(rawpath.c_str());
