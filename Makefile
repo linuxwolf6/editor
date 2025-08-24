@@ -297,13 +297,25 @@ debug-run: $(BINARY)
 NB_GAMEDIR ?= $(HOME)/tasks/tr/nbilling_raycaster/raycaster
 
 run-nb:
+	cp data/rawmaps/test.map $(NB_GAMEDIR)/EditorMaps/lw1.map
+	cp data/rawmaps/testnb.map $(NB_GAMEDIR)/Maps/lw1.map
 	cp data/rawmaps/testnb.map $(NB_GAMEDIR)/Maps/testMap.map
-	( cd $(NB_GAMEDIR); wine Game.exe )
+	( cd $(NB_GAMEDIR); ./build/Game )
+
 gen-links-nb:
-	rm -f data/games/$(GAME_FOLDER)/textures/*.png
-	( cd data/games/$(GAME_FOLDER); ../../gen-links-nb.sh $(NB_GAMEDIR) )
-	rm -f data/games/$(EDITOR_GAME)/textures/*.png
+	@#rm -f data/games/$(EDITOR_GAME)/textures/*.png
 	( cd data/games/$(EDITOR_GAME); ../../gen-links-nb.sh $(NB_GAMEDIR) )
 
 get-latest-map:
 	cp $(NB_GAMEDIR)/EditorMaps/lw1.map data/rawmaps/test.map 
+
+NB_DROPBOX_DIR ?= $(HOME)/Dropbox/NbShooter/DropboxShared/LatestBuild
+
+nb-sync-to-dropbox:
+	rm -rf $(NB_DROPBOX_DIR)/Textures
+	rm -rf $(NB_DROPBOX_DIR)/Sfx
+	cp -a $(NB_GAMEDIR)/Textures $(NB_DROPBOX_DIR)/
+	cp -a $(NB_GAMEDIR)/Sfx $(NB_DROPBOX_DIR)/
+	cp -f $(NB_GAMEDIR)/Maps/*.map $(NB_DROPBOX_DIR)/Maps/
+	cp -f $(NB_GAMEDIR)/*.ini $(NB_DROPBOX_DIR)/
+	cp -f $(NB_GAMEDIR)/../Game.exe $(NB_DROPBOX_DIR)/Game.exe
