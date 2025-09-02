@@ -21,6 +21,7 @@
 #include <iomanip>
 #include <iostream>
 #include <filesystem>
+#include "lw_picker.h"
 #include "wl_ed.h"
 #include <sys/types.h>
 #if defined _WIN32
@@ -54,6 +55,14 @@ using namespace lwlib;
 #define CURMAPHEIGHT(floor) GetMapHeight(map, priv.tilePos, floor)
 #define CURMAPSPOT_ISSOLID() MAPSPOT_ISSOLID(lwlib_X(priv.tilePos), \
 	lwlib_Y(priv.tilePos))
+
+#ifdef USE_FLOORCEILINGTEX
+#define FLOORSPOT(x, y) MAPSPOT(x,y,2)
+#define CURFLOORSPOT() CURMAPSPOT(2)
+#else
+#define FLOORSPOT(x, y) map->floorplane[(y) * MAPSIZE + (x)]
+#define CURFLOORSPOT() FLOORSPOT(lwlib_X(priv.tilePos), lwlib_Y(priv.tilePos))
+#endif
 
 #ifdef SDL_TRUE_COLOR
 #define BOX_USE_LINES false
@@ -191,10 +200,8 @@ void MapTool::map_UpdateEdit(Edit *edit)
 		lwlib_Snprintf(tmpStr, "tile[%d]", i);
 		edit->addItem_short(tmpStr, (short *)&CURMAPSPOT(i));
 	}
-#ifdef USE_FLOORCEILINGTEX
-	edit->addItem_uchar("floor", &((unsigned char *)&CURMAPSPOT(2))[0]);
-	edit->addItem_uchar("ceiling", &((unsigned char *)&CURMAPSPOT(2))[1]);
-#endif
+	edit->addItem_uchar("floor", &((unsigned char *)&CURFLOORSPOT())[0]);
+	edit->addItem_uchar("ceiling", &((unsigned char *)&CURFLOORSPOT())[1]);
 #ifdef USE_DIAGWALLS
 	edit->addItem_uchar("walltile", &((unsigned char *)&CURMAPSPOT(0))[0]);
 	edit->addItem_uchar("diagtile", &((unsigned char *)&CURMAPSPOT(0))[1]);
@@ -947,6 +954,48 @@ void MapTool::setAreaTile(Point2i pos)
 	}
 }
 
+void MapTool::setFloorTile(Point2i pos)
+{
+    int i;
+    int x, y;
+    Point2i neigh;
+    MapTool_Map_t *map;
+    int tile;
+    Picker_ObjType::e pickerObjType;
+
+    map = &priv.maps[priv.mapIndex];
+
+    x = lwlib_X(pos);
+    y = lwlib_Y(pos);
+
+    if (MAPSPOT_ISSOLID(x, y) || priv.areaTileVisit[y * MAPSIZE + x])
+    {
+        return;
+    }
+    priv.areaTileVisit[y * MAPSIZE + x] = true;
+
+    tile = priv.picker->tileSelector();
+    pickerObjType = priv.picker->getObjType();
+
+    switch (pickerObjType)
+    {
+    case Picker_ObjType::Floor:
+        FLOORSPOT(x, y) = (FLOORSPOT(x, y) & 0xff00) + tile;
+        break;
+    case Picker_ObjType::Ceiling:
+        FLOORSPOT(x, y) = (FLOORSPOT(x, y) & 0xff) + (tile << 8);
+        break;
+    default: break;
+    }
+
+    for (i = 0; i < 4; i++)
+    {
+        neigh = pos;
+        lwlib_C(neigh, i / 2) += (i % 2) * 2 - 1;
+        setFloorTile(neigh);
+    }
+}
+
 void MapTool::removeSolidWall()
 {
 	int x, y;
@@ -960,33 +1009,25 @@ void MapTool::removeSolidWall()
 	{
 		CURMAPSPOT(0) = MAPSPOT(x - 1, y, 0);
 		CURMAPSPOT(1) = 0;
-#ifdef USE_FLOORCEILINGTEX
-		CURMAPSPOT(2) = MAPSPOT(x - 1, y, 2);
-#endif
+		CURFLOORSPOT() = FLOORSPOT(x - 1, y);
 	}
 	if (!MAPSPOT_ISSOLID(x + 1, y))
 	{
 		CURMAPSPOT(0) = MAPSPOT(x + 1, y, 0);
 		CURMAPSPOT(1) = 0;
-#ifdef USE_FLOORCEILINGTEX
-		CURMAPSPOT(2) = MAPSPOT(x + 1, y, 2);
-#endif
+		CURFLOORSPOT() = FLOORSPOT(x + 1, y);
 	}
 	if (!MAPSPOT_ISSOLID(x, y - 1))
 	{
 		CURMAPSPOT(0) = MAPSPOT(x, y - 1, 0);
 		CURMAPSPOT(1) = 0;
-#ifdef USE_FLOORCEILINGTEX
-		CURMAPSPOT(2) = MAPSPOT(x, y - 1, 2);
-#endif
+		CURFLOORSPOT() = FLOORSPOT(x, y - 1);
 	}
 	if (!MAPSPOT_ISSOLID(x, y + 1))
 	{
 		CURMAPSPOT(0) = MAPSPOT(x, y + 1, 0);
 		CURMAPSPOT(1) = 0;
-#ifdef USE_FLOORCEILINGTEX
-		CURMAPSPOT(2) = MAPSPOT(x, y + 1, 2);
-#endif
+		CURFLOORSPOT() = FLOORSPOT(x, y + 1);
 	}
 
 	// fix up floor/ceil on walls revealed
@@ -1002,7 +1043,7 @@ void MapTool::removeSolidWall()
 				const int x = x0 + dxdy[i][0];
 				const int y = y0 + dxdy[i][1];
 				if (TILEINMAP(x, y) && MAPSPOT_ISSOLID(x, y))
-					MAPSPOT(x, y, 2) = fixUpFloorCeil(vec2(x, y));
+					FLOORSPOT(x, y) = fixUpFloorCeil(vec2(x, y));
 			}
 		}
 	}
@@ -1060,9 +1101,7 @@ void MapTool::yankTile()
 		{
 			setYankMode(MapTool_YankMode::Wall);
 			priv.yank.wall = CURMAPSPOT(0);
-#ifdef USE_FLOORCEILINGTEX
-			priv.yank.floorceil = CURMAPSPOT(2);
-#endif
+			priv.yank.floorceil = CURFLOORSPOT();
             priv.yank.height = {};
 		}
 	}
@@ -1075,12 +1114,10 @@ void MapTool::yankTile()
 	}
 	else
 	{
-#ifdef USE_FLOORCEILINGTEX
 		if (disp.floor)
-			priv.yank.floorceil = CURMAPSPOT(2) & 0xff;
+			priv.yank.floorceil = CURFLOORSPOT();
 		else if (disp.ceil)
-			priv.yank.floorceil = (CURMAPSPOT(2) >> 8) & 0xff;
-#endif
+			priv.yank.floorceil = (CURFLOORSPOT() >> 8) & 0xff;
 		setYankMode(MapTool_YankMode::FloorCeil);
 		priv.yank.wall = CURMAPSPOT(0);
         priv.yank.height.v[priv.yank.height.FLOOR] = CURMAPHEIGHT(true);
@@ -1106,9 +1143,9 @@ lwlib_Word_t MapTool::fixUpFloorCeil(Point2i tilePos)
 	{
 		const int x = x0 + dxdy[i][0];
 		const int y = y0 + dxdy[i][1];
-		if (TILEINMAP(x, y) && MAPSPOT(x, y, 2) > maxfloorceil)
+		if (TILEINMAP(x, y) && FLOORSPOT(x, y) > maxfloorceil)
 		{
-			maxfloorceil = MAPSPOT(x, y, 2);
+			maxfloorceil = FLOORSPOT(x, y);
 		}
 	}
 
@@ -1133,10 +1170,7 @@ void MapTool::insertPicked()
 	case Picker_ObjType::Wall:
 		CURMAPSPOT(0) = tile;
 		CURMAPSPOT(1) = 0;
-#ifdef USE_FLOORCEILINGTEX
-		//CURMAPSPOT(2) = 0;
-		CURMAPSPOT(2) = fixUpFloorCeil(priv.tilePos);
-#endif
+		CURFLOORSPOT() = fixUpFloorCeil(priv.tilePos);
 		break;
 	case Picker_ObjType::Floor:
 	case Picker_ObjType::Ceiling:
@@ -1145,16 +1179,14 @@ void MapTool::insertPicked()
 			removeSolidWall();
 		}
 
-#ifdef USE_FLOORCEILINGTEX
 		if (pickerObjType == Picker_ObjType::Floor)
 		{
-			CURMAPSPOT(2) = (CURMAPSPOT(2) & 0xff00) + tile;
+			CURFLOORSPOT() = (CURFLOORSPOT() & 0xff00) + tile;
 		}
 		else
 		{
-			CURMAPSPOT(2) = (CURMAPSPOT(2) & 0xff) + (tile << 8);
+			CURFLOORSPOT() = (CURFLOORSPOT() & 0xff) + (tile << 8);
 		}
-#endif
 		break;
 #ifdef USE_FLOORCEILINGTEX
 	case Picker_ObjType::WallPatch:
@@ -1162,7 +1194,7 @@ void MapTool::insertPicked()
 		{
 			CURMAPSPOT(1) = tile + 
 				ED_GetTileInfo(ed)->firstWallPatchActor;
-			CURMAPSPOT(2) = 0;
+			CURFLOORSPOT() = 0;
 		}
 		break;
 #endif
@@ -1250,9 +1282,7 @@ void MapTool::pasteTile()
 	case MapTool_YankMode::Wall:
 		CURMAPSPOT(0) = priv.yank.wall;
 		CURMAPSPOT(1) = 0;
-#ifdef USE_FLOORCEILINGTEX
-		CURMAPSPOT(2) = priv.yank.floorceil;
-#endif
+		CURFLOORSPOT() = priv.yank.floorceil;
         CURMAPHEIGHT(true) = CURMAPHEIGHT(false) = 0;
 		break;
 	case MapTool_YankMode::Actor:
@@ -1271,24 +1301,21 @@ void MapTool::pasteTile()
 			removeSolidWall();
 		}
 
-#ifdef USE_FLOORCEILINGTEX
 		if (disp.ceil)
 		{
-			CURMAPSPOT(2) = (CURMAPSPOT(2) & 0xff) + 
+			CURFLOORSPOT() = (CURFLOORSPOT() & 0xff) + 
 				(priv.yank.floorceil << 8);
 		}
 		else if (disp.floor)
 		{
-			CURMAPSPOT(2) = (CURMAPSPOT(2) & 0xff00) + 
+			CURFLOORSPOT() = (CURFLOORSPOT() & 0xff00) + 
 				priv.yank.floorceil;
 		}
-#endif
 
 		CURMAPSPOT(0) = priv.yank.wall;
         CURMAPHEIGHT(true) = priv.yank.height.v[priv.yank.height.FLOOR];
         CURMAPHEIGHT(false) = priv.yank.height.v[priv.yank.height.CEIL];
 		break;
-#ifdef USE_FLOORCEILINGTEX
 	case MapTool_YankMode::WallPatch:
 		if (CURMAPSPOT_ISSOLID())
 		{
@@ -1298,12 +1325,9 @@ void MapTool::pasteTile()
 		{
 			CURMAPSPOT(0) = priv.yank.wall;
 			CURMAPSPOT(1) = priv.yank.wallPatch;
-#ifdef USE_FLOORCEILINGTEX
-			CURMAPSPOT(2) = 0;
-#endif
+			CURFLOORSPOT() = 0;
 		}
 		break;
-#endif
 	case MapTool_YankMode::Picker:
 		insertPicked();
 		break;
@@ -1591,6 +1615,7 @@ void MapTool::drawTiles()
 
 	lwlib_Copy(map->planes, priv.maps[priv.mapIndex].planes);
 	lwlib_Copy(map->heightPlane, priv.maps[priv.mapIndex].heightPlane);
+	lwlib_Copy(map->floorplane, priv.maps[priv.mapIndex].floorplane);
 
 	if (yank->mode == MapTool_YankMode::TileBox && 
 		!yank->tileBoxForming)
@@ -1681,8 +1706,9 @@ void MapTool::drawTiles()
 #endif
 
                 const int area = (diagwall ? diagarea : maptile - AREATILE);
-                const uint32_t col = area * 0x1000000 / NUMAREAS;
+                const uint32_t areacol = area * 0x1000000 / NUMAREAS;
                     
+#ifdef USE_NBFLOORS
                 img = ED_ExtTextureImg(ed, maptile - AREATILE, boost::none, true, disp.ceil);
                 if (img != nullptr)
                 {
@@ -1691,15 +1717,16 @@ void MapTool::drawTiles()
                     gl->resetCurColor();
                 }
                 else
+#endif
                 {
                     priv.gl->drawBox(x * grid + offsetx, y * grid + offsety, grid, grid, 
-                                     vec4b(col & 0xff, (col & 0xff00) >> 8,
-                                           (col & 0xff0000) >> 16, 128),
+                                     vec4b(areacol & 0xff, (areacol & 0xff00) >> 8,
+                                           (areacol & 0xff0000) >> 16, 128),
                                      BOX_USE_LINES);
                 }
 #ifdef USE_NBHEIGHTS
-                auto edge_col =
-                    vec4b(col & 0xff, (col & 0xff00) >> 8, (col & 0xff0000) >> 16, 128);
+                auto edge_col = vec4b(areacol & 0xff, (areacol & 0xff00) >> 8,
+                                      (areacol & 0xff0000) >> 16, 128);
                 // top edge
                 if( y > 0 && floorheight != MAPHEIGHT(x,y-1,disp.floor) ) {
                     priv.gl->drawLine(x * grid + offsetx, y * grid + offsety,
@@ -1727,18 +1754,28 @@ void MapTool::drawTiles()
 #endif
 			}
 
-#ifdef USE_FLOORCEILINGTEX
-			maptile = MAPSPOT(x, y, 2);
-			if (disp.ceil)
-			{
-				tile = maptile >> 8;
-			}
-			else if (disp.floor)
-			{
-				tile = maptile & 0xff;
-			}
+            tile = 0;
+            maptile = FLOORSPOT(x, y);
+            if (disp.ceil)
+            {
+                tile = maptile >> 8;
+            }
+            else if (disp.floor)
+            {
+                tile = maptile & 0xff;
+            }
 
-			if (tile != 0 && !MAPSPOT_ISSOLID(x, y))
+            if (tile != 0 && !MAPSPOT_ISSOLID(x, y) &&
+                (img = ED_ExtTextureImg(ed, tile, boost::none, true,
+                                        disp.ceil)))
+            {
+                //gl->setCurColor(vec4b(128, 128, 128, 255));
+                gl->setCurColor(vec4b(172, 172, 172, 128));
+                img->drawScaled(gl, x * grid, y * grid, grid, grid,
+                                true);
+                gl->resetCurColor();
+            }
+            else if (tile != 0 && !MAPSPOT_ISSOLID(x, y))
 			{
 				gl->setCurColor(vec4b(128, 128, 128, 255));
 
@@ -1751,7 +1788,6 @@ void MapTool::drawTiles()
 
 				gl->resetCurColor();
 			}
-#endif
 
 			maptile = MAPSPOT(x, y, 0);
 			if (maptile >= DOORTILE_FIRST && maptile <= DOORTILE_LAST)
@@ -1884,6 +1920,7 @@ void MapTool::drawTiles()
 				}
 #endif
 
+                // TODO: Replace with wall patch define
 #ifdef USE_FLOORCEILINGTEX
 				maptile = MAPSPOT(x, y, 1);
 				if (ED_ActorIsWallPatch(ed, maptile))
@@ -2689,7 +2726,18 @@ void MapTool::updateFrame()
 	{
 		priv.fillArea = false;
 		lwlib_Zero(priv.areaTileVisit);
-		setAreaTile(priv.tilePos);
+
+        Picker_ObjType::e pickerObjType;
+        pickerObjType = priv.picker->getObjType();
+        if (priv.areaCode == 0 && (pickerObjType == Picker_ObjType::Floor ||
+                                   pickerObjType == Picker_ObjType::Ceiling))
+        {
+            setFloorTile(priv.tilePos);
+        }
+        else
+        {
+            setAreaTile(priv.tilePos);
+        }
 	}
 
 	if (!priv.edit->isActive())

@@ -96,6 +96,7 @@ namespace lwlib
 	typedef uint16_t MapTool_Word_t;
 	typedef MapTool_Word_t MapTool_Planes_t[MapTool_Const::MapPlanes]
 		[MapTool_Const::MapArea];
+	typedef MapTool_Word_t MapTool_Plane_t[MapTool_Const::MapArea];
 
 	typedef struct MapTool_Map_s
 	{
@@ -118,6 +119,7 @@ namespace lwlib
         CMapFog fog;
         MapTool_SkyboxId::e skyTexture;
         THeightPlane heightPlane;
+        MapTool_Plane_t floorplane;
 	} MapTool_Map_t;
 
 	typedef struct MapTool_CommandSet_s
@@ -181,12 +183,14 @@ namespace lwlib
 		Box2i tileBox;
 		MapTool_Planes_t planes;
         MapTool_Map_t::THeightPlane heightPlane;
+        MapTool_Plane_t floorplane;
 	} lwlib_MapTool_Yank_t;
 
 	typedef struct lwlib_MapTool_DrawCache_s
 	{
 		MapTool_Planes_t planes;
         MapTool_Map_t::THeightPlane heightPlane;
+        MapTool_Plane_t floorplane;
 	} lwlib_MapTool_DrawCache_t;
 
 	typedef struct lwlib_MapTool_TileReplace_s
@@ -332,6 +336,8 @@ namespace lwlib
 		void panMotion();
 
 		void setAreaTile(Point2i pos);
+
+		void setFloorTile(Point2i pos);
 
 		lwlib_Word_t fixUpFloorCeil(Point2i tilePos);
 
