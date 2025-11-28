@@ -8788,6 +8788,7 @@ false                    commit
 false                        patrol
 1                            skill
 108                          actor
+1                            rotate
 -1                           nbMrkId -1:NONE
                          [spawns:0]
                          [spawns:1]

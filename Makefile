@@ -56,8 +56,9 @@ endif
 #RES           ?= --res 640 400
 #RES           ?= --res 960 600
 #RES           ?= --res 960 720
-RES           ?= --res 1280 800
+#RES           ?= --res 1280 800
 #RES           ?= --res 1600 900
+RES           ?= --res 2560 1600
 WINDOWED      ?= --windowed --sreboog
 EDITMODE      ?= --editmode
 #SKILL         ?= --baby
@@ -66,8 +67,12 @@ SKILL         ?= --hard
 NOSOUND       ?= --nosound
 #ENABLEGL      ?= --gl
 #IGNORENUMCHUNKS ?= --ignorenumchunks
-GAME_FOLDER   = sod1_eisenXtreme
-GAME_ARG      = --game $(GAME_FOLDER)
+#GAME_FOLDER   = sod1_eisenXtreme
+#GAME_FOLDER   = wolf3d_full
+GAME_FOLDER   = valentine_new
+#EDITOR_GAME   = sod1_eisenXtreme
+EDITOR_GAME   = valentines_pack
+GAME_ARG      = --game $(EDITOR_GAME)
 
 VERSION       = V1.00
 EXENAME       = Legacy
@@ -124,7 +129,8 @@ CFLAGS += -DUSE_SPEARPAL
 endif
 
 #RUN_GAME_DIR  ?= games/spear
-RUN_GAME_DIR  ?= $(HOME)/tasks/tr/sodextreme/games/$(GAME_FOLDER)
+#RUN_GAME_DIR  ?= $(HOME)/tasks/tr/sodextreme/games/$(GAME_FOLDER)
+RUN_GAME_DIR  ?= $(HOME)/tasks/games/$(GAME_FOLDER)
 CEW3D_DIR ?= chaosedit/mapobjects/Wolfenstein 3D
 
 ifneq ($(LEGACYENGINE_CROSSCOMPILE),y)
