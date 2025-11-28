@@ -271,6 +271,7 @@ typedef struct ED_Priv_s
 	lwlib_String_t gameExt;
     ED_NonPODData_t *nonPODDataPtr;
     ED_NbTileMapping_t nbTileMapping;
+    int mapPlanes;
 } ED_Priv_t;
 
 extern byte signon[];
@@ -556,6 +557,7 @@ static void ED_AddToEdit(ED_t ed, lwlib::Edit *edit)
 		ED_TileInfo_AddToEdit(&priv->tileInfo, edit));
 	edit->addItem_int("lrPack", &priv->lrPack);
 	edit->addItem_string("gameExt", priv->gameExt, sizeof(priv->gameExt));
+	edit->addItem_int("mapPlanes", &priv->mapPlanes);
 }
 
 static void ED_RefreshEditItems(ED_t ed)
@@ -685,6 +687,7 @@ ED_t ED_New(const std::filesystem::path &programDataPath, const std::filesystem:
     auto privNonPOD = priv->nonPODDataPtr;
     privNonPOD->programDataPath = programDataPath;
     privNonPOD->gameSpecificDataPath = gameSpecificDataPath;
+    priv->mapPlanes = MAPPLANES;
 
 	priv->gl = new lwlib::Gl();
 
@@ -2312,4 +2315,10 @@ ED_State_t *ED_StateForSpawn(ED_t ed, const ED_Spawn_t &spawn)
 	m[spawn.startState.v] = new ED_State_t(state);
 
 	return m.find(spawn.startState.v)->second;
+}
+
+int ED_MapPlanes(ED_t ed)
+{
+	lwlib_GetPrivAssert(ED_Priv_t, ed);
+	return priv->mapPlanes;
 }

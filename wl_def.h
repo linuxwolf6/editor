@@ -801,7 +801,7 @@ typedef enum
 } exit_t;
 
 
-extern word *mapsegs[MAPPLANES];
+extern word *mapsegs[MAXPLANES];
 extern int mapon;
 
 /*

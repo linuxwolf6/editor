@@ -4,6 +4,7 @@
 //===========================================================================
 
 #define NUMMAPS         60
+#define MAXPLANES       3
 #ifdef USE_FLOORCEILINGTEX
     #define MAPPLANES       3
 #else
@@ -38,7 +39,7 @@ typedef struct
 
 extern  int   mapon;
 
-extern  word *mapsegs[MAPPLANES];
+extern  word *mapsegs[MAXPLANES];
 extern  int32_t  mapchecksum;
 extern  maptype *mapheaderseg[NUMMAPS];
 extern  int32_t  mapchecksums[NUMMAPS];
@@ -54,6 +55,7 @@ extern  char  graphext[5];
 #ifndef VIEASM
 extern  char  audioext[5];
 #endif
+extern  int   mapplanes;
 
 extern const char mheadname[];
 

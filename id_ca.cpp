@@ -56,7 +56,7 @@ static int32_t bufferseg[BUFFERSIZE/4];
 
 int     mapon;
 
-word    *mapsegs[MAPPLANES];
+word    *mapsegs[MAXPLANES];
 int32_t  mapchecksum;
 maptype *mapheaderseg[NUMMAPS];
 int32_t  mapchecksums[NUMMAPS];
@@ -89,6 +89,7 @@ static const char mfilename[] = "maptemp.";
 static const char aheadname[] = "audiohed.";
 static const char afilename[] = "audiot.";
 #endif
+int mapplanes = MAPPLANES;
 
 void CA_CannotOpen(const char *string);
 
@@ -659,7 +660,7 @@ void CAL_SetupMapFile (void)
 //
 // allocate space for 3 64*64 planes
 //
-    for (i=0;i<MAPPLANES;i++)
+    for (i=0;i<mapplanes;i++)
     {
         mapsegs[i]=(word *) malloc(maparea*2);
         CHECKMALLOCRESULT(mapsegs[i]);
@@ -1139,7 +1140,7 @@ void CA_CacheMap (int mapnum)
     size = nativemaparea*2;
     mapchecksum = 0;
 
-    for (plane = 0; plane<MAPPLANES; plane++)
+    for (plane = 0; plane<mapplanes; plane++)
     {
         pos = mapheaderseg[mapnum]->planestart[plane];
         compressed = mapheaderseg[mapnum]->planelength[plane];
