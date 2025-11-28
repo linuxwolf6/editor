@@ -4886,4 +4886,5 @@ CheckForEpisodes (void)
     strcat (configname, extension);
     strcat (SaveName, extension);
     strcat (demoname, extension);
+    mapplanes = ED_MapPlanes (ed);
 }

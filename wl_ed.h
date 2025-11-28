@@ -856,4 +856,6 @@ const char *ED_GameExtension(ED_t ed);
 
 ED_State_t *ED_StateForSpawn(ED_t ed, const ED_Spawn_t &spawn);
 
+int ED_MapPlanes(ED_t ed);
+
 #endif

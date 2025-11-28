@@ -297,6 +297,10 @@ void MapTool::loadMaps_FileFormatGame()
 		{
 			memcpy(map->planes[j], mapsegs[j], maparea * 2);
 		}
+        if (mapplanes >= 3)
+        {
+            memcpy(map->floorplane, mapsegs[2], maparea * 2);
+        }
 
 		map->secretLevelIndex = map_ComputeSecretLevel(map);
 	}
