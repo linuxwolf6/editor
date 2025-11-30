@@ -38,6 +38,7 @@ namespace lwlib
 			Game,
 			Raw,
 			Nb,
+			CE,
 		};
 	}
 
@@ -261,6 +262,7 @@ namespace lwlib
 			MapTool_FileFormat::e fileFormat;
 			lwlib_String_t rawFileName;
 			lwlib_String_t nbFileName;
+			lwlib_String_t ceFileName;
 			Gl *gl;
 			TileViewer *tileViewer;
 			Point2i tilePos;
@@ -328,6 +330,8 @@ namespace lwlib
 		void saveMaps_FileFormatRaw(const char *rawFileName = nullptr);
 
 		void saveMaps_FileFormatNb(const char *nbFileName = nullptr);
+
+		void saveMaps_FileFormatCE(const char *ceFileName = nullptr);
 
 		void saveMaps();
 
