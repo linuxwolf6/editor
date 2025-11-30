@@ -1196,7 +1196,12 @@ flat_t GetGameLevelFlat(int x, int y);
 void CA_CopyPlanes(word dst[MAPPLANES][maparea], int dx, int dy,
     word src[MAPPLANES][maparea], int sx, int sy, int w, int h);
 
+void CA_CopyPlane(word dst[maparea], int dx, int dy,
+    word src[maparea], int sx, int sy, int w, int h);
+
 void CA_FlipXyPlanes(word dst[MAPPLANES][maparea], int w, int h);
+
+void CA_FlipXyPlane(word dst[maparea], int w, int h);
 
 /*
 =============================================================================

@@ -140,6 +140,7 @@ namespace lwlib
 		Command *pasteTile;
 		Command *lockEditTile;
 		Command *unlockEditTile;
+		Command *fixUpFloors;
 		Command *flipXyTileBox;
 		Command *zoomIn;
 		Command *zoomOut;
@@ -369,6 +370,8 @@ namespace lwlib
 		lwlib_Word_t fixUpFloorCeil(Point2i tilePos);
 
 		void removeSolidWall();
+
+		void fixUpFloors();
 
 		void setYankMode(MapTool_YankMode::e yankMode);
 

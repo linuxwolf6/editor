@@ -9693,6 +9693,14 @@ false                            mouseEnabled
 0                                mouseButton 0:Left
 0                                mouseEvent 0:Down
                              [unlockEditTile]
+                             [fixUpFloors]
+""                               key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [fixUpFloors]
                              [flipXyTileBox]
 "f"                              key
 false                            go
