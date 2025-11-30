@@ -1099,6 +1099,20 @@ void MapTool::removeSolidWall()
 	}
 }
 
+void MapTool::fixUpFloors()
+{
+    MapTool_Map_t *map;
+    map = &priv.maps[priv.mapIndex];
+    for (int x = 0; x < map->width; ++x)
+    {
+        for (int y = 0; y < map->height; ++y)
+        {
+            if(MAPSPOT_ISSOLID(x,y))
+                FLOORSPOT(x,y) = fixUpFloorCeil(vec2(x,y));
+        }
+    }
+}
+
 void MapTool::setYankMode(MapTool_YankMode::e yankMode)
 {
 	priv.yank.mode = yankMode;
@@ -1133,6 +1147,8 @@ void MapTool::yankTile()
 
         CA_CopyPlanes(yank->planes, 0, 0, map->planes, lwlib_X(pos), 
                       lwlib_Y(pos), lwlib_X(span) + 1, lwlib_Y(span) + 1);
+        CA_CopyPlane(yank->floorplane, 0, 0, map->floorplane, lwlib_X(pos), 
+                      lwlib_Y(pos), lwlib_X(span) + 1, lwlib_Y(span) + 1);
         CopyMapHeights(yank, 0, 0, map, lwlib_X(pos), lwlib_Y(pos),
                        lwlib_X(span) + 1, lwlib_Y(span) + 1);
 	}
@@ -1165,7 +1181,7 @@ void MapTool::yankTile()
 	else
 	{
 		if (disp.floor)
-			priv.yank.floorceil = CURFLOORSPOT();
+			priv.yank.floorceil = (CURFLOORSPOT() & 0xff);
 		else if (disp.ceil)
 			priv.yank.floorceil = (CURFLOORSPOT() >> 8) & 0xff;
 		setYankMode(MapTool_YankMode::FloorCeil);
@@ -1347,6 +1363,8 @@ void MapTool::pasteTileBox()
 
 	CA_CopyPlanes(map->planes, lwlib_X(pos), lwlib_Y(pos), yank->planes, 
 		0, 0, lwlib_X(span) + 1, lwlib_Y(span) + 1);
+	CA_CopyPlane(map->floorplane, lwlib_X(pos), lwlib_Y(pos), yank->floorplane, 
+		0, 0, lwlib_X(span) + 1, lwlib_Y(span) + 1);
 	CopyMapHeights(map, lwlib_X(pos), lwlib_Y(pos), yank, 
                    0, 0, lwlib_X(span) + 1, lwlib_Y(span) + 1);
 }
@@ -1442,6 +1460,7 @@ void MapTool::flipXyTileBox()
 	span = box_span(yank->tileBox);
 
 	CA_FlipXyPlanes(yank->planes, lwlib_X(span)+1, lwlib_Y(span)+1);
+	CA_FlipXyPlane(yank->floorplane, lwlib_X(span)+1, lwlib_Y(span)+1);
 	FlipMapHeights(yank, lwlib_X(span)+1, lwlib_Y(span)+1);
 	std::swap(span.v[0], span.v[1]);
 	yank->tileBox.p[1] = vec_add(yank->tileBox.p[0], span);
@@ -1489,6 +1508,10 @@ void MapTool::tileManip()
 	if (priv.commandSet.unlockEditTile->pending())
 	{
 		unlockEditTile();
+	}
+	if (priv.commandSet.fixUpFloors->pending())
+	{
+		fixUpFloors();
 	}
 	if (priv.commandSet.pushWall->pending())
 	{
@@ -1724,6 +1747,8 @@ void MapTool::drawTiles()
 
 		CA_CopyPlanes(map->planes, lwlib_X(pos), lwlib_Y(pos), 
 			yank->planes, 0, 0, lwlib_X(span) + 1, lwlib_Y(span) + 1);
+		CA_CopyPlane(map->floorplane, lwlib_X(pos), lwlib_Y(pos), 
+			yank->floorplane, 0, 0, lwlib_X(span) + 1, lwlib_Y(span) + 1);
 		CopyMapHeights(map, lwlib_X(pos), lwlib_Y(pos), 
 			yank, 0, 0, lwlib_X(span) + 1, lwlib_Y(span) + 1);
 	}
@@ -2190,6 +2215,8 @@ void MapTool::commandSet_AddToEdit(Edit *edit)
 		priv.commandSet.lockEditTile->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "unlockEditTile",
 		priv.commandSet.unlockEditTile->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "fixUpFloors",
+		priv.commandSet.fixUpFloors->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "flipXyTileBox",
 		priv.commandSet.flipXyTileBox->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "zoomIn",
@@ -2455,6 +2482,9 @@ MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t key
 	priv.commandSet.unlockEditTile = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.unlockEditTile);
+	priv.commandSet.fixUpFloors = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.fixUpFloors);
 	priv.commandSet.flipXyTileBox = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.flipXyTileBox);
@@ -2979,6 +3009,7 @@ void MapTool::updateFrame()
 	if (priv.commandSet.clearMap->pending())
 	{
 		lwlib_Zero(map->planes);
+		lwlib_Zero(map->floorplane);
 	}
 
 	if (priv.commandSet.cutTile->pending())

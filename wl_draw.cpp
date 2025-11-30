@@ -2231,6 +2231,48 @@ do { \
 #undef TRUNC_SX_W
 }
 
+void CA_CopyPlane(word dst[maparea], int dx, int dy,
+    word src[maparea], int sx, int sy, int w, int h)
+{
+    int x, y;
+
+#define TRUNC_SX_W(sx, w) \
+do { \
+    if (sx + w <= 0) \
+    { \
+        return; \
+    } \
+    if (sx >= MAPSIZE) \
+    { \
+        return; \
+    } \
+    if (sx + w > MAPSIZE) \
+    { \
+        w = MAPSIZE - sx; \
+    } \
+    if (sx < 0) \
+    { \
+        w += sx; \
+        sx = 0; \
+    } \
+} while (0)
+    TRUNC_SX_W(sx, w);
+    TRUNC_SX_W(sy, h);
+    TRUNC_SX_W(dx, w);
+    TRUNC_SX_W(dy, h);
+
+    for (x = 0; x < w; x++)
+    {
+        for (y = 0; y < h; y++)
+        {
+            dst[(dy + y) * MAPSIZE + (dx + x)] = 
+                src[(sy + y) * MAPSIZE + (sx + x)];
+        }
+    }
+#undef TRUNC_SX_W
+}
+
+
 void CA_FlipXyPlanes(word dst[MAPPLANES][maparea], int w, int h)
 {
     int i;
@@ -2242,6 +2284,19 @@ void CA_FlipXyPlanes(word dst[MAPPLANES][maparea], int w, int h)
         {
             for (i = 0; i < MAPPLANES; i++)
                 std::swap(dst[i][y * MAPSIZE + x], dst[i][x * MAPSIZE + y]);
+        }
+    }
+}
+
+void CA_FlipXyPlane(word dst[maparea], int w, int h)
+{
+    int x, y;
+
+    for (x = 0; x < w; x++)
+    {
+        for (y = 0; y < x; y++)
+        {
+            std::swap(dst[y * MAPSIZE + x], dst[x * MAPSIZE + y]);
         }
     }
 }
