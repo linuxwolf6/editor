@@ -56,6 +56,17 @@ namespace lwlib
 		};
 	}
 
+	namespace MapTool_LockEditMode
+	{
+		enum e
+		{
+			Wall,
+			Actor,
+			FloorCeil,
+			Max,
+		};
+	}
+
     namespace MapTool_SkyboxId
     {
         enum e
@@ -127,6 +138,8 @@ namespace lwlib
 	{
 		Command *yankTile;
 		Command *pasteTile;
+		Command *lockEditTile;
+		Command *unlockEditTile;
 		Command *flipXyTileBox;
 		Command *zoomIn;
 		Command *zoomOut;
@@ -186,6 +199,15 @@ namespace lwlib
         MapTool_Map_t::THeightPlane heightPlane;
         MapTool_Plane_t floorplane;
 	} lwlib_MapTool_Yank_t;
+
+	typedef struct lwlib_MapTool_LockEdit_s
+	{
+        bool active;
+		MapTool_LockEditMode::e mode;
+		int wall;
+		int actor;
+		int floorceil;
+	} lwlib_MapTool_LockEdit_t;
 
 	typedef struct lwlib_MapTool_DrawCache_s
 	{
@@ -276,6 +298,7 @@ namespace lwlib
 			Picker *picker;
 			int grid;
 			lwlib_MapTool_Yank_t yank;
+			lwlib_MapTool_LockEdit_t lockEdit;
 			double tileCursorSize;
 			bool ceilingMode;
 			int planeToManip;
@@ -350,6 +373,10 @@ namespace lwlib
 		void setYankMode(MapTool_YankMode::e yankMode);
 
 		void yankTile();
+
+		void lockEditTile();
+
+		void unlockEditTile();
 
 		void insertPicked();
 
