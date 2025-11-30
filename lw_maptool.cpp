@@ -1228,6 +1228,7 @@ void MapTool::insertPicked()
 	int vertical;
 	MapTool_Map_t *map;
 	Picker_ObjType::e pickerObjType;
+    int currentFloorceil;
 
 	map = &priv.maps[priv.mapIndex];
 
@@ -1237,12 +1238,19 @@ void MapTool::insertPicked()
 	switch (pickerObjType)
 	{
 	case Picker_ObjType::Wall:
+		if(priv.lockEdit.active && priv.lockEdit.mode == MapTool_LockEditMode::Wall && CURMAPSPOT(0) != priv.lockEdit.wall) {
+			break;
+		}
 		CURMAPSPOT(0) = tile;
 		CURMAPSPOT(1) = 0;
 		CURFLOORSPOT() = fixUpFloorCeil(priv.tilePos);
 		break;
 	case Picker_ObjType::Floor:
 	case Picker_ObjType::Ceiling:
+        currentFloorceil = (pickerObjType == Picker_ObjType::Floor) ? ((CURFLOORSPOT() & 0xff00) >> 8) : (CURFLOORSPOT() & 0xff);
+        if(priv.lockEdit.active && priv.lockEdit.mode == MapTool_LockEditMode::FloorCeil && (currentFloorceil != priv.lockEdit.floorceil || CURMAPSPOT_ISSOLID())) {
+            break;
+        }
 		if (CURMAPSPOT_ISSOLID())
 		{
 			removeSolidWall();
@@ -1268,6 +1276,9 @@ void MapTool::insertPicked()
 		break;
 #endif
 	case Picker_ObjType::StatActor:
+		if(priv.lockEdit.active && priv.lockEdit.mode == MapTool_LockEditMode::Actor && CURMAPSPOT(1) != priv.lockEdit.actor) {
+			break;
+		}
 		if (!CURMAPSPOT_ISSOLID())
 		{
 			CURMAPSPOT(1) = ED_STATINFO[tile].actor;
@@ -1373,7 +1384,7 @@ void MapTool::pasteTile()
 		break;
 	case MapTool_YankMode::FloorCeil:
         currentFloorceil = disp.ceil ? ((CURFLOORSPOT() & 0xff00) >> 8) : (CURFLOORSPOT() & 0xff);
-        if(priv.lockEdit.active && priv.lockEdit.mode == MapTool_LockEditMode::FloorCeil && currentFloorceil != priv.lockEdit.floorceil) {
+        if(priv.lockEdit.active && priv.lockEdit.mode == MapTool_LockEditMode::FloorCeil && (currentFloorceil != priv.lockEdit.floorceil || CURMAPSPOT_ISSOLID())) {
             break;
         }
 		if (CURMAPSPOT_ISSOLID())
