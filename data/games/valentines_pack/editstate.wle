@@ -10788,9 +10788,10 @@ false                        go
                          [tileReplace]
 false                    showGrid
                          [saveLoad]
-2                            fileFormat 2:Nb
+3                            fileFormat 3:CE
 "test.map"                   rawFileName
-"testnb.map"                 nbFileName
+""                           nbFileName
+"testce.map"                 ceFileName
                          [saveLoad]
 43                       seekActors[0]
 44                       seekActors[1]

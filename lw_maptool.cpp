@@ -163,6 +163,7 @@ lwlib_EnumStr(
 	"Game",
 	"Raw",
 	"Nb",
+	"CE",
 );
 
 lwlib_EnumStr(
@@ -338,6 +339,7 @@ void MapTool::loadMaps(MapTool_FileFormat::e fileFormat)
 		loadMaps_FileFormatRaw();
 		break;
 	case MapTool_FileFormat::Nb:
+	case MapTool_FileFormat::CE:
         // only load raw, nb is write-only
 		loadMaps_FileFormatRaw();
 		break;
@@ -769,6 +771,37 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
     nbmap.WriteMapFile(rawpath.c_str());
 }
 
+void MapTool::saveMaps_FileFormatCE(const char *ceFileName)
+{
+    FILE* fp;
+    MapTool_Map_t* map;
+    lwlib_String_t tmpStr;
+
+    if (!ceFileName)
+    {
+        ceFileName = priv.ceFileName;
+    }
+
+    auto rawpath = (priv.nonPodData->programDataPath / "rawmaps" / ceFileName).string();
+    fp = fopen(rawpath.c_str(), "wb");
+    if (fp == NULL)
+    {
+        return;
+    }
+
+    map = &priv.maps[priv.mapIndex];
+    lwlib_Zero(tmpStr);
+    fwrite(lwlib_VaString(tmpStr, "CEv1.23"), 13, 1, fp);
+    fwrite(&map->width, sizeof(map->width), 1, fp);
+    fwrite(&map->height, sizeof(map->height), 1, fp);
+    fwrite(tmpStr, 1, 1, fp);
+    fwrite(map->name, sizeof(map->name), 1, fp);
+    fwrite(map->planes, sizeof(map->planes), 1, fp);
+    fwrite(map->floorplane, sizeof(map->floorplane), 1, fp);
+
+    fclose(fp);
+}
+
 void MapTool::saveMaps()
 {
 	switch (priv.fileFormat)
@@ -778,11 +811,16 @@ void MapTool::saveMaps()
 		break;
 	case MapTool_FileFormat::Raw:
 		saveMaps_FileFormatRaw();
-        break;
+		break;
     case MapTool_FileFormat::Nb:
         // write out both formats
 		saveMaps_FileFormatRaw();
 		saveMaps_FileFormatNb();
+		break;
+	case MapTool_FileFormat::CE:
+        // write out both formats
+		saveMaps_FileFormatRaw();
+		saveMaps_FileFormatCE();
 		break;
 	}
 }
@@ -2199,6 +2237,8 @@ void MapTool::saveLoad_AddToEdit(Edit *edit)
 		priv.rawFileName, sizeof(priv.rawFileName));
 	edit->addItem_string("nbFileName", 
 		priv.nbFileName, sizeof(priv.nbFileName));
+	edit->addItem_string("ceFileName", 
+		priv.ceFileName, sizeof(priv.ceFileName));
 }
 
 void MapTool::insertActorBlock_AddToEdit(Edit *edit)
