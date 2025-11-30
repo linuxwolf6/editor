@@ -176,6 +176,13 @@ lwlib_EnumStr(
 	"TileBox",
 );
 
+lwlib_EnumStr(
+	MapTool_LockEditMode,
+	"Wall",
+	"Actor",
+	"Floor",
+);
+
 lwlib_EnumStr(MapTool_SkyboxId, "StarrySky");
 
 void MapTool::map_UpdateEdit(Edit *edit)
@@ -782,7 +789,8 @@ void MapTool::saveMaps_FileFormatCE(const char *ceFileName)
         ceFileName = priv.ceFileName;
     }
 
-    auto rawpath = (priv.nonPodData->programDataPath / "rawmaps" / ceFileName).string();
+    //auto rawpath = (priv.nonPodData->programDataPath / "rawmaps" / ceFileName).string();
+    auto rawpath = std::string{} + ceFileName;
     fp = fopen(rawpath.c_str(), "wb");
     if (fp == NULL)
     {
@@ -1167,6 +1175,25 @@ void MapTool::yankTile()
 	}
 }
 
+void MapTool::lockEditTile()
+{
+    yankTile();
+    priv.lockEdit = lwlib::lwlib_MapTool_LockEdit_t{};
+    if(static_cast<int>(priv.yank.mode) < MapTool_LockEditMode::Max)
+    {
+        priv.lockEdit.mode = static_cast<MapTool_LockEditMode::e>(priv.yank.mode);
+        priv.lockEdit.wall = priv.yank.wall;
+        priv.lockEdit.actor = priv.yank.actor;
+        priv.lockEdit.floorceil = priv.yank.floorceil;
+        priv.lockEdit.active = true;
+    }
+}
+
+void MapTool::unlockEditTile()
+{
+    priv.lockEdit = lwlib::lwlib_MapTool_LockEdit_t{};
+}
+
 lwlib_Word_t MapTool::fixUpFloorCeil(Point2i tilePos)
 {
 	int i;
@@ -1315,6 +1342,7 @@ void MapTool::pasteTileBox()
 
 void MapTool::pasteTile()
 {
+    int currentFloorceil;
 	MapTool_Map_t *map;
 
 	map = &priv.maps[priv.mapIndex];
@@ -1322,12 +1350,18 @@ void MapTool::pasteTile()
 	switch (priv.yank.mode)
 	{
 	case MapTool_YankMode::Wall:
+		if(priv.lockEdit.active && priv.lockEdit.mode == MapTool_LockEditMode::Wall && CURMAPSPOT(0) != priv.lockEdit.wall) {
+			break;
+		}
 		CURMAPSPOT(0) = priv.yank.wall;
 		CURMAPSPOT(1) = 0;
 		CURFLOORSPOT() = priv.yank.floorceil;
         CURMAPHEIGHT(true) = CURMAPHEIGHT(false) = 0;
 		break;
 	case MapTool_YankMode::Actor:
+		if(priv.lockEdit.active && priv.lockEdit.mode == MapTool_LockEditMode::Actor && CURMAPSPOT(1) != priv.lockEdit.actor) {
+			break;
+		}
 		if (!CURMAPSPOT_ISSOLID())
 		{
 			CURMAPSPOT(1) = priv.yank.actor;
@@ -1338,6 +1372,10 @@ void MapTool::pasteTile()
 		}
 		break;
 	case MapTool_YankMode::FloorCeil:
+        currentFloorceil = disp.ceil ? ((CURFLOORSPOT() & 0xff00) >> 8) : (CURFLOORSPOT() & 0xff);
+        if(priv.lockEdit.active && priv.lockEdit.mode == MapTool_LockEditMode::FloorCeil && currentFloorceil != priv.lockEdit.floorceil) {
+            break;
+        }
 		if (CURMAPSPOT_ISSOLID())
 		{
 			removeSolidWall();
@@ -1432,6 +1470,14 @@ void MapTool::tileManip()
 	if (priv.commandSet.pasteTile->pending())
 	{
 		pasteTile();
+	}
+	if (priv.commandSet.lockEditTile->pending())
+	{
+		lockEditTile();
+	}
+	if (priv.commandSet.unlockEditTile->pending())
+	{
+		unlockEditTile();
 	}
 	if (priv.commandSet.pushWall->pending())
 	{
@@ -2129,6 +2175,10 @@ void MapTool::commandSet_AddToEdit(Edit *edit)
 		priv.commandSet.yankTile->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "pasteTile",
 		priv.commandSet.pasteTile->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "lockEditTile",
+		priv.commandSet.lockEditTile->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "unlockEditTile",
+		priv.commandSet.unlockEditTile->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "flipXyTileBox",
 		priv.commandSet.flipXyTileBox->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "zoomIn",
@@ -2388,6 +2438,12 @@ MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t key
 	priv.commandSet.pasteTile = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.pasteTile);
+	priv.commandSet.lockEditTile = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.lockEditTile);
+	priv.commandSet.unlockEditTile = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.unlockEditTile);
 	priv.commandSet.flipXyTileBox = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.flipXyTileBox);
@@ -2748,7 +2804,7 @@ void MapTool::updateFrame()
 		priv.loadMaps = false;
         loadFormat = priv.fileFormat;
 		// still load once from game files to start with
-		if ((loadFormat == MapTool_FileFormat::Raw || loadFormat == MapTool_FileFormat::Nb) &&
+		if ((loadFormat == MapTool_FileFormat::Raw || loadFormat == MapTool_FileFormat::Nb || loadFormat == MapTool_FileFormat::CE) &&
 			priv.initialLoadFormat == MapTool_FileFormat::Game)
 		{
 			priv.initialLoadFormat = loadFormat; // Raw is okay for logic to work
