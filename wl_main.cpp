@@ -1464,7 +1464,7 @@ static void InitGame()
     InitDigiMap ();
 #endif
 
-    ReadConfig ();
+    //ReadConfig ();
 
     SetupSaveGames();
 
