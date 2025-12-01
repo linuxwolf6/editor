@@ -47,6 +47,7 @@ using namespace lwlib;
 #define LWLIB_MAPTOOL_BLUE 7
 #define LWLIB_MAPTOOL_WHITE 8
 #define LWLIB_MAPTOOL_OTHER 9
+#define LWLIB_MAPTOOL_GOLD 14
 
 #ifdef MAPSPOT
 #undef MAPSPOT
@@ -1741,6 +1742,32 @@ void MapTool::drawTiles()
         p2 = vec_clip_minmax(p2, vec2i(0, 0), vec2i(MAPSIZE, MAPSIZE));
     }
 
+    bool lockeditmap[MAPSIZE][MAPSIZE];
+    for (y = lwlib_Y(p1); y < lwlib_Y(p2); y++)
+    {
+        for (x = lwlib_X(p1); x < lwlib_X(p2); x++)
+        {
+            lockeditmap[x][y] = false;
+            if (priv.lockEdit.active)
+            {
+                const int floorceil = disp.ceil ? ((FLOORSPOT(x, y) & 0xff00) >> 8)
+                                                : (disp.floor ? (FLOORSPOT(x, y) & 0xff) : 0);
+                const bool matching_wall = (priv.lockEdit.mode == MapTool_LockEditMode::Wall &&
+                                            MAPSPOT(x, y, 0) == priv.lockEdit.wall);
+                const bool matching_actor =
+                    (priv.lockEdit.mode == MapTool_LockEditMode::Actor &&
+                     MAPSPOT(x, y, 1) == priv.lockEdit.actor);
+                const bool matching_floorceil =
+                    (priv.lockEdit.mode == MapTool_LockEditMode::FloorCeil &&
+                     floorceil == priv.lockEdit.floorceil);
+                if (matching_wall || matching_actor || matching_floorceil)
+                {
+                    lockeditmap[x][y] = true;
+                }
+            }
+        }
+    }
+
     for (y = lwlib_Y(p1); y < lwlib_Y(p2); y++)
     {
         for (x = lwlib_X(p1); x < lwlib_X(p2); x++)
@@ -2114,6 +2141,34 @@ void MapTool::drawTiles()
             {
                 priv.gl->drawBox(x * grid, y * grid, grid, grid,
                                  GAMEPAL_RGBA(LWLIB_MAPTOOL_OTHER, 128), BOX_USE_LINES);
+            }
+
+            if (priv.lockEdit.active)
+            {
+                auto edge_col = GAMEPAL_RGBA(LWLIB_MAPTOOL_GOLD, 128);
+                const auto status = lockeditmap[x][y];
+                // top edge
+                if (y > 0 && status != lockeditmap[x][y - 1])
+                {
+                    priv.gl->drawLine(x * grid, y * grid, x * grid + grid, y * grid, edge_col);
+                }
+                // left edge
+                if (x > 0 && status != lockeditmap[x - 1][y])
+                {
+                    priv.gl->drawLine(x * grid, y * grid, x * grid, y * grid + grid, edge_col);
+                }
+                // right edge
+                if (x < MAPSIZE - 1 && status != lockeditmap[x + 1][y])
+                {
+                    priv.gl->drawLine(x * grid + grid, y * grid, x * grid + grid,
+                                      y * grid + grid, edge_col);
+                }
+                // bottom edge
+                if (y < MAPSIZE - 1 && status != lockeditmap[x][y + 1])
+                {
+                    priv.gl->drawLine(x * grid, y * grid + grid, x * grid + grid,
+                                      y * grid + grid, edge_col);
+                }
             }
             // int b;
             // for (b = 0; b < 8; b++)
