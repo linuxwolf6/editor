@@ -799,9 +799,13 @@ void MapTool::saveMaps_FileFormatCE(const char *ceFileName)
 
     map = &priv.maps[priv.mapIndex];
     lwlib_Zero(tmpStr);
-    fwrite(lwlib_VaString(tmpStr, "CEv1.23"), 13, 1, fp);
+    fwrite(lwlib_VaString(tmpStr, "CEv1.23"), 8, 1, fp);
+    // i assume the first byte is numplanes, the rest were copied from a valid map file.
+    fwrite("\x03\x01\x00\x00\x00", 5, 1, fp);
     fwrite(&map->width, sizeof(map->width), 1, fp);
     fwrite(&map->height, sizeof(map->height), 1, fp);
+    lwlib_Zero(tmpStr);
+    tmpStr[0] = 0x10; // i don't know what this byte represents
     fwrite(tmpStr, 1, 1, fp);
     fwrite(map->name, sizeof(map->name), 1, fp);
     fwrite(map->planes, sizeof(map->planes), 1, fp);
