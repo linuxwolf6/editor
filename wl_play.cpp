@@ -348,7 +348,7 @@ void PollControls (void)
     int max, min, i;
     byte buttonbits;
 
-    //IN_ProcessEvents();
+    IN_ProcessEvents();
 
 //
 // get timing info for last frame
