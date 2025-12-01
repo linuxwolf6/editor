@@ -902,6 +902,8 @@ void MapTool::panMotion()
         priv.pan.v[0] = -priv.tilePos.v[0] * priv.grid + (glDims.v[0] / 2);
         priv.pan.v[1] = -priv.tilePos.v[1] * priv.grid + (glDims.v[1] / 2);
     }
+    // view moves off to infinity when activate 3d view and tile position is outside view. so disable this change altogether.
+#if 0
 #ifdef PANVIEW_MAP_BOUNDARY
     for (i = 0; i < 2; i++)
     {
@@ -916,6 +918,7 @@ void MapTool::panMotion()
                 lwlib_C(glDims, i) - ((lwlib_C(priv.tilePos, i) + 1) * priv.grid);
         }
     }
+#endif
 #endif
 
     if (priv.commandSet.zoomIn->pending())
