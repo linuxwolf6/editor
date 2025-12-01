@@ -8783,7 +8783,7 @@ false                    commit
 163                      spawns:vecsize
                          [spawns:0]
 "en_guard"                   enemyName
-"s_grdstand"                 startState
+"SPR_GRD_S_1"                startState
 0                            dir
 false                        patrol
 1                            skill
