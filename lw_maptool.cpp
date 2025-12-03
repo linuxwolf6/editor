@@ -891,7 +891,7 @@ void MapTool::tilePosMotion()
 
 void MapTool::panMotion()
 {
-    int i;
+    //int i;
     Point2i glDims;
 
     glDims = priv.gl->getDims();
@@ -1161,6 +1161,12 @@ void MapTool::yankTile()
 
 void MapTool::lockEditTile()
 {
+    if (priv.lockEdit.active)
+    {
+        priv.lockEdit = lwlib::lwlib_MapTool_LockEdit_t{};
+        return;
+    }
+    auto oldyank = priv.yank;
     yankTile();
     priv.lockEdit = lwlib::lwlib_MapTool_LockEdit_t{};
     if (static_cast<int>(priv.yank.mode) < MapTool_LockEditMode::Max)
@@ -1171,6 +1177,7 @@ void MapTool::lockEditTile()
         priv.lockEdit.floorceil = priv.yank.floorceil;
         priv.lockEdit.active = true;
     }
+    priv.yank = oldyank;
 }
 
 void MapTool::unlockEditTile() { priv.lockEdit = lwlib::lwlib_MapTool_LockEdit_t{}; }
