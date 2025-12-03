@@ -1646,7 +1646,7 @@ void Quit (const char *errorStr, ...)
         screen = grsegs[ORDERSCREEN];
         #endif
 #endif
-        WriteConfig ();
+        //WriteConfig ();
     }
 #ifdef NOTYET
     else

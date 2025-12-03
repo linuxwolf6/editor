@@ -52,7 +52,7 @@
 #define WEAPONBOBBLE        // Weapon bobbing feature
 //#define USE_ELEVATORS       // Elevator support
 //#define USE_BIGMAPS         // Enables 128x128 maps
-//#define USE_NOELEVATORS     // Disables tile offset for elevators
+#define USE_NOELEVATORS     // Disables tile offset for elevators
 
 #define DEBUGKEYS             // Comment this out to compile without the Tab debug keys
 //#define ARTSEXTERN
