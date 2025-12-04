@@ -293,7 +293,7 @@ void ScalePost()
 #ifdef USE_SHADING
     byte *curshades, *patchshades;
 
-#ifdef USE_FLOORCEILINGTEX
+#ifdef USE_FLOORCEILINGRENDER
     if(BRIGHTTILE(shadex,shadey))
         curshades = patchshades = shadetable[ShadeGlow::off][0];
     else
@@ -901,7 +901,7 @@ void ScaleShape (int xcenter, int shapenum, unsigned height,
 
 #ifdef USE_SHADING
     byte *curshades;
-#ifdef USE_FLOORCEILINGTEX
+#ifdef USE_FLOORCEILINGRENDER
     if(flags & FL_FULLBRIGHT || BRIGHTTILE(tilex,tiley))
         curshades = shadetable[ShadeGlow::off][0];
     else
@@ -2044,7 +2044,7 @@ void    ThreeDRefresh (void)
 
     WallRefresh ();
 
-#ifdef USE_FLOORCEILINGTEX
+#ifdef USE_FLOORCEILINGRENDER
     DrawFloorAndCeiling(vbuf, vbufPitch, min_wallheight);
 #endif
 

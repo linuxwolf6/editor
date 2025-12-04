@@ -1,6 +1,6 @@
 #include "version.h"
 
-#ifdef USE_FLOORCEILINGTEX
+#ifdef USE_FLOORCEILINGRENDER
 
 #include "wl_def.h"
 #include "wl_shade.h"

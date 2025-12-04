@@ -223,7 +223,7 @@ void Scale3DShape(byte *vbuf, unsigned vbufPitch, int shapenum, uint32_t flags, 
 
     uint32_t newflags = flags;
 #ifdef USE_SHADING
-#ifdef USE_FLOORCEILINGTEX
+#ifdef USE_FLOORCEILINGRENDER
     if (BRIGHTTILE(tilex,tiley))
         newflags |= FL_FULLBRIGHT;
 #endif
