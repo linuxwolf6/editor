@@ -66,6 +66,10 @@ using namespace lwlib;
 #define CURFLOORSPOT() FLOORSPOT(lwlib_X(priv.tilePos), lwlib_Y(priv.tilePos))
 #endif
 
+#define MAPSPOT_ISDOOR(x, y)                                  \
+    (TILEINMAP(x, y) && MAPSPOT(x, y, 0) >= DOORTILE_FIRST && \
+     MAPSPOT(x, y, 0) <= DOORTILE_LAST)
+
 #ifdef SDL_TRUE_COLOR
 #define BOX_USE_LINES false
 #else
@@ -1383,8 +1387,8 @@ void MapTool::pasteTile()
             }
             break;
         case MapTool_YankMode::FloorCeil:
-            currentFloorceil =
-                disp.ceil ? ((CURFLOORSPOT() & 0xff00) >> 8) : (CURFLOORSPOT() & 0xff);
+            currentFloorceil = disp.ceil ? ((CURFLOORSPOT() & 0xff00) >> 8)
+                                         : (disp.floor ? (CURFLOORSPOT() & 0xff) : 0);
             if (priv.lockEdit.active &&
                 priv.lockEdit.mode == MapTool_LockEditMode::FloorCeil &&
                 (currentFloorceil != priv.lockEdit.floorceil || CURMAPSPOT_ISSOLID()))
@@ -1769,7 +1773,8 @@ void MapTool::drawTiles()
                      MAPSPOT(x, y, 1) == priv.lockEdit.actor);
                 const bool matching_floorceil =
                     (priv.lockEdit.mode == MapTool_LockEditMode::FloorCeil &&
-                     floorceil == priv.lockEdit.floorceil);
+                     floorceil == priv.lockEdit.floorceil &&
+                     (!MAPSPOT_ISSOLID(x, y) || MAPSPOT_ISDOOR(x, y)));
                 if (matching_wall || matching_actor || matching_floorceil)
                 {
                     lockeditmap[x][y] = true;
@@ -2548,7 +2553,7 @@ void MapTool::addToEdit(Edit *edit)
     edit->addItem_double("tileMoveSensitivity", &priv.tileMoveSensitivity);
     edit->addItem_int("grid", &priv.grid);
     edit->addItem_double("tileCursorSize", &priv.tileCursorSize);
-    edit->addItem_bool("ceilingMode", &priv.ceilingMode);
+    edit->addItem_int("ceilingMode", &priv.ceilingMode);
     edit->addItem_int("planeToManip", &priv.planeToManip);
     edit->addItem_bool("fillArea", &priv.fillArea);
     edit->addItem_int("areaCode", &priv.areaCode);
@@ -2808,16 +2813,20 @@ void MapTool::updateFrame()
 
     if (priv.commandSet.toggleCeilingMode->pending())
     {
-        priv.ceilingMode = !priv.ceilingMode;
-        if (priv.ceilingMode)
+        priv.ceilingMode = (priv.ceilingMode + 1) % 3;
+        if (priv.ceilingMode == 2)
         {
             disp.ceil = true;
             disp.floor = false;
         }
-        else
+        else if (priv.ceilingMode == 1)
         {
             disp.ceil = false;
             disp.floor = true;
+        }
+        else
+        {
+            disp.ceil = disp.floor = false;
         }
     }
     if (priv.commandSet.saveMaps->pending())
@@ -3095,6 +3104,7 @@ void MapTool::drawView3D(Gl *gl)
     {
         memcpy(mapsegs[i], map->planes[i], maparea * 2);
     }
+    memcpy(mapsegs[2], map->floorplane, maparea * 2);
     SetupGameLevel();
 
     player->x = fixedpt_rconst(activeView3DWindow.playerPos.v[0]);

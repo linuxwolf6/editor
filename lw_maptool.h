@@ -241,7 +241,7 @@ namespace lwlib
 		bool floor;
 		bool ceil;
 
-		MapToolDisp() : floor(true), ceil(false)
+		MapToolDisp() : floor(false), ceil(false)
 		{
 		}
 	};
@@ -301,7 +301,7 @@ namespace lwlib
 			lwlib_MapTool_Yank_t yank;
 			lwlib_MapTool_LockEdit_t lockEdit;
 			double tileCursorSize;
-			bool ceilingMode;
+			int ceilingMode;
 			int planeToManip;
 			bool fillArea;
 			int areaCode;

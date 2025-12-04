@@ -9656,7 +9656,7 @@ true                         patrol
 0.020000                 tileMoveSensitivity
 32                       grid
 0.200000                 tileCursorSize
-false                    ceilingMode
+0                        ceilingMode
 0                        planeToManip
 false                    fillArea
 0                        areaCode

@@ -2037,7 +2037,7 @@ static inline longword READLONGWORD(byte *&ptr)
 #define BRIGHTTILE(x,y) (TILEINRAIN(x,y) && lightningtics)
 #define TILEINWATER(x,y) (ED_FloorIsWater(ed, (MAPSPOT(x,y,2) & 0xff)))
 
-#ifdef USE_FLOORCEILINGTEX
+#ifdef USE_FLOORCEILINGRENDER
     void DrawFloorAndCeiling(byte *vbuf, unsigned vbufPitch, int min_wallheight);
 #endif
 

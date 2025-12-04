@@ -459,7 +459,7 @@ void SetupGameLevel (void)
     {
         for (x=0;x<mapwidth;x++)
         {
-            //flatmap[x][y] = GetGameLevelFlat(x, y);
+            flatmap[x][y] = GetGameLevelFlat(x, y);
 
             tile = *map++;
             if (tile<AREATILE)
