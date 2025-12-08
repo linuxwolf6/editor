@@ -1212,7 +1212,7 @@ lwlib_Word_t MapTool::fixUpFloorCeil(Point2i tilePos)
     return maxfloorceil;
 }
 
-void MapTool::insertPicked()
+bool MapTool::insertPicked()
 {
     int x, y;
     int tile;
@@ -1220,6 +1220,7 @@ void MapTool::insertPicked()
     MapTool_Map_t *map;
     Picker_ObjType::e pickerObjType;
     int currentFloorceil;
+    bool allowRecurse = false;
 
     map = &priv.maps[priv.mapIndex];
 
@@ -1237,12 +1238,12 @@ void MapTool::insertPicked()
             CURMAPSPOT(0) = tile;
             CURMAPSPOT(1) = 0;
             CURFLOORSPOT() = fixUpFloorCeil(priv.tilePos);
+            allowRecurse = true;
             break;
         case Picker_ObjType::Floor:
         case Picker_ObjType::Ceiling:
-            currentFloorceil = (pickerObjType == Picker_ObjType::Floor)
-                                   ? ((CURFLOORSPOT() & 0xff00) >> 8)
-                                   : (CURFLOORSPOT() & 0xff);
+            currentFloorceil = (disp.ceil ? ((CURFLOORSPOT() & 0xff00) >> 8)
+                                          : (disp.floor ? (CURFLOORSPOT() & 0xff) : 0));
             if (priv.lockEdit.active &&
                 priv.lockEdit.mode == MapTool_LockEditMode::FloorCeil &&
                 (currentFloorceil != priv.lockEdit.floorceil || CURMAPSPOT_ISSOLID()))
@@ -1254,14 +1255,15 @@ void MapTool::insertPicked()
                 removeSolidWall();
             }
 
-            if (pickerObjType == Picker_ObjType::Floor)
+            if (disp.floor)
             {
                 CURFLOORSPOT() = (CURFLOORSPOT() & 0xff00) + tile;
             }
-            else
+            else if (disp.ceil)
             {
                 CURFLOORSPOT() = (CURFLOORSPOT() & 0xff) + (tile << 8);
             }
+            allowRecurse = true;
             break;
 #ifdef USE_FLOORCEILINGTEX
         case Picker_ObjType::WallPatch:
@@ -1282,11 +1284,13 @@ void MapTool::insertPicked()
             {
                 CURMAPSPOT(1) = ED_STATINFO[tile].actor;
             }
+            allowRecurse = true;
             break;
         case Picker_ObjType::EnemyActor:
             if (!CURMAPSPOT_ISSOLID())
             {
                 CURMAPSPOT(1) = vec_at(ED_Spawns(ed), tile).actor;
+                allowRecurse = true;
             }
             break;
         case Picker_ObjType::Door:
@@ -1318,11 +1322,14 @@ void MapTool::insertPicked()
             if (!CURMAPSPOT_ISSOLID())
             {
                 CURMAPSPOT(0) = tile + AREATILE;
+                allowRecurse = true;
             }
             break;
         default:
             break;
     }
+
+    return allowRecurse;
 }
 
 void MapTool::pasteTileBox()
@@ -1430,7 +1437,7 @@ bool MapTool::pasteTile()
             }
             break;
         case MapTool_YankMode::Picker:
-            insertPicked();
+            allowRecurse = insertPicked();
             break;
         case MapTool_YankMode::TileBox:
             pasteTileBox();
