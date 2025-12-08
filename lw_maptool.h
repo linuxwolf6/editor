@@ -140,6 +140,7 @@ namespace lwlib
 		Command *pasteTile;
 		Command *lockEditTile;
 		Command *unlockEditTile;
+		Command *fillPasteTile;
 		Command *fixUpFloors;
 		Command *flipXyTileBox;
 		Command *zoomIn;
@@ -385,7 +386,9 @@ namespace lwlib
 
 		void pasteTileBox();
 
-		void pasteTile();
+		bool pasteTile();
+
+		void fillPasteTile();
 
 		void flipXyTileBox();
 
