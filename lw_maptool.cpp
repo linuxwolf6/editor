@@ -1351,10 +1351,11 @@ void MapTool::pasteTileBox()
                    lwlib_Y(span) + 1);
 }
 
-void MapTool::pasteTile()
+bool MapTool::pasteTile()
 {
     int currentFloorceil;
     MapTool_Map_t *map;
+    bool allowRecurse = false;
 
     map = &priv.maps[priv.mapIndex];
 
@@ -1370,6 +1371,7 @@ void MapTool::pasteTile()
             CURMAPSPOT(1) = 0;
             CURFLOORSPOT() = priv.yank.floorceil;
             CURMAPHEIGHT(true) = CURMAPHEIGHT(false) = 0;
+            allowRecurse = true;
             break;
         case MapTool_YankMode::Actor:
             if (priv.lockEdit.active && priv.lockEdit.mode == MapTool_LockEditMode::Actor &&
@@ -1385,6 +1387,7 @@ void MapTool::pasteTile()
                     CURMAPSPOT(0) = AMBUSHTILE;
                 }
             }
+            allowRecurse = true;
             break;
         case MapTool_YankMode::FloorCeil:
             currentFloorceil = disp.ceil ? ((CURFLOORSPOT() & 0xff00) >> 8)
@@ -1412,6 +1415,7 @@ void MapTool::pasteTile()
             CURMAPSPOT(0) = priv.yank.wall;
             CURMAPHEIGHT(true) = priv.yank.height.v[priv.yank.height.FLOOR];
             CURMAPHEIGHT(false) = priv.yank.height.v[priv.yank.height.CEIL];
+            allowRecurse = true;
             break;
         case MapTool_YankMode::WallPatch:
             if (CURMAPSPOT_ISSOLID())
@@ -1434,6 +1438,50 @@ void MapTool::pasteTile()
         default:
             break;
     }
+
+    return allowRecurse;
+}
+
+void MapTool::fillPasteTile()
+{
+    int x, y;
+    int filledTiles[MAPSIZE][MAPSIZE] = {{0}};
+    x = priv.tilePos.v[0];
+    y = priv.tilePos.v[1];
+
+    auto oldPos = priv.tilePos;
+
+    std::function<void(int, int)> recurse_fn;
+    recurse_fn = [&](int x, int y) {
+        if (TILEINMAP(x, y) && !filledTiles[x][y])
+        {
+            priv.tilePos = vec2i(x, y);
+            const auto allowRecurse = pasteTile();
+            filledTiles[x][y] = 1;
+            if (allowRecurse)
+            {
+                if (x > 0 && !filledTiles[x - 1][y])
+                {
+                    recurse_fn(x - 1, y);
+                }
+                if (x < MAPSIZE - 1 && !filledTiles[x + 1][y])
+                {
+                    recurse_fn(x + 1, y);
+                }
+                if (y > 0 && !filledTiles[x][y - 1])
+                {
+                    recurse_fn(x, y - 1);
+                }
+                if (y < MAPSIZE - 1 && !filledTiles[x][y + 1])
+                {
+                    recurse_fn(x, y + 1);
+                }
+            }
+        }
+    };
+    recurse_fn(x, y);
+
+    priv.tilePos = oldPos;
 }
 
 void MapTool::flipXyTileBox()
@@ -1495,6 +1543,10 @@ void MapTool::tileManip()
     if (priv.commandSet.unlockEditTile->pending())
     {
         unlockEditTile();
+    }
+    if (priv.commandSet.fillPasteTile->pending())
+    {
+        fillPasteTile();
     }
     if (priv.commandSet.fixUpFloors->pending())
     {
@@ -2222,6 +2274,7 @@ void MapTool::commandSet_AddToEdit(Edit *edit)
     lwlib_Edit_AddGroup(edit, "lockEditTile", priv.commandSet.lockEditTile->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "unlockEditTile",
                         priv.commandSet.unlockEditTile->addToEdit(edit));
+    lwlib_Edit_AddGroup(edit, "fillPasteTile", priv.commandSet.fillPasteTile->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "fixUpFloors", priv.commandSet.fixUpFloors->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "flipXyTileBox", priv.commandSet.flipXyTileBox->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "zoomIn", priv.commandSet.zoomIn->addToEdit(edit));
@@ -2437,6 +2490,8 @@ MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t key
     vec_push(priv.commandSet.all, CommandPtr_t, priv.commandSet.lockEditTile);
     priv.commandSet.unlockEditTile = new Command();
     vec_push(priv.commandSet.all, CommandPtr_t, priv.commandSet.unlockEditTile);
+    priv.commandSet.fillPasteTile = new Command();
+    vec_push(priv.commandSet.all, CommandPtr_t, priv.commandSet.fillPasteTile);
     priv.commandSet.fixUpFloors = new Command();
     vec_push(priv.commandSet.all, CommandPtr_t, priv.commandSet.fixUpFloors);
     priv.commandSet.flipXyTileBox = new Command();
