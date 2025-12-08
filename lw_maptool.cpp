@@ -1130,7 +1130,7 @@ void MapTool::yankTile()
     }
     else if (CURMAPSPOT_ISSOLID())
     {
-#ifdef USE_FLOORCEILINGTEX
+#ifdef USE_FLOORCEILINGRENDER
         int tile = CURMAPSPOT(1);
         if (ED_ActorIsWallPatch(ed, tile))
         {
@@ -1269,7 +1269,7 @@ bool MapTool::insertPicked()
             }
             allowRecurse = true;
             break;
-#ifdef USE_FLOORCEILINGTEX
+#ifdef USE_FLOORCEILINGRENDER
         case Picker_ObjType::WallPatch:
             if (CURMAPSPOT_ISSOLID())
             {
@@ -2105,8 +2105,7 @@ void MapTool::drawTiles()
                 }
 #endif
 
-                // TODO: Replace with wall patch define
-#ifdef USE_FLOORCEILINGTEX
+#ifdef USE_FLOORCEILINGRENDER
                 maptile = MAPSPOT(x, y, 1);
                 if (ED_ActorIsWallPatch(ed, maptile))
                 {
