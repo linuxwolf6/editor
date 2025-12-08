@@ -11019,7 +11019,7 @@ false                    debugMove
                      [tileInfo]
 448                      firstWallPatchActor
 511                      lastWallPatchActor
-false                    enableDoorThemes
+true                     enableDoorThemes
                      [tileInfo]
 27                   lrPack
 "wl6"                gameExt

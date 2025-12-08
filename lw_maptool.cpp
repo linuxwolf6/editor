@@ -204,6 +204,10 @@ void MapTool::map_UpdateEdit(Edit *edit)
     edit->addItem_int("floorheight", &CURMAPHEIGHT(true));
     edit->addItem_int("ceilheight", &CURMAPHEIGHT(false));
 #endif
+    if (ED_GetTileInfo(ed)->enableDoorThemes)
+    {
+        edit->addItem_short("doorOffset", (short *)&MAPSPOT(MAPSIZE - 1, MAPSIZE - 1, 0));
+    }
 
     maptile = CURMAPSPOT(1);
 
@@ -222,13 +226,13 @@ void MapTool::map_UpdateEdit(Edit *edit)
 
     edit->addItem_int("secretLevelIndex", &map->secretLevelIndex);
 
-    auto add_fog = [edit](auto fog) {
-        edit->addItem_double("strength", &fog->strength);
-        edit->addItem_TColorRgb("color", &fog->color);
+    auto add_fog = [&]() {
+        edit->addItem_uchar("color", (unsigned char *)&MAPSPOT(0, 0, 0));
+        edit->addItem_uchar("strength", ((unsigned char *)&MAPSPOT(0, 0, 0)) + 1);
     };
 
     edit->addItem_group("fog");
-    add_fog(&map->fog);
+    add_fog();
     edit->navigateBack();
 
     edit->addItem_enum("skyTexture", (int *)&map->skyTexture, MapTool_SkyboxId_Str, NULL,
