@@ -382,7 +382,7 @@ namespace lwlib
 
 		void unlockEditTile();
 
-		void insertPicked();
+		bool insertPicked();
 
 		void pasteTileBox();
 
