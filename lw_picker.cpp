@@ -132,8 +132,8 @@ Img_t Picker::getTileImg(int tile)
 		else
 		{
 			tile = horizwall[ED_FirstPatchTile(ed) + tile];
-			if (tile >= PMSpriteStart || 
-				tile >= ED_GetVSWAPInfo(ed)->skyStart)
+            if (tile >= PMSpriteStart //|| tile >= ED_GetVSWAPInfo(ed)->skyStart
+                )
 			{
 				tile = -1;
 			}
