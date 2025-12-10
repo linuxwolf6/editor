@@ -235,8 +235,10 @@ void MapTool::map_UpdateEdit(Edit *edit)
     add_fog();
     edit->navigateBack();
 
-    edit->addItem_enum("skyTexture", (int *)&map->skyTexture, MapTool_SkyboxId_Str, NULL,
-                       lwlib_CountArray(MapTool_SkyboxId_Str));
+    //edit->addItem_enum("skyTexture", (int *)&map->skyTexture, MapTool_SkyboxId_Str, NULL,
+    //                   lwlib_CountArray(MapTool_SkyboxId_Str));
+
+    edit->addItem_short("skyOffset", (short *)&MAPSPOT(0, MAPSIZE-1, 0));
 }
 
 int MapTool::map_ComputeSecretLevel(MapTool_Map_t *map)
