@@ -239,6 +239,9 @@ void MapTool::map_UpdateEdit(Edit *edit)
     //                   lwlib_CountArray(MapTool_SkyboxId_Str));
 
     edit->addItem_short("skyOffset", (short *)&MAPSPOT(0, MAPSIZE-1, 0));
+
+    constexpr auto MXX = MAPSIZE-1;
+    edit->addItem_short("customMapInfoId", (short *)&MAPSPOT(MXX-1, 0, 0));
 }
 
 int MapTool::map_ComputeSecretLevel(MapTool_Map_t *map)
@@ -309,20 +312,24 @@ void MapTool::loadMaps_FileFormatRaw()
     MapTool_Map_t *map;
     char tmpStr[32];
 
-    auto rawpath =
-        (priv.nonPodData->programDataPath / "rawmaps" / priv.rawFileName.v).string();
-
-    fp = fopen(rawpath.c_str(), "rb");
-    if (fp == NULL)
+    int i;
+    for (i = 0; (size_t)i < vec_size(priv.rawMapEntrySeq); i++)
     {
-        return;
+        auto entry = vec_at(priv.rawMapEntrySeq, i);
+
+        auto rawpath =
+            (priv.nonPodData->programDataPath / "rawmaps" / entry.rawFileName.v).string();
+
+        fp = fopen(rawpath.c_str(), "rb");
+        if (fp != NULL)
+        {
+            map = &priv.maps[i];
+            fread(tmpStr, 32, 1, fp);
+            fread(map, sizeof(*map), 1, fp);
+
+            fclose(fp);
+        }
     }
-
-    map = &priv.maps[priv.mapIndex];
-    fread(tmpStr, 32, 1, fp);
-    fread(map, sizeof(*map), 1, fp);
-
-    fclose(fp);
 }
 
 void MapTool::loadMaps(MapTool_FileFormat::e fileFormat)
@@ -543,6 +550,11 @@ void MapTool::saveMaps_FileFormatRaw(const char *rawFileName)
     if (!rawFileName)
     {
         rawFileName = priv.rawFileName;
+
+        if (priv.mapIndex < vec_size(priv.rawMapEntrySeq))
+        {
+            rawFileName = vec_at(priv.rawMapEntrySeq, priv.mapIndex).rawFileName;
+        }
     }
 
     auto rawpath = (priv.nonPodData->programDataPath / "rawmaps" / rawFileName).string();
@@ -765,6 +777,11 @@ void MapTool::saveMaps_FileFormatCE(const char *ceFileName)
     if (!ceFileName)
     {
         ceFileName = priv.ceFileName;
+
+        if (priv.mapIndex < vec_size(priv.rawMapEntrySeq))
+        {
+            ceFileName = vec_at(priv.rawMapEntrySeq, priv.mapIndex).ceFileName;
+        }
     }
 
     // auto rawpath = (priv.nonPodData->programDataPath / "rawmaps" / ceFileName).string();
@@ -2612,6 +2629,20 @@ void MapTool_PfBlock_AddToEdit(void *elem, lwlib::Edit *edit)
     edit->addItem_int("actor", &pfBlock->actor);
 }
 
+void MapTool::RawMapEntry_AddToEdit(void *elem, lwlib::Edit *edit)
+{
+    RawMapEntry_t *rawMapEntry;
+
+    rawMapEntry = (RawMapEntry_t *)elem;
+
+    edit->addItem_enum("fileFormat", (int *)&rawMapEntry->fileFormat, MapTool_FileFormat_Str,
+                       NULL, lwlib_CountArray(MapTool_FileFormat_Str));
+    edit->addItem_string("rawFileName", rawMapEntry->rawFileName,
+                         sizeof(rawMapEntry->rawFileName));
+    edit->addItem_string("ceFileName", rawMapEntry->ceFileName,
+                         sizeof(rawMapEntry->ceFileName));
+}
+
 void MapTool::addToEdit(Edit *edit)
 {
     edit->addItem_int("mapIndex", &priv.mapIndex);
@@ -2635,6 +2666,8 @@ void MapTool::addToEdit(Edit *edit)
                       MapTool_PfBlock_AddToEdit);
     lwlib_Edit_AddGroup(edit, "insertActorBlock", insertActorBlock_AddToEdit(edit));
     lwlib_Edit_AddGroup(edit, "view3D", view3D_AddToEdit(edit));
+    lwlib_Edit_AddVec(edit, "rawMapEntrySeq", priv.rawMapEntrySeq, NULL, NULL,
+                      MapTool::RawMapEntry_AddToEdit);
 }
 
 void MapTool::updateEdit(Edit *edit)

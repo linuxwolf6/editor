@@ -270,6 +270,15 @@ public:
 typedef vec_t(MapTool_PfBlock_t) MapTool_PfBlockSeq_t;
 
 class MapTool : public Tool {
+    typedef struct RawMapEntry_s
+    {
+        MapTool_FileFormat::e fileFormat;
+        lwlib_String_t rawFileName;
+        lwlib_String_t ceFileName;
+    } RawMapEntry_t;
+
+    typedef vec_t(RawMapEntry_t) RawMapEntrySeq_t;
+
     struct
     {
         int mapIndex;
@@ -312,6 +321,7 @@ class MapTool : public Tool {
         Point2i pfEnd;
         MapTool_PfBlockSeq_t pfBlockSeq;
         MapTool_View3D_t view3D;
+        RawMapEntrySeq_t rawMapEntrySeq;
         struct
         {
             std::filesystem::path programDataPath;
@@ -430,6 +440,8 @@ class MapTool : public Tool {
     void ignoreScansView3D(std::vector<SDLKey> &v) const;
 
     void ignoreMButtonsView3D(std::vector<Mouse_Button::e> &v) const;
+
+    static void RawMapEntry_AddToEdit(void *elem, lwlib::Edit *edit);
 
 public:
     MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t keys, Edit *edit,
