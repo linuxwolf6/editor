@@ -241,7 +241,9 @@ void MapTool::map_UpdateEdit(Edit *edit)
     edit->addItem_short("skyOffset", (short *)&MAPSPOT(0, MAPSIZE-1, 0));
 
     constexpr auto MXX = MAPSIZE-1;
-    edit->addItem_short("customMapInfoId", (short *)&MAPSPOT(MXX-1, 0, 0));
+    auto mapinfoid = (unsigned char*)&MAPSPOT(MXX-1, 0, 0);
+    edit->addItem_uchar("customMapInfoId.low", mapinfoid);
+    edit->addItem_uchar("customMapInfoId.high", mapinfoid+1);
 
     edit->addItem_short("music", (short *)&MAPSPOT(0, 1, 0));
 }
