@@ -8780,7 +8780,7 @@ false                    commit
                          [statInfos:222]
                      [statInfos]
                      [spawns]
-163                      spawns:vecsize
+164                      spawns:vecsize
                          [spawns:0]
 "en_guard"                   enemyName
 "SPR_GRD_S_1"                startState
@@ -10411,6 +10411,16 @@ false                        patrol
 0                            rotate
 -1                           nbMrkId -1:NONE
                          [spawns:162]
+                         [spawns:163]
+"en_heartballoon"            enemyName
+"SPR_STAT_4"                 startState
+8                            dir
+false                        patrol
+1                            skill
+425                          actor
+0                            rotate
+-1                           nbMrkId -1:NONE
+                         [spawns:163]
                      [spawns]
 0                    activeTool 0:mapTool
                      [mapTool]

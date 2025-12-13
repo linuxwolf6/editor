@@ -242,6 +242,8 @@ void MapTool::map_UpdateEdit(Edit *edit)
 
     constexpr auto MXX = MAPSIZE-1;
     edit->addItem_short("customMapInfoId", (short *)&MAPSPOT(MXX-1, 0, 0));
+
+    edit->addItem_short("music", (short *)&MAPSPOT(0, 1, 0));
 }
 
 int MapTool::map_ComputeSecretLevel(MapTool_Map_t *map)
