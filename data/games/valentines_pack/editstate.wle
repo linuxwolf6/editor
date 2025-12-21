@@ -10424,7 +10424,7 @@ false                        patrol
                      [spawns]
 0                    activeTool 0:mapTool
                      [mapTool]
-1                        mapIndex
+2                        mapIndex
 30                       tilePos.x
 36                       tilePos.y
 0.020000                 tileMoveSensitivity
@@ -10853,7 +10853,7 @@ false                        captureInput
 0.000000                     scale
                          [view3D]
                          [rawMapEntrySeq]
-2                            rawMapEntrySeq:vecsize
+3                            rawMapEntrySeq:vecsize
                              [rawMapEntry:0]
 3                                fileFormat 3:CE
 "glass_ceiling.map"              rawFileName
@@ -10864,6 +10864,11 @@ false                        captureInput
 "token_gesture.map"              rawFileName
 "maps/LinuxWolf/token_gesture.map" ceFileName
                              [rawMapEntry:1]
+                             [rawMapEntry:2]
+3                                fileFormat 3:CE
+"bush_pig.map"                   rawFileName
+"maps/LinuxWolf/bush_pig.map"    ceFileName
+                             [rawMapEntry:2]
                          [rawMapEntrySeq]
                      [mapTool]
                      [tileViewer]
