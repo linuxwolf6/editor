@@ -1,5 +1,5 @@
                      [sprites]
-2402                     sprites:vecsize
+2412                     sprites:vecsize
                          [sprites:0]
 "SPR_DEMO"                   name
                          [sprites:0]
@@ -7206,6 +7206,36 @@
                          [sprites:2401]
 "SPR_SHOWERC_2"              name
                          [sprites:2401]
+                         [sprites:2402]
+"SPR_SHOWERD_1"              name
+                         [sprites:2402]
+                         [sprites:2403]
+"SPR_KAR98K_SLUG1"           name
+                         [sprites:2403]
+                         [sprites:2404]
+"SPR_KAR98K_SLUG2"           name
+                         [sprites:2404]
+                         [sprites:2405]
+"SPR_BATHTUB1"               name
+                         [sprites:2405]
+                         [sprites:2406]
+"SPR_BATHTUB2"               name
+                         [sprites:2406]
+                         [sprites:2407]
+"SPR_STG44_AMMO_CLIP"        name
+                         [sprites:2407]
+                         [sprites:2408]
+"SPR_TREE_DOWN1"             name
+                         [sprites:2408]
+                         [sprites:2409]
+"SPR_TREE_DOWN2"             name
+                         [sprites:2409]
+                         [sprites:2410]
+"SPR_TREE_DOWN3"             name
+                         [sprites:2410]
+                         [sprites:2411]
+"SPR_TREE_DOWN4"             name
+                         [sprites:2411]
                      [sprites]
                      [extSprs]
 0                        extSprs:vecsize
@@ -7216,7 +7246,7 @@
 false                    commit
                      [persist]
                      [statInfos]
-223                      statInfos:vecsize
+225                      statInfos:vecsize
                          [statInfos:0]
 "Blue lamp"                  name
 "SPR_STAT_0"                 picnum
@@ -8772,12 +8802,26 @@ false                    commit
 -1                           nbTileId -1:NONE
                          [statInfos:221]
                          [statInfos:222]
+"Kar98k Slug"                name
+"SPR_KAR98K_SLUG1"           picnum
+0                            actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+                         [statInfos:222]
+                         [statInfos:223]
+"STG44 Ammo"                 name
+"SPR_STG44_AMMO_CLIP"        picnum
+426                          actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+                         [statInfos:223]
+                         [statInfos:224]
 "terminator"                 name
 "-1"                         picnum
 0                            actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
-                         [statInfos:222]
+                         [statInfos:224]
                      [statInfos]
                      [spawns]
 164                      spawns:vecsize
@@ -10491,6 +10535,22 @@ false                            mouseEnabled
 0                                mouseButton 0:Left
 0                                mouseEvent 0:Down
                              [flipXyTileBox]
+                             [flipXTileBox]
+"ctrl-x"                         key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [flipXTileBox]
+                             [flipYTileBox]
+"ctrl-y"                         key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [flipYTileBox]
                              [zoomIn]
 "="                              key
 false                            go
@@ -10896,8 +10956,8 @@ false                        generateReport
                      [picViewer]
                      [picker]
 58                       tileSelector
-4                        tilesAcross
-3                        tilesDown
+6                        tilesAcross
+5                        tilesDown
 4                        objType 4:StatActor
                          [commandSet]
                              [wall]

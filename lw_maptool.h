@@ -143,6 +143,8 @@ typedef struct MapTool_CommandSet_s
     Command *fillPasteTile;
     Command *fixUpFloors;
     Command *flipXyTileBox;
+    Command *flipXTileBox;
+    Command *flipYTileBox;
     Command *zoomIn;
     Command *zoomOut;
     Command *toggleCeilingMode;
@@ -394,6 +396,10 @@ class MapTool : public Tool {
     void fillPasteTile();
 
     void flipXyTileBox();
+
+    void flipXTileBox();
+
+    void flipYTileBox();
 
     void removeTile();
 

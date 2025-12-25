@@ -133,11 +133,13 @@ void CopyMapHeights(TMapDst *dst, int dx, int dy, TMapSrc *src, int sx, int sy, 
 }
 
 template <typename TMap>
-void FlipMapHeights(TMap *dst, int w, int h)
+void FlipXyMapHeights(TMap *dst, int w, int h)
 {
     int x, y;
+    const int dims[2] = {w, h};
+    const int xi = (w > h ? 0 : 1);
 
-    for (x = 0; x < w; x++)
+    for (x = 0; x < dims[xi]; x++)
     {
         for (y = 0; y < x; y++)
         {
@@ -145,7 +147,101 @@ void FlipMapHeights(TMap *dst, int w, int h)
             {
                 const bool floor = (i == 0);
                 std::swap(GetMapHeight(dst, vec2i(x, y), floor),
-                          GetMapHeight(dst, vec2i(x, y), floor));
+                          GetMapHeight(dst, vec2i(y, x), floor));
+            }
+        }
+    }
+}
+
+static void FlipXPlanes(word dst[MAPPLANES][maparea], int w, int h)
+{
+    int i;
+    int x, y;
+
+    for (x = 0; x < w / 2; x++)
+    {
+        for (y = 0; y < h; y++)
+        {
+            for (i = 0; i < MAPPLANES; i++)
+                std::swap(dst[i][y * MAPSIZE + x], dst[i][y * MAPSIZE + (w - x - 1)]);
+        }
+    }
+}
+
+void FlipXPlane(word dst[maparea], int w, int h)
+{
+    int x, y;
+
+    for (x = 0; x < w / 2; x++)
+    {
+        for (y = 0; y < h; y++)
+        {
+            std::swap(dst[y * MAPSIZE + x], dst[y * MAPSIZE + (w - x - 1)]);
+        }
+    }
+}
+
+template <typename TMap>
+void FlipXMapHeights(TMap *dst, int w, int h)
+{
+    int x, y;
+
+    for (x = 0; x < w/2; x++)
+    {
+        for (y = 0; y < h; y++)
+        {
+            for (int i = 0; i < 2; i++)
+            {
+                const bool floor = (i == 0);
+                std::swap(GetMapHeight(dst, vec2i(x, y), floor),
+                          GetMapHeight(dst, vec2i(w - x - 1, y), floor));
+            }
+        }
+    }
+}
+
+static void FlipYPlanes(word dst[MAPPLANES][maparea], int w, int h)
+{
+    int i;
+    int x, y;
+
+    for (x = 0; x < w; x++)
+    {
+        for (y = 0; y < h / 2; y++)
+        {
+            for (i = 0; i < MAPPLANES; i++)
+                std::swap(dst[i][y * MAPSIZE + x], dst[i][(h - y - 1) * MAPSIZE + x]);
+        }
+    }
+}
+
+static void FlipYPlane(word dst[maparea], int w, int h)
+{
+    int x, y;
+
+    for (x = 0; x < w; x++)
+    {
+        for (y = 0; y < h / 2; y++)
+        {
+            std::swap(dst[y * MAPSIZE + x], dst[(h - y - 1) * MAPSIZE + x]);
+        }
+    }
+}
+
+template <typename TMap>
+void FlipYMapHeights(TMap *dst, int w, int h)
+{
+    int x, y;
+
+    for (x = 0; x < w; x++)
+    {
+        for (y = 0; y < h/2; y++)
+        {
+            for (int i = 0; i < 2; i++)
+            {
+                const bool floor = (i == 0);
+                std::swap(GetMapHeight(dst, vec2i(x, y), floor),
+                          GetMapHeight(dst, vec2i(x, h - y - 1), floor));
             }
         }
     }
@@ -1530,9 +1626,39 @@ void MapTool::flipXyTileBox()
 
     CA_FlipXyPlanes(yank->planes, lwlib_X(span) + 1, lwlib_Y(span) + 1);
     CA_FlipXyPlane(yank->floorplane, lwlib_X(span) + 1, lwlib_Y(span) + 1);
-    FlipMapHeights(yank, lwlib_X(span) + 1, lwlib_Y(span) + 1);
+    FlipXyMapHeights(yank, lwlib_X(span) + 1, lwlib_Y(span) + 1);
     std::swap(span.v[0], span.v[1]);
     yank->tileBox.p[1] = vec_add(yank->tileBox.p[0], span);
+}
+
+void MapTool::flipXTileBox()
+{
+    lwlib_MapTool_Yank_t *yank;
+
+    yank = &priv.yank;
+    if (yank->mode != MapTool_YankMode::TileBox) return;
+
+    Vector2i span;
+    span = box_span(yank->tileBox);
+
+    FlipXPlanes(yank->planes, lwlib_X(span) + 1, lwlib_Y(span) + 1);
+    FlipXPlane(yank->floorplane, lwlib_X(span) + 1, lwlib_Y(span) + 1);
+    FlipXMapHeights(yank, lwlib_X(span) + 1, lwlib_Y(span) + 1);
+}
+
+void MapTool::flipYTileBox()
+{
+    lwlib_MapTool_Yank_t *yank;
+
+    yank = &priv.yank;
+    if (yank->mode != MapTool_YankMode::TileBox) return;
+
+    Vector2i span;
+    span = box_span(yank->tileBox);
+
+    FlipYPlanes(yank->planes, lwlib_X(span) + 1, lwlib_Y(span) + 1);
+    FlipYPlane(yank->floorplane, lwlib_X(span) + 1, lwlib_Y(span) + 1);
+    FlipYMapHeights(yank, lwlib_X(span) + 1, lwlib_Y(span) + 1);
 }
 
 void MapTool::removeTile()
@@ -1597,6 +1723,14 @@ void MapTool::tileManip()
     if (priv.commandSet.flipXyTileBox->pending())
     {
         flipXyTileBox();
+    }
+    if (priv.commandSet.flipXTileBox->pending())
+    {
+        flipXTileBox();
+    }
+    if (priv.commandSet.flipYTileBox->pending())
+    {
+        flipYTileBox();
     }
 }
 
@@ -2310,6 +2444,8 @@ void MapTool::commandSet_AddToEdit(Edit *edit)
     lwlib_Edit_AddGroup(edit, "fillPasteTile", priv.commandSet.fillPasteTile->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "fixUpFloors", priv.commandSet.fixUpFloors->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "flipXyTileBox", priv.commandSet.flipXyTileBox->addToEdit(edit));
+    lwlib_Edit_AddGroup(edit, "flipXTileBox", priv.commandSet.flipXTileBox->addToEdit(edit));
+    lwlib_Edit_AddGroup(edit, "flipYTileBox", priv.commandSet.flipYTileBox->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "zoomIn", priv.commandSet.zoomIn->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "zoomOut", priv.commandSet.zoomOut->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "toggleCeilingMode",
@@ -2529,6 +2665,10 @@ MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t key
     vec_push(priv.commandSet.all, CommandPtr_t, priv.commandSet.fixUpFloors);
     priv.commandSet.flipXyTileBox = new Command();
     vec_push(priv.commandSet.all, CommandPtr_t, priv.commandSet.flipXyTileBox);
+    priv.commandSet.flipXTileBox = new Command();
+    vec_push(priv.commandSet.all, CommandPtr_t, priv.commandSet.flipXTileBox);
+    priv.commandSet.flipYTileBox = new Command();
+    vec_push(priv.commandSet.all, CommandPtr_t, priv.commandSet.flipYTileBox);
     priv.commandSet.zoomIn = new Command();
     vec_push(priv.commandSet.all, CommandPtr_t, priv.commandSet.zoomIn);
     priv.commandSet.zoomOut = new Command();
