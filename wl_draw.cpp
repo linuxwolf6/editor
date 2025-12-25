@@ -2277,8 +2277,10 @@ void CA_FlipXyPlanes(word dst[MAPPLANES][maparea], int w, int h)
 {
     int i;
     int x, y;
+    const int dims[2] = {w, h};
+    const int xi = (w > h ? 0 : 1);
 
-    for (x = 0; x < w; x++)
+    for (x = 0; x < dims[xi]; x++)
     {
         for (y = 0; y < x; y++)
         {
@@ -2291,8 +2293,10 @@ void CA_FlipXyPlanes(word dst[MAPPLANES][maparea], int w, int h)
 void CA_FlipXyPlane(word dst[maparea], int w, int h)
 {
     int x, y;
+    const int dims[2] = {w, h};
+    const int xi = (w > h ? 0 : 1);
 
-    for (x = 0; x < w; x++)
+    for (x = 0; x < dims[xi]; x++)
     {
         for (y = 0; y < x; y++)
         {
