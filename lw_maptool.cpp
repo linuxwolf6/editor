@@ -1199,11 +1199,31 @@ void MapTool::fixUpFloors()
 {
     MapTool_Map_t *map;
     map = &priv.maps[priv.mapIndex];
+
+    auto is_cornertile = [&](int x, int y) {
+        constexpr auto SPECIALTILE_BORDER = 3;
+        if ((y == 0 || y == map->height - 1) &&
+            (x < SPECIALTILE_BORDER || x >= map->width - SPECIALTILE_BORDER))
+        {
+            return true;
+        }
+        if ((x == 0 || x == map->width - 1) &&
+            (y < SPECIALTILE_BORDER || y >= map->height - SPECIALTILE_BORDER))
+        {
+            return true;
+        }
+        return false;
+    };
+
     for (int x = 0; x < map->width; ++x)
     {
         for (int y = 0; y < map->height; ++y)
         {
-            if (MAPSPOT_ISSOLID(x, y)) FLOORSPOT(x, y) = fixUpFloorCeil(vec2(x, y));
+            if (MAPSPOT(x, y, 0) < DOORTILE_FIRST && !is_cornertile(x, y) &&
+                MAPSPOT(x, y, 1) != PUSHABLETILE)
+            {
+                FLOORSPOT(x, y) = fixUpFloorCeil(vec2(x, y));
+            }
         }
     }
 }
@@ -1313,7 +1333,7 @@ lwlib_Word_t MapTool::fixUpFloorCeil(Point2i tilePos)
 {
     int i;
     word maxfloorceil = 0;
-    int dxdy[4][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+    int dxdy[8][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {-1, -1}, {-1, 1}, {1, -1}};
     int x0, y0;
     MapTool_Map_t *map;
 
@@ -1322,13 +1342,15 @@ lwlib_Word_t MapTool::fixUpFloorCeil(Point2i tilePos)
     vec2_get(tilePos, x0, y0);
     if (!TILEINMAP(x0, y0)) return 0;
 
-    for (i = 0; i < 4; i++)
+    for (i = 0; i < 8; i++)
     {
         const int x = x0 + dxdy[i][0];
         const int y = y0 + dxdy[i][1];
-        if (TILEINMAP(x, y) && FLOORSPOT(x, y) > maxfloorceil)
+        if (TILEINMAP(x, y) && MAPSPOT(x, y, 0) >= DOORTILE_FIRST &&
+            MAPSPOT(x, y, 0) < AREATILE + NUMAREAS && FLOORSPOT(x, y) > maxfloorceil)
         {
             maxfloorceil = FLOORSPOT(x, y);
+            break;
         }
     }
 
