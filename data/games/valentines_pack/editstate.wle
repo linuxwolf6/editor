@@ -1,5 +1,5 @@
                      [sprites]
-2412                     sprites:vecsize
+2415                     sprites:vecsize
                          [sprites:0]
 "SPR_DEMO"                   name
                          [sprites:0]
@@ -7236,6 +7236,15 @@
                          [sprites:2411]
 "SPR_TREE_DOWN4"             name
                          [sprites:2411]
+                         [sprites:2412]
+"SPR_POSTS_DOWN"             name
+                         [sprites:2412]
+                         [sprites:2413]
+"SPR_FOUNTAIN1"              name
+                         [sprites:2413]
+                         [sprites:2414]
+"SPR_FOUNTAIN2"              name
+                         [sprites:2414]
                      [sprites]
                      [extSprs]
 0                        extSprs:vecsize
@@ -8746,8 +8755,8 @@ false                    commit
 -1                           nbTileId -1:NONE
                          [statInfos:213]
                          [statInfos:214]
-"Cage 1"                     name
-"SPR_CAGE_EMPTY"             picnum
+"Fountain"                   name
+"SPR_FOUNTAIN1"              picnum
 407                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
