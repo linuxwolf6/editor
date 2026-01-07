@@ -10477,11 +10477,11 @@ false                        patrol
                      [spawns]
 0                    activeTool 0:mapTool
                      [mapTool]
-2                        mapIndex
+3                        mapIndex
 30                       tilePos.x
 36                       tilePos.y
 0.020000                 tileMoveSensitivity
-32                       grid
+48                       grid
 0.200000                 tileCursorSize
 0                        ceilingMode
 0                        planeToManip
@@ -10947,6 +10947,7 @@ false                        captureInput
 3                            tilesDown
 false                        toSpriteStart
 false                        toWallStart
+false                        toSoundStart
                          [extraOptions]
                          [statInfoMaker]
 false                        doInsert

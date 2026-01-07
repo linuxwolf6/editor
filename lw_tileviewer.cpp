@@ -35,6 +35,7 @@ using namespace lwlib;
 #define lwlib_TileViewer_KeyAction_PrevPage "b"
 #define lwlib_TileViewer_KeyAction_JumpToSprites "s"
 #define lwlib_TileViewer_KeyAction_JumpToWalls "w"
+#define lwlib_TileViewer_KeyAction_JumpToSounds "e"
 #define lwlib_TileViewer_KeyPressed(name) lwlib_Keys_CheckEvent(priv.keys, \
 	lwlib_TileViewer_KeyAction(name), lwlib_Keys_Event(Pressed))
 #define lwlib_TileViewer_KeyReleased(name) lwlib_Keys_CheckEvent(priv.keys, \
@@ -177,6 +178,7 @@ void TileViewer::addToEdit(Edit *edit)
 	edit->addItem_int("tilesDown", &priv.tilesDown);
 	edit->addItem_bool("toSpriteStart", &priv.toSpriteStart);
 	edit->addItem_bool("toWallStart", &priv.toWallStart);
+	edit->addItem_bool("toSoundStart", &priv.toSoundStart);
 	edit->navigateBack();
 	lwlib_Edit_AddGroup(edit, "statInfoMaker", 
 		lwlib_TileViewer_StatInfoMaker_AddToEdit(&priv.statInfoMaker, edit));
@@ -213,6 +215,12 @@ void TileViewer::updateFrame()
 	{
 		priv.toWallStart = false;
 		priv.tileSelector = 0;
+	}
+
+	if (priv.toSoundStart)
+	{
+		priv.toSoundStart = false;
+		priv.tileSelector = PMSoundStart;
 	}
 
 	if (priv.edit->isActive())
@@ -279,6 +287,11 @@ void TileViewer::updateFrame()
 	if (lwlib_TileViewer_KeyPressed(JumpToWalls))
 	{
 		priv.toWallStart = true;
+	}
+
+	if (lwlib_TileViewer_KeyPressed(JumpToSounds))
+	{
+		priv.toSoundStart = true;
 	}
 
 	priv.tileSelector = tileSelector;

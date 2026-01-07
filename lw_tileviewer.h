@@ -57,6 +57,7 @@ namespace lwlib
 			int tilesDown;
 			bool toSpriteStart;
 			bool toWallStart;
+			bool toSoundStart;
 			ImgVec_t tileImgs;
 			lwlib_IntMap_t tileImgMap;
 			ImgVec_t diagWallImgs;
