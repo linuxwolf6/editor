@@ -1,5 +1,5 @@
                      [sprites]
-2415                     sprites:vecsize
+2420                     sprites:vecsize
                          [sprites:0]
 "SPR_DEMO"                   name
                          [sprites:0]
@@ -7245,6 +7245,21 @@
                          [sprites:2414]
 "SPR_FOUNTAIN2"              name
                          [sprites:2414]
+                         [sprites:2415]
+"SPR_BENCH"                  name
+                         [sprites:2415]
+                         [sprites:2416]
+"SPR_TOILET_WINDOW_HORZ"     name
+                         [sprites:2416]
+                         [sprites:2417]
+"SPR_TOILET_WINDOW_VERT"     name
+                         [sprites:2417]
+                         [sprites:2418]
+"SPR_TOILET_WINDOW_HORZB"     name
+                         [sprites:2418]
+                         [sprites:2419]
+"SPR_TOILET_WINDOW_VERTB"     name
+                         [sprites:2419]
                      [sprites]
                      [extSprs]
 0                        extSprs:vecsize
@@ -7255,7 +7270,7 @@
 false                    commit
                      [persist]
                      [statInfos]
-225                      statInfos:vecsize
+226                      statInfos:vecsize
                          [statInfos:0]
 "Blue lamp"                  name
 "SPR_STAT_0"                 picnum
@@ -8825,12 +8840,19 @@ false                    commit
 -1                           nbTileId -1:NONE
                          [statInfos:223]
                          [statInfos:224]
+"Toilet Window Vert"         name
+"SPR_TOILET_WINDOW_VERT"     picnum
+427                          actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+                         [statInfos:224]
+                         [statInfos:225]
 "terminator"                 name
 "-1"                         picnum
 0                            actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
-                         [statInfos:224]
+                         [statInfos:225]
                      [statInfos]
                      [spawns]
 164                      spawns:vecsize
@@ -10922,7 +10944,7 @@ false                        captureInput
 0.000000                     scale
                          [view3D]
                          [rawMapEntrySeq]
-3                            rawMapEntrySeq:vecsize
+4                            rawMapEntrySeq:vecsize
                              [rawMapEntry:0]
 3                                fileFormat 3:CE
 "glass_ceiling.map"              rawFileName
@@ -10938,6 +10960,11 @@ false                        captureInput
 "bush_pig.map"                   rawFileName
 "maps/LinuxWolf/bush_pig.map"    ceFileName
                              [rawMapEntry:2]
+                             [rawMapEntry:3]
+3                                fileFormat 3:CE
+"raining_gold.map"               rawFileName
+"maps/LinuxWolf/raining_gold.map" ceFileName
+                             [rawMapEntry:3]
                          [rawMapEntrySeq]
                      [mapTool]
                      [tileViewer]
