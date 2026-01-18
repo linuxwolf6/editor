@@ -25,6 +25,7 @@
 #include <string>
 
 #include "lw_picker.h"
+#include "lw_vec.h"
 #include "wl_ed.h"
 #if defined _WIN32
 #include <io.h>
@@ -49,6 +50,8 @@ using namespace lwlib;
 #define LWLIB_MAPTOOL_OTHER 9
 #define LWLIB_MAPTOOL_GOLD 14
 
+#define PLANESPOT(x, y, plane) plane[(y) * MAPSIZE + (x)]
+
 #ifdef MAPSPOT
 #undef MAPSPOT
 #endif
@@ -65,6 +68,8 @@ using namespace lwlib;
 #define FLOORSPOT(x, y) map->floorplane[(y) * MAPSIZE + (x)]
 #define CURFLOORSPOT() FLOORSPOT(lwlib_X(priv.tilePos), lwlib_Y(priv.tilePos))
 #endif
+#define LIGHTSPOT(x, y) map->lightplane[(y) * MAPSIZE + (x)]
+#define CURLIGHTSPOT() LIGHTSPOT(lwlib_X(priv.tilePos), lwlib_Y(priv.tilePos))
 
 #define MAPSPOT_ISDOOR(x, y)                                  \
     (TILEINMAP(x, y) && MAPSPOT(x, y, 0) >= DOORTILE_FIRST && \
@@ -75,6 +80,128 @@ using namespace lwlib;
 #else
 #define BOX_USE_LINES true
 #endif
+
+template< typename T >
+void CA_CopyPlane(T dst[maparea], int dx, int dy,
+    T src[maparea], int sx, int sy, int w, int h)
+{
+    int x, y;
+
+#define TRUNC_SX_W(sx, w) \
+do { \
+    if (sx + w <= 0) \
+    { \
+        return; \
+    } \
+    if (sx >= MAPSIZE) \
+    { \
+        return; \
+    } \
+    if (sx + w > MAPSIZE) \
+    { \
+        w = MAPSIZE - sx; \
+    } \
+    if (sx < 0) \
+    { \
+        w += sx; \
+        sx = 0; \
+    } \
+} while (0)
+    TRUNC_SX_W(sx, w);
+    TRUNC_SX_W(sy, h);
+    TRUNC_SX_W(dx, w);
+    TRUNC_SX_W(dy, h);
+
+    for (x = 0; x < w; x++)
+    {
+        for (y = 0; y < h; y++)
+        {
+            dst[(dy + y) * MAPSIZE + (dx + x)] = 
+                src[(sy + y) * MAPSIZE + (sx + x)];
+        }
+    }
+#undef TRUNC_SX_W
+}
+
+template< typename T>
+void CA_CopyPlanes(T dst[MAPPLANES][maparea], int dx, int dy,
+    T src[MAPPLANES][maparea], int sx, int sy, int w, int h)
+{
+    int i;
+    int x, y;
+
+#define TRUNC_SX_W(sx, w) \
+do { \
+    if (sx + w <= 0) \
+    { \
+        return; \
+    } \
+    if (sx >= MAPSIZE) \
+    { \
+        return; \
+    } \
+    if (sx + w > MAPSIZE) \
+    { \
+        w = MAPSIZE - sx; \
+    } \
+    if (sx < 0) \
+    { \
+        w += sx; \
+        sx = 0; \
+    } \
+} while (0)
+    TRUNC_SX_W(sx, w);
+    TRUNC_SX_W(sy, h);
+    TRUNC_SX_W(dx, w);
+    TRUNC_SX_W(dy, h);
+
+    for (x = 0; x < w; x++)
+    {
+        for (y = 0; y < h; y++)
+        {
+            for (i = 0; i < MAPPLANES; i++)
+            {
+                dst[i][(dy + y) * MAPSIZE + (dx + x)] = 
+                    src[i][(sy + y) * MAPSIZE + (sx + x)];
+            }
+        }
+    }
+#undef TRUNC_SX_W
+}
+
+template< typename T>
+void CA_FlipXyPlanes(T dst[MAPPLANES][maparea], int w, int h)
+{
+    int i;
+    int x, y;
+    const int dims[2] = {w, h};
+    const int xi = (w > h ? 0 : 1);
+
+    for (x = 0; x < dims[xi]; x++)
+    {
+        for (y = 0; y < x; y++)
+        {
+            for (i = 0; i < MAPPLANES; i++)
+                std::swap(dst[i][y * MAPSIZE + x], dst[i][x * MAPSIZE + y]);
+        }
+    }
+}
+
+template< typename T>
+void CA_FlipXyPlane(T dst[maparea], int w, int h)
+{
+    int x, y;
+    const int dims[2] = {w, h};
+    const int xi = (w > h ? 0 : 1);
+
+    for (x = 0; x < dims[xi]; x++)
+    {
+        for (y = 0; y < x; y++)
+        {
+            std::swap(dst[y * MAPSIZE + x], dst[x * MAPSIZE + y]);
+        }
+    }
+}
 
 template <typename TMap>
 int &GetMapHeight(TMap *map, lwlib::Point2i tilePos, bool floor)
@@ -153,7 +280,8 @@ void FlipXyMapHeights(TMap *dst, int w, int h)
     }
 }
 
-static void FlipXPlanes(word dst[MAPPLANES][maparea], int w, int h)
+template< typename T >
+void FlipXPlanes(T dst[MAPPLANES][maparea], int w, int h)
 {
     int i;
     int x, y;
@@ -168,7 +296,8 @@ static void FlipXPlanes(word dst[MAPPLANES][maparea], int w, int h)
     }
 }
 
-void FlipXPlane(word dst[maparea], int w, int h)
+template< typename T >
+void FlipXPlane(T dst[maparea], int w, int h)
 {
     int x, y;
 
@@ -200,7 +329,8 @@ void FlipXMapHeights(TMap *dst, int w, int h)
     }
 }
 
-static void FlipYPlanes(word dst[MAPPLANES][maparea], int w, int h)
+template <typename T>
+void FlipYPlanes(T dst[MAPPLANES][maparea], int w, int h)
 {
     int i;
     int x, y;
@@ -215,7 +345,8 @@ static void FlipYPlanes(word dst[MAPPLANES][maparea], int w, int h)
     }
 }
 
-static void FlipYPlane(word dst[maparea], int w, int h)
+template <typename T>
+void FlipYPlane(T dst[maparea], int w, int h)
 {
     int x, y;
 
@@ -245,6 +376,34 @@ void FlipYMapHeights(TMap *dst, int w, int h)
             }
         }
     }
+}
+
+template <typename T>
+T FixUpFloorCeil(Point2i tilePos, const word tileplane[MapTool_Const::MapArea],
+                 const T floorplane[MapTool_Const::MapArea])
+{
+    int i;
+    T maxfloorceil = T{};
+    int dxdy[8][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {-1, -1}, {-1, 1}, {1, -1}};
+    int x0, y0;
+
+    vec2_get(tilePos, x0, y0);
+    if (!TILEINMAP(x0, y0)) return 0;
+
+    for (i = 0; i < 8; i++)
+    {
+        const int x = x0 + dxdy[i][0];
+        const int y = y0 + dxdy[i][1];
+        if (TILEINMAP(x, y) && PLANESPOT(x, y, tileplane) >= DOORTILE_FIRST &&
+            PLANESPOT(x, y, tileplane) < AREATILE + NUMAREAS &&
+            PLANESPOT(x, y, floorplane) > maxfloorceil)
+        {
+            maxfloorceil = PLANESPOT(x, y, floorplane);
+            break;
+        }
+    }
+
+    return maxfloorceil;
 }
 
 // Do not undefine this.
@@ -300,6 +459,7 @@ void MapTool::map_UpdateEdit(Edit *edit)
     edit->addItem_int("floorheight", &CURMAPHEIGHT(true));
     edit->addItem_int("ceilheight", &CURMAPHEIGHT(false));
 #endif
+    edit->addItem_uchar("light", &CURLIGHTSPOT());
     if (ED_GetTileInfo(ed)->enableDoorThemes)
     {
         edit->addItem_short("doorOffset", (short *)&MAPSPOT(MAPSIZE - 1, MAPSIZE - 1, 0));
@@ -1050,19 +1210,21 @@ void MapTool::panMotion()
 
     if (priv.commandSet.zoomIn->pending())
     {
-        priv.grid += 16;
-        if (priv.grid > 128)
+        auto& grid = priv.gridValues[0];
+        grid += 16;
+        if (grid > 128)
         {
-            priv.grid = 128;
+            grid = 128;
         }
     }
 
     if (priv.commandSet.zoomOut->pending())
     {
-        priv.grid -= 16;
-        if (priv.grid <= 0)
+        auto& grid = priv.gridValues[0];
+        grid -= 16;
+        if (grid <= 0)
         {
-            priv.grid = 16;
+            grid = 16;
         }
     }
 }
@@ -1156,24 +1318,28 @@ void MapTool::removeSolidWall()
         CURMAPSPOT(0) = MAPSPOT(x - 1, y, 0);
         CURMAPSPOT(1) = 0;
         CURFLOORSPOT() = FLOORSPOT(x - 1, y);
+        CURLIGHTSPOT() = LIGHTSPOT(x - 1, y);
     }
     if (!MAPSPOT_ISSOLID(x + 1, y))
     {
         CURMAPSPOT(0) = MAPSPOT(x + 1, y, 0);
         CURMAPSPOT(1) = 0;
         CURFLOORSPOT() = FLOORSPOT(x + 1, y);
+        CURLIGHTSPOT() = LIGHTSPOT(x + 1, y);
     }
     if (!MAPSPOT_ISSOLID(x, y - 1))
     {
         CURMAPSPOT(0) = MAPSPOT(x, y - 1, 0);
         CURMAPSPOT(1) = 0;
         CURFLOORSPOT() = FLOORSPOT(x, y - 1);
+        CURLIGHTSPOT() = LIGHTSPOT(x, y - 1);
     }
     if (!MAPSPOT_ISSOLID(x, y + 1))
     {
         CURMAPSPOT(0) = MAPSPOT(x, y + 1, 0);
         CURMAPSPOT(1) = 0;
         CURFLOORSPOT() = FLOORSPOT(x, y + 1);
+        CURLIGHTSPOT() = LIGHTSPOT(x, y + 1);
     }
 
     // fix up floor/ceil on walls revealed
@@ -1189,7 +1355,12 @@ void MapTool::removeSolidWall()
                 const int x = x0 + dxdy[i][0];
                 const int y = y0 + dxdy[i][1];
                 if (TILEINMAP(x, y) && MAPSPOT_ISSOLID(x, y))
-                    FLOORSPOT(x, y) = fixUpFloorCeil(vec2(x, y));
+                {
+                    FLOORSPOT(x, y) =
+                        FixUpFloorCeil(vec2(x, y), map->planes[0], map->floorplane);
+                    LIGHTSPOT(x, y) =
+                        FixUpFloorCeil(vec2(x, y), map->planes[0], map->lightplane);
+                }
             }
         }
     }
@@ -1222,7 +1393,8 @@ void MapTool::fixUpFloors()
             if (MAPSPOT(x, y, 0) < DOORTILE_FIRST && !is_cornertile(x, y) &&
                 MAPSPOT(x, y, 1) != PUSHABLETILE)
             {
-                FLOORSPOT(x, y) = fixUpFloorCeil(vec2(x, y));
+                FLOORSPOT(x, y) = FixUpFloorCeil(vec2(x, y), map->planes[0], map->floorplane);
+                LIGHTSPOT(x, y) = FixUpFloorCeil(vec2(x, y), map->planes[0], map->lightplane);
             }
         }
     }
@@ -1264,6 +1436,8 @@ void MapTool::yankTile()
                       lwlib_X(span) + 1, lwlib_Y(span) + 1);
         CA_CopyPlane(yank->floorplane, 0, 0, map->floorplane, lwlib_X(pos), lwlib_Y(pos),
                      lwlib_X(span) + 1, lwlib_Y(span) + 1);
+        CA_CopyPlane(yank->lightplane, 0, 0, map->lightplane, lwlib_X(pos), lwlib_Y(pos),
+                     lwlib_X(span) + 1, lwlib_Y(span) + 1);
         CopyMapHeights(yank, 0, 0, map, lwlib_X(pos), lwlib_Y(pos), lwlib_X(span) + 1,
                        lwlib_Y(span) + 1);
     }
@@ -1283,6 +1457,7 @@ void MapTool::yankTile()
             setYankMode(MapTool_YankMode::Wall);
             priv.yank.wall = CURMAPSPOT(0);
             priv.yank.floorceil = CURFLOORSPOT();
+            priv.yank.light = CURLIGHTSPOT();
             priv.yank.height = {};
         }
     }
@@ -1299,6 +1474,7 @@ void MapTool::yankTile()
             priv.yank.floorceil = (CURFLOORSPOT() & 0xff);
         else if (disp.ceil)
             priv.yank.floorceil = (CURFLOORSPOT() >> 8) & 0xff;
+        priv.yank.light = CURLIGHTSPOT();
         setYankMode(MapTool_YankMode::FloorCeil);
         priv.yank.wall = CURMAPSPOT(0);
         priv.yank.height.v[priv.yank.height.FLOOR] = CURMAPHEIGHT(true);
@@ -1329,34 +1505,6 @@ void MapTool::lockEditTile()
 
 void MapTool::unlockEditTile() { priv.lockEdit = lwlib::lwlib_MapTool_LockEdit_t{}; }
 
-lwlib_Word_t MapTool::fixUpFloorCeil(Point2i tilePos)
-{
-    int i;
-    word maxfloorceil = 0;
-    int dxdy[8][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {-1, -1}, {-1, 1}, {1, -1}};
-    int x0, y0;
-    MapTool_Map_t *map;
-
-    map = &priv.maps[priv.mapIndex];
-
-    vec2_get(tilePos, x0, y0);
-    if (!TILEINMAP(x0, y0)) return 0;
-
-    for (i = 0; i < 8; i++)
-    {
-        const int x = x0 + dxdy[i][0];
-        const int y = y0 + dxdy[i][1];
-        if (TILEINMAP(x, y) && MAPSPOT(x, y, 0) >= DOORTILE_FIRST &&
-            MAPSPOT(x, y, 0) < AREATILE + NUMAREAS && FLOORSPOT(x, y) > maxfloorceil)
-        {
-            maxfloorceil = FLOORSPOT(x, y);
-            break;
-        }
-    }
-
-    return maxfloorceil;
-}
-
 bool MapTool::insertPicked()
 {
     int x, y;
@@ -1382,7 +1530,8 @@ bool MapTool::insertPicked()
             }
             CURMAPSPOT(0) = tile;
             CURMAPSPOT(1) = 0;
-            CURFLOORSPOT() = fixUpFloorCeil(priv.tilePos);
+            CURFLOORSPOT() = FixUpFloorCeil(priv.tilePos, map->planes[0], map->floorplane);
+            CURLIGHTSPOT() = FixUpFloorCeil(priv.tilePos, map->planes[0], map->lightplane);
             allowRecurse = true;
             break;
         case Picker_ObjType::Floor:
@@ -1415,7 +1564,7 @@ bool MapTool::insertPicked()
             if (CURMAPSPOT_ISSOLID())
             {
                 CURMAPSPOT(1) = tile + ED_GetTileInfo(ed)->firstWallPatchActor;
-                CURFLOORSPOT() = 0;
+                CURFLOORSPOT() = 0; // TODO: Why?
             }
             break;
 #endif
@@ -1499,6 +1648,8 @@ void MapTool::pasteTileBox()
                   lwlib_X(span) + 1, lwlib_Y(span) + 1);
     CA_CopyPlane(map->floorplane, lwlib_X(pos), lwlib_Y(pos), yank->floorplane, 0, 0,
                  lwlib_X(span) + 1, lwlib_Y(span) + 1);
+    CA_CopyPlane(map->lightplane, lwlib_X(pos), lwlib_Y(pos), yank->lightplane, 0, 0,
+                 lwlib_X(span) + 1, lwlib_Y(span) + 1);
     CopyMapHeights(map, lwlib_X(pos), lwlib_Y(pos), yank, 0, 0, lwlib_X(span) + 1,
                    lwlib_Y(span) + 1);
 }
@@ -1522,6 +1673,7 @@ bool MapTool::pasteTile()
             CURMAPSPOT(0) = priv.yank.wall;
             CURMAPSPOT(1) = 0;
             CURFLOORSPOT() = priv.yank.floorceil;
+            CURLIGHTSPOT() = priv.yank.light;
             CURMAPHEIGHT(true) = CURMAPHEIGHT(false) = 0;
             allowRecurse = true;
             break;
@@ -1563,8 +1715,8 @@ bool MapTool::pasteTile()
             {
                 CURFLOORSPOT() = (CURFLOORSPOT() & 0xff00) + priv.yank.floorceil;
             }
-
             CURMAPSPOT(0) = priv.yank.wall;
+            CURLIGHTSPOT() = priv.yank.light;
             CURMAPHEIGHT(true) = priv.yank.height.v[priv.yank.height.FLOOR];
             CURMAPHEIGHT(false) = priv.yank.height.v[priv.yank.height.CEIL];
             allowRecurse = true;
@@ -1648,6 +1800,7 @@ void MapTool::flipXyTileBox()
 
     CA_FlipXyPlanes(yank->planes, lwlib_X(span) + 1, lwlib_Y(span) + 1);
     CA_FlipXyPlane(yank->floorplane, lwlib_X(span) + 1, lwlib_Y(span) + 1);
+    CA_FlipXyPlane(yank->lightplane, lwlib_X(span) + 1, lwlib_Y(span) + 1);
     FlipXyMapHeights(yank, lwlib_X(span) + 1, lwlib_Y(span) + 1);
     std::swap(span.v[0], span.v[1]);
     yank->tileBox.p[1] = vec_add(yank->tileBox.p[0], span);
@@ -1665,6 +1818,7 @@ void MapTool::flipXTileBox()
 
     FlipXPlanes(yank->planes, lwlib_X(span) + 1, lwlib_Y(span) + 1);
     FlipXPlane(yank->floorplane, lwlib_X(span) + 1, lwlib_Y(span) + 1);
+    FlipXPlane(yank->lightplane, lwlib_X(span) + 1, lwlib_Y(span) + 1);
     FlipXMapHeights(yank, lwlib_X(span) + 1, lwlib_Y(span) + 1);
 }
 
@@ -1680,6 +1834,7 @@ void MapTool::flipYTileBox()
 
     FlipYPlanes(yank->planes, lwlib_X(span) + 1, lwlib_Y(span) + 1);
     FlipYPlane(yank->floorplane, lwlib_X(span) + 1, lwlib_Y(span) + 1);
+    FlipYPlane(yank->lightplane, lwlib_X(span) + 1, lwlib_Y(span) + 1);
     FlipYMapHeights(yank, lwlib_X(span) + 1, lwlib_Y(span) + 1);
 }
 
@@ -1961,6 +2116,7 @@ void MapTool::drawTiles()
     lwlib_Copy(map->planes, priv.maps[priv.mapIndex].planes);
     lwlib_Copy(map->heightPlane, priv.maps[priv.mapIndex].heightPlane);
     lwlib_Copy(map->floorplane, priv.maps[priv.mapIndex].floorplane);
+    lwlib_Copy(map->lightplane, priv.maps[priv.mapIndex].lightplane);
 
     if (yank->mode == MapTool_YankMode::TileBox && !yank->tileBoxForming)
     {
@@ -1970,6 +2126,8 @@ void MapTool::drawTiles()
         CA_CopyPlanes(map->planes, lwlib_X(pos), lwlib_Y(pos), yank->planes, 0, 0,
                       lwlib_X(span) + 1, lwlib_Y(span) + 1);
         CA_CopyPlane(map->floorplane, lwlib_X(pos), lwlib_Y(pos), yank->floorplane, 0, 0,
+                     lwlib_X(span) + 1, lwlib_Y(span) + 1);
+        CA_CopyPlane(map->lightplane, lwlib_X(pos), lwlib_Y(pos), yank->lightplane, 0, 0,
                      lwlib_X(span) + 1, lwlib_Y(span) + 1);
         CopyMapHeights(map, lwlib_X(pos), lwlib_Y(pos), yank, 0, 0, lwlib_X(span) + 1,
                        lwlib_Y(span) + 1);
@@ -2815,7 +2973,7 @@ void MapTool::addToEdit(Edit *edit)
     edit->addItem_int("tilePos.x", &lwlib_X(priv.tilePos));
     edit->addItem_int("tilePos.y", &lwlib_Y(priv.tilePos));
     edit->addItem_double("tileMoveSensitivity", &priv.tileMoveSensitivity);
-    edit->addItem_int("grid", &priv.grid);
+    edit->addItem_int("grid", &priv.gridValues[0]);
     edit->addItem_double("tileCursorSize", &priv.tileCursorSize);
     edit->addItem_int("ceilingMode", &priv.ceilingMode);
     edit->addItem_int("planeToManip", &priv.planeToManip);
@@ -2841,6 +2999,10 @@ void MapTool::updateEdit(Edit *edit)
     edit->addItem_group("map");
     map_UpdateEdit(edit);
     edit->navigateBack();
+
+    auto grid = lwlib_CLIP(priv.gridValues[0], 16, 128);
+    grid = (grid / 16) * 16;
+    priv.gridValues[1] = priv.grid = grid;
 }
 
 void MapTool::seekActor(int actor)
@@ -3180,6 +3342,7 @@ void MapTool::updateFrame()
     {
         lwlib_Zero(map->planes);
         lwlib_Zero(map->floorplane);
+        lwlib_Zero(map->lightplane);
     }
 
     if (priv.commandSet.cutTile->pending())
@@ -3371,6 +3534,7 @@ void MapTool::drawView3D(Gl *gl)
         memcpy(mapsegs[i], map->planes[i], maparea * 2);
     }
     memcpy(mapsegs[2], map->floorplane, maparea * 2);
+    // TODO: copy map->lightplane into a mapsegs[3]?
     SetupGameLevel();
 
     player->x = fixedpt_rconst(activeView3DWindow.playerPos.v[0]);

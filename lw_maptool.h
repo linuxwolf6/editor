@@ -23,6 +23,7 @@
 
 #include "lw_edit.h"
 #include "lw_keys.h"
+#include "lw_misc.h"
 #include "lw_mouse.h"
 #include "lw_nbmap.h"
 #include "lw_picker.h"
@@ -109,6 +110,7 @@ enum e
 typedef uint16_t MapTool_Word_t;
 typedef MapTool_Word_t MapTool_Planes_t[MapTool_Const::MapPlanes][MapTool_Const::MapArea];
 typedef MapTool_Word_t MapTool_Plane_t[MapTool_Const::MapArea];
+typedef uint8_t MapTool_LightPlane_t[MapTool_Const::MapArea];
 
 typedef struct MapTool_Map_s
 {
@@ -132,6 +134,7 @@ typedef struct MapTool_Map_s
     MapTool_SkyboxId::e skyTexture;
     THeightPlane heightPlane;
     MapTool_Plane_t floorplane;
+    MapTool_LightPlane_t lightplane;
 } MapTool_Map_t;
 
 typedef struct MapTool_CommandSet_s
@@ -196,12 +199,14 @@ typedef struct lwlib_MapTool_Yank_s
     int actor;
     int wallPatch;
     int floorceil;
+    MapTool_Word_t light;
     MapTool_Map_t::CHeightPair height;
     bool tileBoxForming;
     Box2i tileBox;
     MapTool_Planes_t planes;
     MapTool_Map_t::THeightPlane heightPlane;
     MapTool_Plane_t floorplane;
+    MapTool_LightPlane_t lightplane;
 } lwlib_MapTool_Yank_t;
 
 typedef struct lwlib_MapTool_LockEdit_s
@@ -218,6 +223,7 @@ typedef struct lwlib_MapTool_DrawCache_s
     MapTool_Planes_t planes;
     MapTool_Map_t::THeightPlane heightPlane;
     MapTool_Plane_t floorplane;
+    MapTool_LightPlane_t lightplane;
 } lwlib_MapTool_DrawCache_t;
 
 typedef struct lwlib_MapTool_TileReplace_s
@@ -302,6 +308,7 @@ class MapTool : public Tool {
         Edit *edit;
         Font *font;
         Picker *picker;
+        int gridValues[2];
         int grid;
         lwlib_MapTool_Yank_t yank;
         lwlib_MapTool_LockEdit_t lockEdit;
@@ -372,8 +379,6 @@ class MapTool : public Tool {
     void setAreaTile(Point2i pos);
 
     void setFloorTile(Point2i pos);
-
-    lwlib_Word_t fixUpFloorCeil(Point2i tilePos);
 
     void removeSolidWall();
 
