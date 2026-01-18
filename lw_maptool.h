@@ -189,6 +189,7 @@ typedef struct MapTool_CommandSet_s
     Command *toggle3DViewCaptureInput;
     Command *nbRaiseHeight;
     Command *nbLowerHeight;
+    Command *lightMode;
     CommandPtrVec_t all;
 } MapTool_CommandSet_t;
 
@@ -287,6 +288,8 @@ class MapTool : public Tool {
 
     typedef vec_t(RawMapEntry_t) RawMapEntrySeq_t;
 
+    struct NonPodData;
+
     struct
     {
         int mapIndex;
@@ -331,10 +334,7 @@ class MapTool : public Tool {
         MapTool_PfBlockSeq_t pfBlockSeq;
         MapTool_View3D_t view3D;
         RawMapEntrySeq_t rawMapEntrySeq;
-        struct
-        {
-            std::filesystem::path programDataPath;
-        } *nonPodData;
+        NonPodData* nonPodData;
     } priv;
     MapToolDisp disp;
     std::map<int, bool> pfBlockActorMap;
@@ -419,6 +419,8 @@ class MapTool : public Tool {
     Img_t captionImg(const std::string &str);
 
     void drawTiles();
+
+    void drawTilesLightMode();
 
     void commandSet_AddToEdit(Edit *edit);
 

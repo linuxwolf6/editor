@@ -18,6 +18,7 @@
 #include <sys/types.h>
 
 #include <filesystem>
+#include <functional>
 #include <iomanip>
 #include <iostream>
 #include <map>
@@ -425,6 +426,14 @@ lwlib_EnumStr(MapTool_YankMode, "Wall", "Actor", "Floor", "WallPatch", "Picker",
 lwlib_EnumStr(MapTool_LockEditMode, "Wall", "Actor", "Floor", );
 
 lwlib_EnumStr(MapTool_SkyboxId, "StarrySky");
+
+
+struct MapTool::NonPodData
+{
+    std::filesystem::path programDataPath;
+    std::function<void()> drawTilesCb;
+    std::function<void()> lightModeCb;
+};
 
 void MapTool::map_UpdateEdit(Edit *edit)
 {
@@ -2614,6 +2623,174 @@ void MapTool::drawTiles()
     }
 }
 
+void MapTool::drawTilesLightMode()
+{
+    int type;
+    int tile;
+    word maptile;
+    int x, y;
+    Img_t img;
+    Gl *gl;
+    Point2i pos;
+    Vector2i span;
+    const ED_Spawn_t *spawn;
+    lwlib_MapTool_Yank_t *yank;
+    lwlib_MapTool_DrawCache_t *map;
+    Point2i pan, p1, p2, glDims;
+
+    map = &priv.drawCache;
+    yank = &priv.yank;
+
+    lwlib_Copy(map->planes, priv.maps[priv.mapIndex].planes);
+    lwlib_Copy(map->heightPlane, priv.maps[priv.mapIndex].heightPlane);
+    lwlib_Copy(map->floorplane, priv.maps[priv.mapIndex].floorplane);
+    lwlib_Copy(map->lightplane, priv.maps[priv.mapIndex].lightplane);
+
+    if (yank->mode == MapTool_YankMode::TileBox && !yank->tileBoxForming)
+    {
+        pos = priv.tilePos;
+        span = box_span(yank->tileBox);
+
+        CA_CopyPlanes(map->planes, lwlib_X(pos), lwlib_Y(pos), yank->planes, 0, 0,
+                      lwlib_X(span) + 1, lwlib_Y(span) + 1);
+        CA_CopyPlane(map->floorplane, lwlib_X(pos), lwlib_Y(pos), yank->floorplane, 0, 0,
+                     lwlib_X(span) + 1, lwlib_Y(span) + 1);
+        CA_CopyPlane(map->lightplane, lwlib_X(pos), lwlib_Y(pos), yank->lightplane, 0, 0,
+                     lwlib_X(span) + 1, lwlib_Y(span) + 1);
+        CopyMapHeights(map, lwlib_X(pos), lwlib_Y(pos), yank, 0, 0, lwlib_X(span) + 1,
+                       lwlib_Y(span) + 1);
+    }
+
+    gl = priv.gl;
+
+    const int grid = priv.grid;
+
+    p1 = vec2i(0, 0);
+    p2 = vec2i(MAPSIZE, MAPSIZE);
+    if (grid != 0)
+    {
+        pan = vec2f_int(vec2f(lwlib_ExpandVector2(priv.pan)));
+        pan = vec_divide(pan, grid);
+        pan = vec_neg(pan);
+
+        glDims = priv.gl->getDims();
+        if (activeView3DWindow.activeDisplay) glDims.v[0] -= activeView3DWindow.renderSurf->w;
+
+        p1 = pan;
+        p2 = vec_add(p1, vec_divide(glDims, grid));
+        p2 = vec_add(p2, vec2i(2, 2));
+
+        p1 = vec_clip_minmax(p1, vec2i(0, 0), vec2i(MAPSIZE, MAPSIZE));
+        p2 = vec_clip_minmax(p2, vec2i(0, 0), vec2i(MAPSIZE, MAPSIZE));
+    }
+
+    for (y = lwlib_Y(p1); y < lwlib_Y(p2); y++)
+    {
+        for (x = lwlib_X(p1); x < lwlib_X(p2); x++)
+        {
+            const uint8_t tileshade = PLANESPOT(x,y,map->lightplane);
+            const int lowval = tileshade & 0x1f; // 5 bits
+            const int highval = (tileshade & 0xe0) >> 5; // 3 bits
+            uint32_t tileshadeval = 0;
+            uint32_t tileshadecol = 0;
+            lwlib::Point4b drawcolor = vec_same<uint8_t, 4>(0);
+            if (lowval != 0 && highval == 0)
+            {
+                const int lowval2 = lowval * 255 / 0x1f;
+                const int lowval3 = ((255-lowval2) * 16 + lowval2 * 255) / 255; // min shade 16
+                tileshadeval = lowval3;
+                tileshadecol = (tileshadeval | (tileshadeval << 8) | (tileshadeval << 16));
+                drawcolor = vec4b(tileshadecol & 0xff, (tileshadecol & 0xff00) >> 8,
+                                  (tileshadecol & 0xff0000) >> 16, 255);
+            }
+            else if (highval != 0)
+            {
+                const double t = static_cast<double>(highval) / 7;
+                lwlib::Point4f color = vec4f(0, 0, 0, 255);
+                if (t <= 0.5)
+                {
+                    color.v[0] = 255;
+                    color.v[1] = 255 - 90 * 2 * t;
+                }
+                else
+                {
+                    color.v[0] = 255;
+                    color.v[1] = 165 - 165 * (2 * t - 1);
+                }
+                drawcolor = vec_convert<int, uint8_t>(
+                    vec_clip_minmax(vec_convert<double, int>(color), vec_zero<int, 4>(),
+                                    vec_same<int, 4>(255)));
+            }
+            priv.gl->drawBox(x * grid, y * grid, grid, grid, drawcolor, BOX_USE_LINES);
+
+            maptile = MAPSPOT(x, y, 1);
+
+            type = ED_ActorStatInfo(ed, maptile);
+            if (type != -1)
+            {
+                const auto mrkid = ED_STATINFO[type].nbMrkId;
+                img = ED_ExtSprImg(ed, ED_STATINFO[type].picnum.v, mrkid);
+
+                if (img == NULL && ED_SPR(ED_STATINFO[type].picnum) != -1)
+                {
+                    tile = ED_SPR(ED_STATINFO[type].picnum) + PMSpriteStart;
+                    img = priv.tileViewer->getTileImg(tile);
+                }
+                // card #1 "For objects with no art available display text name
+                // instead"
+                if (img == NULL)
+                {
+                    img = captionImg(ED_STATINFO[type].picnum.v);
+                }
+                if (img != NULL)
+                {
+                    img->drawScaled(gl, x * grid, y * grid, grid, grid, true);
+                }
+            }
+
+            spawn = ED_ActorSpawn(ed, maptile);
+            if (spawn != NULL)
+            {
+                img = ED_ExtSprImg(ed, spawn->startState.v, spawn->nbMrkId);
+
+                tile = ED_SPR(spawn->startState);
+                if (tile != -1)
+                {
+                    tile += PMSpriteStart;
+                }
+                else
+                {
+                    tile = PMSpriteStart;
+                }
+
+                if (img == NULL)
+                {
+                    img = priv.tileViewer->getTileImg(tile);
+                }
+
+                if (img != NULL)
+                {
+                    img->drawScaled(gl, x * grid, y * grid, grid, grid, true);
+                }
+            }
+        }
+    }
+
+    if (priv.showGrid)
+    {
+        for (x = lwlib_X(p1); x < lwlib_X(p2) + 1; x++)
+        {
+            priv.gl->drawLine(x * grid, lwlib_Y(p1) * grid, x * grid, lwlib_Y(p2) * grid,
+                              GAMEPAL_RGBA(LWLIB_MAPTOOL_WHITE, 128));
+        }
+        for (y = lwlib_Y(p1); y < lwlib_Y(p2) + 1; y++)
+        {
+            priv.gl->drawLine(lwlib_X(p1) * grid, y * grid, lwlib_X(p2) * grid, y * grid,
+                              GAMEPAL_RGBA(LWLIB_MAPTOOL_WHITE, 128));
+        }
+    }
+}
+
 void MapTool::commandSet_AddToEdit(Edit *edit)
 {
     lwlib_Edit_AddGroup(edit, "yankTile", priv.commandSet.yankTile->addToEdit(edit));
@@ -2671,6 +2848,7 @@ void MapTool::commandSet_AddToEdit(Edit *edit)
                         priv.commandSet.toggle3DViewCaptureInput->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "nbRaiseHeight", priv.commandSet.nbRaiseHeight->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "nbLowerHeight", priv.commandSet.nbLowerHeight->addToEdit(edit));
+    lwlib_Edit_AddGroup(edit, "lightMode", priv.commandSet.lightMode->addToEdit(edit));
 }
 
 void MapTool::tileReplace_AddToEdit(Edit *edit)
@@ -2828,8 +3006,30 @@ MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t key
     priv.font = font;
     priv.picker = picker;
     priv.loadMaps = true;
-    using TPodType = typename std::remove_pointer<decltype(priv.nonPodData)>::type;
-    priv.nonPodData = new TPodType{programDataPath};
+
+    //
+    // setup callbacks for light mode
+    //
+    auto drawTilesCb = [this]() { this->drawTiles(); };
+    auto drawTilesLightModeCb = [this]() { this->drawTilesLightMode(); };
+
+    using TCb = std::function<void()>;
+    auto pEnterLightModeCb = std::make_shared<TCb>();
+
+    auto leaveLightModeCb = [=]() {
+        auto data = priv.nonPodData;
+        data->drawTilesCb = drawTilesCb;
+        data->lightModeCb = *pEnterLightModeCb;
+    };
+
+    *pEnterLightModeCb = [=]() {
+        auto data = priv.nonPodData;
+        data->drawTilesCb = drawTilesLightModeCb;
+        data->lightModeCb = leaveLightModeCb;
+    };
+
+    // place all non POD data into this struct.
+    priv.nonPodData = new NonPodData{programDataPath, drawTilesCb, *pEnterLightModeCb};
 
     priv.commandSet.yankTile = new Command();
     vec_push(priv.commandSet.all, CommandPtr_t, priv.commandSet.yankTile);
@@ -2934,6 +3134,7 @@ MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t key
     };
     addCommand(priv.commandSet.nbRaiseHeight);
     addCommand(priv.commandSet.nbLowerHeight);
+    addCommand(priv.commandSet.lightMode);
 }
 
 MapTool::~MapTool()
@@ -3489,6 +3690,10 @@ void MapTool::updateFrame()
         CURMAPHEIGHT(disp.floor)--;
     }
 #endif
+    if (priv.commandSet.lightMode->pending())
+    {
+        priv.nonPodData->lightModeCb();
+    }
 
     checkTileReplace();
     checkInsertActorBlock();
@@ -3568,7 +3773,7 @@ void MapTool::draw(Gl *gl)
 
     const int grid = priv.grid;
 
-    drawTiles();
+    priv.nonPodData->drawTilesCb();
 
     priv.gl->drawBox(0, 0, MAPSIZE * grid, MAPSIZE * grid,
                      GAMEPAL_RGBA(LWLIB_MAPTOOL_WHITE, 0), true);
