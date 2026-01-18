@@ -473,6 +473,10 @@ public:
     bool pickerPending();
 
     int getPickerDoorTile(int lock);
+
+    void enterLightMode();
+
+    void leaveLightMode();
 };
 }  // namespace lwlib
 

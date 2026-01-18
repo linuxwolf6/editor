@@ -3010,26 +3010,11 @@ MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t key
     //
     // setup callbacks for light mode
     //
-    auto drawTilesCb = [this]() { this->drawTiles(); };
-    auto drawTilesLightModeCb = [this]() { this->drawTilesLightMode(); };
-
-    using TCb = std::function<void()>;
-    auto pEnterLightModeCb = std::make_shared<TCb>();
-
-    auto leaveLightModeCb = [=]() {
-        auto data = priv.nonPodData;
-        data->drawTilesCb = drawTilesCb;
-        data->lightModeCb = *pEnterLightModeCb;
-    };
-
-    *pEnterLightModeCb = [=]() {
-        auto data = priv.nonPodData;
-        data->drawTilesCb = drawTilesLightModeCb;
-        data->lightModeCb = leaveLightModeCb;
-    };
+    auto drawTilesCb = std::bind(&MapTool::drawTiles, this);
+    auto lightModeCb = std::bind(&MapTool::enterLightMode, this);
 
     // place all non POD data into this struct.
-    priv.nonPodData = new NonPodData{programDataPath, drawTilesCb, *pEnterLightModeCb};
+    priv.nonPodData = new NonPodData{programDataPath, drawTilesCb, lightModeCb};
 
     priv.commandSet.yankTile = new Command();
     vec_push(priv.commandSet.all, CommandPtr_t, priv.commandSet.yankTile);
@@ -3817,4 +3802,18 @@ int MapTool::getPickerDoorTile(int lock)
 
     return MAPSPOT(MAPSIZE - 1, MAPSIZE - 1, 0) + (((lock * 2) + dr_face_front) * 2) +
            dr_orient_horz;
+}
+
+void MapTool::enterLightMode()
+{
+    auto data = priv.nonPodData;
+    data->drawTilesCb = std::bind(&MapTool::drawTilesLightMode, this);
+    data->lightModeCb = std::bind(&MapTool::leaveLightMode, this);
+}
+
+void MapTool::leaveLightMode()
+{
+    auto data = priv.nonPodData;
+    data->drawTilesCb = std::bind(&MapTool::drawTiles, this);
+    data->lightModeCb = std::bind(&MapTool::enterLightMode, this);
 }
