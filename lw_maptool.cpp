@@ -433,6 +433,7 @@ struct MapTool::NonPodData
     std::filesystem::path programDataPath;
     std::function<void()> drawTilesCb;
     std::function<void()> lightModeCb;
+    std::function<void()> toggleCeilingModeCb;
 };
 
 void MapTool::map_UpdateEdit(Edit *edit)
@@ -2196,6 +2197,49 @@ void MapTool::drawTiles()
     {
         for (x = lwlib_X(p1); x < lwlib_X(p2); x++)
         {
+            const bool inLightMode = priv.planeEditMode == MapTool_PlaneEditMode::Light;
+
+            lwlib::Point4b drawcolor = vec4b(255, 255, 255, 255);
+            lwlib::Point4b flatdrawcolor = vec4b(128, 128, 128, 255);
+            if (inLightMode)
+            {
+                drawcolor = flatdrawcolor = vec4b(16, 16, 16, 255);
+                const uint8_t tileshade = PLANESPOT(x, y, map->lightplane);
+                const int lowval = tileshade & 0x1f;          // 5 bits
+                const int highval = (tileshade & 0xe0) >> 5;  // 3 bits
+                uint32_t tileshadeval = 0;
+                uint32_t tileshadecol = 0;
+                if (lowval != 0 && highval == 0)
+                {
+                    const int lowval2 = lowval * 255 / 0x1f;
+                    const int lowval3 =
+                        ((255 - lowval2) * 16 + lowval2 * 255) / 255;  // min shade 16
+                    tileshadeval = lowval3;
+                    tileshadecol = (tileshadeval | (tileshadeval << 8) | (tileshadeval << 16));
+                    drawcolor = flatdrawcolor =
+                        vec4b(tileshadecol & 0xff, (tileshadecol & 0xff00) >> 8,
+                              (tileshadecol & 0xff0000) >> 16, 255);
+                }
+                else if (highval != 0)
+                {
+                    const double t = static_cast<double>(highval) / 7;
+                    lwlib::Point4f color = vec4f(0, 0, 0, 255);
+                    if (t <= 0.5)
+                    {
+                        color.v[0] = 255;
+                        color.v[1] = 255 - 90 * 2 * t;
+                    }
+                    else
+                    {
+                        color.v[0] = 255;
+                        color.v[1] = 165 - 165 * (2 * t - 1);
+                    }
+                    drawcolor = flatdrawcolor = vec_convert<int, uint8_t>(
+                        vec_clip_minmax(vec_convert<double, int>(color), vec_zero<int, 4>(),
+                                        vec_same<int, 4>(255)));
+                }
+            }
+
             maptile = MAPSPOT(x, y, 0);
 
 #ifdef USE_DIAGWALLS
@@ -2230,7 +2274,11 @@ void MapTool::drawTiles()
             const int diagarea = 0;
 #endif
 
-            if ((maptile > AREATILE && maptile < AREATILE + NUMAREAS) || diagwall)
+            if (inLightMode)
+            {
+                // do not draw areas in light mode
+            }
+            else if ((maptile > AREATILE && maptile < AREATILE + NUMAREAS) || diagwall)
             {
 #ifdef USE_NBHEIGHTS
                 const auto floorheight = MAPHEIGHT(x, y, disp.floor);
@@ -2307,14 +2355,13 @@ void MapTool::drawTiles()
             if (tile != 0 && !MAPSPOT_ISSOLID(x, y) &&
                 (img = ED_ExtTextureImg(ed, tile, boost::none, true, disp.ceil)))
             {
-                // gl->setCurColor(vec4b(128, 128, 128, 255));
-                gl->setCurColor(vec4b(172, 172, 172, 128));
+                gl->setCurColor(flatdrawcolor);
                 img->drawScaled(gl, x * grid, y * grid, grid, grid, true);
                 gl->resetCurColor();
             }
             else if (tile != 0 && !MAPSPOT_ISSOLID(x, y))
             {
-                gl->setCurColor(vec4b(128, 128, 128, 255));
+                gl->setCurColor(flatdrawcolor);
 
                 img = priv.tileViewer->getTileImg(tile);
                 if (img != NULL)
@@ -2375,6 +2422,8 @@ void MapTool::drawTiles()
                     img = priv.tileViewer->getTileImg(tile);
                 }
 
+                gl->setCurColor(drawcolor);
+
                 if (img != NULL)
                 {
                     img->drawScaled(gl, x * grid, y * grid, grid, grid, transparent);
@@ -2394,6 +2443,8 @@ void MapTool::drawTiles()
                 {
                     img->drawScaled(gl, x * grid, y * grid, grid, grid, true);
                 }
+
+                gl->resetCurColor();
             }
             else if (((maptile > 0 && maptile < AMBUSHTILE) || maptile >= 256) &&
                      getNearValidAreaTile(x, y) != 0)
@@ -2412,6 +2463,7 @@ void MapTool::drawTiles()
                 // elevator switch fix
                 tile = (tile == 42 ? 41 : tile);
 #endif
+                gl->setCurColor(drawcolor);
 
 #ifdef USE_DIAGWALLS
                 maptile = MAPSPOT(x, y, 0);
@@ -2463,8 +2515,9 @@ void MapTool::drawTiles()
                     }
                 }
 #endif
+                gl->resetCurColor();
             }
-            else if (maptile == AMBUSHTILE)
+            else if (!inLightMode && maptile == AMBUSHTILE)
             {
                 priv.gl->drawBox(x * grid, y * grid, grid, grid,
                                  GAMEPAL_RGBA(LWLIB_MAPTOOL_ORANGE, 128), BOX_USE_LINES);
@@ -2489,10 +2542,15 @@ void MapTool::drawTiles()
                 {
                     img = captionImg(ED_STATINFO[type].picnum.v);
                 }
+
+                gl->setCurColor(drawcolor);
+
                 if (img != NULL)
                 {
                     img->drawScaled(gl, x * grid, y * grid, grid, grid, true);
                 }
+
+                gl->resetCurColor();
             }
 
             spawn = ED_ActorSpawn(ed, maptile);
@@ -2515,12 +2573,14 @@ void MapTool::drawTiles()
                     img = priv.tileViewer->getTileImg(tile);
                 }
 
+                gl->setCurColor(drawcolor);
+
                 if (img != NULL)
                 {
                     img->drawScaled(gl, x * grid, y * grid, grid, grid, true);
                 }
 
-                if (spawn->dir >= 0 && spawn->dir < 4)
+                if (!inLightMode && spawn->dir >= 0 && spawn->dir < 4)
                 {
                     Point4b col = vec4b(0, 0xff, 0, 0xc0);
                     if (spawn->skill > 0 && spawn->skill < 4)
@@ -2537,22 +2597,24 @@ void MapTool::drawTiles()
                     gl->drawBoxArrow(x * grid + (grid / 2), y * grid + (grid / 2), grid / 4,
                                      grid / 8, grid / 4, col, spawn->dir);
                 }
+
+                gl->resetCurColor();
             }
 
-            if (maptile >= ICONARROWS && maptile < ICONARROWS + NUMICONARROWS)
+            if (!inLightMode && maptile >= ICONARROWS && maptile < ICONARROWS + NUMICONARROWS)
             {
                 gl->drawBoxArrow(x * grid + (grid / 2), y * grid + (grid / 2), grid / 4,
                                  grid / 8, 0, vec4b(0xff, 0xff, 0xff, 0xc0),
                                  (maptile - ICONARROWS) * 0.5);
             }
-            else if (maptile == PUSHABLETILE)
+            else if (!inLightMode && maptile == PUSHABLETILE)
             {
                 priv.gl->drawBox(x * grid, y * grid, grid, grid,
                                  GAMEPAL_RGBA(LWLIB_MAPTOOL_OTHER, 128), BOX_USE_LINES);
             }
             // card #1 "For objects with no art available display text name
             // instead"
-            else if (spawn == NULL && type == -1 && maptile != 0)
+            else if (!inLightMode && spawn == NULL && type == -1 && maptile != 0)
             {
                 std::stringstream ss;
                 ss << maptile;
@@ -3012,9 +3074,11 @@ MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t key
     //
     auto drawTilesCb = std::bind(&MapTool::drawTiles, this);
     auto lightModeCb = std::bind(&MapTool::enterLightMode, this);
+    auto toggleCeilingModeCb = std::bind(&MapTool::toggleCeilingMode, this);
 
     // place all non POD data into this struct.
-    priv.nonPodData = new NonPodData{programDataPath, drawTilesCb, lightModeCb};
+    priv.nonPodData =
+        new NonPodData{programDataPath, drawTilesCb, lightModeCb, toggleCeilingModeCb};
 
     priv.commandSet.yankTile = new Command();
     vec_push(priv.commandSet.all, CommandPtr_t, priv.commandSet.yankTile);
@@ -3427,21 +3491,7 @@ void MapTool::updateFrame()
 
     if (priv.commandSet.toggleCeilingMode->pending())
     {
-        priv.ceilingMode = (priv.ceilingMode + 1) % 3;
-        if (priv.ceilingMode == 2)
-        {
-            disp.ceil = true;
-            disp.floor = false;
-        }
-        else if (priv.ceilingMode == 1)
-        {
-            disp.ceil = false;
-            disp.floor = true;
-        }
-        else
-        {
-            disp.ceil = disp.floor = false;
-        }
+        priv.nonPodData->toggleCeilingModeCb();
     }
     if (priv.commandSet.saveMaps->pending())
     {
@@ -3809,6 +3859,11 @@ void MapTool::enterLightMode()
     auto data = priv.nonPodData;
     data->drawTilesCb = std::bind(&MapTool::drawTilesLightMode, this);
     data->lightModeCb = std::bind(&MapTool::leaveLightMode, this);
+    data->toggleCeilingModeCb = std::bind(&MapTool::enterShadedLightMode, this);
+    priv.planeEditMode = MapTool_PlaneEditMode::Light;
+    priv.ceilingMode = 1;
+    disp.floor = true;
+    disp.ceil = false;
 }
 
 void MapTool::leaveLightMode()
@@ -3816,4 +3871,40 @@ void MapTool::leaveLightMode()
     auto data = priv.nonPodData;
     data->drawTilesCb = std::bind(&MapTool::drawTiles, this);
     data->lightModeCb = std::bind(&MapTool::enterLightMode, this);
+    data->toggleCeilingModeCb = std::bind(&MapTool::toggleCeilingMode, this);
+    priv.planeEditMode = MapTool_PlaneEditMode::Normal;
+}
+
+void MapTool::toggleCeilingMode()
+{
+    priv.ceilingMode = (priv.ceilingMode + 1) % 3;
+    if (priv.ceilingMode == 2)
+    {
+        disp.ceil = true;
+        disp.floor = false;
+    }
+    else if (priv.ceilingMode == 1)
+    {
+        disp.ceil = false;
+        disp.floor = true;
+    }
+    else
+    {
+        disp.ceil = disp.floor = false;
+    }
+}
+
+void MapTool::enterShadedLightMode()
+{
+    // when entering shaded mode use the standard drawTiles function
+    auto data = priv.nonPodData;
+    data->drawTilesCb = std::bind(&MapTool::drawTiles, this);
+    data->toggleCeilingModeCb = std::bind(&MapTool::leaveShadedLightMode, this);
+}
+
+void MapTool::leaveShadedLightMode()
+{
+    auto data = priv.nonPodData;
+    data->drawTilesCb = std::bind(&MapTool::drawTilesLightMode, this);
+    data->toggleCeilingModeCb = std::bind(&MapTool::enterShadedLightMode, this);
 }

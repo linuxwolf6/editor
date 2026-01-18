@@ -79,6 +79,15 @@ enum e
 };
 }
 
+namespace MapTool_PlaneEditMode
+{
+enum e
+{
+    Normal, // walls, actors, floor and ceiling
+    Light, // light plane only
+};
+}
+
 struct CMapFog
 {
     double strength;
@@ -334,6 +343,7 @@ class MapTool : public Tool {
         MapTool_PfBlockSeq_t pfBlockSeq;
         MapTool_View3D_t view3D;
         RawMapEntrySeq_t rawMapEntrySeq;
+        MapTool_PlaneEditMode::e planeEditMode;
         NonPodData* nonPodData;
     } priv;
     MapToolDisp disp;
@@ -456,6 +466,16 @@ class MapTool : public Tool {
 
     static void RawMapEntry_AddToEdit(void *elem, lwlib::Edit *edit);
 
+    void enterLightMode();
+
+    void leaveLightMode();
+
+    void toggleCeilingMode();
+
+    void enterShadedLightMode();
+
+    void leaveShadedLightMode();
+
 public:
     MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t keys, Edit *edit,
             Font *font, Picker *picker, const std::filesystem::path &programDataPath);
@@ -473,10 +493,6 @@ public:
     bool pickerPending();
 
     int getPickerDoorTile(int lock);
-
-    void enterLightMode();
-
-    void leaveLightMode();
 };
 }  // namespace lwlib
 
