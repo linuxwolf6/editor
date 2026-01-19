@@ -483,6 +483,8 @@ class MapTool : public Tool {
 
     void leaveShadedLightMode();
 
+    static lwlib::Point4b getLightTileDrawColor(MapTool_LightLevel_t tile);
+
 public:
     MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t keys, Edit *edit,
             Font *font, Picker *picker, const std::filesystem::path &programDataPath);

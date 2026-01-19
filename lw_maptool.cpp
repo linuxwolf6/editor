@@ -2288,41 +2288,8 @@ void MapTool::drawTiles()
             lwlib::Point4b flatdrawcolor = vec4b(128, 128, 128, 255);
             if (inLightMode)
             {
-                drawcolor = flatdrawcolor = vec4b(16, 16, 16, 255);
-                const uint8_t tileshade = PLANESPOT(x, y, map->lightplane);
-                const int lowval = tileshade & 0x1f;          // 5 bits
-                const int highval = (tileshade & 0xe0) >> 5;  // 3 bits
-                uint32_t tileshadeval = 0;
-                uint32_t tileshadecol = 0;
-                if (lowval != 0 && highval == 0)
-                {
-                    const int lowval2 = lowval * 255 / 0x1f;
-                    const int lowval3 =
-                        ((255 - lowval2) * 16 + lowval2 * 255) / 255;  // min shade 16
-                    tileshadeval = lowval3;
-                    tileshadecol = (tileshadeval | (tileshadeval << 8) | (tileshadeval << 16));
-                    drawcolor = flatdrawcolor =
-                        vec4b(tileshadecol & 0xff, (tileshadecol & 0xff00) >> 8,
-                              (tileshadecol & 0xff0000) >> 16, 255);
-                }
-                else if (highval != 0)
-                {
-                    const double t = static_cast<double>(highval) / 7;
-                    lwlib::Point4f color = vec4f(0, 0, 0, 255);
-                    if (t <= 0.5)
-                    {
-                        color.v[0] = 255;
-                        color.v[1] = 255 - 90 * 2 * t;
-                    }
-                    else
-                    {
-                        color.v[0] = 255;
-                        color.v[1] = 165 - 165 * (2 * t - 1);
-                    }
-                    drawcolor = flatdrawcolor = vec_convert<int, uint8_t>(
-                        vec_clip_minmax(vec_convert<double, int>(color), vec_zero<int, 4>(),
-                                        vec_same<int, 4>(255)));
-                }
+                drawcolor = flatdrawcolor =
+                    getLightTileDrawColor(PLANESPOT(x, y, map->lightplane));
             }
 
             maptile = MAPSPOT(x, y, 0);
@@ -2829,39 +2796,8 @@ void MapTool::drawTilesLightMode()
     {
         for (x = lwlib_X(p1); x < lwlib_X(p2); x++)
         {
-            const uint8_t tileshade = PLANESPOT(x,y,map->lightplane);
-            const int lowval = tileshade & 0x1f; // 5 bits
-            const int highval = (tileshade & 0xe0) >> 5; // 3 bits
-            uint32_t tileshadeval = 0;
-            uint32_t tileshadecol = 0;
-            lwlib::Point4b drawcolor = vec_same<uint8_t, 4>(0);
-            if (lowval != 0 && highval == 0)
-            {
-                const int lowval2 = lowval * 255 / 0x1f;
-                const int lowval3 = ((255-lowval2) * 16 + lowval2 * 255) / 255; // min shade 16
-                tileshadeval = lowval3;
-                tileshadecol = (tileshadeval | (tileshadeval << 8) | (tileshadeval << 16));
-                drawcolor = vec4b(tileshadecol & 0xff, (tileshadecol & 0xff00) >> 8,
-                                  (tileshadecol & 0xff0000) >> 16, 255);
-            }
-            else if (highval != 0)
-            {
-                const double t = static_cast<double>(highval) / 7;
-                lwlib::Point4f color = vec4f(0, 0, 0, 255);
-                if (t <= 0.5)
-                {
-                    color.v[0] = 255;
-                    color.v[1] = 255 - 90 * 2 * t;
-                }
-                else
-                {
-                    color.v[0] = 255;
-                    color.v[1] = 165 - 165 * (2 * t - 1);
-                }
-                drawcolor = vec_convert<int, uint8_t>(
-                    vec_clip_minmax(vec_convert<double, int>(color), vec_zero<int, 4>(),
-                                    vec_same<int, 4>(255)));
-            }
+            const lwlib::Point4b drawcolor =
+                getLightTileDrawColor(PLANESPOT(x, y, map->lightplane));
             priv.gl->drawBox(x * grid, y * grid, grid, grid, drawcolor, BOX_USE_LINES);
 
             maptile = MAPSPOT(x, y, 1);
@@ -3994,4 +3930,41 @@ void MapTool::leaveShadedLightMode()
     auto data = priv.nonPodData;
     data->drawTilesCb = std::bind(&MapTool::drawTilesLightMode, this);
     data->toggleCeilingModeCb = std::bind(&MapTool::enterShadedLightMode, this);
+}
+
+lwlib::Point4b MapTool::getLightTileDrawColor(MapTool_LightLevel_t tile)
+{
+    lwlib::Point4b drawcolor = vec4b(16, 16, 16, 255);
+    const uint8_t tileshade = tile;
+    const int lowval = tileshade & 0x1f;          // 5 bits
+    const int highval = (tileshade & 0xe0) >> 5;  // 3 bits
+    uint32_t tileshadeval = 0;
+    uint32_t tileshadecol = 0;
+    if (lowval != 0 && highval == 0)
+    {
+        const int lowval2 = lowval * 255 / 0x1f;
+        const int lowval3 = ((255 - lowval2) * 16 + lowval2 * 255) / 255;  // min shade 16
+        tileshadeval = lowval3;
+        tileshadecol = (tileshadeval | (tileshadeval << 8) | (tileshadeval << 16));
+        drawcolor = vec4b(tileshadecol & 0xff, (tileshadecol & 0xff00) >> 8,
+                          (tileshadecol & 0xff0000) >> 16, 255);
+    }
+    else if (highval != 0)
+    {
+        const double t = static_cast<double>(highval) / 7;
+        lwlib::Point4f color = vec4f(0, 0, 0, 255);
+        if (t <= 0.5)
+        {
+            color.v[0] = 255;
+            color.v[1] = 255 - 90 * 2 * t;
+        }
+        else
+        {
+            color.v[0] = 255;
+            color.v[1] = 165 - 165 * (2 * t - 1);
+        }
+        drawcolor = vec_convert<int, uint8_t>(vec_clip_minmax(
+            vec_convert<double, int>(color), vec_zero<int, 4>(), vec_same<int, 4>(255)));
+    }
+    return drawcolor;
 }
