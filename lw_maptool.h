@@ -116,10 +116,11 @@ enum e
 };
 }  // namespace MapTool_Const
 
+typedef uint8_t MapTool_LightLevel_t;
 typedef uint16_t MapTool_Word_t;
 typedef MapTool_Word_t MapTool_Planes_t[MapTool_Const::MapPlanes][MapTool_Const::MapArea];
 typedef MapTool_Word_t MapTool_Plane_t[MapTool_Const::MapArea];
-typedef uint8_t MapTool_LightPlane_t[MapTool_Const::MapArea];
+typedef MapTool_LightLevel_t MapTool_LightPlane_t[MapTool_Const::MapArea];
 
 typedef struct MapTool_Map_s
 {
@@ -209,7 +210,7 @@ typedef struct lwlib_MapTool_Yank_s
     int actor;
     int wallPatch;
     int floorceil;
-    MapTool_Word_t light;
+    MapTool_LightLevel_t light;
     MapTool_Map_t::CHeightPair height;
     bool tileBoxForming;
     Box2i tileBox;
@@ -406,9 +407,13 @@ class MapTool : public Tool {
 
     void pasteTileBox();
 
+    void pasteTileBoxLightMode();
+
     bool pasteTile();
 
     void fillPasteTile();
+
+    void pasteTileLightMode();
 
     void flipXyTileBox();
 
