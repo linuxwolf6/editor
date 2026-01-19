@@ -436,6 +436,7 @@ struct MapTool::NonPodData
     std::function<void()> toggleCeilingModeCb;
     std::function<void()> yankTileCb;
     std::function<void()> pasteTileCb;
+    std::function<void(int)> numberDownCb;
 };
 
 void MapTool::map_UpdateEdit(Edit *edit)
@@ -3092,10 +3093,11 @@ MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t key
     auto toggleCeilingModeCb = std::bind(&MapTool::toggleCeilingMode, this);
     auto yankTileCb = std::bind(&MapTool::yankTile, this);
     auto pasteTileCb = std::bind(&MapTool::pasteTile, this);
+    auto numberDownCb = [](int){};
 
     // place all non POD data into this struct.
     priv.nonPodData = new NonPodData{programDataPath,     drawTilesCb, lightModeCb,
-                                     toggleCeilingModeCb, yankTileCb,  pasteTileCb};
+        toggleCeilingModeCb, yankTileCb,  pasteTileCb, numberDownCb};
 
     priv.commandSet.yankTile = new Command();
     vec_push(priv.commandSet.all, CommandPtr_t, priv.commandSet.yankTile);
@@ -3201,12 +3203,25 @@ MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t key
     addCommand(priv.commandSet.nbRaiseHeight);
     addCommand(priv.commandSet.nbLowerHeight);
     addCommand(priv.commandSet.lightMode);
+
+    for (int i = 0; i < 10; ++i)
+    {
+        lwlib_String_t key;
+        key.v[0] = '0' + i;
+        key.v[1] = '\0';
+        priv.numberDownCommands[i] = new Command(key, lwlib_Keys_Event(Down));
+    }
 }
 
 MapTool::~MapTool()
 {
     vec_repeat(priv.commandSet.all, CommandPtr_t, delete x);
     vec_free(priv.commandSet.all, CommandPtr_t);
+
+    for (int i = 0; i < 10; ++i)
+    {
+        delete priv.numberDownCommands[i];
+    }
 
     delete priv.nonPodData;
 }
@@ -3500,6 +3515,9 @@ void MapTool::updateFrame()
 
         vec_repeat(priv.commandSet.all, CommandPtr_t, x->processEvents(priv.keys, priv.mouse));
 
+        std::for_each(&priv.numberDownCommands[0], &priv.numberDownCommands[10],
+                      [&](auto p_cmd) { p_cmd->processEvents(priv.keys, priv.mouse); });
+
         lwlib_Keys_SetIgnoreScans(priv.keys, NULL);
         priv.mouse->setIgnoreMButtons(NULL);
     }
@@ -3749,6 +3767,16 @@ void MapTool::updateFrame()
         priv.nonPodData->lightModeCb();
     }
 
+    int key_id = 0;
+    std::for_each(&priv.numberDownCommands[0], &priv.numberDownCommands[10],
+                  [&](auto p_cmd) {
+                      if (p_cmd->pending())
+                      {
+                          priv.nonPodData->numberDownCb(key_id);
+                      }
+                      ++key_id;
+                  });
+
     checkTileReplace();
     checkInsertActorBlock();
 
@@ -3881,6 +3909,8 @@ void MapTool::enterLightMode()
     data->toggleCeilingModeCb = std::bind(&MapTool::enterShadedLightMode, this);
     data->yankTileCb = std::bind(&MapTool::yankTileLightMode, this);
     data->pasteTileCb = std::bind(&MapTool::pasteTileLightMode, this);
+    data->numberDownCb =
+        std::bind(&MapTool::setTileLightLevel, this, std::placeholders::_1);
     priv.planeEditMode = MapTool_PlaneEditMode::Light;
     priv.ceilingMode = 1;
     disp.floor = true;
@@ -3895,6 +3925,7 @@ void MapTool::leaveLightMode()
     data->toggleCeilingModeCb = std::bind(&MapTool::toggleCeilingMode, this);
     data->yankTileCb = std::bind(&MapTool::yankTile, this);
     data->pasteTileCb = std::bind(&MapTool::pasteTile, this);
+    data->numberDownCb = [](int){};
     priv.planeEditMode = MapTool_PlaneEditMode::Normal;
 }
 
@@ -3932,26 +3963,45 @@ void MapTool::leaveShadedLightMode()
     data->toggleCeilingModeCb = std::bind(&MapTool::enterShadedLightMode, this);
 }
 
+void MapTool::setTileLightLevel(int numberDown)
+{
+    MapTool_Map_t *map;
+
+    map = &priv.maps[priv.mapIndex];
+
+    MapTool_LightLevel_t level = 0;
+    // 1-5 gives 3-15
+    if (numberDown >= 1 && numberDown <= 5)
+    {
+        level = numberDown * 15 / 5;
+    }
+    // 6-9 gives 16-31
+    else if (numberDown >= 6 && numberDown <= 9)
+    {
+        level = 16 + (numberDown - 6) * 15 / 3;
+    }
+    CURLIGHTSPOT() = level;
+}
+
 lwlib::Point4b MapTool::getLightTileDrawColor(MapTool_LightLevel_t tile)
 {
     lwlib::Point4b drawcolor = vec4b(16, 16, 16, 255);
     const uint8_t tileshade = tile;
-    const int lowval = tileshade & 0x1f;          // 5 bits
-    const int highval = (tileshade & 0xe0) >> 5;  // 3 bits
+    const int lowval = tileshade & 31; // 5 bits
     uint32_t tileshadeval = 0;
     uint32_t tileshadecol = 0;
-    if (lowval != 0 && highval == 0)
+    if (lowval != 0 && lowval < 16)
     {
-        const int lowval2 = lowval * 255 / 0x1f;
+        const int lowval2 = lowval * 255 / 15;
         const int lowval3 = ((255 - lowval2) * 16 + lowval2 * 255) / 255;  // min shade 16
         tileshadeval = lowval3;
         tileshadecol = (tileshadeval | (tileshadeval << 8) | (tileshadeval << 16));
         drawcolor = vec4b(tileshadecol & 0xff, (tileshadecol & 0xff00) >> 8,
                           (tileshadecol & 0xff0000) >> 16, 255);
     }
-    else if (highval != 0)
+    else if (lowval != 0 && lowval >= 16 && lowval < 32)
     {
-        const double t = static_cast<double>(highval) / 7;
+        const double t = static_cast<double>(lowval-16) / 15;
         lwlib::Point4f color = vec4f(0, 0, 0, 255);
         if (t <= 0.5)
         {
