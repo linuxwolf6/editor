@@ -434,6 +434,7 @@ struct MapTool::NonPodData
     std::function<void()> drawTilesCb;
     std::function<void()> lightModeCb;
     std::function<void()> toggleCeilingModeCb;
+    std::function<void()> pasteTileCb;
 };
 
 void MapTool::map_UpdateEdit(Edit *edit)
@@ -1664,6 +1665,28 @@ void MapTool::pasteTileBox()
                    lwlib_Y(span) + 1);
 }
 
+void MapTool::pasteTileBoxLightMode()
+{
+    Point2i pos;
+    Vector2i span;
+    MapTool_Map_t *map;
+    lwlib_MapTool_Yank_t *yank;
+
+    map = &priv.maps[priv.mapIndex];
+    yank = &priv.yank;
+
+    if (yank->tileBoxForming)
+    {
+        return;
+    }
+
+    pos = priv.tilePos;
+    span = box_span(yank->tileBox);
+
+    CA_CopyPlane(map->lightplane, lwlib_X(pos), lwlib_Y(pos), yank->lightplane, 0, 0,
+                 lwlib_X(span) + 1, lwlib_Y(span) + 1);
+}
+
 bool MapTool::pasteTile()
 {
     int currentFloorceil;
@@ -1798,6 +1821,23 @@ void MapTool::fillPasteTile()
     priv.tilePos = oldPos;
 }
 
+void MapTool::pasteTileLightMode()
+{
+    MapTool_Map_t *map;
+
+    map = &priv.maps[priv.mapIndex];
+
+    switch (priv.yank.mode)
+    {
+        case MapTool_YankMode::TileBox:
+            pasteTileBoxLightMode();
+            break;
+        default:
+            CURLIGHTSPOT() = priv.yank.light;
+            break;
+    }
+}
+
 void MapTool::flipXyTileBox()
 {
     lwlib_MapTool_Yank_t *yank;
@@ -1881,7 +1921,7 @@ void MapTool::tileManip()
     }
     if (priv.commandSet.pasteTile->pending())
     {
-        pasteTile();
+        priv.nonPodData->pasteTileCb();
     }
     if (priv.commandSet.lockEditTile->pending())
     {
@@ -3079,10 +3119,11 @@ MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t key
     auto drawTilesCb = std::bind(&MapTool::drawTiles, this);
     auto lightModeCb = std::bind(&MapTool::enterLightMode, this);
     auto toggleCeilingModeCb = std::bind(&MapTool::toggleCeilingMode, this);
+    auto pasteTileCb = std::bind(&MapTool::pasteTile, this);
 
     // place all non POD data into this struct.
-    priv.nonPodData =
-        new NonPodData{programDataPath, drawTilesCb, lightModeCb, toggleCeilingModeCb};
+    priv.nonPodData = new NonPodData{programDataPath, drawTilesCb, lightModeCb,
+                                     toggleCeilingModeCb, pasteTileCb};
 
     priv.commandSet.yankTile = new Command();
     vec_push(priv.commandSet.all, CommandPtr_t, priv.commandSet.yankTile);
@@ -3864,6 +3905,7 @@ void MapTool::enterLightMode()
     data->drawTilesCb = std::bind(&MapTool::drawTilesLightMode, this);
     data->lightModeCb = std::bind(&MapTool::leaveLightMode, this);
     data->toggleCeilingModeCb = std::bind(&MapTool::enterShadedLightMode, this);
+    data->pasteTileCb = std::bind(&MapTool::pasteTileLightMode, this);
     priv.planeEditMode = MapTool_PlaneEditMode::Light;
     priv.ceilingMode = 1;
     disp.floor = true;
@@ -3876,6 +3918,7 @@ void MapTool::leaveLightMode()
     data->drawTilesCb = std::bind(&MapTool::drawTiles, this);
     data->lightModeCb = std::bind(&MapTool::enterLightMode, this);
     data->toggleCeilingModeCb = std::bind(&MapTool::toggleCeilingMode, this);
+    data->pasteTileCb = std::bind(&MapTool::pasteTile, this);
     priv.planeEditMode = MapTool_PlaneEditMode::Normal;
 }
 
