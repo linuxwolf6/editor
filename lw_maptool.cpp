@@ -2109,6 +2109,8 @@ void MapTool::drawTiles()
     map = &priv.drawCache;
     yank = &priv.yank;
 
+    const bool inLightMode = priv.planeEditMode == MapTool_PlaneEditMode::Light;
+
     auto isValidAreaTile = [map](int x, int y) {
         if (!TILEINMAP(x, y)) return false;
         const auto tile = MAPSPOT(x, y, 0);
@@ -2172,7 +2174,11 @@ void MapTool::drawTiles()
         for (x = lwlib_X(p1); x < lwlib_X(p2); x++)
         {
             lockeditmap[x][y] = false;
-            if (priv.lockEdit.active)
+            if (inLightMode && MAPSPOT_ISSOLID(x, y))
+            {
+                lockeditmap[x][y] = true;
+            }
+            else if (priv.lockEdit.active)
             {
                 const int floorceil = disp.ceil ? ((FLOORSPOT(x, y) & 0xff00) >> 8)
                                                 : (disp.floor ? (FLOORSPOT(x, y) & 0xff) : 0);
@@ -2197,8 +2203,6 @@ void MapTool::drawTiles()
     {
         for (x = lwlib_X(p1); x < lwlib_X(p2); x++)
         {
-            const bool inLightMode = priv.planeEditMode == MapTool_PlaneEditMode::Light;
-
             lwlib::Point4b drawcolor = vec4b(255, 255, 255, 255);
             lwlib::Point4b flatdrawcolor = vec4b(128, 128, 128, 255);
             if (inLightMode)
@@ -2628,7 +2632,7 @@ void MapTool::drawTiles()
                                  GAMEPAL_RGBA(LWLIB_MAPTOOL_OTHER, 128), BOX_USE_LINES);
             }
 
-            if (priv.lockEdit.active)
+            if (priv.lockEdit.active || inLightMode)
             {
                 auto edge_col = GAMEPAL_RGBA(LWLIB_MAPTOOL_GOLD, 128);
                 const auto status = lockeditmap[x][y];
