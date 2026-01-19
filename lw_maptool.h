@@ -399,6 +399,8 @@ class MapTool : public Tool {
 
     void yankTile();
 
+    void yankTileLightMode();
+
     void lockEditTile();
 
     void unlockEditTile();
