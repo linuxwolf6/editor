@@ -8,33 +8,39 @@
 
 namespace lwlib
 {
-	class Command
-	{
-		struct
-		{
-			lwlib_String_t key;
-			bool go;
-			lwlib_Keys_Event_t event;
-			bool mouseEnabled;
-			Mouse_Button::e mouseButton;
-			Mouse_Event::e mouseEvent;
-		} priv;
+class Command {
+    struct
+    {
+        lwlib_String_t key;
+        bool go;
+        lwlib_Keys_Event_t event;
+        bool mouseEnabled;
+        Mouse_Button::e mouseButton;
+        Mouse_Event::e mouseEvent;
+    } priv;
 
-	public:
-		Command();
+public:
+    Command();
 
-		void addToEdit(Edit *edit);
+    explicit Command(lwlib_String_t key, lwlib_Keys_Event_t event)
+    {
+        lwlib_Zero(priv);
+        lwlib_StrCopy(priv.key, key);
+        priv.event = event;
+    }
 
-		bool pending();
+    void addToEdit(Edit *edit);
 
-		void reset();
+    bool pending();
 
-		void processEvents(lwlib_Keys_t keys, Mouse_t mouse);
-	};
+    void reset();
 
-	typedef Command *CommandPtr_t;
-	typedef vec_t(CommandPtr_t) CommandPtrVec_t;
+    void processEvents(lwlib_Keys_t keys, Mouse_t mouse);
+};
 
-}
+typedef Command *CommandPtr_t;
+typedef vec_t(CommandPtr_t) CommandPtrVec_t;
+
+}  // namespace lwlib
 
 #endif

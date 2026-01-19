@@ -332,6 +332,7 @@ class MapTool : public Tool {
         int areaCode;
         bool areaTileVisit[MapTool_Const::MapArea];
         MapTool_CommandSet_t commandSet;
+        Command *numberDownCommands[10];
         bool pickerPending;
         lwlib_MapTool_DrawCache_t drawCache;
         lwlib_MapTool_TileReplace_t tileReplace;
@@ -482,6 +483,8 @@ class MapTool : public Tool {
     void enterShadedLightMode();
 
     void leaveShadedLightMode();
+
+    void setTileLightLevel(int numberDown);
 
     static lwlib::Point4b getLightTileDrawColor(MapTool_LightLevel_t tile);
 
