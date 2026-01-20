@@ -1078,6 +1078,7 @@ void MapTool::saveMaps_FileFormatCE(const char *ceFileName)
     fwrite(map->name, sizeof(map->name), 1, fp);
     fwrite(map->planes, sizeof(map->planes), 1, fp);
     fwrite(map->floorplane, sizeof(map->floorplane), 1, fp);
+    fwrite(map->lightplane, sizeof(map->lightplane), 1, fp);
 
     fclose(fp);
 }
@@ -3970,34 +3971,32 @@ void MapTool::setTileLightLevel(int numberDown)
     map = &priv.maps[priv.mapIndex];
 
     MapTool_LightLevel_t level = 0;
-    // 1-5 gives 3-15
+    // 1-5 gives 15-0
     if (numberDown >= 1 && numberDown <= 5)
     {
-        level = numberDown * 15 / 5;
+        level = (5-(numberDown-1)) * 15 / 5;
     }
-    // 6-9 gives 16-31
-    else if (numberDown >= 6 && numberDown <= 9)
+    // 6-9,0 gives 16-31
+    else if (numberDown == 0 || (numberDown >= 6 && numberDown <= 9))
     {
-        level = 16 + (numberDown - 6) * 15 / 3;
+        if (numberDown == 0)
+            numberDown = 10;
+        level = 16 + (numberDown - 6) * 15 / 4;
     }
     CURLIGHTSPOT() = level;
 }
 
 lwlib::Point4b MapTool::getLightTileDrawColor(MapTool_LightLevel_t tile)
 {
-    lwlib::Point4b drawcolor = vec4b(16, 16, 16, 255);
+    constexpr auto MINDRAWSHADE = 32;
+    lwlib::Point4b drawcolor = vec4b(MINDRAWSHADE, MINDRAWSHADE, MINDRAWSHADE, 255);
     const uint8_t tileshade = tile;
     const int lowval = tileshade & 31; // 5 bits
-    uint32_t tileshadeval = 0;
-    uint32_t tileshadecol = 0;
     if (lowval != 0 && lowval < 16)
     {
         const int lowval2 = lowval * 255 / 15;
-        const int lowval3 = ((255 - lowval2) * 16 + lowval2 * 255) / 255;  // min shade 16
-        tileshadeval = lowval3;
-        tileshadecol = (tileshadeval | (tileshadeval << 8) | (tileshadeval << 16));
-        drawcolor = vec4b(tileshadecol & 0xff, (tileshadecol & 0xff00) >> 8,
-                          (tileshadecol & 0xff0000) >> 16, 255);
+        const int lowval3 = ((255 - lowval2) * MINDRAWSHADE + lowval2 * 255) / 255;
+        drawcolor = vec4b(lowval3, lowval3, lowval3, 255);
     }
     else if (lowval != 0 && lowval >= 16 && lowval < 32)
     {
