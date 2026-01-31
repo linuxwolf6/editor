@@ -434,9 +434,11 @@ struct MapTool::NonPodData
     std::function<void()> drawTilesCb;
     std::function<void()> lightModeCb;
     std::function<void()> toggleCeilingModeCb;
+    std::function<void()> toggleShadedLightModeCb;
     std::function<void()> yankTileCb;
     std::function<void()> pasteTileCb;
     std::function<void(int)> numberDownCb;
+    std::function<void()> drawTileInfoCb;
 };
 
 void MapTool::map_UpdateEdit(Edit *edit)
@@ -472,7 +474,7 @@ void MapTool::map_UpdateEdit(Edit *edit)
     edit->addItem_int("floorheight", &CURMAPHEIGHT(true));
     edit->addItem_int("ceilheight", &CURMAPHEIGHT(false));
 #endif
-    edit->addItem_uchar("light", &CURLIGHTSPOT());
+    //edit->addItem_uchar("light", &CURLIGHTSPOT());
     if (ED_GetTileInfo(ed)->enableDoorThemes)
     {
         edit->addItem_short("doorOffset", (short *)&MAPSPOT(MAPSIZE - 1, MAPSIZE - 1, 0));
@@ -2072,6 +2074,29 @@ void MapTool::drawTileInfo()
     }
 }
 
+void MapTool::drawTileInfoLightMode()
+{
+    int tile;
+    int type;
+    word maptile;
+    lwlib_String_t tmpStr;
+    MapTool_Map_t *map;
+    ED_Spawn_t *spawn;
+    Point2i pos;
+
+    if (priv.edit->isActive())
+    {
+        return;
+    }
+
+    map = &priv.maps[priv.mapIndex];
+
+    pos = vec2i_zero();
+
+    lwlib_Snprintf(tmpStr, "shaded: %s\n", priv.isShadedLightMode ? "Yes" : "No");
+    pos = priv.font->printPosFit(pos, tmpStr);
+}
+
 void MapTool::drawTileCursor()
 {
     int i;
@@ -2886,6 +2911,8 @@ void MapTool::commandSet_AddToEdit(Edit *edit)
     lwlib_Edit_AddGroup(edit, "zoomOut", priv.commandSet.zoomOut->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "toggleCeilingMode",
                         priv.commandSet.toggleCeilingMode->addToEdit(edit));
+    lwlib_Edit_AddGroup(edit, "toggleShadedLightMode",
+                        priv.commandSet.toggleShadedLightMode->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "pushWall", priv.commandSet.pushWall->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "ambush", priv.commandSet.ambush->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "toggleGrid", priv.commandSet.toggleGrid->addToEdit(edit));
@@ -3092,13 +3119,17 @@ MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t key
     auto drawTilesCb = std::bind(&MapTool::drawTiles, this);
     auto lightModeCb = std::bind(&MapTool::enterLightMode, this);
     auto toggleCeilingModeCb = std::bind(&MapTool::toggleCeilingMode, this);
+    auto toggleShadedLightModeCb = [] {};
     auto yankTileCb = std::bind(&MapTool::yankTile, this);
     auto pasteTileCb = std::bind(&MapTool::pasteTile, this);
     auto numberDownCb = [](int){};
+    auto drawTileInfoCb = std::bind(&MapTool::drawTileInfo, this);
 
     // place all non POD data into this struct.
-    priv.nonPodData = new NonPodData{programDataPath,     drawTilesCb, lightModeCb,
-        toggleCeilingModeCb, yankTileCb,  pasteTileCb, numberDownCb};
+    priv.nonPodData =
+        new NonPodData{programDataPath,         drawTilesCb, lightModeCb, toggleCeilingModeCb,
+                       toggleShadedLightModeCb, yankTileCb,  pasteTileCb, numberDownCb,
+                       drawTileInfoCb};
 
     priv.commandSet.yankTile = new Command();
     vec_push(priv.commandSet.all, CommandPtr_t, priv.commandSet.yankTile);
@@ -3124,6 +3155,8 @@ MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t key
     vec_push(priv.commandSet.all, CommandPtr_t, priv.commandSet.zoomOut);
     priv.commandSet.toggleCeilingMode = new Command();
     vec_push(priv.commandSet.all, CommandPtr_t, priv.commandSet.toggleCeilingMode);
+    priv.commandSet.toggleShadedLightMode = new Command();
+    vec_push(priv.commandSet.all, CommandPtr_t, priv.commandSet.toggleShadedLightMode);
     priv.commandSet.pushWall = new Command();
     vec_push(priv.commandSet.all, CommandPtr_t, priv.commandSet.pushWall);
     priv.commandSet.ambush = new Command();
@@ -3531,6 +3564,10 @@ void MapTool::updateFrame()
     {
         priv.nonPodData->toggleCeilingModeCb();
     }
+    if (priv.commandSet.toggleShadedLightMode->pending())
+    {
+        priv.nonPodData->toggleShadedLightModeCb();
+    }
     if (priv.commandSet.saveMaps->pending())
     {
         priv.saveMaps = true;
@@ -3871,7 +3908,7 @@ void MapTool::draw(Gl *gl)
 
     if (activeView3DWindow.activeDisplay) drawView3D(gl);
 
-    drawTileInfo();
+    priv.nonPodData->drawTileInfoCb();
 }
 
 bool MapTool::pickerPending()
@@ -3907,15 +3944,20 @@ void MapTool::enterLightMode()
     auto data = priv.nonPodData;
     data->drawTilesCb = std::bind(&MapTool::drawTilesLightMode, this);
     data->lightModeCb = std::bind(&MapTool::leaveLightMode, this);
-    data->toggleCeilingModeCb = std::bind(&MapTool::enterShadedLightMode, this);
+    data->toggleShadedLightModeCb = std::bind(&MapTool::enterShadedLightMode, this);
     data->yankTileCb = std::bind(&MapTool::yankTileLightMode, this);
     data->pasteTileCb = std::bind(&MapTool::pasteTileLightMode, this);
     data->numberDownCb =
         std::bind(&MapTool::setTileLightLevel, this, std::placeholders::_1);
+    data->drawTileInfoCb = std::bind(&MapTool::drawTileInfoLightMode, this);
     priv.planeEditMode = MapTool_PlaneEditMode::Light;
     priv.ceilingMode = 1;
     disp.floor = true;
     disp.ceil = false;
+    if (priv.isShadedLightMode)
+    {
+        enterShadedLightMode();
+    }
 }
 
 void MapTool::leaveLightMode()
@@ -3923,10 +3965,11 @@ void MapTool::leaveLightMode()
     auto data = priv.nonPodData;
     data->drawTilesCb = std::bind(&MapTool::drawTiles, this);
     data->lightModeCb = std::bind(&MapTool::enterLightMode, this);
-    data->toggleCeilingModeCb = std::bind(&MapTool::toggleCeilingMode, this);
+    data->toggleShadedLightModeCb = []{};
     data->yankTileCb = std::bind(&MapTool::yankTile, this);
     data->pasteTileCb = std::bind(&MapTool::pasteTile, this);
     data->numberDownCb = [](int){};
+    data->drawTileInfoCb = std::bind(&MapTool::drawTileInfo, this);
     priv.planeEditMode = MapTool_PlaneEditMode::Normal;
 }
 
@@ -3954,14 +3997,16 @@ void MapTool::enterShadedLightMode()
     // when entering shaded mode use the standard drawTiles function
     auto data = priv.nonPodData;
     data->drawTilesCb = std::bind(&MapTool::drawTiles, this);
-    data->toggleCeilingModeCb = std::bind(&MapTool::leaveShadedLightMode, this);
+    data->toggleShadedLightModeCb = std::bind(&MapTool::leaveShadedLightMode, this);
+    priv.isShadedLightMode = true;
 }
 
 void MapTool::leaveShadedLightMode()
 {
     auto data = priv.nonPodData;
     data->drawTilesCb = std::bind(&MapTool::drawTilesLightMode, this);
-    data->toggleCeilingModeCb = std::bind(&MapTool::enterShadedLightMode, this);
+    data->toggleShadedLightModeCb = std::bind(&MapTool::enterShadedLightMode, this);
+    priv.isShadedLightMode = false;
 }
 
 void MapTool::setTileLightLevel(int numberDown)
@@ -3972,17 +4017,19 @@ void MapTool::setTileLightLevel(int numberDown)
 
     MapTool_LightLevel_t level = 0;
     // 1-5 gives 15-0
-    if (numberDown >= 1 && numberDown <= 5)
-    {
-        level = (5-(numberDown-1)) * 15 / 5;
-    }
-    // 6-9,0 gives 16-31
-    else if (numberDown == 0 || (numberDown >= 6 && numberDown <= 9))
+    if (numberDown >= 0 && numberDown <= 9)
     {
         if (numberDown == 0)
             numberDown = 10;
-        level = 16 + (numberDown - 6) * 15 / 4;
+        level = (9-(numberDown-1)) * 15 / 9;
     }
+    // 6-9,0 gives 16-31
+    //else if (numberDown == 0 || (numberDown >= 6 && numberDown <= 9))
+    //{
+    //    if (numberDown == 0)
+    //        numberDown = 10;
+    //    level = 16 + (numberDown - 6) * 15 / 4;
+    //}
     CURLIGHTSPOT() = level;
 }
 
