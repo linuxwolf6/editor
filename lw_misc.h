@@ -18,6 +18,7 @@
 #ifndef LWLIB_MISC_H
 #define LWLIB_MISC_H
 
+#include <type_traits>
 #include <assert.h>
 #include <stdlib.h>
 #include <string.h>
@@ -566,5 +567,26 @@ do { \
 
 #define lwlib_RandInt(range) ((int)(((uint64_t)(range) * \
 	(uint64_t)rand()) / (uint64_t)RAND_MAX))
+
+namespace lwlib
+{
+template <typename Enum>
+using TEnumValueArray = std::array<const char *, static_cast<size_t>(Enum::LAST) + 1>;
+
+template <typename Enum>
+auto GetArrayEntryByEnum(const TEnumValueArray<Enum> &names, Enum key)
+{
+    using UnderlyingType = std::underlying_type_t<Enum>;
+    return names[static_cast<UnderlyingType>(key)];
+}
+
+template <typename Enum>
+Enum IncrementConstant(Enum e, Enum maxValue)
+{
+    using UnderlyingType = std::underlying_type_t<Enum>;
+    return static_cast<Enum>((static_cast<UnderlyingType>(e) + 1) %
+                             (static_cast<UnderlyingType>(maxValue) + 1));
+}
+}  // namespace lwlib
 
 #endif

@@ -24,7 +24,9 @@
 #include <map>
 #include <sstream>
 #include <string>
+#include <type_traits>
 
+#include "lw_misc.h"
 #include "lw_picker.h"
 #include "lw_vec.h"
 #include "wl_ed.h"
@@ -426,6 +428,8 @@ lwlib_EnumStr(MapTool_YankMode, "Wall", "Actor", "Floor", "WallPatch", "Picker",
 lwlib_EnumStr(MapTool_LockEditMode, "Wall", "Actor", "Floor", );
 
 lwlib_EnumStr(MapTool_SkyboxId, "StarrySky");
+
+lwlib_EnumStr(MapTool_LightTileComponent, "Ambient", "Ambient Nonlinear", "Lit", "Shape", );
 
 
 struct MapTool::NonPodData
@@ -2076,12 +2080,7 @@ void MapTool::drawTileInfo()
 
 void MapTool::drawTileInfoLightMode()
 {
-    int tile;
-    int type;
-    word maptile;
     lwlib_String_t tmpStr;
-    MapTool_Map_t *map;
-    ED_Spawn_t *spawn;
     Point2i pos;
 
     if (priv.edit->isActive())
@@ -2089,11 +2088,13 @@ void MapTool::drawTileInfoLightMode()
         return;
     }
 
-    map = &priv.maps[priv.mapIndex];
-
     pos = vec2i_zero();
 
     lwlib_Snprintf(tmpStr, "shaded: %s\n", priv.isShadedLightMode ? "Yes" : "No");
+    pos = priv.font->printPosFit(pos, tmpStr);
+
+    lwlib_Snprintf(tmpStr, "component: %s\n",
+                   MapTool_LightTileComponent_Str[priv.lightTileComponent]);
     pos = priv.font->printPosFit(pos, tmpStr);
 }
 
@@ -3292,6 +3293,9 @@ void MapTool::addToEdit(Edit *edit)
     edit->addItem_int("grid", &priv.gridValues[0]);
     edit->addItem_double("tileCursorSize", &priv.tileCursorSize);
     edit->addItem_int("ceilingMode", &priv.ceilingMode);
+    edit->addItem_enum("lightTileComponent", (int *)&priv.lightTileComponent,
+                       MapTool_LightTileComponent_Str, NULL,
+                       lwlib_CountArray(MapTool_LightTileComponent_Str));
     edit->addItem_int("planeToManip", &priv.planeToManip);
     edit->addItem_bool("fillArea", &priv.fillArea);
     edit->addItem_int("areaCode", &priv.areaCode);
@@ -3944,6 +3948,7 @@ void MapTool::enterLightMode()
     auto data = priv.nonPodData;
     data->drawTilesCb = std::bind(&MapTool::drawTilesLightMode, this);
     data->lightModeCb = std::bind(&MapTool::leaveLightMode, this);
+    data->toggleCeilingModeCb = std::bind(&MapTool::toggleLightTileComponent, this);
     data->toggleShadedLightModeCb = std::bind(&MapTool::enterShadedLightMode, this);
     data->yankTileCb = std::bind(&MapTool::yankTileLightMode, this);
     data->pasteTileCb = std::bind(&MapTool::pasteTileLightMode, this);
@@ -3951,7 +3956,6 @@ void MapTool::enterLightMode()
         std::bind(&MapTool::setTileLightLevel, this, std::placeholders::_1);
     data->drawTileInfoCb = std::bind(&MapTool::drawTileInfoLightMode, this);
     priv.planeEditMode = MapTool_PlaneEditMode::Light;
-    priv.ceilingMode = 1;
     disp.floor = true;
     disp.ceil = false;
     if (priv.isShadedLightMode)
@@ -3965,6 +3969,7 @@ void MapTool::leaveLightMode()
     auto data = priv.nonPodData;
     data->drawTilesCb = std::bind(&MapTool::drawTiles, this);
     data->lightModeCb = std::bind(&MapTool::enterLightMode, this);
+    data->toggleCeilingModeCb = std::bind(&MapTool::toggleCeilingMode, this);
     data->toggleShadedLightModeCb = []{};
     data->yankTileCb = std::bind(&MapTool::yankTile, this);
     data->pasteTileCb = std::bind(&MapTool::pasteTile, this);
@@ -3990,6 +3995,12 @@ void MapTool::toggleCeilingMode()
     {
         disp.ceil = disp.floor = false;
     }
+}
+
+void MapTool::toggleLightTileComponent()
+{
+    priv.lightTileComponent =
+        lwlib::IncrementConstant(priv.lightTileComponent, MapTool_LightTileComponent::Last);
 }
 
 void MapTool::enterShadedLightMode()
