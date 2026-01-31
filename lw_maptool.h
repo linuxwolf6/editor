@@ -289,6 +289,19 @@ public:
 
 typedef vec_t(MapTool_PfBlock_t) MapTool_PfBlockSeq_t;
 
+namespace MapTool_LightTileComponent
+{
+enum e
+{
+    Ambient, // New GetShade with tile intensity
+    AmbientNonlinear, // GetShadeNonLinear
+    Shape, // shape of lit component
+    Lit, // New GetShade with tile intensity
+    Last = Lit,
+    Max,
+};
+}
+
 class MapTool : public Tool {
     typedef struct RawMapEntry_s
     {
@@ -328,6 +341,7 @@ class MapTool : public Tool {
         lwlib_MapTool_LockEdit_t lockEdit;
         double tileCursorSize;
         int ceilingMode;
+        MapTool_LightTileComponent::e lightTileComponent;
         int planeToManip;
         bool fillArea;
         int areaCode;
@@ -483,6 +497,8 @@ class MapTool : public Tool {
     void leaveLightMode();
 
     void toggleCeilingMode();
+
+    void toggleLightTileComponent();
 
     void enterShadedLightMode();
 
