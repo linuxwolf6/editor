@@ -105,6 +105,7 @@ enum e
 #else
     MapPlanes = 2,  // MAPPLANES
 #endif
+    LightPlanes = 2,
 #ifdef USE_BIGMAPS
     MapShift = 7,  // mapshift
 #else
@@ -116,11 +117,23 @@ enum e
 };
 }  // namespace MapTool_Const
 
-typedef uint16_t MapTool_LightLevel_t;
+typedef uint8_t MapTool_LightTileValue_t;
+using MapTool_LightLevel_t = std::array<MapTool_LightTileValue_t, MapTool_Const::LightPlanes>;
 typedef uint16_t MapTool_Word_t;
 typedef MapTool_Word_t MapTool_Planes_t[MapTool_Const::MapPlanes][MapTool_Const::MapArea];
 typedef MapTool_Word_t MapTool_Plane_t[MapTool_Const::MapArea];
 typedef MapTool_LightLevel_t MapTool_LightPlane_t[MapTool_Const::MapArea];
+
+namespace MapTool_LightTileComponent
+{
+enum e
+{
+    Ambient, // New GetShade with tile intensity
+    Lit, // New GetShade with tile intensity
+    Last = Lit,
+    Max,
+};
+}
 
 typedef struct MapTool_Map_s
 {
@@ -288,19 +301,6 @@ public:
 };
 
 typedef vec_t(MapTool_PfBlock_t) MapTool_PfBlockSeq_t;
-
-namespace MapTool_LightTileComponent
-{
-enum e
-{
-    Ambient, // New GetShade with tile intensity
-    AmbientNonlinear, // GetShadeNonLinear
-    Shape, // shape of lit component
-    Lit, // New GetShade with tile intensity
-    Last = Lit,
-    Max,
-};
-}
 
 class MapTool : public Tool {
     typedef struct RawMapEntry_s

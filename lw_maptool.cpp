@@ -391,7 +391,7 @@ T FixUpFloorCeil(Point2i tilePos, const word tileplane[MapTool_Const::MapArea],
     int x0, y0;
 
     vec2_get(tilePos, x0, y0);
-    if (!TILEINMAP(x0, y0)) return 0;
+    if (!TILEINMAP(x0, y0)) return T{};
 
     for (i = 0; i < 8; i++)
     {
@@ -429,7 +429,7 @@ lwlib_EnumStr(MapTool_LockEditMode, "Wall", "Actor", "Floor", );
 
 lwlib_EnumStr(MapTool_SkyboxId, "StarrySky");
 
-lwlib_EnumStr(MapTool_LightTileComponent, "Ambient", "Ambient Nonlinear", "Lit", "Shape", );
+lwlib_EnumStr(MapTool_LightTileComponent, "Ambient", "Lit", );
 
 
 struct MapTool::NonPodData
@@ -478,7 +478,7 @@ void MapTool::map_UpdateEdit(Edit *edit)
     edit->addItem_int("floorheight", &CURMAPHEIGHT(true));
     edit->addItem_int("ceilheight", &CURMAPHEIGHT(false));
 #endif
-    //edit->addItem_uchar("light", &CURLIGHTSPOT());
+    edit->addItem_uchar("light", &CURLIGHTSPOT().at(priv.lightTileComponent));
     if (ED_GetTileInfo(ed)->enableDoorThemes)
     {
         edit->addItem_short("doorOffset", (short *)&MAPSPOT(MAPSIZE - 1, MAPSIZE - 1, 0));
@@ -4026,13 +4026,13 @@ void MapTool::setTileLightLevel(int numberDown)
 
     map = &priv.maps[priv.mapIndex];
 
-    MapTool_LightLevel_t level = 0;
+    MapTool_LightTileValue_t value = 0;
     // 1-5 gives 15-0
     if (numberDown >= 0 && numberDown <= 9)
     {
         if (numberDown == 0)
             numberDown = 10;
-        level = (9-(numberDown-1)) * 15 / 9;
+        value = (9-(numberDown-1)) * 15 / 9;
     }
     // 6-9,0 gives 16-31
     //else if (numberDown == 0 || (numberDown >= 6 && numberDown <= 9))
@@ -4041,6 +4041,7 @@ void MapTool::setTileLightLevel(int numberDown)
     //        numberDown = 10;
     //    level = 16 + (numberDown - 6) * 15 / 4;
     //}
+    const MapTool_LightLevel_t level = {value, 0};
     CURLIGHTSPOT() = level;
 }
 
@@ -4048,7 +4049,7 @@ lwlib::Point4b MapTool::getLightTileDrawColor(MapTool_LightLevel_t tile)
 {
     constexpr auto MINDRAWSHADE = 32;
     lwlib::Point4b drawcolor = vec4b(MINDRAWSHADE, MINDRAWSHADE, MINDRAWSHADE, 255);
-    const uint8_t tileshade = tile;
+    const uint8_t tileshade = tile.at(0);
     const int lowval = tileshade & 31; // 5 bits
     if (lowval != 0 && lowval < 16)
     {
