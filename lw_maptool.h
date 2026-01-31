@@ -116,7 +116,7 @@ enum e
 };
 }  // namespace MapTool_Const
 
-typedef uint8_t MapTool_LightLevel_t;
+typedef uint16_t MapTool_LightLevel_t;
 typedef uint16_t MapTool_Word_t;
 typedef MapTool_Word_t MapTool_Planes_t[MapTool_Const::MapPlanes][MapTool_Const::MapArea];
 typedef MapTool_Word_t MapTool_Plane_t[MapTool_Const::MapArea];
@@ -161,6 +161,7 @@ typedef struct MapTool_CommandSet_s
     Command *zoomIn;
     Command *zoomOut;
     Command *toggleCeilingMode;
+    Command *toggleShadedLightMode;
     Command *pushWall;
     Command *ambush;
     Command *toggleGrid;
@@ -346,6 +347,7 @@ class MapTool : public Tool {
         MapTool_View3D_t view3D;
         RawMapEntrySeq_t rawMapEntrySeq;
         MapTool_PlaneEditMode::e planeEditMode;
+        bool isShadedLightMode;
         NonPodData* nonPodData;
     } priv;
     MapToolDisp disp;
@@ -429,6 +431,8 @@ class MapTool : public Tool {
     void tileManip();
 
     void drawTileInfo();
+
+    void drawTileInfoLightMode();
 
     void drawTileCursor();
 
