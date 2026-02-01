@@ -1,5 +1,3 @@
-# It would be nice if this were a functional cmake project. I am only
-# using this file to generate compile_commands.json for the LSP!
 cmake_minimum_required(VERSION 3.10)
 project(LegacyEngine)
 
@@ -8,10 +6,11 @@ set(BINARY "wolf3d")
 
 # CMake C and C++ standards
 set(CMAKE_C_STANDARD 99)
-set(CMAKE_CXX_STANDARD 11)
+set(CMAKE_CXX_STANDARD 17)
 
 # Compiler flags
-set(CMAKE_C_FLAGS "-g -O0 -Wall -Werror -Wpointer-arith -Wreturn-type -Wwrite-strings -Wcast-align")
+#set(CMAKE_C_FLAGS "-g -O0 -Wall -Werror -Wpointer-arith -Wreturn-type -Wwrite-strings -Wcast-align")
+set(CMAKE_C_FLAGS "-g -O0 -DVERSION_DISPLAY='\"V1.00\"' -DEXENAME='\"Editor\"' -DSDL_TRUE_COLOR")
 set(CMAKE_CXX_FLAGS "${CMAKE_C_FLAGS}")
 
 # Source files
@@ -63,15 +62,28 @@ set(SRCS
     lw_command.cpp
     lw_camera.cpp
     lw_color.cpp
+    lw_nbmap.cpp
     asmcomp.cpp
     vieasm.cpp
 )
 
+
+# Find and include SDL1.2
+find_package(SDL REQUIRED)
+
+# Find and include libpng
+find_package(PNG REQUIRED)
+
+# Find and include OpenGL
+find_package(OpenGL REQUIRED)
+
+find_package(SDL_mixer REQUIRED)
+
 # Include dependencies if necessary
-include_directories(deps)
+include_directories(deps ${SDL_INCLUDE_DIRS})
 
 # Create executable
 add_executable(${BINARY} ${SRCS} deps/glad.c)
 
 # Link libraries
-target_link_libraries(${BINARY})
+target_link_libraries(${BINARY} ${SDL_LIBRARY} ${PNG_LIBRARIES} ${OPENGL_LIBRARIES} ${SDL_MIXER_LIBRARY})
