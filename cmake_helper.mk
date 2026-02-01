@@ -9,7 +9,8 @@ RUN_FLAGS ?=
 #RUN_FLAGS += --res 1680 1050
 #RUN_FLAGS += --notargetmode
 #RUN_FLAGS += --res 1440 900
-RUN_FLAGS += "--windowed --sreboog  --nosound --res 2560 1600"
+RUN_FLAGS += --windowed --sreboog  --nosound --res 2560 1600
+RUN_FLAGS += --game valentines_pack
 
 RUN_PATH := $(HOME)/tasks/games/valentine_new
 
