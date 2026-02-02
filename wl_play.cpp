@@ -211,6 +211,7 @@ void PollMouseButtons (void)
 
 
 
+#ifndef _WIN32
 /*
 ===================
 =
@@ -229,6 +230,7 @@ void PollJoystickButtons (void)
             buttonstate[buttonjoy[i]] = true;
     }
 }
+#endif
 
 
 /*
@@ -302,6 +304,7 @@ void PollMouseMove (void)
 }
 
 
+#ifndef _WIN32
 /*
 ===================
 =
@@ -327,6 +330,7 @@ void PollJoystickMove (void)
     else if (joyy < -64 || buttonstate[bt_moveforward])
         controly -= delta;
 }
+#endif
 
 /*
 ===================
@@ -407,8 +411,10 @@ void PollControls (void)
     //if (mouseenabled && IN_IsInputGrabbed())
         PollMouseButtons ();
 
+#ifndef _WIN32
     if (joystickenabled)
         PollJoystickButtons ();
+#endif
 
 //
 // get movements
@@ -418,8 +424,10 @@ void PollControls (void)
     //if (mouseenabled && IN_IsInputGrabbed())
         PollMouseMove ();
 
+#ifndef _WIN32
     if (joystickenabled)
         PollJoystickMove ();
+#endif
 
 //
 // bound movement to a maximum

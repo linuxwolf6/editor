@@ -156,6 +156,7 @@ INL_GetMouseButtons(void)
     return buttons;
 }
 
+#ifndef _WIN32
 ///////////////////////////////////////////////////////////////////////////
 //
 //	IN_GetJoyDelta() - Returns the relative movement of the specified
@@ -255,6 +256,7 @@ boolean IN_JoyPresent()
 {
     return Joystick != NULL;
 }
+#endif
 
 void IN_ProcessEvent(SDL_Event *event)
 {
@@ -445,6 +447,7 @@ IN_Startup(void)
 
     IN_ClearKeysDown();
 
+#ifndef _WIN32
     if(param_joystickindex >= 0 && param_joystickindex < SDL_NumJoysticks())
     {
         Joystick = SDL_JoystickOpen(param_joystickindex);
@@ -457,6 +460,7 @@ IN_Startup(void)
                 Quit("The joystickhat param must be between 0 and %i!", JoyNumHats - 1);
         }
     }
+#endif
 
     SDL_EventState(SDL_MOUSEMOTION, SDL_IGNORE);
 
@@ -489,8 +493,10 @@ IN_Shutdown(void)
 	if (!IN_Started)
 		return;
 
+#ifndef _WIN32
 	if(Joystick)
 		SDL_JoystickClose(Joystick);
+#endif
 
 	IN_Started = false;
 }
@@ -620,7 +626,10 @@ void IN_StartAck(void)
 	IN_ClearKeysDown();
 	memset(btnstate, 0, sizeof(btnstate));
 
-	int buttons = IN_JoyButtons() << 4;
+    int buttons;
+#ifndef _WIN32
+	buttons = IN_JoyButtons() << 4;
+#endif
 
 	if(MousePresent)
 		buttons |= IN_MouseButtons();
@@ -640,7 +649,10 @@ boolean IN_CheckAck (void)
 	if(LastScan)
 		return true;
 
-	int buttons = IN_JoyButtons() << 4;
+	int buttons;
+#ifndef _WIN32
+    buttons = IN_JoyButtons() << 4;
+#endif
 
 	if(MousePresent)
 		buttons |= IN_MouseButtons();
@@ -655,7 +667,10 @@ boolean IN_CheckAck (void)
                 do
                 {
                     IN_WaitAndProcessEvents();
+                    buttons = 0;
+#ifndef _WIN32
                     buttons = IN_JoyButtons() << 4;
+#endif
 
                     if(MousePresent)
                         buttons |= IN_MouseButtons();

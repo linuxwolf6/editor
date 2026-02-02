@@ -215,8 +215,10 @@ void ReadConfig(void)
 
         if (!MousePresent)
             mouseenabled = false;
+#ifndef _WIN32
         if (!IN_JoyPresent())
             joystickenabled = false;
+#endif
 
         if(mouseadjustment<0) mouseadjustment=0;
         else if(mouseadjustment>9) mouseadjustment=9;
@@ -262,8 +264,10 @@ noconfig:
             mouseenabled = true;
         aimassist = true;
 
+#ifndef _WIN32
         if (IN_JoyPresent())
             joystickenabled = true;
+#endif
 
         viewsize = 19;                          // start with a good size
         mouseadjustment=5;
@@ -1342,7 +1346,10 @@ namespace SdlMediaFw
 
 static void SdlMediaFw::InitMediaFw()
 {
-    Uint32 sdlFlags = SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_JOYSTICK;
+    Uint32 sdlFlags = SDL_INIT_VIDEO | SDL_INIT_AUDIO;
+#ifndef _WIN32
+    sdlFlags |= SDL_INIT_JOYSTICK;
+#endif
 
     // initialize SDL
 #if defined _WIN32
@@ -1355,6 +1362,7 @@ static void SdlMediaFw::InitMediaFw()
     }
     atexit(SDL_Quit);
 
+#ifndef _WIN32
     int numJoysticks = SDL_NumJoysticks();
     if(param_joystickindex && (param_joystickindex < -1 || param_joystickindex >= numJoysticks))
     {
@@ -1364,6 +1372,7 @@ static void SdlMediaFw::InitMediaFw()
             printf("The joystick index must be between -1 and %i!\n", numJoysticks - 1);
         exit(1);
     }
+#endif
 
 #if defined _WIN32
     if(!fullscreen)

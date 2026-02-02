@@ -1,12 +1,58 @@
 cmake_minimum_required(VERSION 3.10)
-project(LegacyEngine)
-
-# Determine binary name based on cross-compilation flag
-set(BINARY "wolf3d")
+project(LegacyEditor)
 
 # CMake C and C++ standards
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_CXX_STANDARD 17)
+
+set(CMAKE_SYSTEM_NAME Windows)
+set(CMAKE_SYSTEM_PROCESSOR x86_64)
+#set(CMAKE_C_COMPILER x86_64-w64-mingw32-gcc)
+#set(CMAKE_CXX_COMPILER x86_64-w64-mingw32-g++)
+
+# ------------------------------------------------------------
+# Install prefixes
+# ------------------------------------------------------------
+set(SDL12_PREFIX
+    "$ENV{HOME}/tasks/tr/sdl_1_2_cross_build/SDL-1.2.15-inst"
+)
+
+set(SDL_MIXER_PREFIX
+    "$ENV{HOME}/tasks/tr/sdl_1_2_cross_build/SDL_mixer-1.2.12-inst"
+)
+
+# ------------------------------------------------------------
+# Locate sdl-config (CRITICAL for SDL 1.2 on Windows)
+# ------------------------------------------------------------
+find_program(SDL12_CONFIG sdl-config
+    PATHS ${SDL12_PREFIX}/bin
+    NO_DEFAULT_PATH
+)
+
+if (NOT SDL12_CONFIG)
+    message(FATAL_ERROR "sdl-config not found in ${SDL12_PREFIX}/bin")
+endif()
+
+# ------------------------------------------------------------
+# Query SDL compile + link flags
+# ------------------------------------------------------------
+execute_process(
+    COMMAND ${SDL12_CONFIG} --cflags
+    OUTPUT_VARIABLE SDL12_CFLAGS
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+)
+
+execute_process(
+    COMMAND ${SDL12_CONFIG} --libs
+    OUTPUT_VARIABLE SDL12_LIBS
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+)
+
+message("SDL12_LIBS ${SDL12_LIBS}")
+
+# Convert strings to proper CMake lists
+separate_arguments(SDL12_CFLAGS)
+separate_arguments(SDL12_LIBS)
 
 # Compiler flags
 #set(CMAKE_C_FLAGS "-g -O0 -Wall -Werror -Wpointer-arith -Wreturn-type -Wwrite-strings -Wcast-align")
@@ -67,23 +113,49 @@ set(SRCS
     vieasm.cpp
 )
 
+## Include SDL 1.2 paths depending on the platform
+if(WIN32)
+    # Get the home directory for portability (optional)
+    get_filename_component(HOME_DIR "$ENV{HOME}" ABSOLUTE)
 
-# Find and include SDL1.2
-find_package(SDL REQUIRED)
+    add_subdirectory(thirdparty/zlib)
+    # Set ZLIB variables correctly
+    set(ZLIB_LIBRARY zlib)
+    set(ZLIB_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/zlib")
+    
+    add_subdirectory(thirdparty/libpng)
+    
+    # Before adding libpng, ensure zlib has been included.
+    target_include_directories(png_static PRIVATE ${ZLIB_INCLUDE_DIR})
 
-# Find and include libpng
-find_package(PNG REQUIRED)
+    set(PNG_LIBRARIES zlib png_static)
+
+    # Find and include libpng
+    #find_package(PNG REQUIRED)
+endif()
 
 # Find and include OpenGL
 find_package(OpenGL REQUIRED)
 
-find_package(SDL_mixer REQUIRED)
+# Create executable
+add_executable(LegacyEditor ${SRCS} deps/glad.c)
 
 # Include dependencies if necessary
-include_directories(deps ${SDL_INCLUDE_DIRS})
+target_include_directories(LegacyEditor PRIVATE 
+    deps
+    ${SDL_MIXER_PREFIX}/include
+)
 
-# Create executable
-add_executable(${BINARY} ${SRCS} deps/glad.c)
+# ------------------------------------------------------------
+# Library search paths
+# ------------------------------------------------------------
+target_link_directories(LegacyEditor PRIVATE
+    ${SDL_MIXER_PREFIX}/lib
+)
 
 # Link libraries
-target_link_libraries(${BINARY} ${SDL_LIBRARY} ${PNG_LIBRARIES} ${OPENGL_LIBRARIES} ${SDL_MIXER_LIBRARY})
+target_link_libraries(LegacyEditor ${PNG_LIBRARIES} ${OPENGL_LIBRARIES} SDL_mixer ${SDL12_LIBS})
+
+# --- Apply flags ---
+target_compile_options(LegacyEditor PRIVATE ${SDL12_CFLAGS})
+target_link_options(LegacyEditor PRIVATE -mwindows)

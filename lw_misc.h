@@ -18,6 +18,7 @@
 #ifndef LWLIB_MISC_H
 #define LWLIB_MISC_H
 
+#include <cstdarg>
 #include <type_traits>
 #include <assert.h>
 #include <stdlib.h>
