@@ -20,6 +20,7 @@
 
 #include <filesystem>
 #include <map>
+#include <array>
 
 #include "lw_edit.h"
 #include "lw_keys.h"

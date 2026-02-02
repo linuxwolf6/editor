@@ -2315,8 +2315,10 @@ DrawCtlScreen (void)
     WindowW = 320;
     SETFONTCOLOR (TEXTCOLOR, BKGDCOLOR);
 
+#ifndef _WIN32
     if (IN_JoyPresent())
         CtlMenu[CTL_JOYENABLE].active = 1;
+#endif
 
     if (MousePresent)
     {
@@ -3751,8 +3753,10 @@ IntroScreen (void)
     if (MousePresent)
         VWB_Bar (164, 82, 12, 2, FILLCOLOR);
 
+#ifndef _WIN32
     if (IN_JoyPresent())
         VWB_Bar (164, 105, 12, 2, FILLCOLOR);
+#endif
 
 #ifndef VIEASM
     if (AdLibPresent && !SoundBlasterPresent)
@@ -4393,6 +4397,7 @@ ReadAnyControl (ControlInfo * ci)
         }
     }
 
+#ifndef _WIN32
     if (joystickenabled && !mouseactive)
     {
         int jx, jy, jb;
@@ -4417,6 +4422,7 @@ ReadAnyControl (ControlInfo * ci)
             ci->button3 = jb & 8;
         }
     }
+#endif
 }
 
 
