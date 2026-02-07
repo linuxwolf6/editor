@@ -95,7 +95,7 @@ void Mouse::pollState()
 		return;
 	}
 
-	centerPos = vec_divide(priv.vidDims, 2);
+	centerPos = vec_divide(getActiveVidDims(), 2);
 
 	if (!priv.stuck)
 	{
@@ -224,7 +224,7 @@ Point2i Mouse::getPos()
 void Mouse::centreCursorMode()
 {
     Point2i centerPos;
-    centerPos = vec_divide(priv.vidDims, 2);
+    centerPos = vec_divide(getActiveVidDims(), 2);
 #ifdef USE_GLFW
     lwlib::Glfw::setCursorPos(centerPos.v[0], centerPos.v[1]);
     priv.isCentred = true;
@@ -329,4 +329,14 @@ void Mouse::setActiveFlagState(Mouse_ActiveFlag::e activeFlag, bool state)
 void Mouse::setIgnoreMButtons(std::vector<Mouse_Button::e> *ignoreMButtons)
 {
 	priv.ignoreMButtons = ignoreMButtons;
+}
+
+lwlib::Point2i Mouse::getActiveVidDims() const
+{
+    auto vidDims = priv.vidDims;
+    if (priv.halfVidWidthMode)
+    {
+        vidDims.v[0] /= 2;
+    }
+    return vidDims;
 }
