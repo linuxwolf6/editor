@@ -439,6 +439,7 @@ struct MapTool::NonPodData
 {
     std::filesystem::path programDataPath;
     std::function<void()> drawTilesCb;
+    std::function<void()> otherDrawTilesCb;
     std::function<void()> lightModeCb;
     std::function<void()> toggleCeilingModeCb;
     std::function<void()> toggleShadedLightModeCb;
@@ -1150,7 +1151,7 @@ void MapTool::tilePosMotion()
             // Do not let mouse move tile out of window boundary, to mitigate issue with view
             // panning off to infinity.
 #ifdef PANVIEW_MAP_BOUNDARY
-            auto glDims = priv.gl->getDims();
+            auto glDims = getActiveViewDims();
             if (lwlib_C(priv.tilePos, i) * priv.grid < -lwlib_C(priv.pan, i))
             {
                 priv.tilePos = oldPos;
@@ -1201,11 +1202,7 @@ void MapTool::tilePosMotion()
 
 void MapTool::panMotion()
 {
-    //int i;
-    Point2i glDims;
-
-    glDims = priv.gl->getDims();
-    if (activeView3DWindow.activeDisplay) glDims.v[0] -= activeView3DWindow.renderSurf->w;
+    auto glDims = getActiveViewDims();
 
     if (view3DHasFocus())
     {
@@ -2270,8 +2267,7 @@ void MapTool::drawTiles()
         pan = vec_divide(pan, grid);
         pan = vec_neg(pan);
 
-        glDims = priv.gl->getDims();
-        if (activeView3DWindow.activeDisplay) glDims.v[0] -= activeView3DWindow.renderSurf->w;
+        glDims = getActiveViewDims();
 
         p1 = pan;
         p2 = vec_add(p1, vec_divide(glDims, grid));
@@ -2813,8 +2809,7 @@ void MapTool::drawTilesLightMode()
         pan = vec_divide(pan, grid);
         pan = vec_neg(pan);
 
-        glDims = priv.gl->getDims();
-        if (activeView3DWindow.activeDisplay) glDims.v[0] -= activeView3DWindow.renderSurf->w;
+        glDims = getActiveViewDims();
 
         p1 = pan;
         p2 = vec_add(p1, vec_divide(glDims, grid));
@@ -3122,6 +3117,7 @@ MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t key
     // setup callbacks for light mode
     //
     auto drawTilesCb = std::bind(&MapTool::drawTiles, this);
+    auto otherDrawTilesCb = [] {};
     auto lightModeCb = std::bind(&MapTool::enterLightMode, this);
     auto toggleCeilingModeCb = std::bind(&MapTool::toggleCeilingMode, this);
     auto toggleShadedLightModeCb = [] {};
@@ -3132,8 +3128,9 @@ MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t key
 
     // place all non POD data into this struct.
     priv.nonPodData =
-        new NonPodData{programDataPath,         drawTilesCb, lightModeCb, toggleCeilingModeCb,
-                       toggleShadedLightModeCb, yankTileCb,  pasteTileCb, numberDownCb,
+        new NonPodData{programDataPath, drawTilesCb,         otherDrawTilesCb,
+                       lightModeCb,     toggleCeilingModeCb, toggleShadedLightModeCb,
+                       yankTileCb,      pasteTileCb,         numberDownCb,
                        drawTileInfoCb};
 
     priv.commandSet.yankTile = new Command();
@@ -3901,16 +3898,36 @@ void MapTool::draw(Gl *gl)
 
     const int grid = priv.grid;
 
-    priv.nonPodData->drawTilesCb();
+    for (int half = 0; half < 2; half++)
+    {
+        gl->pushMatrix();
+        if (half == 0)
+        {
+            priv.nonPodData->drawTilesCb();
+        }
+        else if (!activeView3DWindow.activeDisplay &&
+                 getActiveViewDims().v[0] < priv.gl->getDims().v[0])
+        {
+            gl->translateMatrix(getActiveViewDims().v[0], 0, 0);
+            priv.nonPodData->otherDrawTilesCb();
+        }
+        else // half == 1
+        {
+            gl->popMatrix();
+            break;
+        }
 
-    priv.gl->drawBox(0, 0, MAPSIZE * grid, MAPSIZE * grid,
-                     GAMEPAL_RGBA(LWLIB_MAPTOOL_WHITE, 0), true);
+        priv.gl->drawBox(0, 0, MAPSIZE * grid, MAPSIZE * grid,
+                         GAMEPAL_RGBA(LWLIB_MAPTOOL_WHITE, 0), true);
 
-    priv.gl->drawBox(lwlib_X(priv.tilePos) * grid, lwlib_Y(priv.tilePos) * grid, grid, grid,
-                     GAMEPAL_RGBA(LWLIB_MAPTOOL_RED, 192), BOX_USE_LINES);
+        priv.gl->drawBox(lwlib_X(priv.tilePos) * grid, lwlib_Y(priv.tilePos) * grid, grid,
+                         grid, GAMEPAL_RGBA(LWLIB_MAPTOOL_RED, 192), BOX_USE_LINES);
 
-    drawTileCursor();
-    drawTileBox();
+        drawTileCursor();
+        drawTileBox();
+
+        gl->popMatrix();
+    }
 
     gl->popMatrix();
 
@@ -3951,6 +3968,7 @@ void MapTool::enterLightMode()
 {
     auto data = priv.nonPodData;
     data->drawTilesCb = std::bind(&MapTool::drawTilesLightMode, this);
+    data->otherDrawTilesCb = std::bind(&MapTool::drawTiles, this);
     data->lightModeCb = std::bind(&MapTool::leaveLightMode, this);
     data->toggleCeilingModeCb = std::bind(&MapTool::toggleLightTileComponent, this);
     data->toggleShadedLightModeCb = std::bind(&MapTool::enterShadedLightMode, this);
@@ -3960,6 +3978,7 @@ void MapTool::enterLightMode()
         std::bind(&MapTool::setTileLightLevel, this, std::placeholders::_1);
     data->drawTileInfoCb = std::bind(&MapTool::drawTileInfoLightMode, this);
     priv.planeEditMode = MapTool_PlaneEditMode::Light;
+    priv.mouse->setHalfVidWidthMode(true);
     disp.floor = true;
     disp.ceil = false;
     if (priv.isShadedLightMode)
@@ -3972,6 +3991,7 @@ void MapTool::leaveLightMode()
 {
     auto data = priv.nonPodData;
     data->drawTilesCb = std::bind(&MapTool::drawTiles, this);
+    data->otherDrawTilesCb = [] {};
     data->lightModeCb = std::bind(&MapTool::enterLightMode, this);
     data->toggleCeilingModeCb = std::bind(&MapTool::toggleCeilingMode, this);
     data->toggleShadedLightModeCb = []{};
@@ -3980,6 +4000,7 @@ void MapTool::leaveLightMode()
     data->numberDownCb = [](int){};
     data->drawTileInfoCb = std::bind(&MapTool::drawTileInfo, this);
     priv.planeEditMode = MapTool_PlaneEditMode::Normal;
+    priv.mouse->setHalfVidWidthMode(false);
 }
 
 void MapTool::toggleCeilingMode()
@@ -4012,6 +4033,7 @@ void MapTool::enterShadedLightMode()
     // when entering shaded mode use the standard drawTiles function
     auto data = priv.nonPodData;
     data->drawTilesCb = std::bind(&MapTool::drawTiles, this);
+    data->otherDrawTilesCb = std::bind(&MapTool::drawTilesLightMode, this);
     data->toggleShadedLightModeCb = std::bind(&MapTool::leaveShadedLightMode, this);
     priv.isShadedLightMode = true;
 }
@@ -4020,6 +4042,7 @@ void MapTool::leaveShadedLightMode()
 {
     auto data = priv.nonPodData;
     data->drawTilesCb = std::bind(&MapTool::drawTilesLightMode, this);
+    data->otherDrawTilesCb = std::bind(&MapTool::drawTiles, this);
     data->toggleShadedLightModeCb = std::bind(&MapTool::enterShadedLightMode, this);
     priv.isShadedLightMode = false;
 }
@@ -4056,4 +4079,16 @@ lwlib::Point4b MapTool::getLightTileDrawColor(MapTool_LightLevel_t tile)
         drawcolor = vec4b(lowval3, lowval3, lowval3, 255);
     }
     return drawcolor;
+}
+
+lwlib::Point2i MapTool::getActiveViewDims()
+{
+    auto glDims = priv.gl->getDims();
+    if (activeView3DWindow.activeDisplay)
+        glDims.v[0] -= activeView3DWindow.renderSurf->w;
+    else if (priv.planeEditMode == MapTool_PlaneEditMode::Light)
+    {
+        glDims.v[0] /= 2;
+    }
+    return glDims;
 }

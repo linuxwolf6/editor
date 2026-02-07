@@ -508,6 +508,8 @@ class MapTool : public Tool {
 
     lwlib::Point4b getLightTileDrawColor(MapTool_LightLevel_t tile);
 
+    lwlib::Point2i getActiveViewDims();
+
 public:
     MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t keys, Edit *edit,
             Font *font, Picker *picker, const std::filesystem::path &programDataPath);

@@ -58,7 +58,8 @@ endif
 #RES           ?= --res 960 720
 #RES           ?= --res 1280 800
 #RES           ?= --res 1600 900
-RES           ?= --res 2560 1600
+#RES           ?= --res 2560 1600
+RES           ?= --res 2240 1400
 WINDOWED      ?= --windowed --sreboog
 EDITMODE      ?= --editmode
 #SKILL         ?= --baby

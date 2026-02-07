@@ -16,6 +16,8 @@ BreakConstructorInitializers: BeforeComma
 IndentPPDirectives: AfterHash
 PointerAlignment: Left
 
+AllowShortIfStatementsOnASingleLine: false
+
 BreakBeforeBraces: Custom
 BraceWrapping:
   AfterEnum: true
