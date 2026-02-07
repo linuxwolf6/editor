@@ -106,7 +106,6 @@ enum e
 #else
     MapPlanes = 2,  // MAPPLANES
 #endif
-    LightPlanes = 2,
 #ifdef USE_BIGMAPS
     MapShift = 7,  // mapshift
 #else
@@ -118,13 +117,6 @@ enum e
 };
 }  // namespace MapTool_Const
 
-typedef uint8_t MapTool_LightTileValue_t;
-using MapTool_LightLevel_t = std::array<MapTool_LightTileValue_t, MapTool_Const::LightPlanes>;
-typedef uint16_t MapTool_Word_t;
-typedef MapTool_Word_t MapTool_Planes_t[MapTool_Const::MapPlanes][MapTool_Const::MapArea];
-typedef MapTool_Word_t MapTool_Plane_t[MapTool_Const::MapArea];
-typedef MapTool_LightLevel_t MapTool_LightPlane_t[MapTool_Const::MapArea];
-
 namespace MapTool_LightTileComponent
 {
 enum e
@@ -135,6 +127,13 @@ enum e
     Max,
 };
 }
+
+typedef uint8_t MapTool_LightTileValue_t;
+using MapTool_LightLevel_t = std::array<MapTool_LightTileValue_t, MapTool_LightTileComponent::Max>;
+typedef uint16_t MapTool_Word_t;
+typedef MapTool_Word_t MapTool_Planes_t[MapTool_Const::MapPlanes][MapTool_Const::MapArea];
+typedef MapTool_Word_t MapTool_Plane_t[MapTool_Const::MapArea];
+typedef MapTool_LightLevel_t MapTool_LightPlane_t[MapTool_Const::MapArea];
 
 typedef struct MapTool_Map_s
 {
@@ -507,7 +506,7 @@ class MapTool : public Tool {
 
     void setTileLightLevel(int numberDown);
 
-    static lwlib::Point4b getLightTileDrawColor(MapTool_LightLevel_t tile);
+    lwlib::Point4b getLightTileDrawColor(MapTool_LightLevel_t tile);
 
 public:
     MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t keys, Edit *edit,
