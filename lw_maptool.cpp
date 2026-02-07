@@ -22,6 +22,7 @@
 #include <iomanip>
 #include <iostream>
 #include <map>
+#include <optional>
 #include <sstream>
 #include <string>
 #include <type_traits>
@@ -84,32 +85,36 @@ using namespace lwlib;
 #define BOX_USE_LINES true
 #endif
 
-template< typename T >
-void CA_CopyPlane(T dst[maparea], int dx, int dy,
-    T src[maparea], int sx, int sy, int w, int h)
+static void TruncSxW(int &sx, int &w)
+{
+    if (sx + w <= 0)
+    {
+        w = 0;
+        return;
+    }
+    if (sx >= MAPSIZE)
+    {
+        w = 0;
+        return;
+    }
+    if (sx + w > MAPSIZE)
+    {
+        w = MAPSIZE - sx;
+    }
+    if (sx < 0)
+    {
+        w += sx;
+        sx = 0;
+    }
+}
+#define TRUNC_SX_W TruncSxW
+
+template <typename T >
+void CA_CopyPlane(
+    T dst[maparea], int dx, int dy, T src[maparea], int sx, int sy, int w, int h)
 {
     int x, y;
 
-#define TRUNC_SX_W(sx, w) \
-do { \
-    if (sx + w <= 0) \
-    { \
-        return; \
-    } \
-    if (sx >= MAPSIZE) \
-    { \
-        return; \
-    } \
-    if (sx + w > MAPSIZE) \
-    { \
-        w = MAPSIZE - sx; \
-    } \
-    if (sx < 0) \
-    { \
-        w += sx; \
-        sx = 0; \
-    } \
-} while (0)
     TRUNC_SX_W(sx, w);
     TRUNC_SX_W(sy, h);
     TRUNC_SX_W(dx, w);
@@ -119,11 +124,30 @@ do { \
     {
         for (y = 0; y < h; y++)
         {
-            dst[(dy + y) * MAPSIZE + (dx + x)] = 
-                src[(sy + y) * MAPSIZE + (sx + x)];
+            dst[(dy + y) * MAPSIZE + (dx + x)] = src[(sy + y) * MAPSIZE + (sx + x)];
         }
     }
-#undef TRUNC_SX_W
+}
+
+template <typename T>
+void CA_CopyPlaneCpt(T dst[maparea], int dx, int dy, T src[maparea], int sx, int sy, int w,
+                     int h, int cpt)
+{
+    int x, y;
+
+    TRUNC_SX_W(sx, w);
+    TRUNC_SX_W(sy, h);
+    TRUNC_SX_W(dx, w);
+    TRUNC_SX_W(dy, h);
+
+    for (x = 0; x < w; x++)
+    {
+        for (y = 0; y < h; y++)
+        {
+            dst[(dy + y) * MAPSIZE + (dx + x)].at(cpt) =
+                src[(sy + y) * MAPSIZE + (sx + x)].at(cpt);
+        }
+    }
 }
 
 template< typename T>
@@ -133,26 +157,6 @@ void CA_CopyPlanes(T dst[MAPPLANES][maparea], int dx, int dy,
     int i;
     int x, y;
 
-#define TRUNC_SX_W(sx, w) \
-do { \
-    if (sx + w <= 0) \
-    { \
-        return; \
-    } \
-    if (sx >= MAPSIZE) \
-    { \
-        return; \
-    } \
-    if (sx + w > MAPSIZE) \
-    { \
-        w = MAPSIZE - sx; \
-    } \
-    if (sx < 0) \
-    { \
-        w += sx; \
-        sx = 0; \
-    } \
-} while (0)
     TRUNC_SX_W(sx, w);
     TRUNC_SX_W(sy, h);
     TRUNC_SX_W(dx, w);
@@ -169,7 +173,6 @@ do { \
             }
         }
     }
-#undef TRUNC_SX_W
 }
 
 template< typename T>
@@ -1723,8 +1726,8 @@ void MapTool::pasteTileBoxLightMode()
     pos = priv.tilePos;
     span = box_span(yank->tileBox);
 
-    CA_CopyPlane(map->lightplane, lwlib_X(pos), lwlib_Y(pos), yank->lightplane, 0, 0,
-                 lwlib_X(span) + 1, lwlib_Y(span) + 1);
+    CA_CopyPlaneCpt(map->lightplane, lwlib_X(pos), lwlib_Y(pos), yank->lightplane, 0, 0,
+                    lwlib_X(span) + 1, lwlib_Y(span) + 1, priv.lightTileComponent);
 }
 
 bool MapTool::pasteTile()
@@ -1873,7 +1876,8 @@ void MapTool::pasteTileLightMode()
             pasteTileBoxLightMode();
             break;
         default:
-            CURLIGHTSPOT() = priv.yank.light;
+            CURLIGHTSPOT().at(priv.lightTileComponent) =
+                priv.yank.light.at(priv.lightTileComponent);
             break;
     }
 }
@@ -4027,21 +4031,15 @@ void MapTool::setTileLightLevel(int numberDown)
     map = &priv.maps[priv.mapIndex];
 
     MapTool_LightTileValue_t value = 0;
-    // 1-5 gives 15-0
+    // 1-9 gives 15-0
     if (numberDown >= 0 && numberDown <= 9)
     {
         if (numberDown == 0)
             numberDown = 10;
         value = (9-(numberDown-1)) * 15 / 9;
     }
-    // 6-9,0 gives 16-31
-    //else if (numberDown == 0 || (numberDown >= 6 && numberDown <= 9))
-    //{
-    //    if (numberDown == 0)
-    //        numberDown = 10;
-    //    level = 16 + (numberDown - 6) * 15 / 4;
-    //}
-    const MapTool_LightLevel_t level = {value, 0};
+    MapTool_LightLevel_t level = CURLIGHTSPOT();
+    level.at(priv.lightTileComponent) = value;
     CURLIGHTSPOT() = level;
 }
 
@@ -4049,30 +4047,13 @@ lwlib::Point4b MapTool::getLightTileDrawColor(MapTool_LightLevel_t tile)
 {
     constexpr auto MINDRAWSHADE = 32;
     lwlib::Point4b drawcolor = vec4b(MINDRAWSHADE, MINDRAWSHADE, MINDRAWSHADE, 255);
-    const uint8_t tileshade = tile.at(0);
-    const int lowval = tileshade & 31; // 5 bits
+    const uint8_t tileshade = tile.at(priv.lightTileComponent);
+    const int lowval = tileshade & 15; // 4 bits for shade
     if (lowval != 0 && lowval < 16)
     {
         const int lowval2 = lowval * 255 / 15;
         const int lowval3 = ((255 - lowval2) * MINDRAWSHADE + lowval2 * 255) / 255;
         drawcolor = vec4b(lowval3, lowval3, lowval3, 255);
-    }
-    else if (lowval != 0 && lowval >= 16 && lowval < 32)
-    {
-        const double t = static_cast<double>(lowval-16) / 15;
-        lwlib::Point4f color = vec4f(0, 0, 0, 255);
-        if (t <= 0.5)
-        {
-            color.v[0] = 255;
-            color.v[1] = 255 - 90 * 2 * t;
-        }
-        else
-        {
-            color.v[0] = 255;
-            color.v[1] = 165 - 165 * (2 * t - 1);
-        }
-        drawcolor = vec_convert<int, uint8_t>(vec_clip_minmax(
-            vec_convert<double, int>(color), vec_zero<int, 4>(), vec_same<int, 4>(255)));
     }
     return drawcolor;
 }
