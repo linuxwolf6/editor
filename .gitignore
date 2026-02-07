@@ -1,2 +1,9 @@
 *.o
 *.d
+build/
+build-mingw/
+.cache/
+compile_commands.json
+thirdparty/*
+TAGS
+TAGS~

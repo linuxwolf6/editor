@@ -12,7 +12,6 @@
 #include <iostream>
 #include <fstream>
 #include <vector>
-#include <boost/optional.hpp>
 #include "lw_glfw.h"
 #include "lw.h"
 #include "lw_nbmap.h"
@@ -2205,7 +2204,7 @@ bool ED_NbRemapTile(ED_t ed, short &maptile, bool mapToWallId, bool mapToFloorId
     return priv->nbTileMapping.RemapTile(maptile, mapToWallId, mapToFloorId);
 }
 
-lwlib::Img_t ED_ExtTextureImg(ED_t ed, short maptile, boost::optional<bool> vertwall, bool mapToFloorId, bool useCeilTex)
+lwlib::Img_t ED_ExtTextureImg(ED_t ed, short maptile, std::optional<bool> vertwall, bool mapToFloorId, bool useCeilTex)
 {
 	lwlib_GetPrivAssert(ED_Priv_t, ed);
 	lwlib::Img_t img = NULL;
@@ -2228,7 +2227,7 @@ lwlib::Img_t ED_ExtTextureImg(ED_t ed, short maptile, boost::optional<bool> vert
 	}
     if (vertwall.has_value())
     {
-        ss << "_" << (vertwall.get() ? "vert" : "horiz");
+        ss << "_" << (vertwall.value() ? "vert" : "horiz");
     }
     const std::string name = ss.str();
 
