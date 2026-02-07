@@ -15,6 +15,7 @@
 *************************************************************************/
 
 #include <map>
+#include <optional>
 #include "lw_picker.h"
 #include "lw_img.h"
 #include "lw_intmap.h"
@@ -105,7 +106,7 @@ Img_t Picker::getTileImg(int tile)
 		{
             if (priv.useExternalLoader)
             {
-                img = ED_ExtTextureImg(ed, tile, boost::none);
+                img = ED_ExtTextureImg(ed, tile, std::nullopt);
             }
             if (img != nullptr)
             {
@@ -186,7 +187,7 @@ Img_t Picker::getTileImg(int tile)
 		{
             if (priv.useExternalLoader)
             {
-                img = ED_ExtTextureImg(ed, tile, boost::none, true);
+                img = ED_ExtTextureImg(ed, tile, std::nullopt, true);
             }
             if (img != NULL)
             {

@@ -19,8 +19,8 @@
 #define LWLIB_KEYS_H
 
 #include <vector>
-#include <SDL/SDL_keysym.h>
-#include <SDL/SDL_events.h>
+#include <SDL_keysym.h>
+#include <SDL_events.h>
 #include "lw_misc.h"
 #include "vec.h"
 

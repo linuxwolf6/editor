@@ -2120,7 +2120,7 @@ std::filesystem::path GetParentPath(int argc, char *argv[])
     std::filesystem::path exe_path = std::filesystem::current_path() / argv[0];
     std::filesystem::path exe_dir = exe_path.parent_path();
 
-    std::cout << exe_dir << std::endl;
+    //std::cout << exe_dir << std::endl;
     return exe_dir;
     //std::ostringstream ss;
     //ss << exe_dir;

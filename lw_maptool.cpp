@@ -2433,7 +2433,7 @@ void MapTool::drawTiles()
             }
 
             if (tile != 0 && !MAPSPOT_ISSOLID(x, y) &&
-                (img = ED_ExtTextureImg(ed, tile, boost::none, true, disp.ceil)))
+                (img = ED_ExtTextureImg(ed, tile, std::nullopt, true, disp.ceil)))
             {
                 gl->setCurColor(flatdrawcolor);
                 img->drawScaled(gl, x * grid, y * grid, grid, grid, true);
@@ -2494,7 +2494,7 @@ void MapTool::drawTiles()
                 bool transparent = false;
                 if (img == nullptr)
                 {
-                    img = ED_ExtTextureImg(ed, tile, boost::none);
+                    img = ED_ExtTextureImg(ed, tile, std::nullopt);
                     transparent = true;
                 }
                 if (img == nullptr)
@@ -2565,7 +2565,7 @@ void MapTool::drawTiles()
                     }
                 }
 #else
-                boost::optional<bool> vertwall = boost::none;
+                std::optional<bool> vertwall = std::nullopt;
                 if (maptile == 21)
                 {
                     vertwall = false;

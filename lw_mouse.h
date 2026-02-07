@@ -18,7 +18,7 @@
 #ifndef LWLIB_MOUSE_H
 #define LWLIB_MOUSE_H
 
-#include <SDL/SDL_events.h>
+#include <SDL_events.h>
 #include "lw_vec.h"
 #include "lw_edit.h"
 
