@@ -80,7 +80,8 @@ namespace lwlib
 			int activeStatus;
             bool isCentred;
             bool pendingCentre;
-			std::vector<Mouse_Button::e> *ignoreMButtons;
+            bool halfVidWidthMode;
+            std::vector<Mouse_Button::e> *ignoreMButtons;
 		} priv;
 
 	public:
@@ -108,17 +109,19 @@ namespace lwlib
 
         bool isCursorCentred() const { return priv.isCentred; }
 
-		void updateFrame();
+        void setHalfVidWidthMode(bool on) { priv.halfVidWidthMode = on; }
 
-		void setEdit(Edit *edit);
+        void updateFrame();
 
-		bool checkButtonStatus(Mouse_Button::e button, 
-			Mouse_Event::e event);
+        void setEdit(Edit *edit);
 
-		void setActiveFlagState(Mouse_ActiveFlag::e activeFlag, 
-			bool state);
+        bool checkButtonStatus(Mouse_Button::e button, Mouse_Event::e event);
 
-		void setIgnoreMButtons(std::vector<Mouse_Button::e> *ignoreMButtons);
+        void setActiveFlagState(Mouse_ActiveFlag::e activeFlag, bool state);
+
+        void setIgnoreMButtons(std::vector<Mouse_Button::e> *ignoreMButtons);
+
+        lwlib::Point2i getActiveVidDims() const;
 	};
 
 #ifndef LWLIB_MOUSE_PTRTYPE

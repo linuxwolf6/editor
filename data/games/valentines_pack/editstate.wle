@@ -10499,7 +10499,7 @@ false                        patrol
                      [spawns]
 0                    activeTool 0:mapTool
                      [mapTool]
-3                        mapIndex
+4                        mapIndex
 30                       tilePos.x
 36                       tilePos.y
 0.020000                 tileMoveSensitivity
@@ -10961,7 +10961,7 @@ false                        captureInput
 0.000000                     scale
                          [view3D]
                          [rawMapEntrySeq]
-4                            rawMapEntrySeq:vecsize
+5                            rawMapEntrySeq:vecsize
                              [rawMapEntry:0]
 3                                fileFormat 3:CE
 "glass_ceiling.map"              rawFileName
@@ -10982,6 +10982,11 @@ false                        captureInput
 "raining_gold.map"               rawFileName
 "maps/LinuxWolf/raining_gold.map" ceFileName
                              [rawMapEntry:3]
+                             [rawMapEntry:4]
+3                                fileFormat 3:CE
+"blind_sided.map"               rawFileName
+"maps/LinuxWolf/blind_sided.map" ceFileName
+                             [rawMapEntry:4]
                          [rawMapEntrySeq]
                      [mapTool]
                      [tileViewer]

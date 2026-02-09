@@ -52,6 +52,7 @@ enum e
     Wall,
     Actor,
     FloorCeil,
+    LightLevel,
     WallPatch,
     Picker,
     TileBox,
@@ -66,6 +67,7 @@ enum e
     Wall,
     Actor,
     FloorCeil,
+    LightLevel,
     Max,
 };
 }
@@ -241,6 +243,7 @@ typedef struct lwlib_MapTool_LockEdit_s
     int wall;
     int actor;
     int floorceil;
+    MapTool_LightLevel_t light;
 } lwlib_MapTool_LockEdit_t;
 
 typedef struct lwlib_MapTool_DrawCache_s
@@ -432,7 +435,7 @@ class MapTool : public Tool {
 
     void fillPasteTile();
 
-    void pasteTileLightMode();
+    bool pasteTileLightMode();
 
     void flipXyTileBox();
 

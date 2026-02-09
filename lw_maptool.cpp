@@ -428,7 +428,7 @@ lwlib_EnumStr(MapTool_FileFormat, "Game", "Raw", "Nb", "CE", );
 
 lwlib_EnumStr(MapTool_YankMode, "Wall", "Actor", "Floor", "WallPatch", "Picker", "TileBox", );
 
-lwlib_EnumStr(MapTool_LockEditMode, "Wall", "Actor", "Floor", );
+lwlib_EnumStr(MapTool_LockEditMode, "Wall", "Actor", "Floor", "LightLevel", );
 
 lwlib_EnumStr(MapTool_SkyboxId, "StarrySky");
 
@@ -444,7 +444,7 @@ struct MapTool::NonPodData
     std::function<void()> toggleCeilingModeCb;
     std::function<void()> toggleShadedLightModeCb;
     std::function<void()> yankTileCb;
-    std::function<void()> pasteTileCb;
+    std::function<bool()> pasteTileCb;
     std::function<void(int)> numberDownCb;
     std::function<void()> drawTileInfoCb;
 };
@@ -1529,6 +1529,7 @@ void MapTool::yankTileLightMode()
     }
     else
     {
+        setYankMode(MapTool_YankMode::LightLevel);
         priv.yank.light = CURLIGHTSPOT();
     }
 }
@@ -1541,7 +1542,7 @@ void MapTool::lockEditTile()
         return;
     }
     auto oldyank = priv.yank;
-    yankTile();
+    priv.nonPodData->yankTileCb();
     priv.lockEdit = lwlib::lwlib_MapTool_LockEdit_t{};
     if (static_cast<int>(priv.yank.mode) < MapTool_LockEditMode::Max)
     {
@@ -1549,6 +1550,7 @@ void MapTool::lockEditTile()
         priv.lockEdit.wall = priv.yank.wall;
         priv.lockEdit.actor = priv.yank.actor;
         priv.lockEdit.floorceil = priv.yank.floorceil;
+        priv.lockEdit.light = priv.yank.light;
         priv.lockEdit.active = true;
     }
     priv.yank = oldyank;
@@ -1833,7 +1835,7 @@ void MapTool::fillPasteTile()
         if (TILEINMAP(x, y) && !filledTiles[x][y])
         {
             priv.tilePos = vec2i(x, y);
-            const auto allowRecurse = pasteTile();
+            const auto allowRecurse = priv.nonPodData->pasteTileCb();
             filledTiles[x][y] = 1;
             if (allowRecurse)
             {
@@ -1861,9 +1863,10 @@ void MapTool::fillPasteTile()
     priv.tilePos = oldPos;
 }
 
-void MapTool::pasteTileLightMode()
+bool MapTool::pasteTileLightMode()
 {
     MapTool_Map_t *map;
+    bool allowRecurse = false;
 
     map = &priv.maps[priv.mapIndex];
 
@@ -1872,11 +1875,21 @@ void MapTool::pasteTileLightMode()
         case MapTool_YankMode::TileBox:
             pasteTileBoxLightMode();
             break;
-        default:
-            CURLIGHTSPOT().at(priv.lightTileComponent) =
-                priv.yank.light.at(priv.lightTileComponent);
+        default: {
+            auto &dest = CURLIGHTSPOT().at(priv.lightTileComponent);
+            if (priv.lockEdit.active &&
+                priv.lockEdit.mode == MapTool_LockEditMode::LightLevel &&
+                dest != priv.lockEdit.light.at(priv.lightTileComponent))
+            {
+                break;
+            }
+            dest = priv.yank.light.at(priv.lightTileComponent);
+            allowRecurse = true;
             break;
+        }
     }
+
+    return allowRecurse;
 }
 
 void MapTool::flipXyTileBox()
@@ -2283,11 +2296,7 @@ void MapTool::drawTiles()
         for (x = lwlib_X(p1); x < lwlib_X(p2); x++)
         {
             lockeditmap[x][y] = false;
-            if (inLightMode && MAPSPOT_ISSOLID(x, y))
-            {
-                lockeditmap[x][y] = true;
-            }
-            else if (priv.lockEdit.active)
+            if (priv.lockEdit.active && priv.lockEdit.mode != MapTool_LockEditMode::LightLevel)
             {
                 const int floorceil = disp.ceil ? ((FLOORSPOT(x, y) & 0xff00) >> 8)
                                                 : (disp.floor ? (FLOORSPOT(x, y) & 0xff) : 0);
@@ -2708,7 +2717,7 @@ void MapTool::drawTiles()
                                  GAMEPAL_RGBA(LWLIB_MAPTOOL_OTHER, 128), BOX_USE_LINES);
             }
 
-            if (priv.lockEdit.active || inLightMode)
+            if (priv.lockEdit.active)
             {
                 auto edge_col = GAMEPAL_RGBA(LWLIB_MAPTOOL_GOLD, 128);
                 const auto status = lockeditmap[x][y];
@@ -2819,6 +2828,26 @@ void MapTool::drawTilesLightMode()
         p2 = vec_clip_minmax(p2, vec2i(0, 0), vec2i(MAPSIZE, MAPSIZE));
     }
 
+    bool lockeditmap[MAPSIZE][MAPSIZE];
+    for (y = lwlib_Y(p1); y < lwlib_Y(p2); y++)
+    {
+        for (x = lwlib_X(p1); x < lwlib_X(p2); x++)
+        {
+            lockeditmap[x][y] = false;
+            if (priv.lockEdit.active)
+            {
+                const bool matching_light =
+                    (priv.lockEdit.mode == MapTool_LockEditMode::LightLevel &&
+                     LIGHTSPOT(x, y).at(priv.lightTileComponent) ==
+                         priv.lockEdit.light.at(priv.lightTileComponent));
+                if (matching_light)
+                {
+                    lockeditmap[x][y] = true;
+                }
+            }
+        }
+    }
+
     for (y = lwlib_Y(p1); y < lwlib_Y(p2); y++)
     {
         for (x = lwlib_X(p1); x < lwlib_X(p2); x++)
@@ -2877,20 +2906,34 @@ void MapTool::drawTilesLightMode()
                     img->drawScaled(gl, x * grid, y * grid, grid, grid, true);
                 }
             }
-        }
-    }
 
-    if (priv.showGrid)
-    {
-        for (x = lwlib_X(p1); x < lwlib_X(p2) + 1; x++)
-        {
-            priv.gl->drawLine(x * grid, lwlib_Y(p1) * grid, x * grid, lwlib_Y(p2) * grid,
-                              GAMEPAL_RGBA(LWLIB_MAPTOOL_WHITE, 128));
-        }
-        for (y = lwlib_Y(p1); y < lwlib_Y(p2) + 1; y++)
-        {
-            priv.gl->drawLine(lwlib_X(p1) * grid, y * grid, lwlib_X(p2) * grid, y * grid,
-                              GAMEPAL_RGBA(LWLIB_MAPTOOL_WHITE, 128));
+            if (priv.lockEdit.active)
+            {
+                auto edge_col = GAMEPAL_RGBA(LWLIB_MAPTOOL_GOLD, 128);
+                const auto status = lockeditmap[x][y];
+                // top edge
+                if (y > 0 && status != lockeditmap[x][y - 1])
+                {
+                    priv.gl->drawLine(x * grid, y * grid, x * grid + grid, y * grid, edge_col);
+                }
+                // left edge
+                if (x > 0 && status != lockeditmap[x - 1][y])
+                {
+                    priv.gl->drawLine(x * grid, y * grid, x * grid, y * grid + grid, edge_col);
+                }
+                // right edge
+                if (x < MAPSIZE - 1 && status != lockeditmap[x + 1][y])
+                {
+                    priv.gl->drawLine(x * grid + grid, y * grid, x * grid + grid,
+                                      y * grid + grid, edge_col);
+                }
+                // bottom edge
+                if (y < MAPSIZE - 1 && status != lockeditmap[x][y + 1])
+                {
+                    priv.gl->drawLine(x * grid, y * grid + grid, x * grid + grid,
+                                      y * grid + grid, edge_col);
+                }
+            }
         }
     }
 }
@@ -3900,20 +3943,24 @@ void MapTool::draw(Gl *gl)
 
     for (int half = 0; half < 2; half++)
     {
-        gl->pushMatrix();
         if (half == 0)
         {
+            glEnable(GL_SCISSOR_TEST);
+            glScissor(0, 0, getActiveViewDims().v[0], getActiveViewDims().v[1]);
+            gl->pushMatrix();
             priv.nonPodData->drawTilesCb();
         }
         else if (!activeView3DWindow.activeDisplay &&
                  getActiveViewDims().v[0] < priv.gl->getDims().v[0])
         {
+            glEnable(GL_SCISSOR_TEST);
+            glScissor(getActiveViewDims().v[0], 0, getActiveViewDims().v[0], getActiveViewDims().v[1]);
+            gl->pushMatrix();
             gl->translateMatrix(getActiveViewDims().v[0], 0, 0);
             priv.nonPodData->otherDrawTilesCb();
         }
         else // half == 1
         {
-            gl->popMatrix();
             break;
         }
 
@@ -3927,6 +3974,7 @@ void MapTool::draw(Gl *gl)
         drawTileBox();
 
         gl->popMatrix();
+        glDisable(GL_SCISSOR_TEST);
     }
 
     gl->popMatrix();
