@@ -1748,7 +1748,7 @@ bool MapTool::pasteTile()
             CURMAPSPOT(0) = priv.yank.wall;
             CURMAPSPOT(1) = 0;
             CURFLOORSPOT() = priv.yank.floorceil;
-            CURLIGHTSPOT() = priv.yank.light;
+            //CURLIGHTSPOT() = priv.yank.light;
             CURMAPHEIGHT(true) = CURMAPHEIGHT(false) = 0;
             allowRecurse = true;
             break;
@@ -1791,7 +1791,7 @@ bool MapTool::pasteTile()
                 CURFLOORSPOT() = (CURFLOORSPOT() & 0xff00) + priv.yank.floorceil;
             }
             CURMAPSPOT(0) = priv.yank.wall;
-            CURLIGHTSPOT() = priv.yank.light;
+            //CURLIGHTSPOT() = priv.yank.light;
             CURMAPHEIGHT(true) = priv.yank.height.v[priv.yank.height.FLOOR];
             CURMAPHEIGHT(false) = priv.yank.height.v[priv.yank.height.CEIL];
             allowRecurse = true;
