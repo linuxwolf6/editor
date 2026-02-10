@@ -599,6 +599,8 @@ void MapTool::loadMaps_FileFormatRaw()
     for (i = 0; (size_t)i < vec_size(priv.rawMapEntrySeq); i++)
     {
         auto entry = vec_at(priv.rawMapEntrySeq, i);
+        if(!entry.loadable)
+            continue;
 
         auto rawpath =
             (priv.nonPodData->programDataPath / "rawmaps" / entry.rawFileName.v).string();
@@ -3326,6 +3328,7 @@ void MapTool::RawMapEntry_AddToEdit(void *elem, lwlib::Edit *edit)
                          sizeof(rawMapEntry->rawFileName));
     edit->addItem_string("ceFileName", rawMapEntry->ceFileName,
                          sizeof(rawMapEntry->ceFileName));
+    edit->addItem_bool("loadable", &rawMapEntry->loadable);
 }
 
 void MapTool::addToEdit(Edit *edit)
