@@ -311,6 +311,7 @@ class MapTool : public Tool {
         MapTool_FileFormat::e fileFormat;
         lwlib_String_t rawFileName;
         lwlib_String_t ceFileName;
+        bool loadable;
     } RawMapEntry_t;
 
     typedef vec_t(RawMapEntry_t) RawMapEntrySeq_t;
