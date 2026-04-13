@@ -19,6 +19,8 @@
 #define LWLIB_MISC_H
 
 #include <assert.h>
+
+#include <stdarg.h>
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
