@@ -1,0 +1,36 @@
+#pragma once
+
+#include <GL/gl.h>
+#include <GL/glu.h>
+#include <string>
+#include <unordered_map>
+
+struct WallTileTextures {
+    std::string all;
+    std::string horizontal;
+    std::string vertical;
+    std::string east;
+    std::string west;
+    std::string south;
+    std::string north;
+    bool isVerticalDoor = false;
+    float width = 1.0;
+    float height = 1.0;
+};
+
+struct FloorTileTextures {
+    std::string all;
+    std::string up;
+    std::string down;
+};
+
+class WallTileConfig {
+public:
+    // writes out the JSON file
+    bool saveConfig(const std::string& filename);
+
+    std::unordered_map<int, WallTileTextures> wallTiles;
+    std::unordered_map<int, FloorTileTextures> floorTiles;
+    std::unordered_map<int, WallTileTextures> doorTiles;
+    std::unordered_map<int, WallTileTextures> doorSideTiles;
+};
