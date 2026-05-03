@@ -78,6 +78,7 @@ namespace lwlib
 	typedef struct Edit_Persist_s
 	{
 		lwlib_String_t fileName;
+		lwlib_String_t unusedName;
 		Fs_FileMode::e fileMode;
 		bool commit;
 	} Edit_Persist_t;

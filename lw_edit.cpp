@@ -2033,7 +2033,7 @@ void Edit::addPersistGroup(Edit_Persist_t *persist)
 {
 	addItem_group("persist");
 	addItem_string("fileName", 
-		persist->fileName, sizeof(persist->fileName));
+		persist->unusedName, sizeof(persist->unusedName));
 	addItem_enum("fileMode",
 		(int *)&persist->fileMode, Fs_FileMode_Str,
 		NULL, Fs_FileMode_StrCount);
