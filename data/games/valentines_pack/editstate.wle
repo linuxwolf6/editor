@@ -1,5 +1,5 @@
                      [sprites]
-2420                     sprites:vecsize
+2428                     sprites:vecsize
                          [sprites:0]
 "SPR_DEMO"                   name
                          [sprites:0]
@@ -7260,6 +7260,30 @@
                          [sprites:2419]
 "SPR_TOILET_WINDOW_VERTB"         name
                          [sprites:2419]
+                         [sprites:2420]
+"SPR_RUBBLE"                 name
+                         [sprites:2420]
+                         [sprites:2421]
+"SPR_CHALICE_COMPAT"         name
+                         [sprites:2421]
+                         [sprites:2422]
+"SPR_CROSS_COMPAT"           name
+                         [sprites:2422]
+                         [sprites:2423]
+"SPR_CROWN_COMPAT"           name
+                         [sprites:2423]
+                         [sprites:2424]
+"SPR_STAT_18_COMPAT"         name
+                         [sprites:2424]
+                         [sprites:2425]
+"SPR_STAT_29_COMPAT"         name
+                         [sprites:2425]
+                         [sprites:2426]
+"SPR_STAT_30_COMPAT"         name
+                         [sprites:2426]
+                         [sprites:2427]
+"SPR_STAT_31_COMPAT"         name
+                         [sprites:2427]
                      [sprites]
                      [extSprs]
 0                        extSprs:vecsize
@@ -7784,49 +7808,49 @@ false                    commit
                          [statInfos:72]
                          [statInfos:73]
 "Chalice"                    name
-"SPR_CHALICE"                picnum
+"SPR_CHALICE_COMPAT"         picnum
 270                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
                          [statInfos:73]
                          [statInfos:74]
 "Cross"                      name
-"SPR_CROSS"                  picnum
+"SPR_CROSS_COMPAT"           picnum
 271                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
                          [statInfos:74]
                          [statInfos:75]
 "Crown"                      name
-"SPR_CROWN"                  picnum
+"SPR_CROWN_COMPAT"           picnum
 272                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
                          [statInfos:75]
                          [statInfos:76]
 "Tome"                       name
-"SPR_STAT_18"                picnum
+"SPR_STAT_18_COMPAT"         picnum
 41                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
                          [statInfos:76]
                          [statInfos:77]
 "Green Tome"                 name
-"SPR_STAT_29"                picnum
+"SPR_STAT_29_COMPAT"         picnum
 52                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
                          [statInfos:77]
                          [statInfos:78]
 "Swastika Book Blue"         name
-"SPR_STAT_30"                picnum
+"SPR_STAT_30_COMPAT"         picnum
 53                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
                          [statInfos:78]
                          [statInfos:79]
 "Bible"                      name
-"SPR_STAT_31"                picnum
+"SPR_STAT_31_COMPAT"         picnum
 54                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
