@@ -1,5 +1,5 @@
                      [sprites]
-2428                     sprites:vecsize
+2429                     sprites:vecsize
                          [sprites:0]
 "SPR_DEMO"                   name
                          [sprites:0]
@@ -7284,6 +7284,9 @@
                          [sprites:2427]
 "SPR_STAT_31_COMPAT"         name
                          [sprites:2427]
+                         [sprites:2428]
+"SPR_LARGEPINT2"             name
+                         [sprites:2428]
                      [sprites]
                      [extSprs]
 0                        extSprs:vecsize
@@ -7871,7 +7874,7 @@ false                    commit
                          [statInfos:81]
                          [statInfos:82]
 "Mutant Tome Pedestal"         name
-"SPR_STAT_32"                picnum
+"SPR_LARGEPINT2"             picnum
 315                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
@@ -10524,8 +10527,8 @@ false                        patrol
 0                    activeTool 0:mapTool
                      [mapTool]
 4                        mapIndex
-23                       tilePos.x
-14                       tilePos.y
+12                       tilePos.x
+58                       tilePos.y
 0.020000                 tileMoveSensitivity
 48                       grid
 0.200000                 tileCursorSize
@@ -11043,7 +11046,7 @@ false                        generateReport
 0                        picSelector
                      [picViewer]
                      [picker]
-58                       tileSelector
+82                       tileSelector
 6                        tilesAcross
 5                        tilesDown
 4                        objType 4:StatActor
