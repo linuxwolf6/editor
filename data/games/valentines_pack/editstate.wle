@@ -7222,7 +7222,7 @@
 "SPR_BATHTUB2"               name
                          [sprites:2406]
                          [sprites:2407]
-"SPR_STG44_AMMO_CLIP"        name
+"SPR_STG44_AMMO_CLIP"         name
                          [sprites:2407]
                          [sprites:2408]
 "SPR_TREE_DOWN1"             name
@@ -7249,16 +7249,16 @@
 "SPR_BENCH"                  name
                          [sprites:2415]
                          [sprites:2416]
-"SPR_TOILET_WINDOW_HORZ"     name
+"SPR_TOILET_WINDOW_HORZ"         name
                          [sprites:2416]
                          [sprites:2417]
-"SPR_TOILET_WINDOW_VERT"     name
+"SPR_TOILET_WINDOW_VERT"         name
                          [sprites:2417]
                          [sprites:2418]
-"SPR_TOILET_WINDOW_HORZB"     name
+"SPR_TOILET_WINDOW_HORZB"         name
                          [sprites:2418]
                          [sprites:2419]
-"SPR_TOILET_WINDOW_VERTB"     name
+"SPR_TOILET_WINDOW_VERTB"         name
                          [sprites:2419]
                      [sprites]
                      [extSprs]
@@ -8834,14 +8834,14 @@ false                    commit
                          [statInfos:222]
                          [statInfos:223]
 "STG44 Ammo"                 name
-"SPR_STG44_AMMO_CLIP"        picnum
+"SPR_STG44_AMMO_CLIP"         picnum
 426                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
                          [statInfos:223]
                          [statInfos:224]
 "Toilet Window Vert"         name
-"SPR_TOILET_WINDOW_VERT"     picnum
+"SPR_TOILET_WINDOW_VERT"         picnum
 427                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
@@ -8878,7 +8878,7 @@ false                        patrol
                          [spawns:1]
                          [spawns:2]
 "en_guard"                   enemyName
-"SPR_GRD_S_1"                 startState
+"SPR_GRD_S_1"                startState
 2                            dir
 false                        patrol
 1                            skill
@@ -8888,7 +8888,7 @@ false                        patrol
                          [spawns:2]
                          [spawns:3]
 "en_guard"                   enemyName
-"SPR_GRD_S_1"                 startState
+"SPR_GRD_S_1"                startState
 3                            dir
 false                        patrol
 1                            skill
@@ -8898,7 +8898,7 @@ false                        patrol
                          [spawns:3]
                          [spawns:4]
 "en_guard"                   enemyName
-"SPR_GRD_W1_1"                 startState
+"SPR_GRD_W1_1"               startState
 0                            dir
 true                         patrol
 1                            skill
@@ -8908,7 +8908,7 @@ true                         patrol
                          [spawns:4]
                          [spawns:5]
 "en_guard"                   enemyName
-"SPR_GRD_W1_1"                 startState
+"SPR_GRD_W1_1"               startState
 1                            dir
 true                         patrol
 1                            skill
@@ -8918,7 +8918,7 @@ true                         patrol
                          [spawns:5]
                          [spawns:6]
 "en_guard"                   enemyName
-"SPR_GRD_W1_1"                 startState
+"SPR_GRD_W1_1"               startState
 2                            dir
 true                         patrol
 1                            skill
@@ -8928,7 +8928,7 @@ true                         patrol
                          [spawns:6]
                          [spawns:7]
 "en_guard"                   enemyName
-"SPR_GRD_W1_1"                 startState
+"SPR_GRD_W1_1"               startState
 3                            dir
 true                         patrol
 1                            skill
@@ -8938,7 +8938,7 @@ true                         patrol
                          [spawns:7]
                          [spawns:8]
 "en_officer"                 enemyName
-"SPR_OFC_S_1"                 startState
+"SPR_OFC_S_1"                startState
 0                            dir
 false                        patrol
 1                            skill
@@ -8948,7 +8948,7 @@ false                        patrol
                          [spawns:8]
                          [spawns:9]
 "en_officer"                 enemyName
-"SPR_OFC_S_1"                 startState
+"SPR_OFC_S_1"                startState
 1                            dir
 false                        patrol
 1                            skill
@@ -8958,7 +8958,7 @@ false                        patrol
                          [spawns:9]
                          [spawns:10]
 "en_officer"                 enemyName
-"SPR_OFC_S_1"                 startState
+"SPR_OFC_S_1"                startState
 2                            dir
 false                        patrol
 1                            skill
@@ -8968,7 +8968,7 @@ false                        patrol
                          [spawns:10]
                          [spawns:11]
 "en_officer"                 enemyName
-"SPR_OFC_S_1"                 startState
+"SPR_OFC_S_1"                startState
 3                            dir
 false                        patrol
 1                            skill
@@ -8978,7 +8978,7 @@ false                        patrol
                          [spawns:11]
                          [spawns:12]
 "en_officer"                 enemyName
-"SPR_OFC_W1_1"                 startState
+"SPR_OFC_W1_1"               startState
 0                            dir
 true                         patrol
 1                            skill
@@ -8988,7 +8988,7 @@ true                         patrol
                          [spawns:12]
                          [spawns:13]
 "en_officer"                 enemyName
-"SPR_OFC_W1_1"                 startState
+"SPR_OFC_W1_1"               startState
 1                            dir
 true                         patrol
 1                            skill
@@ -8998,7 +8998,7 @@ true                         patrol
                          [spawns:13]
                          [spawns:14]
 "en_officer"                 enemyName
-"SPR_OFC_W1_1"                 startState
+"SPR_OFC_W1_1"               startState
 2                            dir
 true                         patrol
 1                            skill
@@ -9008,7 +9008,7 @@ true                         patrol
                          [spawns:14]
                          [spawns:15]
 "en_officer"                 enemyName
-"SPR_OFC_W1_1"                 startState
+"SPR_OFC_W1_1"               startState
 3                            dir
 true                         patrol
 1                            skill
@@ -9018,7 +9018,7 @@ true                         patrol
                          [spawns:15]
                          [spawns:16]
 "en_ss"                      enemyName
-"SPR_SS_S_1"                  startState
+"SPR_SS_S_1"                 startState
 0                            dir
 false                        patrol
 1                            skill
@@ -9028,7 +9028,7 @@ false                        patrol
                          [spawns:16]
                          [spawns:17]
 "en_ss"                      enemyName
-"SPR_SS_S_1"                  startState
+"SPR_SS_S_1"                 startState
 1                            dir
 false                        patrol
 1                            skill
@@ -9038,7 +9038,7 @@ false                        patrol
                          [spawns:17]
                          [spawns:18]
 "en_ss"                      enemyName
-"SPR_SS_S_1"                  startState
+"SPR_SS_S_1"                 startState
 2                            dir
 false                        patrol
 1                            skill
@@ -9048,7 +9048,7 @@ false                        patrol
                          [spawns:18]
                          [spawns:19]
 "en_ss"                      enemyName
-"SPR_SS_S_1"                  startState
+"SPR_SS_S_1"                 startState
 3                            dir
 false                        patrol
 1                            skill
@@ -9058,7 +9058,7 @@ false                        patrol
                          [spawns:19]
                          [spawns:20]
 "en_ss"                      enemyName
-"SPR_SS_W1_1"                  startState
+"SPR_SS_W1_1"                startState
 0                            dir
 true                         patrol
 1                            skill
@@ -9068,7 +9068,7 @@ true                         patrol
                          [spawns:20]
                          [spawns:21]
 "en_ss"                      enemyName
-"SPR_SS_W1_1"                  startState
+"SPR_SS_W1_1"                startState
 1                            dir
 true                         patrol
 1                            skill
@@ -9078,7 +9078,7 @@ true                         patrol
                          [spawns:21]
                          [spawns:22]
 "en_ss"                      enemyName
-"SPR_SS_W1_1"                  startState
+"SPR_SS_W1_1"                startState
 2                            dir
 true                         patrol
 1                            skill
@@ -9088,7 +9088,7 @@ true                         patrol
                          [spawns:22]
                          [spawns:23]
 "en_ss"                      enemyName
-"SPR_SS_W1_1"                  startState
+"SPR_SS_W1_1"                startState
 3                            dir
 true                         patrol
 1                            skill
@@ -9098,7 +9098,7 @@ true                         patrol
                          [spawns:23]
                          [spawns:24]
 "en_dog"                     enemyName
-"SPR_DOG_W1_1"                 startState
+"SPR_DOG_W1_1"               startState
 0                            dir
 true                         patrol
 1                            skill
@@ -9108,7 +9108,7 @@ true                         patrol
                          [spawns:24]
                          [spawns:25]
 "en_dog"                     enemyName
-"SPR_DOG_W1_1"                 startState
+"SPR_DOG_W1_1"               startState
 1                            dir
 true                         patrol
 1                            skill
@@ -9118,7 +9118,7 @@ true                         patrol
                          [spawns:25]
                          [spawns:26]
 "en_dog"                     enemyName
-"SPR_DOG_W1_1"                 startState
+"SPR_DOG_W1_1"               startState
 2                            dir
 true                         patrol
 1                            skill
@@ -9128,7 +9128,7 @@ true                         patrol
                          [spawns:26]
                          [spawns:27]
 "en_dog"                     enemyName
-"SPR_DOG_W1_1"                 startState
+"SPR_DOG_W1_1"               startState
 3                            dir
 true                         patrol
 1                            skill
@@ -9138,7 +9138,7 @@ true                         patrol
                          [spawns:27]
                          [spawns:28]
 "en_mutantss"                enemyName
-"SPR_SS_S_1"                  startState
+"SPR_SS_S_1"                 startState
 0                            dir
 false                        patrol
 1                            skill
@@ -9148,7 +9148,7 @@ false                        patrol
                          [spawns:28]
                          [spawns:29]
 "en_mutantss"                enemyName
-"SPR_SS_S_1"                  startState
+"SPR_SS_S_1"                 startState
 1                            dir
 false                        patrol
 1                            skill
@@ -9158,7 +9158,7 @@ false                        patrol
                          [spawns:29]
                          [spawns:30]
 "en_mutantss"                enemyName
-"SPR_SS_S_1"                  startState
+"SPR_SS_S_1"                 startState
 2                            dir
 false                        patrol
 1                            skill
@@ -9168,7 +9168,7 @@ false                        patrol
                          [spawns:30]
                          [spawns:31]
 "en_mutantss"                enemyName
-"SPR_SS_S_1"                  startState
+"SPR_SS_S_1"                 startState
 3                            dir
 false                        patrol
 1                            skill
@@ -9178,7 +9178,7 @@ false                        patrol
                          [spawns:31]
                          [spawns:32]
 "en_mutantss"                enemyName
-"SPR_SS_W1_1"                  startState
+"SPR_SS_W1_1"                startState
 0                            dir
 true                         patrol
 1                            skill
@@ -9188,7 +9188,7 @@ true                         patrol
                          [spawns:32]
                          [spawns:33]
 "en_mutantss"                enemyName
-"SPR_SS_W1_1"                  startState
+"SPR_SS_W1_1"                startState
 1                            dir
 true                         patrol
 1                            skill
@@ -9198,7 +9198,7 @@ true                         patrol
                          [spawns:33]
                          [spawns:34]
 "en_mutantss"                enemyName
-"SPR_SS_W1_1"                  startState
+"SPR_SS_W1_1"                startState
 2                            dir
 true                         patrol
 1                            skill
@@ -9208,7 +9208,7 @@ true                         patrol
                          [spawns:34]
                          [spawns:35]
 "en_mutantss"                enemyName
-"SPR_SS_W1_1"                  startState
+"SPR_SS_W1_1"                startState
 3                            dir
 true                         patrol
 1                            skill
@@ -9218,7 +9218,7 @@ true                         patrol
                          [spawns:35]
                          [spawns:36]
 "en_zss"                     enemyName
-"SPR_ZSS_S_1"                 startState
+"SPR_ZSS_S_1"                startState
 0                            dir
 false                        patrol
 1                            skill
@@ -9228,7 +9228,7 @@ false                        patrol
                          [spawns:36]
                          [spawns:37]
 "en_zss"                     enemyName
-"SPR_ZSS_S_1"                 startState
+"SPR_ZSS_S_1"                startState
 1                            dir
 false                        patrol
 1                            skill
@@ -9238,7 +9238,7 @@ false                        patrol
                          [spawns:37]
                          [spawns:38]
 "en_zss"                     enemyName
-"SPR_ZSS_S_1"                 startState
+"SPR_ZSS_S_1"                startState
 2                            dir
 false                        patrol
 1                            skill
@@ -9248,7 +9248,7 @@ false                        patrol
                          [spawns:38]
                          [spawns:39]
 "en_zss"                     enemyName
-"SPR_ZSS_S_1"                 startState
+"SPR_ZSS_S_1"                startState
 3                            dir
 false                        patrol
 1                            skill
@@ -9258,7 +9258,7 @@ false                        patrol
                          [spawns:39]
                          [spawns:40]
 "en_zss"                     enemyName
-"SPR_ZSS_W1_1"                 startState
+"SPR_ZSS_W1_1"               startState
 0                            dir
 true                         patrol
 1                            skill
@@ -9268,7 +9268,7 @@ true                         patrol
                          [spawns:40]
                          [spawns:41]
 "en_zss"                     enemyName
-"SPR_ZSS_W1_1"                 startState
+"SPR_ZSS_W1_1"               startState
 1                            dir
 true                         patrol
 1                            skill
@@ -9278,7 +9278,7 @@ true                         patrol
                          [spawns:41]
                          [spawns:42]
 "en_zss"                     enemyName
-"SPR_ZSS_W1_1"                 startState
+"SPR_ZSS_W1_1"               startState
 2                            dir
 true                         patrol
 1                            skill
@@ -9288,7 +9288,7 @@ true                         patrol
                          [spawns:42]
                          [spawns:43]
 "en_zss"                     enemyName
-"SPR_ZSS_W1_1"                 startState
+"SPR_ZSS_W1_1"               startState
 3                            dir
 true                         patrol
 1                            skill
@@ -9298,7 +9298,7 @@ true                         patrol
                          [spawns:43]
                          [spawns:44]
 "en_mutant"                  enemyName
-"SPR_MUT_S_1"                 startState
+"SPR_MUT_S_1"                startState
 0                            dir
 false                        patrol
 1                            skill
@@ -9308,7 +9308,7 @@ false                        patrol
                          [spawns:44]
                          [spawns:45]
 "en_mutant"                  enemyName
-"SPR_MUT_S_1"                 startState
+"SPR_MUT_S_1"                startState
 1                            dir
 false                        patrol
 1                            skill
@@ -9318,7 +9318,7 @@ false                        patrol
                          [spawns:45]
                          [spawns:46]
 "en_mutant"                  enemyName
-"SPR_MUT_S_1"                 startState
+"SPR_MUT_S_1"                startState
 2                            dir
 false                        patrol
 1                            skill
@@ -9328,7 +9328,7 @@ false                        patrol
                          [spawns:46]
                          [spawns:47]
 "en_mutant"                  enemyName
-"SPR_MUT_S_1"                 startState
+"SPR_MUT_S_1"                startState
 3                            dir
 false                        patrol
 1                            skill
@@ -9338,7 +9338,7 @@ false                        patrol
                          [spawns:47]
                          [spawns:48]
 "en_mutant"                  enemyName
-"SPR_MUT_W1_1"                 startState
+"SPR_MUT_W1_1"               startState
 0                            dir
 true                         patrol
 1                            skill
@@ -9348,7 +9348,7 @@ true                         patrol
                          [spawns:48]
                          [spawns:49]
 "en_mutant"                  enemyName
-"SPR_MUT_W1_1"                 startState
+"SPR_MUT_W1_1"               startState
 1                            dir
 true                         patrol
 1                            skill
@@ -9358,7 +9358,7 @@ true                         patrol
                          [spawns:49]
                          [spawns:50]
 "en_mutant"                  enemyName
-"SPR_MUT_W1_1"                 startState
+"SPR_MUT_W1_1"               startState
 2                            dir
 true                         patrol
 1                            skill
@@ -9368,7 +9368,7 @@ true                         patrol
                          [spawns:50]
                          [spawns:51]
 "en_mutant"                  enemyName
-"SPR_MUT_W1_1"                 startState
+"SPR_MUT_W1_1"               startState
 3                            dir
 true                         patrol
 1                            skill
@@ -9378,7 +9378,7 @@ true                         patrol
                          [spawns:51]
                          [spawns:52]
 "en_skeleton"                enemyName
-"SPR_SKEL_S"                startState
+"SPR_SKEL_S"                 startState
 8                            dir
 false                        patrol
 1                            skill
@@ -9388,7 +9388,7 @@ false                        patrol
                          [spawns:52]
                          [spawns:53]
 "en_cagemut"                 enemyName
-"SPR_CAGEMUT_WAIT"              startState
+"SPR_CAGEMUT_WAIT"           startState
 8                            dir
 false                        patrol
 1                            skill
@@ -9398,7 +9398,7 @@ false                        patrol
                          [spawns:53]
                          [spawns:54]
 "en_ropemut"                 enemyName
-"SPR_ROPEMUT_WAIT"              startState
+"SPR_ROPEMUT_WAIT"           startState
 8                            dir
 false                        patrol
 1                            skill
@@ -9408,7 +9408,7 @@ false                        patrol
                          [spawns:54]
                          [spawns:55]
 "en_tablemut"                enemyName
-"SPR_TABLEMUT_WAIT"             startState
+"SPR_TABLEMUT_WAIT"          startState
 8                            dir
 false                        patrol
 1                            skill
@@ -9418,7 +9418,7 @@ false                        patrol
                          [spawns:55]
                          [spawns:56]
 "en_clothmut"                enemyName
-"SPR_TABLEMUT_WAIT"             startState
+"SPR_TABLEMUT_WAIT"          startState
 8                            dir
 false                        patrol
 1                            skill
@@ -9428,7 +9428,7 @@ false                        patrol
                          [spawns:56]
                          [spawns:57]
 "en_laddermut"               enemyName
-"SPR_LADDERMUT_WAIT"            startState
+"SPR_LADDERMUT_WAIT"         startState
 8                            dir
 false                        patrol
 1                            skill
@@ -9438,7 +9438,7 @@ false                        patrol
                          [spawns:57]
                          [spawns:58]
 "en_knightmut"               enemyName
-"SPR_KNIGHTMUT_WAIT"            startState
+"SPR_KNIGHTMUT_WAIT"         startState
 8                            dir
 false                        patrol
 1                            skill
@@ -9448,7 +9448,7 @@ false                        patrol
                          [spawns:58]
                          [spawns:59]
 "en_knightskel"              enemyName
-"SPR_KNIGHTSKEL_WAIT"           startState
+"SPR_KNIGHTSKEL_WAIT"         startState
 8                            dir
 false                        patrol
 1                            skill
@@ -9458,7 +9458,7 @@ false                        patrol
                          [spawns:59]
                          [spawns:60]
 "en_wellmut"                 enemyName
-"SPR_WELLMUT_WAIT"              startState
+"SPR_WELLMUT_WAIT"           startState
 8                            dir
 false                        patrol
 1                            skill
@@ -9518,7 +9518,7 @@ false                        patrol
                          [spawns:65]
                          [spawns:66]
 "en_hangedmut"               enemyName
-"SPR_HANGEDMUT_WAIT"            startState
+"SPR_HANGEDMUT_WAIT"         startState
 8                            dir
 false                        patrol
 1                            skill
@@ -9528,7 +9528,7 @@ false                        patrol
                          [spawns:66]
                          [spawns:67]
 "en_hangedmut2"              enemyName
-"SPR_HANGEDMUT2_WAIT"           startState
+"SPR_HANGEDMUT2_WAIT"         startState
 8                            dir
 false                        patrol
 1                            skill
@@ -9538,7 +9538,7 @@ false                        patrol
                          [spawns:67]
                          [spawns:68]
 "en_knightss"                enemyName
-"SPR_KNIGHTSS_WAIT"             startState
+"SPR_KNIGHTSS_WAIT"          startState
 8                            dir
 false                        patrol
 1                            skill
@@ -9548,7 +9548,7 @@ false                        patrol
                          [spawns:68]
                          [spawns:69]
 "en_domemut"                 enemyName
-"SPR_DOMEMUT_WAIT"              startState
+"SPR_DOMEMUT_WAIT"           startState
 8                            dir
 false                        patrol
 1                            skill
@@ -9568,7 +9568,7 @@ false                        patrol
                          [spawns:70]
                          [spawns:71]
 "en_brownhorse"              enemyName
-"SPR_BROWNHORSE_3"              startState
+"SPR_BROWNHORSE_3"           startState
 8                            dir
 false                        patrol
 1                            skill
@@ -9578,7 +9578,7 @@ false                        patrol
                          [spawns:71]
                          [spawns:72]
 "en_blackhorse"              enemyName
-"SPR_BLACKHORSE_4"              startState
+"SPR_BLACKHORSE_4"           startState
 8                            dir
 false                        patrol
 1                            skill
@@ -9588,7 +9588,7 @@ false                        patrol
                          [spawns:72]
                          [spawns:73]
 "en_bullstand"               enemyName
-"SPR_BULLSTAND_1"               startState
+"SPR_BULLSTAND_1"            startState
 8                            dir
 false                        patrol
 1                            skill
@@ -9598,7 +9598,7 @@ false                        patrol
                          [spawns:73]
                          [spawns:74]
 "en_bullfeed"                enemyName
-"SPR_BULLFEED_1"                startState
+"SPR_BULLFEED_1"             startState
 8                            dir
 false                        patrol
 1                            skill
@@ -9608,7 +9608,7 @@ false                        patrol
                          [spawns:74]
                          [spawns:75]
 "en_pigfeed"                 enemyName
-"SPR_PIGFEED_1"                 startState
+"SPR_PIGFEED_1"              startState
 8                            dir
 false                        patrol
 1                            skill
@@ -9618,7 +9618,7 @@ false                        patrol
                          [spawns:75]
                          [spawns:76]
 "en_pigstand"                enemyName
-"SPR_PIGSTAND_3"                startState
+"SPR_PIGSTAND_3"             startState
 8                            dir
 false                        patrol
 1                            skill
@@ -9628,7 +9628,7 @@ false                        patrol
                          [spawns:76]
                          [spawns:77]
 "en_monkey"                  enemyName
-"SPR_MONKEY_1"                  startState
+"SPR_MONKEY_1"               startState
 8                            dir
 false                        patrol
 1                            skill
@@ -9638,7 +9638,7 @@ false                        patrol
                          [spawns:77]
                          [spawns:78]
 "en_cat"                     enemyName
-"SPR_CAT_3"                     startState
+"SPR_CAT_3"                  startState
 8                            dir
 false                        patrol
 1                            skill
@@ -9648,7 +9648,7 @@ false                        patrol
                          [spawns:78]
                          [spawns:79]
 "en_barrel"                  enemyName
-"SPR_BARREL"                   startState
+"SPR_BARREL"                 startState
 8                            dir
 false                        patrol
 1                            skill
@@ -9658,7 +9658,7 @@ false                        patrol
                          [spawns:79]
                          [spawns:80]
 "en_purptoxbarrel"           enemyName
-"SPR_PURPTOXBARREL"            startState
+"SPR_PURPTOXBARREL"          startState
 8                            dir
 false                        patrol
 1                            skill
@@ -9668,7 +9668,7 @@ false                        patrol
                          [spawns:80]
                          [spawns:81]
 "en_greentoxbarrel"          enemyName
-"SPR_GREENTOXBARREL"           startState
+"SPR_GREENTOXBARREL"         startState
 8                            dir
 false                        patrol
 1                            skill
@@ -9678,7 +9678,7 @@ false                        patrol
                          [spawns:81]
                          [spawns:82]
 "en_bluetoxbarrel"           enemyName
-"SPR_PURPTOXBARREL"            startState
+"SPR_PURPTOXBARREL"          startState
 8                            dir
 false                        patrol
 1                            skill
@@ -9688,7 +9688,7 @@ false                        patrol
                          [spawns:82]
                          [spawns:83]
 "en_crate"                   enemyName
-"SPR_PURPTOXBARREL"            startState
+"SPR_PURPTOXBARREL"          startState
 8                            dir
 false                        patrol
 1                            skill
@@ -9698,7 +9698,7 @@ false                        patrol
                          [spawns:83]
                          [spawns:84]
 "en_monkpray"                enemyName
-"SPR_MONKPRAY_1"                 startState
+"SPR_MONKPRAY_1"             startState
 0                            dir
 false                        patrol
 1                            skill
@@ -9708,7 +9708,7 @@ false                        patrol
                          [spawns:84]
                          [spawns:85]
 "en_monkpray"                enemyName
-"SPR_MONKPRAY_1"                 startState
+"SPR_MONKPRAY_1"             startState
 1                            dir
 false                        patrol
 1                            skill
@@ -9718,7 +9718,7 @@ false                        patrol
                          [spawns:85]
                          [spawns:86]
 "en_monkpray"                enemyName
-"SPR_MONKPRAY_1"                 startState
+"SPR_MONKPRAY_1"             startState
 2                            dir
 false                        patrol
 1                            skill
@@ -9728,7 +9728,7 @@ false                        patrol
                          [spawns:86]
                          [spawns:87]
 "en_monkpray"                enemyName
-"SPR_MONKPRAY_1"                 startState
+"SPR_MONKPRAY_1"             startState
 3                            dir
 false                        patrol
 1                            skill
@@ -9738,7 +9738,7 @@ false                        patrol
                          [spawns:87]
                          [spawns:88]
 "en_damagemut"               enemyName
-"SPR_DAMAGEMUT1_HURT1"                startState
+"SPR_DAMAGEMUT1_HURT1"         startState
 8                            dir
 false                        patrol
 1                            skill
@@ -9748,7 +9748,7 @@ false                        patrol
                          [spawns:88]
                          [spawns:89]
 "en_scientist"               enemyName
-"SPR_SCI_S_1"                 startState
+"SPR_SCI_S_1"                startState
 0                            dir
 false                        patrol
 1                            skill
@@ -9758,7 +9758,7 @@ false                        patrol
                          [spawns:89]
                          [spawns:90]
 "en_scientist"               enemyName
-"SPR_SCI_S_1"                 startState
+"SPR_SCI_S_1"                startState
 1                            dir
 false                        patrol
 1                            skill
@@ -9768,7 +9768,7 @@ false                        patrol
                          [spawns:90]
                          [spawns:91]
 "en_scientist"               enemyName
-"SPR_SCI_S_1"                 startState
+"SPR_SCI_S_1"                startState
 2                            dir
 false                        patrol
 1                            skill
@@ -9778,7 +9778,7 @@ false                        patrol
                          [spawns:91]
                          [spawns:92]
 "en_scientist"               enemyName
-"SPR_SCI_S_1"                 startState
+"SPR_SCI_S_1"                startState
 3                            dir
 false                        patrol
 1                            skill
@@ -9788,7 +9788,7 @@ false                        patrol
                          [spawns:92]
                          [spawns:93]
 "en_scientist"               enemyName
-"SPR_SCI_W1_1"                 startState
+"SPR_SCI_W1_1"               startState
 0                            dir
 true                         patrol
 1                            skill
@@ -9798,7 +9798,7 @@ true                         patrol
                          [spawns:93]
                          [spawns:94]
 "en_scientist"               enemyName
-"SPR_SCI_W1_1"                 startState
+"SPR_SCI_W1_1"               startState
 1                            dir
 true                         patrol
 1                            skill
@@ -9808,7 +9808,7 @@ true                         patrol
                          [spawns:94]
                          [spawns:95]
 "en_scientist"               enemyName
-"SPR_SCI_W1_1"                 startState
+"SPR_SCI_W1_1"               startState
 2                            dir
 true                         patrol
 1                            skill
@@ -9818,7 +9818,7 @@ true                         patrol
                          [spawns:95]
                          [spawns:96]
 "en_scientist"               enemyName
-"SPR_SCI_W1_1"                 startState
+"SPR_SCI_W1_1"               startState
 3                            dir
 true                         patrol
 1                            skill
@@ -9828,7 +9828,7 @@ true                         patrol
                          [spawns:96]
                          [spawns:97]
 "en_chicken"                 enemyName
-"SPR_CHICKEN"                  startState
+"SPR_CHICKEN"                startState
 8                            dir
 false                        patrol
 1                            skill
@@ -9838,7 +9838,7 @@ false                        patrol
                          [spawns:97]
                          [spawns:98]
 "en_bluezss"                 enemyName
-"SPR_BLUEZSS_SHOOT1"              startState
+"SPR_BLUEZSS_SHOOT1"         startState
 8                            dir
 false                        patrol
 1                            skill
@@ -9848,7 +9848,7 @@ false                        patrol
                          [spawns:98]
                          [spawns:99]
 "en_villager"                enemyName
-"SPR_VILLAGER1_1"           startState
+"SPR_VILLAGER1_1"            startState
 8                            dir
 false                        patrol
 1                            skill
@@ -9858,7 +9858,7 @@ false                        patrol
                          [spawns:99]
                          [spawns:100]
 "en_ssofc"                   enemyName
-"SPR_SS_S_1"                  startState
+"SPR_SS_S_1"                 startState
 0                            dir
 false                        patrol
 1                            skill
@@ -9868,7 +9868,7 @@ false                        patrol
                          [spawns:100]
                          [spawns:101]
 "en_ssofc"                   enemyName
-"SPR_SS_S_1"                  startState
+"SPR_SS_S_1"                 startState
 1                            dir
 false                        patrol
 1                            skill
@@ -9878,7 +9878,7 @@ false                        patrol
                          [spawns:101]
                          [spawns:102]
 "en_ssofc"                   enemyName
-"SPR_SS_S_1"                  startState
+"SPR_SS_S_1"                 startState
 2                            dir
 false                        patrol
 1                            skill
@@ -9888,7 +9888,7 @@ false                        patrol
                          [spawns:102]
                          [spawns:103]
 "en_ssofc"                   enemyName
-"SPR_SS_S_1"                  startState
+"SPR_SS_S_1"                 startState
 3                            dir
 false                        patrol
 1                            skill
@@ -9898,7 +9898,7 @@ false                        patrol
                          [spawns:103]
                          [spawns:104]
 "en_ssofc"                   enemyName
-"SPR_SS_W1_1"                  startState
+"SPR_SS_W1_1"                startState
 0                            dir
 true                         patrol
 1                            skill
@@ -9908,7 +9908,7 @@ true                         patrol
                          [spawns:104]
                          [spawns:105]
 "en_ssofc"                   enemyName
-"SPR_SS_W1_1"                  startState
+"SPR_SS_W1_1"                startState
 1                            dir
 true                         patrol
 1                            skill
@@ -9918,7 +9918,7 @@ true                         patrol
                          [spawns:105]
                          [spawns:106]
 "en_ssofc"                   enemyName
-"SPR_SS_W1_1"                  startState
+"SPR_SS_W1_1"                startState
 2                            dir
 true                         patrol
 1                            skill
@@ -9928,7 +9928,7 @@ true                         patrol
                          [spawns:106]
                          [spawns:107]
 "en_ssofc"                   enemyName
-"SPR_SS_W1_1"                  startState
+"SPR_SS_W1_1"                startState
 3                            dir
 true                         patrol
 1                            skill
@@ -9948,7 +9948,7 @@ false                        patrol
                          [spawns:108]
                          [spawns:109]
 "en_monk"                    enemyName
-"SPR_MONK1_W1"                startState
+"SPR_MONK1_W1"               startState
 8                            dir
 false                        patrol
 1                            skill
@@ -9958,7 +9958,7 @@ false                        patrol
                          [spawns:109]
                          [spawns:110]
 "en_brownmonk"               enemyName
-"SPR_MONK1_W1"                startState
+"SPR_MONK1_W1"               startState
 8                            dir
 false                        patrol
 1                            skill
@@ -9968,7 +9968,7 @@ false                        patrol
                          [spawns:110]
                          [spawns:111]
 "en_purplemonk"              enemyName
-"SPR_MONK1_W1"                startState
+"SPR_MONK1_W1"               startState
 8                            dir
 false                        patrol
 1                            skill
@@ -9978,7 +9978,7 @@ false                        patrol
                          [spawns:111]
                          [spawns:112]
 "en_undeadmonk"              enemyName
-"SPR_MONK3_W1"          startState
+"SPR_MONK3_W1"               startState
 8                            dir
 false                        patrol
 1                            skill
@@ -10038,7 +10038,7 @@ false                        patrol
                          [spawns:117]
                          [spawns:118]
 "en_slimepool"               enemyName
-"SPR_SLIMEPOOL"               startState
+"SPR_SLIMEPOOL"              startState
 8                            dir
 false                        patrol
 1                            skill
@@ -10048,7 +10048,7 @@ false                        patrol
                          [spawns:118]
                          [spawns:119]
 "en_mechmut4"                enemyName
-"SPR_MECHMUT4_STAND_1"            startState
+"SPR_MECHMUT4_STAND_1"         startState
 0                            dir
 false                        patrol
 1                            skill
@@ -10058,7 +10058,7 @@ false                        patrol
                          [spawns:119]
                          [spawns:120]
 "en_mechmut4"                enemyName
-"SPR_MECHMUT4_STAND_1"            startState
+"SPR_MECHMUT4_STAND_1"         startState
 1                            dir
 false                        patrol
 1                            skill
@@ -10068,7 +10068,7 @@ false                        patrol
                          [spawns:120]
                          [spawns:121]
 "en_mechmut4"                enemyName
-"SPR_MECHMUT4_STAND_1"            startState
+"SPR_MECHMUT4_STAND_1"         startState
 2                            dir
 false                        patrol
 1                            skill
@@ -10078,7 +10078,7 @@ false                        patrol
                          [spawns:121]
                          [spawns:122]
 "en_mechmut4"                enemyName
-"SPR_MECHMUT4_STAND_1"            startState
+"SPR_MECHMUT4_STAND_1"         startState
 3                            dir
 false                        patrol
 1                            skill
@@ -10088,7 +10088,7 @@ false                        patrol
                          [spawns:122]
                          [spawns:123]
 "en_mechasuit"               enemyName
-"SPR_MECHASUIT_1"                startState
+"SPR_MECHASUIT_1"            startState
 0                            dir
 false                        patrol
 1                            skill
@@ -10098,7 +10098,7 @@ false                        patrol
                          [spawns:123]
                          [spawns:124]
 "en_mechasuit"               enemyName
-"SPR_MECHASUIT_1"                startState
+"SPR_MECHASUIT_1"            startState
 1                            dir
 false                        patrol
 1                            skill
@@ -10108,7 +10108,7 @@ false                        patrol
                          [spawns:124]
                          [spawns:125]
 "en_mechasuit"               enemyName
-"SPR_MECHASUIT_1"                startState
+"SPR_MECHASUIT_1"            startState
 2                            dir
 false                        patrol
 1                            skill
@@ -10118,7 +10118,7 @@ false                        patrol
                          [spawns:125]
                          [spawns:126]
 "en_mechasuit"               enemyName
-"SPR_MECHASUIT_1"                startState
+"SPR_MECHASUIT_1"            startState
 3                            dir
 false                        patrol
 1                            skill
@@ -10128,7 +10128,7 @@ false                        patrol
                          [spawns:126]
                          [spawns:127]
 "en_skeleton"                enemyName
-"SPR_SKEL_S"               startState
+"SPR_SKEL_S"                 startState
 8                            dir
 false                        patrol
 1                            skill
@@ -10148,7 +10148,7 @@ false                        patrol
                          [spawns:128]
                          [spawns:129]
 "en_greyscientist"           enemyName
-"SPR_GREYSCI_S_1"             startState
+"SPR_GREYSCI_S_1"            startState
 0                            dir
 false                        patrol
 1                            skill
@@ -10158,7 +10158,7 @@ false                        patrol
                          [spawns:129]
                          [spawns:130]
 "en_greyscientist"           enemyName
-"SPR_GREYSCI_S_1"             startState
+"SPR_GREYSCI_S_1"            startState
 1                            dir
 false                        patrol
 1                            skill
@@ -10168,7 +10168,7 @@ false                        patrol
                          [spawns:130]
                          [spawns:131]
 "en_greyscientist"           enemyName
-"SPR_GREYSCI_S_1"             startState
+"SPR_GREYSCI_S_1"            startState
 2                            dir
 false                        patrol
 1                            skill
@@ -10178,7 +10178,7 @@ false                        patrol
                          [spawns:131]
                          [spawns:132]
 "en_greyscientist"           enemyName
-"SPR_GREYSCI_S_1"             startState
+"SPR_GREYSCI_S_1"            startState
 3                            dir
 false                        patrol
 1                            skill
@@ -10188,7 +10188,7 @@ false                        patrol
                          [spawns:132]
                          [spawns:133]
 "en_greyscientist"           enemyName
-"SPR_GREYSCI_W1_1"             startState
+"SPR_GREYSCI_W1_1"           startState
 0                            dir
 true                         patrol
 1                            skill
@@ -10198,7 +10198,7 @@ true                         patrol
                          [spawns:133]
                          [spawns:134]
 "en_greyscientist"           enemyName
-"SPR_GREYSCI_W1_1"             startState
+"SPR_GREYSCI_W1_1"           startState
 1                            dir
 true                         patrol
 1                            skill
@@ -10208,7 +10208,7 @@ true                         patrol
                          [spawns:134]
                          [spawns:135]
 "en_greyscientist"           enemyName
-"SPR_GREYSCI_W1_1"             startState
+"SPR_GREYSCI_W1_1"           startState
 2                            dir
 true                         patrol
 1                            skill
@@ -10218,7 +10218,7 @@ true                         patrol
                          [spawns:135]
                          [spawns:136]
 "en_greyscientist"           enemyName
-"SPR_GREYSCI_W1_1"             startState
+"SPR_GREYSCI_W1_1"           startState
 3                            dir
 true                         patrol
 1                            skill
@@ -10268,7 +10268,7 @@ false                        patrol
                          [spawns:140]
                          [spawns:141]
 "en_bat"                     enemyName
-"SPR_BAT_W1_1"                 startState
+"SPR_BAT_W1_1"               startState
 0                            dir
 true                         patrol
 1                            skill
@@ -10278,7 +10278,7 @@ true                         patrol
                          [spawns:141]
                          [spawns:142]
 "en_bat"                     enemyName
-"SPR_BAT_W1_1"                 startState
+"SPR_BAT_W1_1"               startState
 1                            dir
 true                         patrol
 1                            skill
@@ -10288,7 +10288,7 @@ true                         patrol
                          [spawns:142]
                          [spawns:143]
 "en_bat"                     enemyName
-"SPR_BAT_W1_1"                 startState
+"SPR_BAT_W1_1"               startState
 2                            dir
 true                         patrol
 1                            skill
@@ -10298,7 +10298,7 @@ true                         patrol
                          [spawns:143]
                          [spawns:144]
 "en_bat"                     enemyName
-"SPR_BAT_W1_1"                 startState
+"SPR_BAT_W1_1"               startState
 3                            dir
 true                         patrol
 1                            skill
@@ -10308,7 +10308,7 @@ true                         patrol
                          [spawns:144]
                          [spawns:145]
 "en_blackcat"                enemyName
-"SPR_BLACKCAT3"                startState
+"SPR_BLACKCAT3"              startState
 8                            dir
 false                        patrol
 1                            skill
@@ -10318,7 +10318,7 @@ false                        patrol
                          [spawns:145]
                          [spawns:146]
 "en_mechasuit2g"             enemyName
-"SPR_MECHMUT1_DEAD"              startState
+"SPR_MECHMUT1_DEAD"          startState
 8                            dir
 false                        patrol
 1                            skill
@@ -10338,7 +10338,7 @@ false                        patrol
                          [spawns:147]
                          [spawns:148]
 "en_skull"                   enemyName
-"SPR_DEATHSKULL1_1"               startState
+"SPR_DEATHSKULL1_1"          startState
 0                            dir
 true                         patrol
 1                            skill
@@ -10348,7 +10348,7 @@ true                         patrol
                          [spawns:148]
                          [spawns:149]
 "en_skull"                   enemyName
-"SPR_DEATHSKULL1_1"               startState
+"SPR_DEATHSKULL1_1"          startState
 1                            dir
 true                         patrol
 1                            skill
@@ -10358,7 +10358,7 @@ true                         patrol
                          [spawns:149]
                          [spawns:150]
 "en_skull"                   enemyName
-"SPR_DEATHSKULL1_1"               startState
+"SPR_DEATHSKULL1_1"          startState
 2                            dir
 true                         patrol
 1                            skill
@@ -10368,7 +10368,7 @@ true                         patrol
                          [spawns:150]
                          [spawns:151]
 "en_skull"                   enemyName
-"SPR_DEATHSKULL1_1"               startState
+"SPR_DEATHSKULL1_1"          startState
 3                            dir
 true                         patrol
 1                            skill
@@ -10378,7 +10378,7 @@ true                         patrol
                          [spawns:151]
                          [spawns:152]
 "en_mutantofficer"           enemyName
-"SPR_OFC_S_1"                 startState
+"SPR_OFC_S_1"                startState
 0                            dir
 false                        patrol
 1                            skill
@@ -10388,7 +10388,7 @@ false                        patrol
                          [spawns:152]
                          [spawns:153]
 "en_mutantofficer"           enemyName
-"SPR_OFC_S_1"                 startState
+"SPR_OFC_S_1"                startState
 1                            dir
 false                        patrol
 1                            skill
@@ -10398,7 +10398,7 @@ false                        patrol
                          [spawns:153]
                          [spawns:154]
 "en_mutantofficer"           enemyName
-"SPR_OFC_S_1"                 startState
+"SPR_OFC_S_1"                startState
 2                            dir
 false                        patrol
 1                            skill
@@ -10408,7 +10408,7 @@ false                        patrol
                          [spawns:154]
                          [spawns:155]
 "en_mutantofficer"           enemyName
-"SPR_OFC_S_1"                 startState
+"SPR_OFC_S_1"                startState
 3                            dir
 false                        patrol
 1                            skill
@@ -10418,7 +10418,7 @@ false                        patrol
                          [spawns:155]
                          [spawns:156]
 "en_mutantofficer"           enemyName
-"SPR_OFC_W1_1"                 startState
+"SPR_OFC_W1_1"               startState
 0                            dir
 true                         patrol
 1                            skill
@@ -10428,7 +10428,7 @@ true                         patrol
                          [spawns:156]
                          [spawns:157]
 "en_mutantofficer"           enemyName
-"SPR_OFC_W1_1"                 startState
+"SPR_OFC_W1_1"               startState
 1                            dir
 true                         patrol
 1                            skill
@@ -10438,7 +10438,7 @@ true                         patrol
                          [spawns:157]
                          [spawns:158]
 "en_mutantofficer"           enemyName
-"SPR_OFC_W1_1"                 startState
+"SPR_OFC_W1_1"               startState
 2                            dir
 true                         patrol
 1                            skill
@@ -10448,7 +10448,7 @@ true                         patrol
                          [spawns:158]
                          [spawns:159]
 "en_mutantofficer"           enemyName
-"SPR_OFC_W1_1"                 startState
+"SPR_OFC_W1_1"               startState
 3                            dir
 true                         patrol
 1                            skill
@@ -10468,7 +10468,7 @@ false                        patrol
                          [spawns:160]
                          [spawns:161]
 "en_tablemutdamage"          enemyName
-"SPR_TABLEMUT_WAIT"           startState
+"SPR_TABLEMUT_WAIT"          startState
 8                            dir
 false                        patrol
 1                            skill
@@ -10478,7 +10478,7 @@ false                        patrol
                          [spawns:161]
                          [spawns:162]
 "en_clothmutdamage"          enemyName
-"SPR_OPERATING_TABLE1"           startState
+"SPR_OPERATING_TABLE1"         startState
 8                            dir
 false                        patrol
 1                            skill
@@ -10500,8 +10500,8 @@ false                        patrol
 0                    activeTool 0:mapTool
                      [mapTool]
 4                        mapIndex
-30                       tilePos.x
-36                       tilePos.y
+23                       tilePos.x
+14                       tilePos.y
 0.020000                 tileMoveSensitivity
 48                       grid
 0.200000                 tileCursorSize
@@ -10962,36 +10962,36 @@ false                        captureInput
                          [view3D]
                          [rawMapEntrySeq]
 5                            rawMapEntrySeq:vecsize
-                             [rawMapEntry:0]
+                             [rawMapEntrySeq:0]
 3                                fileFormat 3:CE
 "glass_ceiling.map"              rawFileName
-"maps/LinuxWolf/glass_ceiling.map" ceFileName
+"maps/LinuxWolf/glass_ceiling.map"             ceFileName
 false                            loadable
-                             [rawMapEntry:0]
-                             [rawMapEntry:1]
+                             [rawMapEntrySeq:0]
+                             [rawMapEntrySeq:1]
 3                                fileFormat 3:CE
 "token_gesture.map"              rawFileName
-"maps/LinuxWolf/token_gesture.map" ceFileName
+"maps/LinuxWolf/token_gesture.map"             ceFileName
 false                            loadable
-                             [rawMapEntry:1]
-                             [rawMapEntry:2]
+                             [rawMapEntrySeq:1]
+                             [rawMapEntrySeq:2]
 3                                fileFormat 3:CE
 "bush_pig.map"                   rawFileName
-"maps/LinuxWolf/bush_pig.map"    ceFileName
+"maps/LinuxWolf/bush_pig.map"             ceFileName
 false                            loadable
-                             [rawMapEntry:2]
-                             [rawMapEntry:3]
+                             [rawMapEntrySeq:2]
+                             [rawMapEntrySeq:3]
 3                                fileFormat 3:CE
 "raining_gold.map"               rawFileName
-"maps/LinuxWolf/raining_gold.map" ceFileName
+"maps/LinuxWolf/raining_gold.map"             ceFileName
 false                            loadable
-                             [rawMapEntry:3]
-                             [rawMapEntry:4]
+                             [rawMapEntrySeq:3]
+                             [rawMapEntrySeq:4]
 3                                fileFormat 3:CE
-"blind_sided.map"               rawFileName
-"maps/LinuxWolf/blind_sided.map" ceFileName
+"blind_sided.map"                rawFileName
+"maps/LinuxWolf/blind_sided.map"             ceFileName
 true                             loadable
-                             [rawMapEntry:4]
+                             [rawMapEntrySeq:4]
                          [rawMapEntrySeq]
                      [mapTool]
                      [tileViewer]
