@@ -10534,6 +10534,7 @@ false                        patrol
 0.200000                 tileCursorSize
 0                        ceilingMode
 0                        lightTileComponent 0:Ambient
+0                        lightTileControlMask
 0                        planeToManip
 false                    fillArea
 0                        areaCode
