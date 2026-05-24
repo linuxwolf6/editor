@@ -130,7 +130,7 @@ enum e
 };
 }
 
-typedef uint8_t MapTool_LightTileValue_t;
+using MapTool_LightTileValue_t = std::pair<uint8_t, uint8_t>;
 using MapTool_LightLevel_t = std::array<MapTool_LightTileValue_t, MapTool_LightTileComponent::Max>;
 typedef uint16_t MapTool_Word_t;
 typedef MapTool_Word_t MapTool_Planes_t[MapTool_Const::MapPlanes][MapTool_Const::MapArea];
@@ -346,6 +346,8 @@ class MapTool : public Tool {
         double tileCursorSize;
         int ceilingMode;
         MapTool_LightTileComponent::e lightTileComponent;
+        int lightTileControlMask;
+        int lightTileShapeId;
         int planeToManip;
         bool fillArea;
         int areaCode;

@@ -482,7 +482,10 @@ void MapTool::map_UpdateEdit(Edit *edit)
     edit->addItem_int("floorheight", &CURMAPHEIGHT(true));
     edit->addItem_int("ceilheight", &CURMAPHEIGHT(false));
 #endif
-    edit->addItem_uchar("light", &CURLIGHTSPOT().at(priv.lightTileComponent));
+    edit->addItem_uchar("amblight", &CURLIGHTSPOT().at(0).first);
+    edit->addItem_uchar("amblightcontrolmask", &CURLIGHTSPOT().at(0).second);
+    edit->addItem_uchar("litlight", &CURLIGHTSPOT().at(1).first);
+    edit->addItem_uchar("litlightshapeid", &CURLIGHTSPOT().at(1).second);
     if (ED_GetTileInfo(ed)->enableDoorThemes)
     {
         edit->addItem_short("doorOffset", (short *)&MAPSPOT(MAPSIZE - 1, MAPSIZE - 1, 0));
@@ -1090,7 +1093,22 @@ void MapTool::saveMaps_FileFormatCE(const char *ceFileName)
     fwrite(map->name, sizeof(map->name), 1, fp);
     fwrite(map->planes, sizeof(map->planes), 1, fp);
     fwrite(map->floorplane, sizeof(map->floorplane), 1, fp);
-    fwrite(map->lightplane, sizeof(map->lightplane), 1, fp);
+
+    using LightTileValue = uint8_t;
+    using LightLevel = std::array<LightTileValue, MapTool_LightTileComponent::Max>;
+    using LightPlane = std::array<LightLevel, MapTool_Const::MapArea>;
+
+    int i = 0;
+    LightPlane lightplane;
+    for(const auto level : map->lightplane) {
+        const auto ambtile = level.at(0);
+        const auto littile = level.at(1);
+        lightplane[i][0] = (ambtile.first & 0x0f) | ((ambtile.second & 0x0f) << 4);
+        lightplane[i][1] = (littile.first & 0x0f) | ((littile.second & 0x0f) << 4);
+        ++i;
+    }
+
+    fwrite(&lightplane, sizeof(lightplane), 1, fp);
 
     fclose(fp);
 }
@@ -2112,6 +2130,12 @@ void MapTool::drawTileInfoLightMode()
     lwlib_Snprintf(tmpStr, "component: %s\n",
                    MapTool_LightTileComponent_Str[priv.lightTileComponent]);
     pos = priv.font->printPosFit(pos, tmpStr);
+
+    if (priv.lightTileComponent == MapTool_LightTileComponent::Lit)
+    {
+        lwlib_Snprintf(tmpStr, "controlMask: %d\n", priv.lightTileControlMask);
+        pos = priv.font->printPosFit(pos, tmpStr);
+    }
 }
 
 void MapTool::drawTileCursor()
@@ -3343,6 +3367,7 @@ void MapTool::addToEdit(Edit *edit)
     edit->addItem_enum("lightTileComponent", (int *)&priv.lightTileComponent,
                        MapTool_LightTileComponent_Str, NULL,
                        lwlib_CountArray(MapTool_LightTileComponent_Str));
+    edit->addItem_int("lightTileControlMask", &priv.lightTileControlMask);
     edit->addItem_int("planeToManip", &priv.planeToManip);
     edit->addItem_bool("fillArea", &priv.fillArea);
     edit->addItem_int("areaCode", &priv.areaCode);
@@ -4104,7 +4129,7 @@ void MapTool::setTileLightLevel(int numberDown)
 
     map = &priv.maps[priv.mapIndex];
 
-    MapTool_LightTileValue_t value = 0;
+    uint8_t value = 0;
     // 1-9 gives 15-0
     if (numberDown >= 0 && numberDown <= 9)
     {
@@ -4113,7 +4138,16 @@ void MapTool::setTileLightLevel(int numberDown)
         value = (9-(numberDown-1)) * 15 / 9;
     }
     MapTool_LightLevel_t level = CURLIGHTSPOT();
-    level.at(priv.lightTileComponent) = value;
+    if(priv.lightTileComponent == MapTool_LightTileComponent::Ambient) {
+        // 3 bits to the control mask
+        const auto controlMaskValue = std::min(std::max(priv.lightTileControlMask, 0), 7);
+        const auto controlMask = static_cast<uint8_t>((1 << 4) * controlMaskValue);
+        level.at(priv.lightTileComponent) = std::make_pair(value, controlMask);
+    }
+    else if (priv.lightTileComponent == MapTool_LightTileComponent::Lit) {
+        const uint8_t shapeid = 1;
+        level.at(priv.lightTileComponent) = std::make_pair(value, shapeid);
+    }
     CURLIGHTSPOT() = level;
 }
 
@@ -4121,7 +4155,7 @@ lwlib::Point4b MapTool::getLightTileDrawColor(MapTool_LightLevel_t tile)
 {
     constexpr auto MINDRAWSHADE = 32;
     lwlib::Point4b drawcolor = vec4b(MINDRAWSHADE, MINDRAWSHADE, MINDRAWSHADE, 255);
-    const uint8_t tileshade = tile.at(priv.lightTileComponent);
+    const uint8_t tileshade = tile.at(priv.lightTileComponent).first;
     const int lowval = tileshade & 15; // 4 bits for shade
     if (lowval != 0 && lowval < 16)
     {
