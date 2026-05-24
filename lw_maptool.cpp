@@ -2116,26 +2116,28 @@ void MapTool::drawTileInfoLightMode()
 {
     lwlib_String_t tmpStr;
     Point2i pos;
+    MapTool_Map_t *map;
 
     if (priv.edit->isActive())
     {
         return;
     }
 
+    map = &priv.maps[priv.mapIndex];
+
     pos = vec2i_zero();
 
-    lwlib_Snprintf(tmpStr, "shaded: %s\n", priv.isShadedLightMode ? "Yes" : "No");
+    lwlib_Snprintf(tmpStr, "shaded(s): %s\n", priv.isShadedLightMode ? "Yes" : "No");
     pos = priv.font->printPosFit(pos, tmpStr);
 
-    lwlib_Snprintf(tmpStr, "component: %s\n",
+    lwlib_Snprintf(tmpStr, "component(t): %s\n",
                    MapTool_LightTileComponent_Str[priv.lightTileComponent]);
     pos = priv.font->printPosFit(pos, tmpStr);
 
-    if (priv.lightTileComponent == MapTool_LightTileComponent::Lit)
-    {
-        lwlib_Snprintf(tmpStr, "controlMask: %d\n", priv.lightTileControlMask);
-        pos = priv.font->printPosFit(pos, tmpStr);
-    }
+    const int ind = priv.lightTileComponent;
+    const MapTool_LightLevel_t level = CURLIGHTSPOT();
+    lwlib_Snprintf(tmpStr, "(%d,%d)\n", level.at(ind).first, level.at(ind).second);
+    pos = priv.font->printPosFit(pos, tmpStr);
 }
 
 void MapTool::drawTileCursor()
