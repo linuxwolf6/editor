@@ -1100,7 +1100,7 @@ void MapTool::saveMaps_FileFormatCE(const char *ceFileName)
 
     int i = 0;
     LightPlane lightplane;
-    for(const auto level : map->lightplane) {
+    for(const auto& level : map->lightplane) {
         const auto ambtile = level.at(0);
         const auto littile = level.at(1);
         lightplane[i][0] = (ambtile.first & 0x0f) | ((ambtile.second & 0x0f) << 4);
@@ -2157,7 +2157,7 @@ void MapTool::drawTileCursor()
     }
 
     priv.gl->drawBox((int)lwlib_X(pos), (int)lwlib_Y(pos), (int)lwlib_X(size),
-                     (int)lwlib_Y(size), GAMEPAL_RGBA(LWLIB_MAPTOOL_BLUE, 0), BOX_USE_LINES);
+                     (int)lwlib_Y(size), GAMEPAL_RGBA(LWLIB_MAPTOOL_BLUE, 0), BOX_USE_LINES, 0);
 }
 
 void MapTool::drawTileBox()
@@ -2196,10 +2196,10 @@ void MapTool::drawTileBox()
 #ifdef SDL_TRUE_COLOR
     priv.gl->drawBox(x * grid, y * grid, w * grid, h * grid,
                      GAMEPAL_RGBA(LWLIB_MAPTOOL_WHITE, yank->tileBoxForming ? 128 : 192),
-                     false);
+                     false, 0);
 #endif
     priv.gl->drawBox(x * grid, y * grid, w * grid, h * grid,
-                     GAMEPAL_RGBA(LWLIB_MAPTOOL_WHITE, 0), true);
+                     GAMEPAL_RGBA(LWLIB_MAPTOOL_WHITE, 0), true, 0);
 }
 
 Img_t MapTool::captionImg(const std::string &str)
@@ -2349,12 +2349,27 @@ void MapTool::drawTiles()
     {
         for (x = lwlib_X(p1); x < lwlib_X(p2); x++)
         {
+            int triangle = 0;
             lwlib::Point4b drawcolor = vec4b(255, 255, 255, 255);
             lwlib::Point4b flatdrawcolor = vec4b(128, 128, 128, 255);
+            lwlib::Point4b trianglecolor = vec4b(255, 255, 255, 255);
             if (inLightMode)
             {
+                const auto tile = PLANESPOT(x, y, map->lightplane);
                 drawcolor = flatdrawcolor =
-                    getLightTileDrawColor(PLANESPOT(x, y, map->lightplane));
+                    getLightTileDrawColor(tile, MapTool_LightTileComponent::Ambient);
+
+                const uint8_t litshape = tile.at(MapTool_LightTileComponent::Lit).second;
+                if (litshape != 0)
+                {
+                    triangle = static_cast<int>(litshape) - 1;
+                    if(triangle == 2)
+                        triangle = 3;
+                    else if(triangle == 3)
+                        triangle = 2;
+                    trianglecolor =
+                        getLightTileDrawColor(tile, MapTool_LightTileComponent::Lit);
+                }
             }
 
             maptile = MAPSPOT(x, y, 0);
@@ -2415,7 +2430,7 @@ void MapTool::drawTiles()
                 {
                     gl->setCurColor(vec4b(128, 128, 128, 255));
                     img->drawScaled(gl, x * grid + offsetx, y * grid + offsety, grid, grid,
-                                    true);
+                                    true, 0);
                     gl->resetCurColor();
                 }
                 else
@@ -2424,7 +2439,7 @@ void MapTool::drawTiles()
                     priv.gl->drawBox(x * grid + offsetx, y * grid + offsety, grid, grid,
                                      vec4b(areacol & 0xff, (areacol & 0xff00) >> 8,
                                            (areacol & 0xff0000) >> 16, 128),
-                                     BOX_USE_LINES);
+                                     BOX_USE_LINES, 0);
                 }
 #ifdef USE_NBHEIGHTS
                 auto edge_col = vec4b(areacol & 0xff, (areacol & 0xff00) >> 8,
@@ -2473,8 +2488,14 @@ void MapTool::drawTiles()
                 (img = ED_ExtTextureImg(ed, tile, std::nullopt, true, disp.ceil)))
             {
                 gl->setCurColor(flatdrawcolor);
-                img->drawScaled(gl, x * grid, y * grid, grid, grid, true);
+                img->drawScaled(gl, x * grid, y * grid, grid, grid, true, 0);
                 gl->resetCurColor();
+                if (triangle)
+                {
+                    gl->setCurColor(trianglecolor);
+                    img->drawScaled(gl, x * grid, y * grid, grid, grid, true, triangle);
+                    gl->resetCurColor();
+                }
             }
             else if (tile != 0 && !MAPSPOT_ISSOLID(x, y))
             {
@@ -2483,10 +2504,19 @@ void MapTool::drawTiles()
                 img = priv.tileViewer->getTileImg(tile);
                 if (img != NULL)
                 {
-                    img->drawScaled(gl, x * grid, y * grid, grid, grid, false);
+                    img->drawScaled(gl, x * grid, y * grid, grid, grid, false, 0);
                 }
 
                 gl->resetCurColor();
+                if (triangle)
+                {
+                    gl->setCurColor(trianglecolor);
+                    if (img != NULL)
+                    {
+                        img->drawScaled(gl, x * grid, y * grid, grid, grid, false, triangle);
+                    }
+                    gl->resetCurColor();
+                }
             }
 
             maptile = MAPSPOT(x, y, 0);
@@ -2543,7 +2573,7 @@ void MapTool::drawTiles()
 
                 if (img != NULL)
                 {
-                    img->drawScaled(gl, x * grid, y * grid, grid, grid, transparent);
+                    img->drawScaled(gl, x * grid, y * grid, grid, grid, transparent, 0);
                 }
 
                 // display gold/silver key over door
@@ -2558,7 +2588,7 @@ void MapTool::drawTiles()
                 }
                 if (img != NULL)
                 {
-                    img->drawScaled(gl, x * grid, y * grid, grid, grid, true);
+                    img->drawScaled(gl, x * grid, y * grid, grid, grid, true, 0);
                 }
 
                 gl->resetCurColor();
@@ -2590,7 +2620,7 @@ void MapTool::drawTiles()
                                                           diagquadrant);
                     if (img != NULL)
                     {
-                        img->drawScaled(gl, x * grid, y * grid, grid, grid, true);
+                        img->drawScaled(gl, x * grid, y * grid, grid, grid, true, 0);
                     }
                 }
                 else
@@ -2598,7 +2628,7 @@ void MapTool::drawTiles()
                     img = priv.tileViewer->getTileImg(tile);
                     if (img != NULL)
                     {
-                        img->drawScaled(gl, x * grid, y * grid, grid, grid, false);
+                        img->drawScaled(gl, x * grid, y * grid, grid, grid, false, 0);
                     }
                 }
 #else
@@ -2616,7 +2646,7 @@ void MapTool::drawTiles()
                 }
                 if (img != NULL)
                 {
-                    img->drawScaled(gl, x * grid, y * grid, grid, grid, true);
+                    img->drawScaled(gl, x * grid, y * grid, grid, grid, true, 0);
                 }
 #endif
 
@@ -2628,7 +2658,7 @@ void MapTool::drawTiles()
                     img = priv.tileViewer->getTileImg(tile);
                     if (img != NULL)
                     {
-                        img->drawScaled(gl, x * grid, y * grid, grid, grid, true);
+                        img->drawScaled(gl, x * grid, y * grid, grid, grid, true, 0);
                     }
                 }
 #endif
@@ -2637,7 +2667,7 @@ void MapTool::drawTiles()
             else if (!inLightMode && maptile == AMBUSHTILE)
             {
                 priv.gl->drawBox(x * grid, y * grid, grid, grid,
-                                 GAMEPAL_RGBA(LWLIB_MAPTOOL_ORANGE, 128), BOX_USE_LINES);
+                                 GAMEPAL_RGBA(LWLIB_MAPTOOL_ORANGE, 128), BOX_USE_LINES, 0);
             }
 
             maptile = MAPSPOT(x, y, 1);
@@ -2664,7 +2694,7 @@ void MapTool::drawTiles()
 
                 if (img != NULL)
                 {
-                    img->drawScaled(gl, x * grid, y * grid, grid, grid, true);
+                    img->drawScaled(gl, x * grid, y * grid, grid, grid, true, 0);
                 }
 
                 gl->resetCurColor();
@@ -2694,7 +2724,7 @@ void MapTool::drawTiles()
 
                 if (img != NULL)
                 {
-                    img->drawScaled(gl, x * grid, y * grid, grid, grid, true);
+                    img->drawScaled(gl, x * grid, y * grid, grid, grid, true, 0);
                 }
 
                 if (!inLightMode && spawn->dir >= 0 && spawn->dir < 4)
@@ -2727,7 +2757,7 @@ void MapTool::drawTiles()
             else if (!inLightMode && maptile == PUSHABLETILE)
             {
                 priv.gl->drawBox(x * grid, y * grid, grid, grid,
-                                 GAMEPAL_RGBA(LWLIB_MAPTOOL_OTHER, 128), BOX_USE_LINES);
+                                 GAMEPAL_RGBA(LWLIB_MAPTOOL_OTHER, 128), BOX_USE_LINES, 0);
             }
             // card #1 "For objects with no art available display text name
             // instead"
@@ -2736,13 +2766,13 @@ void MapTool::drawTiles()
                 std::stringstream ss;
                 ss << maptile;
                 img = captionImg(ss.str());
-                img->drawScaled(gl, x * grid, y * grid, grid, grid, true);
+                img->drawScaled(gl, x * grid, y * grid, grid, grid, true, 0);
             }
 
             if (PathFinder::travat[x][y])
             {
                 priv.gl->drawBox(x * grid, y * grid, grid, grid,
-                                 GAMEPAL_RGBA(LWLIB_MAPTOOL_OTHER, 128), BOX_USE_LINES);
+                                 GAMEPAL_RGBA(LWLIB_MAPTOOL_OTHER, 128), BOX_USE_LINES, 0);
             }
 
             if (priv.lockEdit.active)
@@ -2782,7 +2812,7 @@ void MapTool::drawTiles()
             //	priv.gl->drawBox(x * grid, y * grid, grid, grid,
             //		vec4b(col & 0xff, (col & 0xff00) >> 8,
             //			(col & 0xff0000) >> 16, 128),
-            //		BOX_USE_LINES);
+            //		BOX_USE_LINES, 0);
             // }
         }
     }
@@ -2880,9 +2910,9 @@ void MapTool::drawTilesLightMode()
     {
         for (x = lwlib_X(p1); x < lwlib_X(p2); x++)
         {
-            const lwlib::Point4b drawcolor =
-                getLightTileDrawColor(PLANESPOT(x, y, map->lightplane));
-            priv.gl->drawBox(x * grid, y * grid, grid, grid, drawcolor, BOX_USE_LINES);
+            const lwlib::Point4b drawcolor = getLightTileDrawColor(
+                PLANESPOT(x, y, map->lightplane), priv.lightTileComponent);
+            priv.gl->drawBox(x * grid, y * grid, grid, grid, drawcolor, BOX_USE_LINES, 0);
 
             maptile = MAPSPOT(x, y, 1);
 
@@ -2905,7 +2935,7 @@ void MapTool::drawTilesLightMode()
                 }
                 if (img != NULL)
                 {
-                    img->drawScaled(gl, x * grid, y * grid, grid, grid, true);
+                    img->drawScaled(gl, x * grid, y * grid, grid, grid, true, 0);
                 }
             }
 
@@ -2931,7 +2961,7 @@ void MapTool::drawTilesLightMode()
 
                 if (img != NULL)
                 {
-                    img->drawScaled(gl, x * grid, y * grid, grid, grid, true);
+                    img->drawScaled(gl, x * grid, y * grid, grid, grid, true, 0);
                 }
             }
 
@@ -3995,10 +4025,10 @@ void MapTool::draw(Gl *gl)
         }
 
         priv.gl->drawBox(0, 0, MAPSIZE * grid, MAPSIZE * grid,
-                         GAMEPAL_RGBA(LWLIB_MAPTOOL_WHITE, 0), true);
+                         GAMEPAL_RGBA(LWLIB_MAPTOOL_WHITE, 0), true, 0);
 
         priv.gl->drawBox(lwlib_X(priv.tilePos) * grid, lwlib_Y(priv.tilePos) * grid, grid,
-                         grid, GAMEPAL_RGBA(LWLIB_MAPTOOL_RED, 192), BOX_USE_LINES);
+                         grid, GAMEPAL_RGBA(LWLIB_MAPTOOL_RED, 192), BOX_USE_LINES, 0);
 
         drawTileCursor();
         drawTileBox();
@@ -4153,11 +4183,11 @@ void MapTool::setTileLightLevel(int numberDown)
     CURLIGHTSPOT() = level;
 }
 
-lwlib::Point4b MapTool::getLightTileDrawColor(MapTool_LightLevel_t tile)
+lwlib::Point4b MapTool::getLightTileDrawColor(MapTool_LightLevel_t tile, MapTool_LightTileComponent::e component)
 {
     constexpr auto MINDRAWSHADE = 32;
     lwlib::Point4b drawcolor = vec4b(MINDRAWSHADE, MINDRAWSHADE, MINDRAWSHADE, 255);
-    const uint8_t tileshade = tile.at(priv.lightTileComponent).first;
+    const uint8_t tileshade = tile.at(component).first;
     const int lowval = tileshade & 15; // 4 bits for shade
     if (lowval != 0 && lowval < 16)
     {

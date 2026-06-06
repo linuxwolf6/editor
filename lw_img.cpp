@@ -877,12 +877,12 @@ void Img::transpose()
 }
 
 void Img::drawScaled(Gl *gl, int cx, int cy, 
-	int sw, int sh, bool transparent)
+	int sw, int sh, bool transparent, int triangle)
 {
 	refreshTex(gl);
 	gl->drawScaledImage(priv.texId, 
 		priv.sub.x, priv.sub.y, priv.sub.w, priv.sub.h, 
-		priv.w, priv.h, cx, cy, sw, sh, transparent);
+		priv.w, priv.h, cx, cy, sw, sh, transparent, triangle);
 }
 
 void Img::subImage(Img_t subImg, int ix, int iy, int iw, int ih)

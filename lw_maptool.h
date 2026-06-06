@@ -512,7 +512,7 @@ class MapTool : public Tool {
 
     void setTileLightLevel(int numberDown);
 
-    lwlib::Point4b getLightTileDrawColor(MapTool_LightLevel_t tile);
+    lwlib::Point4b getLightTileDrawColor(MapTool_LightLevel_t tile, MapTool_LightTileComponent::e component);
 
     lwlib::Point2i getActiveViewDims();
 
