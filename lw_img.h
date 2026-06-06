@@ -145,7 +145,7 @@ namespace lwlib
 		void transpose();
 
 		void drawScaled(Gl *gl, int cx, int cy, int sw, int sh,
-			bool transparent);
+			bool transparent, int triangle);
 
 		void subImage(Img_t subImg, int ix, int iy, int iw, int ih);
 

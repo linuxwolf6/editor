@@ -339,7 +339,7 @@ void TileViewer::draw(Gl *gl)
 				priv.gl->drawBox(px - bw, 
 					py - bh, sw + 2 * bw, 
 					sh + 2 * bh, GAMEPAL_RGBA(LWLIB_TILEVIEWER_RED, 0), 
-					false);
+					false, 0);
 			}
 
 			drawTile(tileStart + y * nw + x, px, py, sw, sh);
@@ -489,6 +489,6 @@ void TileViewer::drawTile(int tile, int cx, int cy, int sw, int sh)
 	img = getTileImg(tile);
 	if (img != NULL)
 	{
-		img->drawScaled(gl, cx, cy, sw, sh, false);
+		img->drawScaled(gl, cx, cy, sw, sh, false, 0);
 	}
 }

@@ -77,14 +77,15 @@ namespace lwlib
 		void unlockScreen();
 
 		void drawScaledImage(int texId, int ix, int iy, int iw, int ih, 
-			int w, int h, int cx, int cy, int sw, int sh, bool transparent);
+			int w, int h, int cx, int cy, int sw, int sh, bool transparent, 
+			int triangle);
 
 		void setCurColor(Point4b colorRgba);
 
 		void resetCurColor();
 
 		void drawBox(int x, int y, int w, int h, Point4b colorRgba, 
-			bool lines);
+			bool lines, int triangle);
 
 		void drawBoxArrow(int x, int y, int w, int h, int r, 
 			Point4b colorRgba, double dir);

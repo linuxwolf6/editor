@@ -53,7 +53,7 @@ void Font::printChar(int c, int cx, int cy, int sw, int sh,
 	colorRgba = ColorRemap_GetColorRgba(remapCurColor);
 	gl->setCurColor(colorRgba);
 
-	priv.charImg->drawScaled(gl, cx, cy, sw, sh, true);
+	priv.charImg->drawScaled(gl, cx, cy, sw, sh, true, 0);
 
 	gl->resetCurColor();
 }

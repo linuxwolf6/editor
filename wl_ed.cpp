@@ -1042,7 +1042,7 @@ static void ED_Draw(ED_t ed)
 	priv->gl->lockScreen();
 
 	priv->signonImg->drawScaled(priv->gl, 0, 0, 
-		screenWidth, screenHeight, false);
+		screenWidth, screenHeight, false, 0);
 
 	if (priv->activeTool >= 0 && (size_t)priv->activeTool < 
 		vec_size(priv->toolPtrs))

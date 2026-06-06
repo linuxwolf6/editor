@@ -237,7 +237,7 @@ void Picker::drawTile(int tile, int cx, int cy, int sw, int sh)
 	img = getTileImg(tile);
 	if (img != NULL)
 	{
-		img->drawScaled(gl, cx, cy, sw, sh, false);
+		img->drawScaled(gl, cx, cy, sw, sh, false, 0);
 	}
 }
 
@@ -735,7 +735,7 @@ void Picker::draw(Gl *gl)
 			{
 				priv.gl->drawBox(px - bw, 
 					py - bh, sw + 2 * bw, 
-					sh + 2 * bh, GAMEPAL_RGBA(LWLIB_PICKER_RED, 0), false);
+					sh + 2 * bh, GAMEPAL_RGBA(LWLIB_PICKER_RED, 0), false, 0);
 			}
 
 			drawTile(tileStart + y * nw + x, px, py, sw, sh);
@@ -746,7 +746,7 @@ void Picker::draw(Gl *gl)
 					py - bh + (lwlib_Y(priv.tileMove) * sh), 
 					priv.tileCursorSize * sw, 
 					priv.tileCursorSize * sh, 
-					GAMEPAL_RGBA(LWLIB_PICKER_BLUE, 0), false);
+					GAMEPAL_RGBA(LWLIB_PICKER_BLUE, 0), false, 0);
 			}
 		}
 	}

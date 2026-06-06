@@ -63,7 +63,7 @@ void PicViewer::drawPic(int pic, int cx, int cy, int sw, int sh)
 	img = priv.picImg;
 	if (img != NULL)
 	{
-		img->drawScaled(gl, cx, cy, sw, sh, false);
+		img->drawScaled(gl, cx, cy, sw, sh, false, 0);
 	}
 }
 

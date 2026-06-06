@@ -250,7 +250,8 @@ void Gl::unlockScreen()
 }
 
 void Gl::drawScaledImage(int texId, int ix, int iy, int iw, int ih, 
-	int w, int h, int cx, int cy, int sw, int sh, bool transparent)
+	int w, int h, int cx, int cy, int sw, int sh, bool transparent, 
+	int triangle)
 {
 
 	struct
@@ -300,16 +301,63 @@ void Gl::drawScaledImage(int texId, int ix, int iy, int iw, int ih,
 	glEnable(GL_TEXTURE_2D);
 	glBindTexture(GL_TEXTURE_2D, texId);
 
-	glBegin(GL_QUADS);
-	glTexCoord2fv(pts[0].uv);
-	glVertex3fv(pts[0].xyz);
-	glTexCoord2fv(pts[1].uv);
-	glVertex3fv(pts[1].xyz);
-	glTexCoord2fv(pts[2].uv);
-	glVertex3fv(pts[2].xyz);
-	glTexCoord2fv(pts[3].uv);
-	glVertex3fv(pts[3].xyz);
-	glEnd();
+	if (triangle == 0)
+	{
+		glBegin(GL_QUADS);
+		glTexCoord2fv(pts[0].uv);
+		glVertex3fv(pts[0].xyz);
+		glTexCoord2fv(pts[1].uv);
+		glVertex3fv(pts[1].xyz);
+		glTexCoord2fv(pts[2].uv);
+		glVertex3fv(pts[2].xyz);
+		glTexCoord2fv(pts[3].uv);
+		glVertex3fv(pts[3].xyz);
+		glEnd();
+	}
+	else if (triangle == 1)
+	{
+		glBegin(GL_TRIANGLES);
+		glTexCoord2fv(pts[0].uv);
+		glVertex3fv(pts[0].xyz);
+		glTexCoord2fv(pts[1].uv);
+		glVertex3fv(pts[1].xyz);
+		glTexCoord2fv(pts[2].uv);
+		glVertex3fv(pts[2].xyz);
+		glEnd();
+	}
+	else if (triangle == 2)
+	{
+		glBegin(GL_TRIANGLES);
+		glTexCoord2fv(pts[0].uv);
+		glVertex3fv(pts[0].xyz);
+		glTexCoord2fv(pts[1].uv);
+		glVertex3fv(pts[1].xyz);
+		glTexCoord2fv(pts[3].uv);
+		glVertex3fv(pts[3].xyz);
+		glEnd();
+	}
+	else if (triangle == 3)
+	{
+		glBegin(GL_TRIANGLES);
+		glTexCoord2fv(pts[0].uv);
+		glVertex3fv(pts[0].xyz);
+		glTexCoord2fv(pts[2].uv);
+		glVertex3fv(pts[2].xyz);
+		glTexCoord2fv(pts[3].uv);
+		glVertex3fv(pts[3].xyz);
+		glEnd();
+	}
+	else if (triangle == 4)
+	{
+		glBegin(GL_TRIANGLES);
+		glTexCoord2fv(pts[1].uv);
+		glVertex3fv(pts[1].xyz);
+		glTexCoord2fv(pts[2].uv);
+		glVertex3fv(pts[2].xyz);
+		glTexCoord2fv(pts[3].uv);
+		glVertex3fv(pts[3].xyz);
+		glEnd();
+	}
 
 	glDisable(GL_TEXTURE_2D);
 
@@ -330,7 +378,7 @@ void Gl::resetCurColor()
 }
 
 void Gl::drawBox(int x, int y, int w, int h, Point4b colorRgba,
-	bool lines)
+	bool lines, int triangle)
 {
 	const bool transparent = (lwlib_W(colorRgba) != 255);
 
@@ -347,12 +395,47 @@ void Gl::drawBox(int x, int y, int w, int h, Point4b colorRgba,
 
 	setCurColor(colorRgba);
 
-	glBegin(GL_QUADS);
-	glVertex3f(x, y, 0);
-	glVertex3f(x + w, y, 0);
-	glVertex3f(x + w, y + h, 0);
-	glVertex3f(x, y + h, 0);
-	glEnd();
+	if (triangle == 0)
+	{
+		glBegin(GL_QUADS);
+		glVertex3f(x, y, 0);
+		glVertex3f(x + w, y, 0);
+		glVertex3f(x + w, y + h, 0);
+		glVertex3f(x, y + h, 0);
+		glEnd();
+	}
+	else if (triangle == 1)
+	{
+		glBegin(GL_TRIANGLES);
+		glVertex3f(x, y, 0);
+		glVertex3f(x + w, y, 0);
+		glVertex3f(x + w, y + h, 0);
+		glEnd();
+	}
+	else if (triangle == 2)
+	{
+		glBegin(GL_TRIANGLES);
+		glVertex3f(x, y, 0);
+		glVertex3f(x + w, y, 0);
+		glVertex3f(x, y + h, 0);
+		glEnd();
+	}
+	else if (triangle == 3)
+	{
+		glBegin(GL_TRIANGLES);
+		glVertex3f(x, y, 0);
+		glVertex3f(x + w, y + h, 0);
+		glVertex3f(x, y + h, 0);
+		glEnd();
+	}
+	else if (triangle == 4)
+	{
+		glBegin(GL_TRIANGLES);
+		glVertex3f(x + w, y, 0);
+		glVertex3f(x + w, y + h, 0);
+		glVertex3f(x, y + h, 0);
+		glEnd();
+	}
 
 	resetCurColor();
 
