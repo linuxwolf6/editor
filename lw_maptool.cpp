@@ -2910,9 +2910,32 @@ void MapTool::drawTilesLightMode()
     {
         for (x = lwlib_X(p1); x < lwlib_X(p2); x++)
         {
-            const lwlib::Point4b drawcolor = getLightTileDrawColor(
-                PLANESPOT(x, y, map->lightplane), priv.lightTileComponent);
-            priv.gl->drawBox(x * grid, y * grid, grid, grid, drawcolor, BOX_USE_LINES, 0);
+            const auto lighttile = PLANESPOT(x, y, map->lightplane);
+            int triangle = 0;
+            const lwlib::Point4b basecolor =
+                getLightTileDrawColor(lighttile, MapTool_LightTileComponent::Ambient);
+            if (priv.lightTileComponent == MapTool_LightTileComponent::Lit)
+            {
+                const uint8_t litshape = lighttile.at(MapTool_LightTileComponent::Lit).second;
+                if (litshape != 0)
+                {
+                    triangle = static_cast<int>(litshape) - 1;
+                    if (triangle == 2)
+                        triangle = 3;
+                    else if (triangle == 3)
+                        triangle = 2;
+                }
+            }
+
+            const lwlib::Point4b drawcolor =
+                getLightTileDrawColor(lighttile, priv.lightTileComponent);
+
+            if (triangle)
+            {
+                priv.gl->drawBox(x * grid, y * grid, grid, grid, basecolor, BOX_USE_LINES, 0);
+            }
+            priv.gl->drawBox(x * grid, y * grid, grid, grid, drawcolor, BOX_USE_LINES,
+                             triangle);
 
             maptile = MAPSPOT(x, y, 1);
 
