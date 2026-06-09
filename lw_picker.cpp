@@ -286,8 +286,9 @@ void Picker::drawTileInfo()
 
 		statInfo = &ED_STATINFO[tile];
 		lwlib_Copy(tmpStr[0], infoStr);
-		lwlib_Snprintf(tmpStr[1], "name = \"%s\"\n", statInfo->name.v);
-		lwlib_Snprintf(infoStr, "%s%s", tmpStr[0].v, tmpStr[1].v);
+		lwlib_Snprintf(tmpStr[1], "sprite = %d\n", ED_SPR(statInfo->picnum));
+		lwlib_Snprintf(tmpStr[2], "name = \"%s\"\n", statInfo->name.v);
+		lwlib_Snprintf(infoStr, "%s%s%s", tmpStr[0].v, tmpStr[1].v, tmpStr[2].v);
 		break;
 	case Picker_ObjType::EnemyActor:
 		lwlib_Snprintf(infoStr, "%s", 
