@@ -2360,7 +2360,12 @@ void MapTool::drawTiles()
                     getLightTileDrawColor(tile, MapTool_LightTileComponent::Ambient);
 
                 const uint8_t litshape = tile.at(MapTool_LightTileComponent::Lit).second;
-                if (litshape != 0)
+                if (litshape == 1)
+                {
+                    drawcolor = flatdrawcolor =
+                        getLightTileDrawColor(tile, MapTool_LightTileComponent::Lit);
+                }
+                else if (litshape != 0)
                 {
                     triangle = static_cast<int>(litshape) - 1;
                     if(triangle == 2)
@@ -2917,7 +2922,10 @@ void MapTool::drawTilesLightMode()
             if (priv.lightTileComponent == MapTool_LightTileComponent::Lit)
             {
                 const uint8_t litshape = lighttile.at(MapTool_LightTileComponent::Lit).second;
-                if (litshape != 0)
+                if (litshape == 1)
+                {
+                }
+                else if (litshape != 0)
                 {
                     triangle = static_cast<int>(litshape) - 1;
                     if (triangle == 2)
