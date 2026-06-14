@@ -1,5 +1,5 @@
                      [sprites]
-2429                     sprites:vecsize
+2447                     sprites:vecsize
                          [sprites:0]
 "SPR_DEMO"                   name
                          [sprites:0]
@@ -7287,6 +7287,60 @@
                          [sprites:2428]
 "SPR_LARGEPINT2"             name
                          [sprites:2428]
+                         [sprites:2429]
+"SPR_MOLOTOV1"               name
+                         [sprites:2429]
+                         [sprites:2430]
+"SPR_MOLOTOV2"               name
+                         [sprites:2430]
+                         [sprites:2431]
+"SPR_MOLOTOV3"               name
+                         [sprites:2431]
+                         [sprites:2432]
+"SPR_MOLOTOV4"               name
+                         [sprites:2432]
+                         [sprites:2433]
+"SPR_MOLOTOV5"               name
+                         [sprites:2433]
+                         [sprites:2434]
+"SPR_MOLOTOV6"               name
+                         [sprites:2434]
+                         [sprites:2435]
+"SPR_MOLOTOV7"               name
+                         [sprites:2435]
+                         [sprites:2436]
+"SPR_MOLOTOV8"               name
+                         [sprites:2436]
+                         [sprites:2437]
+"SPR_MOLOTOV_EXPL1"          name
+                         [sprites:2437]
+                         [sprites:2438]
+"SPR_MOLOTOV_EXPL2"          name
+                         [sprites:2438]
+                         [sprites:2439]
+"SPR_MOLOTOV_EXPL3"          name
+                         [sprites:2439]
+                         [sprites:2440]
+"SPR_MOLOTOV_EXPL4"          name
+                         [sprites:2440]
+                         [sprites:2441]
+"SPR_MOLOTOV_EXPL5"          name
+                         [sprites:2441]
+                         [sprites:2442]
+"SPR_MOLOTOV_EXPL6"          name
+                         [sprites:2442]
+                         [sprites:2443]
+"SPR_MOLOTOV_EXPL7"          name
+                         [sprites:2443]
+                         [sprites:2444]
+"SPR_MOLOTOV_EXPL8"          name
+                         [sprites:2444]
+                         [sprites:2445]
+""                           name
+                         [sprites:2445]
+                         [sprites:2446]
+""                           name
+                         [sprites:2446]
                      [sprites]
                      [extSprs]
 0                        extSprs:vecsize
@@ -8882,7 +8936,7 @@ false                    commit
                          [statInfos:225]
                      [statInfos]
                      [spawns]
-164                      spawns:vecsize
+166                      spawns:vecsize
                          [spawns:0]
 "en_guard"                   enemyName
 "SPR_GRD_S_1"                startState
@@ -10523,12 +10577,32 @@ false                        patrol
 0                            rotate
 -1                           nbMrkId -1:NONE
                          [spawns:163]
+                         [spawns:164]
+"en_molotovboss"             enemyName
+"SPR_UBERMUT_GREN_W1"         startState
+8                            dir
+false                        patrol
+1                            skill
+428                          actor
+0                            rotate
+-1                           nbMrkId -1:NONE
+                         [spawns:164]
+                         [spawns:165]
+"en_molotovboss"             enemyName
+"SPR_UBERMUT_GREN_W1"         startState
+0                            dir
+true                         patrol
+1                            skill
+429                          actor
+0                            rotate
+-1                           nbMrkId -1:NONE
+                         [spawns:165]
                      [spawns]
 0                    activeTool 0:mapTool
                      [mapTool]
 5                        mapIndex
-12                       tilePos.x
-58                       tilePos.y
+42                       tilePos.x
+17                       tilePos.y
 0.020000                 tileMoveSensitivity
 48                       grid
 0.200000                 tileCursorSize
@@ -11016,7 +11090,7 @@ false                            loadable
                              [rawMapEntrySeq:3]
                              [rawMapEntrySeq:4]
 3                                fileFormat 3:CE
-"oktoberfest_test.map"                rawFileName
+"oktoberfest_test.map"             rawFileName
 "maps/LinuxWolf/oktoberfest_test.map"             ceFileName
 true                             loadable
                              [rawMapEntrySeq:4]
@@ -11029,7 +11103,7 @@ true                             loadable
                          [rawMapEntrySeq]
                      [mapTool]
                      [tileViewer]
-2889                     tileSelector
+2969                     tileSelector
                          [extraOptions]
 4                            tilesAcross
 3                            tilesDown

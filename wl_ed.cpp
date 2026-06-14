@@ -1590,6 +1590,40 @@ int ED_AnimateWallTile(ED_t ed, int tile)
 	return tile;
 }
 
+void ED_StatInfoReport(ED_t ed)
+{
+    int i;
+    int spriteNum;
+    ED_StatInfo_t *statInfo;
+	ED_Spawn_t *spawn;
+    lwlib_GetPrivAssert(ED_Priv_t, ed);
+
+    printf("static objects\n");
+    for (i = 0; (size_t)i < vec_size(priv->statInfos); i++)
+    {
+        statInfo = &vec_at(priv->statInfos, i);
+        spriteNum = lwlib_StrMapElem(&priv->spriteMap, statInfo->picnum);
+        printf("%d - %s (%s: %d)\n", statInfo->actor, statInfo->name.v, statInfo->picnum.v,
+               spriteNum);
+    }
+
+    printf("actors\n");
+    for (i = 0; (size_t)i < vec_size(priv->spawns); i++)
+    {
+        spawn = &vec_at(priv->spawns, i);
+        printf("%d - %s", spawn->actor, spawn->enemyName.v);
+        if (spawn->dir != 8)
+        {
+            printf(", dir %d", spawn->dir);
+        }
+        if (spawn->patrol)
+        {
+            printf(", patrol");
+        }
+        printf("\n");
+    }
+}
+
 int ED_StatInfoPickerTile(ED_t ed, int statInfoNum)
 {
 	int tile;
