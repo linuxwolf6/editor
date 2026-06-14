@@ -195,6 +195,12 @@ void TileViewer::updateEdit(Edit *edit)
 	{
 		edit->addItem_string("spriteName", 
 			sprite->name, sizeof(sprite->name));
+
+		if (priv.statInfoReport.generateReport)
+		{
+			priv.statInfoReport.generateReport = false;
+			ED_StatInfoReport(ed);
+		}
 	}
 }
 
