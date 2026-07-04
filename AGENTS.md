@@ -14,7 +14,7 @@ The primary build path is `make` from the repo root. Common targets are:
 Follow the existing legacy C/C++ style in the codebase rather than imposing a modern formatter. Keep file names and symbols aligned with current conventions: `wl_*.cpp` for Wolf3D systems, `lw_*.cpp` for editor/library code, and `id_*.cpp` for engine subsystems. Preserve local indentation and alignment in touched files, including tabs where surrounding code already uses them. Prefer descriptive lower-case or mixed-case function names that match the surrounding module.
 
 ## Editing Policy
-Edit in place, preserve existing CRLF, do not rewrite whole file.
+When editing files preserve existing line endings, do not convert line endings.
 
 ## Testing Guidelines
 There is no dedicated automated test suite in the repository. Validate changes by building the project and exercising the relevant editor flow or map path manually. When a change affects map loading, saving, or rendering, verify it against a known fixture in `data/rawmaps/` or a profile under `data/games/`.

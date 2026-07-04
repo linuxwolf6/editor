@@ -42,6 +42,7 @@ enum e
     Raw,
     Nb,
     CE,
+    TileShooter,
 };
 }
 
@@ -182,6 +183,7 @@ typedef struct MapTool_CommandSet_s
     Command *toggleGrid;
     Command *saveMaps;
     Command *loadMaps;
+    Command *exportConfig;
     Command *picker;
     Command *removeTile;
     Command *nextDir;
@@ -311,6 +313,7 @@ class MapTool : public Tool {
         MapTool_FileFormat::e fileFormat;
         lwlib_String_t rawFileName;
         lwlib_String_t ceFileName;
+        lwlib_String_t tsFileName;
         bool loadable;
     } RawMapEntry_t;
 
@@ -328,6 +331,7 @@ class MapTool : public Tool {
         lwlib_String_t rawFileName;
         lwlib_String_t nbFileName;
         lwlib_String_t ceFileName;
+        lwlib_String_t tsFileName;
         Gl *gl;
         TileViewer *tileViewer;
         Point2i tilePos;
@@ -404,7 +408,10 @@ class MapTool : public Tool {
 
     void saveMaps_FileFormatCE(const char *ceFileName = nullptr);
 
+    void saveMaps_FileFormatTileShooter(const char *tsFileName = nullptr);
+
     void saveMaps();
+    void exportTileShooterConfig();
 
     void tilePosMotion();
 

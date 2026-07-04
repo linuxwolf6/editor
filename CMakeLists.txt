@@ -90,6 +90,7 @@ set(SRCS
     wl_goal.cpp
     wl_ed.cpp
     wl_pathfinder.cpp
+    wl_walltileconfig.cpp
     lw_edit.cpp
     lw_font.cpp
     lw_fs.cpp
@@ -109,9 +110,12 @@ set(SRCS
     lw_camera.cpp
     lw_color.cpp
     lw_nbmap.cpp
+    lw_pngwrite.cpp
     asmcomp.cpp
     vieasm.cpp
 )
+
+set(JSON_LIB_TARGET)
 
 ## Include SDL 1.2 paths depending on the platform
 if(WIN32)
@@ -129,6 +133,9 @@ if(WIN32)
     target_include_directories(png_static PRIVATE ${ZLIB_INCLUDE_DIR})
 
     set(PNG_LIBRARIES zlib png_static)
+
+    find_package(nlohmann_json CONFIG REQUIRED)
+    set(JSON_LIB_TARGET nlohmann_json::nlohmann_json)
 
     # Find and include libpng
     #find_package(PNG REQUIRED)
@@ -154,7 +161,7 @@ target_link_directories(LegacyEditor PRIVATE
 )
 
 # Link libraries
-target_link_libraries(LegacyEditor ${PNG_LIBRARIES} ${OPENGL_LIBRARIES} SDL_mixer ${SDL12_LIBS})
+target_link_libraries(LegacyEditor ${PNG_LIBRARIES} ${OPENGL_LIBRARIES} SDL_mixer ${SDL12_LIBS} ${JSON_LIB_TARGET})
 
 # --- Apply flags ---
 target_compile_options(LegacyEditor PRIVATE ${SDL12_CFLAGS})

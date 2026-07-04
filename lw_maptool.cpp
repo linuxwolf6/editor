@@ -19,6 +19,8 @@
 
 #include <filesystem>
 #include <functional>
+#include <fstream>
+#include <cstdio>
 #include <iomanip>
 #include <iostream>
 #include <map>
@@ -26,6 +28,10 @@
 #include <sstream>
 #include <string>
 #include <type_traits>
+#include <regex>
+#include <vector>
+
+#include <nlohmann/json.hpp>
 
 #include "lw_misc.h"
 #include "lw_picker.h"
@@ -39,9 +45,11 @@
 #endif
 #include "lw_command.h"
 #include "lw_maptool.h"
+#include "lw_pngwrite.h"
 #include "lw_nbmap.h"
 #include "lw_timer.h"
 #include "wl_def.h"
+#include "wl_walltileconfig.h"
 using namespace lwlib;
 
 // #define LWLIB_MAPTOOL_EDITORID "LWMTv1.0"
@@ -424,7 +432,237 @@ struct CCorner
 static constexpr std::array<CCorner, 8> CORNERS = {CCorner{-1, 0}, {1, 0},  {0, 1}, {0, -1},
                                                    {-1, -1},       {-1, 1}, {1, 1}, {1, -1}};
 
-lwlib_EnumStr(MapTool_FileFormat, "Game", "Raw", "Nb", "CE", );
+namespace TileShooterExport
+{
+static std::string ExportTextureName(int index)
+{
+    char buf[16];
+    snprintf(buf, sizeof(buf), "wall%03d", index);
+    return buf;
+}
+
+static std::string ExportPngName(int index)
+{
+    char buf[16];
+    snprintf(buf, sizeof(buf), "%d.png", index);
+    return buf;
+}
+
+static std::string ExportTextureNameAt(int index, int maxIndex)
+{
+    if (maxIndex <= 0)
+    {
+        return std::string{};
+    }
+    if (maxIndex > 0 && index > maxIndex)
+    {
+        index = maxIndex;
+    }
+    if (index < 1)
+    {
+        index = 1;
+    }
+    return ExportTextureName(index);
+}
+
+using json = nlohmann::ordered_json;
+
+using FloorTileTable_t = std::map<word, int>;
+
+static int NextFloorTileId(const FloorTileTable_t &floorTiles)
+{
+    int nextFloorId = 1;
+    for (const auto &entry : floorTiles)
+    {
+        if (entry.second >= nextFloorId)
+        {
+            nextFloorId = entry.second + 1;
+        }
+    }
+    return nextFloorId;
+}
+
+static void AssignFloorTileId(FloorTileTable_t &floorTiles, word floor)
+{
+    if (floor == 0)
+    {
+        return;
+    }
+    if (floorTiles.find(floor) == floorTiles.end())
+    {
+        floorTiles[floor] = NextFloorTileId(floorTiles);
+    }
+}
+
+static bool LoadFloorTileTable(const std::filesystem::path &filename,
+                               FloorTileTable_t &floorTiles)
+{
+    floorTiles.clear();
+
+    std::ifstream fs(filename.c_str(), std::ios::binary);
+    if (!fs.is_open())
+    {
+        return true;
+    }
+
+    std::ostringstream buffer;
+    buffer << fs.rdbuf();
+
+    const std::string contents = buffer.str();
+    const std::regex entryRegex("\"([0-9]+)\"\\s*:\\s*\"?([0-9]+)\"?");
+    auto entryIt = std::sregex_iterator(contents.begin(), contents.end(), entryRegex);
+    const auto entryEnd = std::sregex_iterator();
+    for (; entryIt != entryEnd; ++entryIt)
+    {
+        const auto &match = *entryIt;
+        const int floor = std::stoi(match[1].str());
+        const int id = std::stoi(match[2].str());
+        floorTiles[(word)floor] = id;
+    }
+
+    return true;
+}
+
+static bool SaveFloorTileTable(const std::filesystem::path &filename,
+                               const FloorTileTable_t &floorTiles)
+{
+    json root = json::object();
+    json table = json::object();
+
+    for (const auto &entry : floorTiles)
+    {
+        table[std::to_string(entry.first)] = std::to_string(entry.second);
+    }
+    root["floor_tiles"] = table;
+
+    std::filesystem::create_directories(filename.parent_path());
+
+    std::ofstream fs(filename.c_str(), std::ios::binary | std::ios::trunc);
+    if (!fs.is_open())
+    {
+        return false;
+    }
+
+    fs << root.dump(4) << "\n";
+    return true;
+}
+
+static void RemapFloorPlane(const MapTool_Map_t &srcMap, MapTool_Map_t &dstMap,
+                            FloorTileTable_t &floorTiles)
+{
+    dstMap = srcMap;
+
+    for (int i = 0; i < MAPSIZE * MAPSIZE; ++i)
+    {
+        const word floor = srcMap.floorplane[i];
+        if (floor == 0)
+        {
+            continue;
+        }
+
+        AssignFloorTileId(floorTiles, floor);
+        dstMap.floorplane[i] = (word)floorTiles[floor];
+    }
+}
+
+static void BuildExportConfigAndRemap(WallTileConfig &config, FloorTileTable_t &floorTiles)
+{
+    std::map<int, bool> wallTiles;
+    std::map<int, bool> doorTiles;
+    std::map<int, word> floorTilesById;
+
+    config.texturePageCount = PMSpriteStart;
+
+    for (word wall = 0; wall < AMBUSHTILE; ++wall)
+    {
+        if (wall >= DOORTILE_FIRST && wall <= DOORTILE_LAST)
+        {
+            doorTiles[(wall - DOORTILE_FIRST) + 1] = true;
+        }
+        else if (wall > 0)
+        {
+            wallTiles[wall] = true;
+        }
+    }
+
+    int textureIndex = 1;
+    for (const auto &entry : wallTiles)
+    {
+        WallTileTextures textures;
+        textures.all = ExportTextureNameAt(textureIndex++, config.texturePageCount);
+        textures.horizontal = textures.all;
+        textures.vertical = ExportTextureNameAt(textureIndex++, config.texturePageCount);
+        config.wallTiles[entry.first] = textures;
+    }
+
+    for (const auto &entry : doorTiles)
+    {
+        WallTileTextures textures;
+        textures.all = ExportTextureNameAt(textureIndex++, config.texturePageCount);
+        textures.isVerticalDoor = ((entry.first & 1) == 0);
+        config.doorTiles[entry.first] = textures;
+    }
+
+    for (const auto &entry : doorTiles)
+    {
+        WallTileTextures textures;
+        textures.all = ExportTextureNameAt(textureIndex++, config.texturePageCount);
+        config.doorSideTiles[entry.first] = textures;
+    }
+
+    for (const auto &entry : floorTiles)
+    {
+        floorTilesById[entry.second] = entry.first;
+    }
+
+    for (const auto &entry : floorTilesById)
+    {
+        FloorTileTextures textures;
+        textures.all = ExportTextureNameAt(textureIndex++, config.texturePageCount);
+        textures.up = textures.all;
+        textures.down = ExportTextureNameAt(textureIndex++, config.texturePageCount);
+        config.floorTiles[entry.first] = textures;
+    }
+}
+
+static bool ExportWallTexturePages(const std::filesystem::path &pngDir)
+{
+    if (PMSpriteStart <= 0)
+    {
+        return true;
+    }
+
+    std::filesystem::create_directories(pngDir);
+
+    std::vector<uint8_t> rgb(TEXTURESIZE * TEXTURESIZE * 3);
+    for (int page = 0; page < PMSpriteStart; ++page)
+    {
+        const uint8_t *texture = PM_GetTexture(page);
+        for (int y = 0; y < TEXTURESIZE; ++y)
+        {
+            for (int x = 0; x < TEXTURESIZE; ++x)
+            {
+                const uint8_t palIndex = texture[(y * TEXTURESIZE) + x];
+                const SDL_Color &col = gamepal[palIndex];
+                const int outIndex = ((y * TEXTURESIZE) + x) * 3;
+                rgb[outIndex + 0] = col.r;
+                rgb[outIndex + 1] = col.g;
+                rgb[outIndex + 2] = col.b;
+            }
+        }
+
+        if (!lwlib::WriteTrueColorPng(pngDir / ExportPngName(page + 1), rgb.data(),
+                                      TEXTURESIZE, TEXTURESIZE, TEXTURESIZE * 3))
+        {
+            return false;
+        }
+    }
+
+    return true;
+}
+}  // namespace TileShooterExport
+
+lwlib_EnumStr(MapTool_FileFormat, "Game", "Raw", "Nb", "CE", "TileShooter", );
 
 lwlib_EnumStr(MapTool_YankMode, "Wall", "Actor", "Floor", "WallPatch", "Picker", "TileBox", );
 
@@ -632,7 +870,8 @@ void MapTool::loadMaps(MapTool_FileFormat::e fileFormat)
             break;
         case MapTool_FileFormat::Nb:
         case MapTool_FileFormat::CE:
-            // only load raw, nb is write-only
+        case MapTool_FileFormat::TileShooter:
+            // only load raw, others are write-only
             loadMaps_FileFormatRaw();
             break;
     }
@@ -853,11 +1092,42 @@ void MapTool::saveMaps_FileFormatRaw(const char *rawFileName)
     }
 
     map = &priv.maps[priv.mapIndex];
+
     lwlib_Zero(tmpStr);
     fwrite(lwlib_VaString(tmpStr, "MAP"), 32, 1, fp);
     fwrite(map, sizeof(*map), 1, fp);
 
     fclose(fp);
+}
+
+void MapTool::exportTileShooterConfig()
+{
+    using namespace TileShooterExport;
+    WallTileConfig exportConfig;
+    FloorTileTable_t floorTiles;
+
+    auto exportRoot = (priv.nonPodData->programDataPath / "ts_export");
+    auto exportPngDir = exportRoot / "pngs";
+
+    if (!LoadFloorTileTable(exportRoot / "floortiles.json", floorTiles))
+    {
+        std::cout << "Failed to load floortiles.json: "
+                  << (exportRoot / "floortiles.json").string() << "\n";
+        return;
+    }
+
+    BuildExportConfigAndRemap(exportConfig, floorTiles);
+
+    std::filesystem::create_directories(exportPngDir);
+    if (!exportConfig.saveConfig((exportRoot / "config.json").string()))
+    {
+        std::cout << "Failed to export config.json: " << (exportRoot / "config.json").string()
+                  << "\n";
+    }
+    if (!ExportWallTexturePages(exportPngDir))
+    {
+        std::cout << "Failed to export wall texture PNGs: " << exportPngDir.string() << "\n";
+    }
 }
 
 void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
@@ -1113,6 +1383,57 @@ void MapTool::saveMaps_FileFormatCE(const char *ceFileName)
     fclose(fp);
 }
 
+void MapTool::saveMaps_FileFormatTileShooter(const char *tsFileName)
+{
+    using namespace TileShooterExport;
+
+    FILE *fp;
+    MapTool_Map_t *map;
+    MapTool_Map_t exportMap;
+    lwlib_String_t tmpStr;
+    FloorTileTable_t floorTiles;
+
+    if (!tsFileName)
+    {
+        tsFileName = priv.tsFileName;
+
+        if (priv.mapIndex < vec_size(priv.rawMapEntrySeq))
+        {
+            tsFileName = vec_at(priv.rawMapEntrySeq, priv.mapIndex).tsFileName;
+        }
+    }
+
+    auto rawpath = (priv.nonPodData->programDataPath / "rawmaps" / tsFileName).string();
+    auto exportRoot = (priv.nonPodData->programDataPath / "ts_export");
+    auto floorTilesPath = exportRoot / "floortiles.json";
+    if (!LoadFloorTileTable(floorTilesPath, floorTiles))
+    {
+        std::cout << "Failed to load floortiles.json: " << floorTilesPath.string() << "\n";
+        return;
+    }
+
+    fp = fopen(rawpath.c_str(), "wb");
+    if (fp == NULL)
+    {
+        return;
+    }
+
+    map = &priv.maps[priv.mapIndex];
+    RemapFloorPlane(*map, exportMap, floorTiles);
+    if (!SaveFloorTileTable(floorTilesPath, floorTiles))
+    {
+        fclose(fp);
+        std::cout << "Failed to write floortiles.json: " << floorTilesPath.string() << "\n";
+        return;
+    }
+
+    lwlib_Zero(tmpStr);
+    fwrite(lwlib_VaString(tmpStr, "MAP"), 32, 1, fp);
+    fwrite(&exportMap, sizeof(exportMap), 1, fp);
+
+    fclose(fp);
+}
+
 void MapTool::saveMaps()
 {
     switch (priv.fileFormat)
@@ -1124,14 +1445,20 @@ void MapTool::saveMaps()
             saveMaps_FileFormatRaw();
             break;
         case MapTool_FileFormat::Nb:
-            // write out both formats
+            // write out raw + NB
             saveMaps_FileFormatRaw();
             saveMaps_FileFormatNb();
             break;
         case MapTool_FileFormat::CE:
-            // write out both formats
+            // write out raw + CE
             saveMaps_FileFormatRaw();
             saveMaps_FileFormatCE();
+            break;
+        case MapTool_FileFormat::TileShooter:
+            // write out raw + CE + TS
+            saveMaps_FileFormatRaw();
+            saveMaps_FileFormatCE();
+            saveMaps_FileFormatTileShooter();
             break;
     }
 }
@@ -3050,6 +3377,7 @@ void MapTool::commandSet_AddToEdit(Edit *edit)
     lwlib_Edit_AddGroup(edit, "toggleGrid", priv.commandSet.toggleGrid->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "saveMaps", priv.commandSet.saveMaps->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "loadMaps", priv.commandSet.loadMaps->addToEdit(edit));
+    lwlib_Edit_AddGroup(edit, "exportConfig", priv.commandSet.exportConfig->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "picker", priv.commandSet.picker->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "removeTile", priv.commandSet.removeTile->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "nextDir", priv.commandSet.nextDir->addToEdit(edit));
@@ -3106,6 +3434,7 @@ void MapTool::saveLoad_AddToEdit(Edit *edit)
     edit->addItem_string("rawFileName", priv.rawFileName, sizeof(priv.rawFileName));
     edit->addItem_string("nbFileName", priv.nbFileName, sizeof(priv.nbFileName));
     edit->addItem_string("ceFileName", priv.ceFileName, sizeof(priv.ceFileName));
+    edit->addItem_string("tsFileName", priv.tsFileName, sizeof(priv.tsFileName));
 }
 
 void MapTool::insertActorBlock_AddToEdit(Edit *edit)
@@ -3301,6 +3630,8 @@ MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t key
     vec_push(priv.commandSet.all, CommandPtr_t, priv.commandSet.saveMaps);
     priv.commandSet.loadMaps = new Command();
     vec_push(priv.commandSet.all, CommandPtr_t, priv.commandSet.loadMaps);
+    priv.commandSet.exportConfig = new Command();
+    vec_push(priv.commandSet.all, CommandPtr_t, priv.commandSet.exportConfig);
     priv.commandSet.picker = new Command();
     vec_push(priv.commandSet.all, CommandPtr_t, priv.commandSet.picker);
     priv.commandSet.removeTile = new Command();
@@ -3415,6 +3746,8 @@ void MapTool::RawMapEntry_AddToEdit(void *elem, lwlib::Edit *edit)
                          sizeof(rawMapEntry->rawFileName));
     edit->addItem_string("ceFileName", rawMapEntry->ceFileName,
                          sizeof(rawMapEntry->ceFileName));
+    edit->addItem_string("tsFileName", rawMapEntry->tsFileName,
+                         sizeof(rawMapEntry->tsFileName));
     edit->addItem_bool("loadable", &rawMapEntry->loadable);
 }
 
@@ -3637,7 +3970,7 @@ void MapTool::updateFrame()
         loadFormat = priv.fileFormat;
         // still load once from game files to start with
         if ((loadFormat == MapTool_FileFormat::Raw || loadFormat == MapTool_FileFormat::Nb ||
-             loadFormat == MapTool_FileFormat::CE) &&
+             loadFormat == MapTool_FileFormat::CE || loadFormat == MapTool_FileFormat::TileShooter) &&
             priv.initialLoadFormat == MapTool_FileFormat::Game)
         {
             priv.initialLoadFormat = loadFormat;  // Raw is okay for logic to work
@@ -3710,6 +4043,10 @@ void MapTool::updateFrame()
     if (priv.commandSet.saveMaps->pending())
     {
         priv.saveMaps = true;
+    }
+    if (priv.commandSet.exportConfig->pending())
+    {
+        exportTileShooterConfig();
     }
     if (priv.commandSet.loadMaps->pending())
     {

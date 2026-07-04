@@ -1,11 +1,15 @@
 #pragma once
 
+#include <filesystem>
 #include <GL/gl.h>
 #include <GL/glu.h>
 #include <string>
 #include <unordered_map>
 
-struct WallTileTextures {
+namespace TileShooterExport
+{
+struct WallTileTextures
+{
     std::string all;
     std::string horizontal;
     std::string vertical;
@@ -18,7 +22,8 @@ struct WallTileTextures {
     float height = 1.0;
 };
 
-struct FloorTileTextures {
+struct FloorTileTextures
+{
     std::string all;
     std::string up;
     std::string down;
@@ -29,8 +34,10 @@ public:
     // writes out the JSON file
     bool saveConfig(const std::string& filename);
 
+    int texturePageCount = 0;
     std::unordered_map<int, WallTileTextures> wallTiles;
     std::unordered_map<int, FloorTileTextures> floorTiles;
     std::unordered_map<int, WallTileTextures> doorTiles;
     std::unordered_map<int, WallTileTextures> doorSideTiles;
 };
+}  // namespace TileShooterExport
