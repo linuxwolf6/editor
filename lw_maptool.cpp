@@ -48,8 +48,8 @@
 #include "lw_pngwrite.h"
 #include "lw_nbmap.h"
 #include "lw_timer.h"
-#include "wl_def.h"
 #include "wl_walltileconfig.h"
+#include "wl_def.h"
 using namespace lwlib;
 
 // #define LWLIB_MAPTOOL_EDITORID "LWMTv1.0"
