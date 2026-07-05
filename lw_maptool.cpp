@@ -1403,7 +1403,8 @@ void MapTool::saveMaps_FileFormatTileShooter(const char *tsFileName)
         }
     }
 
-    auto rawpath = (priv.nonPodData->programDataPath / "rawmaps" / tsFileName).string();
+    //auto rawpath = (priv.nonPodData->programDataPath / "rawmaps" / tsFileName).string();
+    auto rawpath = std::string{} + tsFileName;
     auto exportRoot = (priv.nonPodData->programDataPath / "ts_export");
     auto floorTilesPath = exportRoot / "floortiles.json";
     if (!LoadFloorTileTable(floorTilesPath, floorTiles))

@@ -11112,6 +11112,7 @@ true                             loadable
 3                                fileFormat 3:CE
 "blind_sided.map"                rawFileName
 "maps/LinuxWolf/blind_sided.map"             ceFileName
+"maps/LinuxWolf/blind_sided_ts.map" tsFileName
 true                             loadable
                              [rawMapEntrySeq:5]
                          [rawMapEntrySeq]
