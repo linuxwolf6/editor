@@ -569,7 +569,6 @@ static void BuildExportConfigAndRemap(WallTileConfig &config, FloorTileTable_t &
 {
     std::map<int, bool> wallTiles;
     std::map<int, bool> doorTiles;
-    std::map<int, word> floorTilesById;
 
     config.texturePageCount = PMSpriteStart;
 
@@ -588,10 +587,12 @@ static void BuildExportConfigAndRemap(WallTileConfig &config, FloorTileTable_t &
     int textureIndex = 1;
     for (const auto &entry : wallTiles)
     {
+        const int horzwallid = horizwall[entry.first];
+        const int vertwallid = vertwall[entry.first];
         WallTileTextures textures;
-        textures.all = ExportTextureNameAt(textureIndex++, config.texturePageCount);
+        textures.all = ExportTextureNameAt(horzwallid, config.texturePageCount);
         textures.horizontal = textures.all;
-        textures.vertical = ExportTextureNameAt(textureIndex++, config.texturePageCount);
+        textures.vertical = ExportTextureNameAt(vertwallid, config.texturePageCount);
         config.wallTiles[entry.first] = textures;
     }
 
@@ -612,16 +613,13 @@ static void BuildExportConfigAndRemap(WallTileConfig &config, FloorTileTable_t &
 
     for (const auto &entry : floorTiles)
     {
-        floorTilesById[entry.second] = entry.first;
-    }
-
-    for (const auto &entry : floorTilesById)
-    {
+        const int ceilpage = ((entry.first >> 8) & 0x00ff);
+        const int floorpage = ((entry.first >> 0) & 0x00ff);
         FloorTileTextures textures;
-        textures.all = ExportTextureNameAt(textureIndex++, config.texturePageCount);
+        textures.all = ExportTextureNameAt(floorpage, config.texturePageCount);
         textures.up = textures.all;
-        textures.down = ExportTextureNameAt(textureIndex++, config.texturePageCount);
-        config.floorTiles[entry.first] = textures;
+        textures.down = ExportTextureNameAt(ceilpage, config.texturePageCount);
+        config.floorTiles[entry.second] = textures;
     }
 }
 
@@ -642,7 +640,8 @@ static bool ExportWallTexturePages(const std::filesystem::path &pngDir)
         {
             for (int x = 0; x < TEXTURESIZE; ++x)
             {
-                const uint8_t palIndex = texture[(y * TEXTURESIZE) + x];
+                // VSWAP wall pages are stored column-major, so transpose when exporting.
+                const uint8_t palIndex = texture[(x * TEXTURESIZE) + y];
                 const SDL_Color &col = gamepal[palIndex];
                 const int outIndex = ((y * TEXTURESIZE) + x) * 3;
                 rgb[outIndex + 0] = col.r;
@@ -651,7 +650,7 @@ static bool ExportWallTexturePages(const std::filesystem::path &pngDir)
             }
         }
 
-        if (!lwlib::WriteTrueColorPng(pngDir / ExportPngName(page + 1), rgb.data(),
+        if (!lwlib::WriteTrueColorPng(pngDir / ExportPngName(page), rgb.data(),
                                       TEXTURESIZE, TEXTURESIZE, TEXTURESIZE * 3))
         {
             return false;
