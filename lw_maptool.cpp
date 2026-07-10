@@ -584,7 +584,6 @@ static void BuildExportConfigAndRemap(WallTileConfig &config, FloorTileTable_t &
         }
     }
 
-    int textureIndex = 1;
     for (const auto &entry : wallTiles)
     {
         const int horzwallid = horizwall[entry.first];
@@ -598,17 +597,21 @@ static void BuildExportConfigAndRemap(WallTileConfig &config, FloorTileTable_t &
 
     for (const auto &entry : doorTiles)
     {
+        if(entry.first <= 0)
+            continue;
+        const word maptile = (entry.first - 1) + DOORTILE_FIRST;
+        const bool vertical = (maptile % 2 == 0);
+        const int lock = (maptile - DOORTILE_FIRST) / 2;
+        int tile = 429; // TODO: need a general approach to door themes
+        tile += lock * 4 + vertical;
         WallTileTextures textures;
-        textures.all = ExportTextureNameAt(textureIndex++, config.texturePageCount);
-        textures.isVerticalDoor = ((entry.first & 1) == 0);
+        textures.all = ExportTextureNameAt(tile, config.texturePageCount);
+        textures.isVerticalDoor = vertical;
         config.doorTiles[entry.first] = textures;
-    }
 
-    for (const auto &entry : doorTiles)
-    {
-        WallTileTextures textures;
-        textures.all = ExportTextureNameAt(textureIndex++, config.texturePageCount);
-        config.doorSideTiles[entry.first] = textures;
+        WallTileTextures sidetextures;
+        sidetextures.all = ExportTextureNameAt(tile + 2, config.texturePageCount);
+        config.doorSideTiles[entry.first] = sidetextures;
     }
 
     for (const auto &entry : floorTiles)
