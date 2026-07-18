@@ -10757,6 +10757,14 @@ false                            mouseEnabled
 0                                mouseButton 0:Left
 0                                mouseEvent 0:Down
                              [loadMaps]
+                             [exportConfig]
+"ctrl-o"                         key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [exportConfig]
                              [picker]
 "tab"                            key
 false                            go
@@ -11040,10 +11048,11 @@ false                        go
                          [tileReplace]
 false                    showGrid
                          [saveLoad]
-3                            fileFormat 3:CE
+4                            fileFormat 4:TileShooter
 ""                           rawFileName
 ""                           nbFileName
 ""                           ceFileName
+""                           tsFileName
                          [saveLoad]
 43                       seekActors[0]
 44                       seekActors[1]
@@ -11067,37 +11076,43 @@ false                        captureInput
                              [rawMapEntrySeq:0]
 3                                fileFormat 3:CE
 "glass_ceiling.map"              rawFileName
-"maps/LinuxWolf/glass_ceiling.map"             ceFileName
+"maps/LinuxWolf/glass_ceiling.map" ceFileName
+"maps/LinuxWolf/glass_ceiling_ts.map" tsFileName
 false                            loadable
                              [rawMapEntrySeq:0]
                              [rawMapEntrySeq:1]
 3                                fileFormat 3:CE
 "token_gesture.map"              rawFileName
-"maps/LinuxWolf/token_gesture.map"             ceFileName
+"maps/LinuxWolf/token_gesture.map" ceFileName
+"maps/LinuxWolf/token_gesture_ts.map" tsFileName
 false                            loadable
                              [rawMapEntrySeq:1]
                              [rawMapEntrySeq:2]
 3                                fileFormat 3:CE
 "bush_pig.map"                   rawFileName
-"maps/LinuxWolf/bush_pig.map"             ceFileName
+"maps/LinuxWolf/bush_pig.map"    ceFileName
+"maps/LinuxWolf/bush_pig_ts.map" tsFileName
 false                            loadable
                              [rawMapEntrySeq:2]
                              [rawMapEntrySeq:3]
 3                                fileFormat 3:CE
 "raining_gold.map"               rawFileName
-"maps/LinuxWolf/raining_gold.map"             ceFileName
+"maps/LinuxWolf/raining_gold.map" ceFileName
+"maps/LinuxWolf/raining_gold_ts.map" tsFileName
 false                            loadable
                              [rawMapEntrySeq:3]
                              [rawMapEntrySeq:4]
 3                                fileFormat 3:CE
 "oktoberfest_test.map"             rawFileName
-"maps/LinuxWolf/oktoberfest_test.map"             ceFileName
+"maps/LinuxWolf/oktoberfest_test.map" ceFileName
+"maps/LinuxWolf/oktoberfest_test_ts.map" tsFileName
 true                             loadable
                              [rawMapEntrySeq:4]
                              [rawMapEntrySeq:5]
 3                                fileFormat 3:CE
 "blind_sided.map"                rawFileName
 "maps/LinuxWolf/blind_sided.map"             ceFileName
+"maps/LinuxWolf/blind_sided_ts.map" tsFileName
 true                             loadable
                              [rawMapEntrySeq:5]
                          [rawMapEntrySeq]

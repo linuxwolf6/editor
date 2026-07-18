@@ -40,6 +40,9 @@ ifeq ($(LEGACYENGINE_CROSSCOMPILE),y)
 CFLAGS_SDL    += -I/opt/SDL-1.2.13/include
 endif
 LDFLAGS_SDL   ?= $(shell $(SDL_CONFIG) --libs)
+JSON_CFLAGS   ?= $(shell pkg-config --cflags nlohmann_json 2>/dev/null)
+JSON_LIBS     ?= $(shell pkg-config --libs nlohmann_json 2>/dev/null)
+GTEST_FLAGS   ?= $(shell pkg-config --cflags --libs gtest 2>/dev/null)
 
 ifeq ($(USE_GLFW),y)
 ifeq ($(LEGACYENGINE_CROSSCOMPILE),y)
@@ -155,6 +158,8 @@ RUN_GAME_ARGS ?= $(WINDOWED) $(GAME_RES) $(NOSOUND) \
 #VALGRIND      := valgrind -v #--tool=massif
 
 CFLAGS += $(CFLAGS_SDL)
+CFLAGS += $(JSON_CFLAGS)
+CFLAGS += -I.
 CFLAGS += -I./deps
 
 CFLAGS += -Wall -Wno-unknown-pragmas -Wno-class-memaccess -Wno-sign-compare
@@ -173,6 +178,7 @@ CCFLAGS += -Wsequence-point
 CXXFLAGS += $(CFLAGS)
 
 LDFLAGS += $(LDFLAGS_SDL)
+LDFLAGS += $(JSON_LIBS)
 
 LDFLAGS += -lSDL_mixer -lpng
 ifeq ($(USE_GLFW),)
@@ -212,6 +218,7 @@ SRCS += wl_dir3dspr.cpp
 SRCS += wl_goal.cpp
 SRCS += wl_ed.cpp
 SRCS += wl_pathfinder.cpp
+SRCS += wl_walltileconfig.cpp
 SRCS += lw_edit.cpp
 SRCS += lw_font.cpp
 SRCS += lw_fs.cpp
@@ -231,6 +238,7 @@ SRCS += lw_command.cpp
 SRCS += lw_camera.cpp
 SRCS += lw_color.cpp
 SRCS += lw_nbmap.cpp
+SRCS += lw_pngwrite.cpp
 SRCS += asmcomp.cpp
 SRCS += vieasm.cpp
 ifneq ($(USE_GLFW),)
@@ -249,6 +257,18 @@ endif
 Q ?= @
 
 all: $(BINARY)
+
+TESTS := tests/test_walltileconfig tests/test_png_export
+
+test: $(TESTS)
+
+tests/test_walltileconfig: tests/test_walltileconfig.cpp wl_walltileconfig.cpp
+	@echo '===> CXX $@'
+	$(Q)$(CXX) $(CXXFLAGS) $(JSON_CFLAGS) $^ $(LDFLAGS) $(GTEST_FLAGS) -lpthread -o $@
+
+tests/test_png_export: tests/test_png_export.cpp lw_pngwrite.cpp
+	@echo '===> CXX $@'
+	$(Q)$(CXX) $(CXXFLAGS) $(JSON_CFLAGS) $^ $(LDFLAGS) $(GTEST_FLAGS) -lpthread -o $@
 
 ifndef NO_DEPS
 depend: $(DEPS)
@@ -288,7 +308,7 @@ endif
 
 clean distclean:
 	@echo '===> CLEAN'
-	$(Q)rm -fr $(DEPS) $(OBJS) $(BINARY) $(ICORES)
+	$(Q)rm -fr $(DEPS) $(OBJS) $(BINARY) $(ICORES) $(TESTS)
 
 install: $(BINARY)
 	@echo '===> INSTALL'
