@@ -8,10 +8,11 @@
 namespace lwlib
 {
 bool WriteTrueColorPng(const std::filesystem::path &filename,
-                       const uint8_t *rgbData,
+                       const uint8_t *data,
                        int width,
                        int height,
-                       int pitch)
+                       int pitch,
+                       int channels)
 {
     FILE *fp = fopen(filename.string().c_str(), "wb");
     if (!fp)
@@ -41,15 +42,17 @@ bool WriteTrueColorPng(const std::filesystem::path &filename,
         return false;
     }
 
+    const int colorType = (channels == 4) ? PNG_COLOR_TYPE_RGB_ALPHA : PNG_COLOR_TYPE_RGB;
+
     png_init_io(png, fp);
-    png_set_IHDR(png, info, width, height, 8, PNG_COLOR_TYPE_RGB, PNG_INTERLACE_NONE,
+    png_set_IHDR(png, info, width, height, 8, colorType, PNG_INTERLACE_NONE,
                  PNG_COMPRESSION_TYPE_DEFAULT, PNG_FILTER_TYPE_DEFAULT);
 
     std::vector<png_bytep> rows;
     rows.reserve(height);
     for (int y = 0; y < height; ++y)
     {
-        rows.push_back((png_bytep)(rgbData + (y * pitch)));
+        rows.push_back((png_bytep)(data + (y * pitch)));
     }
 
     png_write_info(png, info);

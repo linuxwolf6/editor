@@ -570,7 +570,7 @@ static void BuildExportConfigAndRemap(WallTileConfig &config, FloorTileTable_t &
     std::map<int, bool> wallTiles;
     std::map<int, bool> doorTiles;
 
-    config.texturePageCount = PMSpriteStart;
+    config.texturePageCount = PMSoundStart;
 
     for (word wall = 0; wall < AMBUSHTILE; ++wall)
     {
@@ -628,7 +628,7 @@ static void BuildExportConfigAndRemap(WallTileConfig &config, FloorTileTable_t &
 
 static bool ExportWallTexturePages(const std::filesystem::path &pngDir)
 {
-    if (PMSpriteStart <= 0)
+    if (PMSoundStart <= 0)
     {
         return true;
     }
@@ -636,27 +636,56 @@ static bool ExportWallTexturePages(const std::filesystem::path &pngDir)
     std::filesystem::create_directories(pngDir);
 
     std::vector<uint8_t> rgb(TEXTURESIZE * TEXTURESIZE * 3);
-    for (int page = 0; page < PMSpriteStart; ++page)
+    std::vector<uint8_t> rgba(TEXTURESIZE * TEXTURESIZE * 4);
+    std::vector<uint8_t> pal(TEXTURESIZE * TEXTURESIZE);
+    for (int page = 0; page < PMSoundStart; ++page)
     {
-        const uint8_t *texture = PM_GetTexture(page);
-        for (int y = 0; y < TEXTURESIZE; ++y)
+        if (page < PMSpriteStart)
         {
-            for (int x = 0; x < TEXTURESIZE; ++x)
+            const uint8_t *texture = PM_GetTexture(page);
+            for (int y = 0; y < TEXTURESIZE; ++y)
             {
-                // VSWAP wall pages are stored column-major, so transpose when exporting.
-                const uint8_t palIndex = texture[(x * TEXTURESIZE) + y];
-                const SDL_Color &col = gamepal[palIndex];
-                const int outIndex = ((y * TEXTURESIZE) + x) * 3;
-                rgb[outIndex + 0] = col.r;
-                rgb[outIndex + 1] = col.g;
-                rgb[outIndex + 2] = col.b;
+                for (int x = 0; x < TEXTURESIZE; ++x)
+                {
+                    // VSWAP pages are stored column-major, so transpose when exporting.
+                    const uint8_t palIndex = texture[(x * TEXTURESIZE) + y];
+                    const SDL_Color &col = gamepal[palIndex];
+                    const int outIndex = ((y * TEXTURESIZE) + x) * 3;
+                    rgb[outIndex + 0] = col.r;
+                    rgb[outIndex + 1] = col.g;
+                    rgb[outIndex + 2] = col.b;
+                }
+            }
+
+            if (!lwlib::WriteTrueColorPng(pngDir / ExportPngName(page), rgb.data(),
+                                          TEXTURESIZE, TEXTURESIZE, TEXTURESIZE * 3))
+            {
+                return false;
             }
         }
-
-        if (!lwlib::WriteTrueColorPng(pngDir / ExportPngName(page), rgb.data(),
-                                      TEXTURESIZE, TEXTURESIZE, TEXTURESIZE * 3))
+        else
         {
-            return false;
+            PM_ShapeToImage(page - PMSpriteStart, pal.data(), 255);
+            for (int y = 0; y < TEXTURESIZE; ++y)
+            {
+                for (int x = 0; x < TEXTURESIZE; ++x)
+                {
+                    // VSWAP pages are stored column-major, so transpose when exporting.
+                    const uint8_t palIndex = pal[(x * TEXTURESIZE) + y];
+                    const SDL_Color &col = gamepal[palIndex];
+                    const int outIndex = ((y * TEXTURESIZE) + x) * 4;
+                    rgba[outIndex + 0] = col.r;
+                    rgba[outIndex + 1] = col.g;
+                    rgba[outIndex + 2] = col.b;
+                    rgba[outIndex + 3] = (palIndex == 255) ? 0 : 255;
+                }
+            }
+
+            if (!lwlib::WriteTrueColorPng(pngDir / ExportPngName(page), rgba.data(),
+                                          TEXTURESIZE, TEXTURESIZE, TEXTURESIZE * 4, 4))
+            {
+                return false;
+            }
         }
     }
 
