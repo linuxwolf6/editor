@@ -108,6 +108,41 @@ bool WallTileConfig::saveConfig(const std::string &filename)
     }
     root["floor_tiles"] = floorTilesJson;
 
+    // shading_parameters
+    json shadingParams = json::object();
+    {
+        json normal = json::object();
+        normal["fallOff"] = 12.0;
+        normal["intensity"] = 1.0;
+        shadingParams["SHADING_NORMAL"] = normal;
+
+        json dark = json::object();
+        dark["fallOff"] = 64.0;
+        dark["intensity"] = 0.6;
+        shadingParams["SHADING_DARK"] = dark;
+
+        json none = json::object();
+        none["fallOff"] = 0.0;
+        none["intensity"] = 1.5;
+        shadingParams["SHADING_NONE"] = none;
+    }
+    root["shading_parameters"] = shadingParams;
+
+    // sprite_map
+    json spriteMap = json::object();
+    json spriteOrdered = json::array();
+    for (size_t i = 0; i < spriteNames.size(); ++i)
+    {
+        json entry = json::object();
+        entry["name"] = spriteNames[i];
+        char texBuf[16];
+        snprintf(texBuf, sizeof(texBuf), "wall%03d", PMSpriteStart + (int)i);
+        entry["texture"] = texBuf;
+        spriteOrdered.push_back(entry);
+    }
+    spriteMap["ordered"] = spriteOrdered;
+    root["sprite_map"] = spriteMap;
+
     std::ofstream fs(filename.c_str(), std::ios::binary | std::ios::trunc);
     if (!fs.is_open())
     {

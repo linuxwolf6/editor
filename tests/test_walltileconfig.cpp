@@ -34,6 +34,9 @@ TEST(WallTileConfig, WritesExpectedJsonShape)
     floor.down = "wall008";
     config.floorTiles[5] = floor;
 
+    config.PMSpriteStart = 100;
+    config.spriteNames = {"SPR_DEMO", "SPR_DEATHCAM", "SPR_STAT_0"};
+
     const auto path = std::filesystem::temp_directory_path() / "legacyeditor_walltileconfig_test.json";
     ASSERT_TRUE(config.saveConfig(path.string()));
 
@@ -54,6 +57,22 @@ TEST(WallTileConfig, WritesExpectedJsonShape)
     EXPECT_EQ(json["floor_tiles"]["5"]["all"], "wall007");
     EXPECT_EQ(json["floor_tiles"]["5"]["up"], "wall007");
     EXPECT_EQ(json["floor_tiles"]["5"]["down"], "wall008");
+
+    // shading_parameters
+    EXPECT_EQ(json["shading_parameters"]["SHADING_NORMAL"]["fallOff"], 12.0);
+    EXPECT_EQ(json["shading_parameters"]["SHADING_NORMAL"]["intensity"], 1.0);
+    EXPECT_EQ(json["shading_parameters"]["SHADING_DARK"]["fallOff"], 64.0);
+    EXPECT_EQ(json["shading_parameters"]["SHADING_DARK"]["intensity"], 0.6);
+    EXPECT_EQ(json["shading_parameters"]["SHADING_NONE"]["fallOff"], 0.0);
+    EXPECT_EQ(json["shading_parameters"]["SHADING_NONE"]["intensity"], 1.5);
+
+    // sprite_map
+    EXPECT_EQ(json["sprite_map"]["ordered"][0]["name"], "SPR_DEMO");
+    EXPECT_EQ(json["sprite_map"]["ordered"][0]["texture"], "wall100");
+    EXPECT_EQ(json["sprite_map"]["ordered"][1]["name"], "SPR_DEATHCAM");
+    EXPECT_EQ(json["sprite_map"]["ordered"][1]["texture"], "wall101");
+    EXPECT_EQ(json["sprite_map"]["ordered"][2]["name"], "SPR_STAT_0");
+    EXPECT_EQ(json["sprite_map"]["ordered"][2]["texture"], "wall102");
 
     std::filesystem::remove(path);
 }

@@ -20,9 +20,11 @@ public:
         boolean,
         string,
         object,
+        array,
     };
 
     using object_t = std::vector<std::pair<std::string, ordered_json>>;
+    using array_t = std::vector<ordered_json>;
 
     ordered_json() = default;
     ordered_json(std::nullptr_t) {}
@@ -35,6 +37,19 @@ public:
         ordered_json value;
         value.m_kind = kind::object;
         return value;
+    }
+
+    static ordered_json array()
+    {
+        ordered_json value;
+        value.m_kind = kind::array;
+        return value;
+    }
+
+    void push_back(const ordered_json &element)
+    {
+        ensureArray();
+        m_array.push_back(element);
     }
 
     ordered_json &operator=(bool value)
@@ -56,6 +71,39 @@ public:
         m_kind = kind::string;
         m_string = value;
         return *this;
+    }
+
+    ordered_json &operator[](size_t index)
+    {
+        ensureArray();
+        if (index >= m_array.size())
+        {
+            m_array.resize(index + 1);
+        }
+        return m_array[index];
+    }
+
+    const ordered_json &operator[](size_t index) const
+    {
+        static ordered_json nullValue;
+        if (m_kind != kind::array || index >= m_array.size())
+        {
+            return nullValue;
+        }
+        return m_array[index];
+    }
+
+    size_t size() const
+    {
+        if (m_kind == kind::array)
+        {
+            return m_array.size();
+        }
+        if (m_kind == kind::object)
+        {
+            return m_object.size();
+        }
+        return 0;
     }
 
     ordered_json &operator[](const std::string &key)
@@ -124,12 +172,26 @@ private:
     bool m_bool = false;
     std::string m_string;
     object_t m_object;
+    array_t m_array;
 
     void ensureObject()
     {
         if (m_kind != kind::object)
         {
             m_kind = kind::object;
+            m_object.clear();
+            m_array.clear();
+            m_string.clear();
+            m_bool = false;
+        }
+    }
+
+    void ensureArray()
+    {
+        if (m_kind != kind::array)
+        {
+            m_kind = kind::array;
+            m_array.clear();
             m_object.clear();
             m_string.clear();
             m_bool = false;
@@ -173,6 +235,9 @@ private:
         case kind::object:
             dumpObject(out, indent, depth);
             break;
+        case kind::array:
+            dumpArray(out, indent, depth);
+            break;
         }
     }
 
@@ -214,6 +279,40 @@ private:
             }
         }
         out << "}";
+    }
+
+    void dumpArray(std::ostringstream &out, int indent, int depth) const
+    {
+        out << "[";
+        if (!m_array.empty())
+        {
+            const bool pretty = (indent >= 0);
+            if (pretty)
+            {
+                out << "\n";
+            }
+            for (size_t i = 0; i < m_array.size(); ++i)
+            {
+                if (pretty)
+                {
+                    out << std::string((depth + 1) * indent, ' ');
+                }
+                m_array[i].dumpImpl(out, indent, depth + 1);
+                if (i + 1 < m_array.size())
+                {
+                    out << ",";
+                }
+                if (pretty)
+                {
+                    out << "\n";
+                }
+            }
+            if (pretty)
+            {
+                out << std::string(depth * indent, ' ');
+            }
+        }
+        out << "]";
     }
 
     class parser
