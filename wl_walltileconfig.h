@@ -5,6 +5,7 @@
 #include <GL/glu.h>
 #include <string>
 #include <unordered_map>
+#include <vector>
 
 namespace TileShooterExport
 {
@@ -35,9 +36,11 @@ public:
     bool saveConfig(const std::string& filename);
 
     int texturePageCount = 0;
+    int PMSpriteStart = 0;
     std::unordered_map<int, WallTileTextures> wallTiles;
     std::unordered_map<int, FloorTileTextures> floorTiles;
     std::unordered_map<int, WallTileTextures> doorTiles;
     std::unordered_map<int, WallTileTextures> doorSideTiles;
+    std::vector<std::string> spriteNames;
 };
 }  // namespace TileShooterExport

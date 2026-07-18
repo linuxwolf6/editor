@@ -624,6 +624,14 @@ static void BuildExportConfigAndRemap(WallTileConfig &config, FloorTileTable_t &
         textures.down = ExportTextureNameAt(ceilpage, config.texturePageCount);
         config.floorTiles[entry.second] = textures;
     }
+
+    config.PMSpriteStart = ::PMSpriteStart;
+    const int numSprites = ED_NumSprites(::ed);
+    config.spriteNames.reserve(numSprites);
+    for (int i = 0; i < numSprites; ++i)
+    {
+        config.spriteNames.push_back(ED_SpriteName(::ed, i));
+    }
 }
 
 static bool ExportWallTexturePages(const std::filesystem::path &pngDir)
