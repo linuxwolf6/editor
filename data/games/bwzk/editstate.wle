@@ -10507,6 +10507,7 @@ false                        patrol
 0.200000                 tileCursorSize
 0                        ceilingMode
 0                        lightTileComponent 0:Ambient
+0                        lightTileControlMask
 0                        planeToManip
 false                    fillArea
 0                        areaCode
@@ -10971,13 +10972,13 @@ false                        captureInput
                          [view3D]
                          [rawMapEntrySeq]
 1                            rawMapEntrySeq:vecsize
-                             [rawMapEntry:0]
+                             [rawMapEntrySeq:0]
 4                                fileFormat 4:TileShooter
 "bwzk_test.map"                  rawFileName
 "maps/LinuxWolf/bwzk_test.map"     ceFileName
 "maps/LinuxWolf/bwzk_test_ts.map"  tsFileName
 true                             loadable
-                             [rawMapEntry:0]
+                             [rawMapEntrySeq:0]
                          [rawMapEntrySeq]
                      [mapTool]
                      [tileViewer]
