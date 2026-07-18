@@ -11103,16 +11103,16 @@ false                            loadable
                              [rawMapEntrySeq:3]
                              [rawMapEntrySeq:4]
 3                                fileFormat 3:CE
-"oktoberfest_test.map"             rawFileName
-"maps/LinuxWolf/oktoberfest_test.map" ceFileName
-"maps/LinuxWolf/oktoberfest_test_ts.map" tsFileName
+"blind_sided.map"             rawFileName
+"maps/LinuxWolf/blind_sided.map" ceFileName
+"maps/LinuxWolf/blind_sided_ts.map" tsFileName
 true                             loadable
                              [rawMapEntrySeq:4]
                              [rawMapEntrySeq:5]
 3                                fileFormat 3:CE
-"blind_sided.map"                rawFileName
-"maps/LinuxWolf/blind_sided.map"             ceFileName
-"maps/LinuxWolf/blind_sided_ts.map" tsFileName
+"see_no_evil.map"                rawFileName
+"maps/LinuxWolf/see_no_evil.map"             ceFileName
+"maps/LinuxWolf/see_no_evil_ts.map" tsFileName
 true                             loadable
                              [rawMapEntrySeq:5]
                          [rawMapEntrySeq]
