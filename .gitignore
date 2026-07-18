@@ -7,3 +7,4 @@ compile_commands.json
 thirdparty/*
 TAGS
 TAGS~
+data/ts_export
