@@ -18,9 +18,11 @@
 #ifndef LWLIB_MAPTOOL_H
 #define LWLIB_MAPTOOL_H
 
+#include <atomic>
 #include <filesystem>
 #include <map>
 #include <array>
+#include <thread>
 
 #include "lw_edit.h"
 #include "lw_keys.h"
@@ -218,6 +220,7 @@ typedef struct MapTool_CommandSet_s
     Command *nbRaiseHeight;
     Command *nbLowerHeight;
     Command *lightMode;
+    Command *agentExecute;
     CommandPtrVec_t all;
 } MapTool_CommandSet_t;
 
@@ -373,6 +376,10 @@ class MapTool : public Tool {
         MapTool_PlaneEditMode::e planeEditMode;
         bool isShadedLightMode;
         NonPodData* nonPodData;
+        char agentCommandBuffer[256];
+        char agentStatusBuffer[128];
+        std::thread *agentThread;
+        std::atomic<bool> agentThreadDone;
     } priv;
     MapToolDisp disp;
     std::map<int, bool> pfBlockActorMap;
@@ -494,6 +501,10 @@ class MapTool : public Tool {
     void prepare3DView(void);
 
     void drawView3D(Gl *gl);
+
+    void agentExecute();
+
+    void agentFinish();
 
     void updateView3D();
 
