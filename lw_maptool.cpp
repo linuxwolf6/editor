@@ -17,6 +17,7 @@
 
 #include <sys/types.h>
 
+#include <atomic>
 #include <filesystem>
 #include <functional>
 #include <fstream>
@@ -27,6 +28,7 @@
 #include <optional>
 #include <sstream>
 #include <string>
+#include <thread>
 #include <type_traits>
 #include <regex>
 #include <vector>
@@ -43,6 +45,7 @@
 #include <sys/uio.h>
 #include <unistd.h>
 #endif
+#include "lw_agent.h"
 #include "lw_command.h"
 #include "lw_maptool.h"
 #include "lw_pngwrite.h"
@@ -2477,6 +2480,12 @@ void MapTool::drawTileInfo()
                        tile & 0xff, (tile & 0xff00) >> 8);
         pos = priv.font->printPosFit(pos, tmpStr);
     }
+
+    if (priv.agentStatusBuffer[0] != '\0')
+    {
+        lwlib_Snprintf(tmpStr, "agent: %s\n", priv.agentStatusBuffer);
+        pos = priv.font->printPosFit(pos, tmpStr);
+    }
 }
 
 void MapTool::drawTileInfoLightMode()
@@ -3455,6 +3464,7 @@ void MapTool::commandSet_AddToEdit(Edit *edit)
     lwlib_Edit_AddGroup(edit, "nbRaiseHeight", priv.commandSet.nbRaiseHeight->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "nbLowerHeight", priv.commandSet.nbLowerHeight->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "lightMode", priv.commandSet.lightMode->addToEdit(edit));
+    lwlib_Edit_AddGroup(edit, "agentExecute", priv.commandSet.agentExecute->addToEdit(edit));
 }
 
 void MapTool::tileReplace_AddToEdit(Edit *edit)
@@ -3742,6 +3752,10 @@ MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t key
     addCommand(priv.commandSet.nbRaiseHeight);
     addCommand(priv.commandSet.nbLowerHeight);
     addCommand(priv.commandSet.lightMode);
+    addCommand(priv.commandSet.agentExecute);
+
+    lwlib_Zero(priv.agentCommandBuffer);
+    lwlib_Zero(priv.agentStatusBuffer);
 
     for (int i = 0; i < 10; ++i)
     {
@@ -3754,6 +3768,13 @@ MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t key
 
 MapTool::~MapTool()
 {
+    if (priv.agentThread)
+    {
+        if (priv.agentThread->joinable())
+            priv.agentThread->join();
+        delete priv.agentThread;
+    }
+
     vec_repeat(priv.commandSet.all, CommandPtr_t, delete x);
     vec_free(priv.commandSet.all, CommandPtr_t);
 
@@ -3824,6 +3845,12 @@ void MapTool::addToEdit(Edit *edit)
 
 void MapTool::updateEdit(Edit *edit)
 {
+    edit->addItem_string("agentCommand", priv.agentCommandBuffer,
+                         sizeof(priv.agentCommandBuffer));
+    edit->addItem_string("agentStatus", priv.agentStatusBuffer,
+                         sizeof(priv.agentStatusBuffer));
+    edit->setItemFlag("agentStatus", Edit_ItemFlag::ReadOnly, true);
+
     edit->addItem_group("map");
     map_UpdateEdit(edit);
     edit->navigateBack();
@@ -4321,6 +4348,16 @@ void MapTool::updateFrame()
         priv.nonPodData->lightModeCb();
     }
 
+    if (priv.commandSet.agentExecute->pending())
+    {
+        agentExecute();
+    }
+
+    if (priv.agentThreadDone)
+    {
+        agentFinish();
+    }
+
     int key_id = 0;
     std::for_each(&priv.numberDownCommands[0], &priv.numberDownCommands[10],
                   [&](auto p_cmd) {
@@ -4399,6 +4436,122 @@ void MapTool::drawView3D(Gl *gl)
     // glPixelZoom(1.0,-1.0);
     // glDrawPixels(activeView3DWindow.renderSurf->w, activeView3DWindow.renderSurf->h,
     // GL_RGBA, GL_UNSIGNED_BYTE, (GLbyte*)activeView3DWindow.renderSurf->pixels);
+}
+
+void MapTool::agentFinish()
+{
+    if (!priv.agentThread)
+        return;
+
+    printf("Joining thread\n");
+    priv.agentThread->join();
+    delete priv.agentThread;
+    priv.agentThread = nullptr;
+    priv.agentThreadDone = false;
+    printf("Joined thread\n");
+
+    auto agentDir =
+        priv.nonPodData->programDataPath / "agent_data";
+    auto opsPath = agentDir / "agent_ops.json";
+    auto ctxPath = agentDir / "agent_context.json";
+    auto promptPath = agentDir / "agent_prompt.txt";
+
+    MapAgent agent(&priv.maps[priv.mapIndex], priv.tilePos);
+
+    if (0 && std::filesystem::exists(opsPath))
+    {
+        auto ops = MapAgent::parseOpsFile(opsPath.string());
+        agent.applyOps(ops);
+        std::filesystem::remove(opsPath);
+        snprintf(priv.agentStatusBuffer, sizeof(priv.agentStatusBuffer),
+                 "OK (%zu ops applied)", ops.ops.size());
+    }
+    else
+    {
+        snprintf(priv.agentStatusBuffer, sizeof(priv.agentStatusBuffer),
+                 "Error: no ops file produced");
+    }
+
+    std::filesystem::remove(ctxPath);
+    std::filesystem::remove(promptPath);
+}
+
+void MapTool::agentExecute()
+{
+    // Don't start a new agent if one is already running.
+    if (priv.agentThread && priv.agentThread->joinable())
+        return;
+
+    MapAgent agent(&priv.maps[priv.mapIndex], priv.tilePos);
+
+    auto agentDir =
+        priv.nonPodData->programDataPath / "agent_data";
+    std::filesystem::create_directories(agentDir);
+
+    // 1. Export context
+    auto ctxPath = agentDir / "agent_context.json";
+    if (!agent.exportContext(ctxPath.string()))
+    {
+        snprintf(priv.agentStatusBuffer, sizeof(priv.agentStatusBuffer),
+                 "Error: failed to export context");
+        return;
+    }
+
+    // 2. Build the pi command line.
+    //    Write the prompt to a temp file so we don't have to shell-escape it.
+    auto opsPath = agentDir / "agent_ops.json";
+    std::string promptSuffix =
+        MapAgent::buildPromptSuffix(priv.agentCommandBuffer, opsPath.string());
+
+    auto promptPath = agentDir / "agent_prompt.txt";
+    {
+        std::ofstream ofs(promptPath.string());
+        if (!ofs.is_open())
+        {
+            snprintf(priv.agentStatusBuffer, sizeof(priv.agentStatusBuffer),
+                     "Error: failed to write prompt file");
+            std::filesystem::remove(ctxPath);
+            return;
+        }
+        ofs << promptSuffix;
+    }
+
+    // 3. Run Pi subprocess in a background thread so we don't block the UI.
+    snprintf(priv.agentStatusBuffer, sizeof(priv.agentStatusBuffer),
+             "Running agent...");
+
+    std::string cmd = "pi -p --no-session -a @" + ctxPath.string() +
+                      " @" + promptPath.string();
+    std::string opsPathStr = opsPath.string();
+
+    priv.agentThreadDone = false;
+    priv.agentThread = new std::thread([cmd, opsPathStr, this]() {
+        printf("Issuing system cmd: %s\n", cmd.c_str());
+        system(cmd.c_str());
+
+        // Prettify the ops JSON so it's human-readable.
+        if (0 && std::filesystem::exists(opsPathStr))
+        {
+            try
+            {
+                std::ifstream ifs(opsPathStr);
+                if (ifs.is_open())
+                {
+                    nlohmann::json j;
+                    ifs >> j;
+                    ifs.close();
+                    std::ofstream ofs(opsPathStr);
+                    ofs << j.dump(2);
+                }
+            }
+            catch (...)
+            {
+                // If prettification fails, leave the file as-is.
+            }
+        }
+
+        priv.agentThreadDone = true;
+    });
 }
 
 void MapTool::draw(Gl *gl)

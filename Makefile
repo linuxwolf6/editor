@@ -228,6 +228,7 @@ SRCS += lw_vec.cpp
 SRCS += lw_timer.cpp
 SRCS += lw_img.cpp
 SRCS += lw_colorremap.cpp
+SRCS += lw_agent.cpp
 SRCS += lw_maptool.cpp
 SRCS += lw_tileviewer.cpp
 SRCS += lw_picviewer.cpp
