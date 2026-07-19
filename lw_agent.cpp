@@ -18,6 +18,7 @@
 #include <fstream>
 #include <queue>
 #include <set>
+#include <cstdio>
 #include <sstream>
 
 #include <nlohmann/json.hpp>
@@ -38,6 +39,9 @@ using json = nlohmann::json;
 #define MAPSPOT_ISDOOR(x, y)                                  \
     (TILEINMAP(x, y) && MAPSPOT(x, y, 0) >= DOORTILE_FIRST && \
      MAPSPOT(x, y, 0) <= DOORTILE_LAST)
+
+// Uncomment to enable dry-run mode: apply functions print inputs and skip execution
+//#define AGENT_DRY_RUN
 
 // ---------------------------------------------------------------------------
 // JSON helpers for this minimal ordered_json (numbers stored as strings)
@@ -236,6 +240,9 @@ static AgentOp parseOp(const json &opJson)
         ro.w = intFromJson(std::as_const(r)["w"]);
         ro.h = intFromJson(std::as_const(r)["h"]);
         ro.wall_tile = u16FromJson(std::as_const(r)["wall_tile"]);
+        ro.area_tile = hasKey(r, "area_tile")
+                           ? u16FromJson(std::as_const(r)["area_tile"])
+                           : 107; // AREATILE
         ro.floor_texture = hasKey(r, "floor_texture")
                                ? u16FromJson(std::as_const(r)["floor_texture"])
                                : 0;
@@ -367,17 +374,51 @@ AgentOpsFile MapAgent::parseOpsFile(const std::string &path)
     if (!ifs.is_open())
         return result;
 
+    printf("parsing json file\n");
     json j;
     ifs >> j;
+    printf("finished parsing json file\n");
+
+    // Handle bare op object (no version/ops wrapper at all)
+    static const char *opKeys[] = {"set", "fill_rect", "room_outline",
+                                   "flood_fill", "door", "floorceil"};
+    bool isBareOp = false;
+    for (const auto &key : opKeys)
+    {
+        if (hasKey(j, key))
+        {
+            isBareOp = true;
+            break;
+        }
+    }
+
+    if (isBareOp)
+    {
+        // Entire file is a single operation object, e.g. {"room_outline":{...}}
+        result.version = 1;
+        result.ops.push_back(parseOp(j));
+        return result;
+    }
 
     result.version = intFromJson(std::as_const(j)["version"]);
 
     const json &opsArr = std::as_const(j)["ops"];
     if (!isNull(opsArr))
     {
-        for (size_t i = 0; i < opsArr.size(); i++)
+        // ordered_json has no is_array() — check dump prefix
+        std::string opsDump = opsArr.dump();
+        if (!opsDump.empty() && opsDump[0] == '[')
         {
-            result.ops.push_back(parseOp(opsArr[i]));
+            // Normal case: "ops" is an array of operation objects
+            for (size_t i = 0; i < opsArr.size(); i++)
+            {
+                result.ops.push_back(parseOp(opsArr[i]));
+            }
+        }
+        else
+        {
+            // Single operation object without array brackets, e.g. "ops":{...}
+            result.ops.push_back(parseOp(opsArr));
         }
     }
 
@@ -419,17 +460,24 @@ std::string MapAgent::buildPromptSuffix(const std::string &userCommand,
     std::ostringstream ss;
     ss << "User wants to: " << userCommand << "\n"
        << "\n"
+       << "When the user asks to insert a room, use the \"room_outline\" op.\n"
+       << "This is the ONLY op that creates rooms.\n"
+       << "The \"room_outline\" op is sufficient to form a basic room on its own.\n"
+       << "\n"
        << "Write tile operations to " << opsFilePath << " using the write tool.\n"
-       << "JSON format: {\"version\":\"1\",\"ops\":[...]}\n"
+       << "JSON format: {\"version\":\"1\",\"ops\":[\"op1\":{...},\"op2\":{...},...]}\n"
+       << "where \"op1\" and \"op2\", etc, are one of the available ops described below.\n"
        << "IMPORTANT: All numeric values MUST be JSON strings, e.g. \"1\" not 1.\n"
        << "The JSON parser only supports strings, true, false, null.\n"
+       << "\n"
+       << "Do make sure the JSON format above is adhered to. In particular the JSON array is REQUIRED and the op codes MUST be present and must be chosen from one of the available ops below!\n"
        << "\n"
        << "Available ops:\n"
        << "- set: {\"x\":\"N\",\"y\":\"N\",\"plane\":\"N\",\"val\":\"N\"}\n"
        << "- fill_rect: {\"x\":\"N\",\"y\":\"N\",\"w\":\"N\",\"h\":\"N\","
        << "\"plane\":\"N\",\"val\":\"N\"}\n"
        << "- room_outline: {\"x\":\"N\",\"y\":\"N\",\"w\":\"N\",\"h\":\"N\","
-       << "\"wall_tile\":\"N\",\"floor_texture\":\"N\","
+       << "\"wall_tile\":\"N\",\"area_tile\":\"N\",\"floor_texture\":\"N\","
        << "\"door\":{\"side\":\"left|right|top|bottom\","
        << "\"offset\":\"N\",\"tile\":\"N\"}}\n"
        << "- door: {\"x\":\"N\",\"y\":\"N\",\"tile\":\"N\"}\n"
@@ -439,8 +487,35 @@ std::string MapAgent::buildPromptSuffix(const std::string &userCommand,
        << "\n"
        << "Map tile values: 0=empty, 1-89=solid wall, 90-105=door "
        << "(even=vertical odd=horizontal), "
-       << "106=ambush, 107-145=area floor.\n"
+       << "106=ambush, 107-145=area tile.\n"
        << "For unlocked doors: 90=vertical, 91=horizontal.\n"
+       << "\n"
+       << "ROOM_OUTLINE RULES — follow these exactly when placing a room_outline:\n"
+       << "\n"
+       << "1. DOOR ADJACENCY: The door tile must be IMMEDIATELY adjacent to the cursor\n"
+       << "   (touching with no gap). For example, if cursor is at (26,20) and the user\n"
+       << "   says \"on the left\", the door goes at (25,20) — exactly one tile left of cursor.\n"
+       << "\n"
+       << "2. HOW TO CALCULATE ROOM X/Y FROM CURSOR AND DOOR SIDE:\n"
+       << "   The door sits on the room's border, on the side specified by \"side\".\n"
+       << "   - door side \"right\":  the door tile is at (x + w - 1, y + offset).\n"
+       << "     To make it adjacent to cursor, set x + w - 1 = cursor.x - 1 (if room is to the left)\n"
+       << "     so x = cursor.x - w.\n"
+       << "   - door side \"left\":   the door tile is at (x, y + offset).\n"
+       << "     To make it adjacent, set x = cursor.x + 1 (if room is to the right).\n"
+       << "   - door side \"bottom\": the door tile is at (x + offset, y + h - 1).\n"
+       << "     To make it adjacent, set y + h - 1 = cursor.y - 1 (if room is above)\n"
+       << "     so y = cursor.y - h.\n"
+       << "   - door side \"top\":    the door tile is at (x + offset, y).\n"
+       << "     To make it adjacent, set y = cursor.y + 1 (if room is below).\n"
+       << "\n"
+       << "3. TILE CONSTRAINTS:\n"
+       << "   - Tiles you change to form the new room must be solid walls already (1-89).\n"
+       << "   - All tiles you change (except the door tile) must be surrounded with solid\n"
+       << "     walls in all 4 directions (east, west, north, south).\n"
+       << "\n"
+       << "4. AREA TILE SELECTION:\n"
+       << "   - Use the area tile at the cursor to decide which area_tile value to store in the new room.\n"
        << "\n"
        << "Do NOT print the JSON. Only write the file. Do not explain your plan.";
     return ss.str();
@@ -450,6 +525,11 @@ std::string MapAgent::buildPromptSuffix(const std::string &userCommand,
 
 void MapAgent::applySet(const AgentOpSet &op)
 {
+    printf("AGENT applySet: pos=(%d,%d) plane=%d val=%u\n",
+           op.pos.v[0], op.pos.v[1], op.plane, op.val);
+#ifdef AGENT_DRY_RUN
+    return;
+#endif
     int x = op.pos.v[0];
     int y = op.pos.v[1];
     if (!TILEINMAP(x, y))
@@ -471,6 +551,11 @@ void MapAgent::applySet(const AgentOpSet &op)
 
 void MapAgent::applyFillRect(const AgentOpFillRect &op)
 {
+    printf("AGENT applyFillRect: pos=(%d,%d) w=%d h=%d plane=%d val=%u\n",
+           op.pos.v[0], op.pos.v[1], op.w, op.h, op.plane, op.val);
+#ifdef AGENT_DRY_RUN
+    return;
+#endif
     int x0 = op.pos.v[0];
     int y0 = op.pos.v[1];
 
@@ -478,7 +563,7 @@ void MapAgent::applyFillRect(const AgentOpFillRect &op)
     {
         for (int x = x0; x < x0 + op.w && x < MAPSIZE; x++)
         {
-            if (x < 0 || y < 0)
+            if (x < 0 || y < 0 || x >= MAPSIZE || y >= MAPSIZE)
                 continue;
             switch (op.plane)
             {
@@ -498,6 +583,15 @@ void MapAgent::applyFillRect(const AgentOpFillRect &op)
 
 void MapAgent::applyRoomOutline(const AgentOpRoomOutline &op)
 {
+    printf("AGENT applyRoomOutline: pos=(%d,%d) w=%d h=%d wall_tile=%u area_tile=%u floor_tex=%u",
+           op.pos.v[0], op.pos.v[1], op.w, op.h, op.wall_tile, op.area_tile, op.floor_texture);
+    if (op.door)
+        printf(" door={side=%s off=%d tile=%u}",
+               op.door->side.c_str(), op.door->offset, op.door->tile);
+    printf("\n");
+#ifdef AGENT_DRY_RUN
+    return;
+#endif
     int rx = op.pos.v[0]; // top-left of interior
     int ry = op.pos.v[1];
     int rw = op.w;
@@ -513,8 +607,8 @@ void MapAgent::applyRoomOutline(const AgentOpRoomOutline &op)
     // Right wall
     applyFillRect(AgentOpFillRect{vec2i(rx + rw, ry), 1, rh, 0, wall});
 
-    // Interior: clear to 0 (open space)
-    applyFillRect(AgentOpFillRect{vec2i(rx, ry), rw, rh, 0, 0});
+    // Interior: fill with area tile
+    applyFillRect(AgentOpFillRect{vec2i(rx, ry), rw, rh, 0, op.area_tile});
 
     // Floor/ceiling texture for interior
     if (op.floor_texture != 0)
@@ -559,6 +653,11 @@ void MapAgent::applyRoomOutline(const AgentOpRoomOutline &op)
 
 void MapAgent::applyFloodFill(const AgentOpFloodFill &op)
 {
+    printf("AGENT applyFloodFill: seed=(%d,%d) plane=%d val=%u\n",
+           op.seed.v[0], op.seed.v[1], op.plane, op.val);
+#ifdef AGENT_DRY_RUN
+    return;
+#endif
     int sx = op.seed.v[0];
     int sy = op.seed.v[1];
     if (!TILEINMAP(sx, sy))
@@ -582,10 +681,7 @@ void MapAgent::applyFloodFill(const AgentOpFloodFill &op)
         return;
 
     std::queue<Point2i> q;
-    std::set<std::pair<int, int>> visited;
-
     q.push(op.seed);
-    visited.insert({sx, sy});
 
     const int dx[4] = {1, -1, 0, 0};
     const int dy[4] = {0, 0, 1, -1};
@@ -596,6 +692,23 @@ void MapAgent::applyFloodFill(const AgentOpFloodFill &op)
         q.pop();
         int cx = cur.v[0];
         int cy = cur.v[1];
+
+        // Skip if already filled (by a different path)
+        uint16_t curVal = 0;
+        switch (op.plane)
+        {
+        case 0:
+            curVal = MAPSPOT(cx, cy, 0);
+            break;
+        case 1:
+            curVal = MAPSPOT(cx, cy, 1);
+            break;
+        case 2:
+            curVal = FLOORSPOT(cx, cy);
+            break;
+        }
+        if (curVal != targetVal)
+            continue;
 
         switch (op.plane)
         {
@@ -616,8 +729,6 @@ void MapAgent::applyFloodFill(const AgentOpFloodFill &op)
             int ny = cy + dy[i];
             if (!TILEINMAP(nx, ny))
                 continue;
-            if (visited.count({nx, ny}))
-                continue;
 
             uint16_t nval = 0;
             switch (op.plane)
@@ -634,16 +745,18 @@ void MapAgent::applyFloodFill(const AgentOpFloodFill &op)
             }
 
             if (nval == targetVal)
-            {
-                visited.insert({nx, ny});
                 q.push(vec2i(nx, ny));
-            }
         }
     }
 }
 
 void MapAgent::applyDoor(const AgentOpDoor &op)
 {
+    printf("AGENT applyDoor: pos=(%d,%d) tile=%u\n",
+           op.pos.v[0], op.pos.v[1], op.tile);
+#ifdef AGENT_DRY_RUN
+    return;
+#endif
     int x = op.pos.v[0];
     int y = op.pos.v[1];
     if (!TILEINMAP(x, y))
@@ -655,6 +768,11 @@ void MapAgent::applyDoor(const AgentOpDoor &op)
 
 void MapAgent::applyFloorCeil(const AgentOpFloorCeil &op)
 {
+    printf("AGENT applyFloorCeil: pos=(%d,%d) w=%d h=%d floor_tex=%u ceil_tex=%u\n",
+           op.pos.v[0], op.pos.v[1], op.w, op.h, op.floor_tex, op.ceil_tex);
+#ifdef AGENT_DRY_RUN
+    return;
+#endif
     int x0 = op.pos.v[0];
     int y0 = op.pos.v[1];
 
