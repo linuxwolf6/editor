@@ -501,24 +501,31 @@ void MapAgent::applyRoomOutline(const AgentOpRoomOutline &op)
 
     // door: always add, tile depends on orientation
     AgentOpRoomOutline::Door door;
-    door.tile = verticalDoorWall ? 90 : 91;
+    door.tile = verticalDoorWall ? (DOORTILE_FIRST+1) : DOORTILE_FIRST;
 
     printf("AGENT applyRoomOutline: defaults wall=%u area=%u floor_tex=%u door_tile=%u\n",
            wall, area_tile, floor_texture, door.tile);
 
     // Shift the room outward if the desired footprint collides with existing
     // non-solid tiles (area tiles, other doors, empty space).
-    const int MAX_SHIFT = 32;
+    const int MAX_SHIFT = 16;
     int bestRx = rx, bestRy = ry;
     int shift = 0;
-    for (shift = 0; shift <= MAX_SHIFT; shift++)
+    int shift_ind = 0;
+    for (shift_ind = 0; shift_ind < MAX_SHIFT; shift_ind++)
     {
+        shift = (shift_ind & 1) ? -(shift_ind/2) : (shift_ind/2);
+
         int tryRx = rx;
         int tryRy = ry;
-        if (op.side == "left")  tryRx = rx - shift;
-        if (op.side == "right") tryRx = rx + shift;
-        if (op.side == "top")   tryRy = ry - shift;
-        if (op.side == "bottom")tryRy = ry + shift;
+        if (op.side == "left" || op.side == "right")
+        {
+            tryRy = ry + shift;
+        }
+        if (op.side == "top" || op.side == "bottom")
+        {
+            tryRx = rx + shift;
+        }
 
         // Check if the full footprint (walls + interior) is within map bounds
         if (tryRx - 1 < 0 || tryRy - 1 < 0 ||
@@ -554,7 +561,7 @@ void MapAgent::applyRoomOutline(const AgentOpRoomOutline &op)
         }
     }
 
-    if (shift > MAX_SHIFT)
+    if (shift_ind >= MAX_SHIFT)
     {
         printf("AGENT applyRoomOutline: could not find collision-free placement\n");
         return;
