@@ -364,6 +364,10 @@ private:
             {
                 return parseObject();
             }
+            if (ch == '[')
+            {
+                return parseArray();
+            }
             if (ch == '"')
             {
                 return ordered_json{parseString()};
@@ -384,6 +388,30 @@ private:
                 return ordered_json{};
             }
             return ordered_json{};
+        }
+
+        ordered_json parseArray()
+        {
+            ordered_json value = ordered_json::array();
+            consume('[');
+            skipWhitespace();
+            if (consume(']'))
+            {
+                return value;
+            }
+
+            while (m_pos < m_input.size())
+            {
+                ordered_json element = parseValue();
+                value.m_array.push_back(element);
+                skipWhitespace();
+                if (consume(']'))
+                {
+                    break;
+                }
+                consume(',');
+            }
+            return value;
         }
 
         ordered_json parseObject()

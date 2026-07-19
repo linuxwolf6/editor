@@ -3757,6 +3757,8 @@ MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t key
     lwlib_Zero(priv.agentCommandBuffer);
     lwlib_Zero(priv.agentStatusBuffer);
 
+    snprintf(priv.agentCommandBuffer, sizeof(priv.agentCommandBuffer), "insert a 4x4 room on the left of this tile");
+
     for (int i = 0; i < 10; ++i)
     {
         lwlib_String_t key;
@@ -4458,11 +4460,11 @@ void MapTool::agentFinish()
 
     MapAgent agent(&priv.maps[priv.mapIndex], priv.tilePos);
 
-    if (0 && std::filesystem::exists(opsPath))
+    if (std::filesystem::exists(opsPath))
     {
         auto ops = MapAgent::parseOpsFile(opsPath.string());
         agent.applyOps(ops);
-        std::filesystem::remove(opsPath);
+        //std::filesystem::remove(opsPath);
         snprintf(priv.agentStatusBuffer, sizeof(priv.agentStatusBuffer),
                  "OK (%zu ops applied)", ops.ops.size());
     }
@@ -4472,8 +4474,8 @@ void MapTool::agentFinish()
                  "Error: no ops file produced");
     }
 
-    std::filesystem::remove(ctxPath);
-    std::filesystem::remove(promptPath);
+    //std::filesystem::remove(ctxPath);
+    //std::filesystem::remove(promptPath);
 }
 
 void MapTool::agentExecute()

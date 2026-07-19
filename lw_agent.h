@@ -53,6 +53,7 @@ struct AgentOpRoomOutline
     Point2i pos; // top-left of the room interior
     int w, h;    // interior dimensions
     uint16_t wall_tile;
+    uint16_t area_tile;    // tile value for interior floor (AREATILE..AREATILE+NUMAREAS-1, i.e. 107..145)
     uint16_t floor_texture; // combined floor+ceiling (low byte = floor, high byte = ceiling)
     struct Door
     {
