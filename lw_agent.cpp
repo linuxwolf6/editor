@@ -488,31 +488,16 @@ void MapAgent::applyRoomOutline(const AgentOpRoomOutline &op)
 
     // area_tile: find the next free area tile, starting from the cursor's area
     uint16_t area_tile = 107; // AREATILE
+
+    // Start search at the cursor's area tile if valid, otherwise at 107
+    uint16_t cursorArea = MAPSPOT(cx, cy, 0);
+    if (cursorArea >= AREATILE && cursorArea < AREATILE + NUMAREAS)
     {
-        bool used[39] = {}; // NUMAREAS = 39
-        for (int y = 0; y < MAPSIZE; y++)
-            for (int x = 0; x < MAPSIZE; x++)
-            {
-                uint16_t t = MAPSPOT(x, y, 0);
-                if (t >= 107 && t <= 145)
-                    used[t - 107] = true;
-            }
-        // Start search at the cursor's area tile if valid, otherwise at 107
-        uint16_t cursorArea = MAPSPOT(cx, cy, 0);
-        int startIdx = (cursorArea >= 107 && cursorArea <= 145) ? (cursorArea - 107) : 0;
-        for (int i = 0; i < 39; i++)
-        {
-            int idx = (startIdx + i) % 39;
-            if (!used[idx])
-            {
-                area_tile = 107 + idx;
-                break;
-            }
-        }
+        area_tile = cursorArea;
     }
 
     // floor_texture: copy from cursor position
-    uint16_t floor_texture = FLOORSPOT(cx, cy);
+    uint16_t floor_texture = FLOORSPOT(doorX, doorY);
 
     // door: always add, tile depends on orientation
     AgentOpRoomOutline::Door door;
