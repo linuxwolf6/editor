@@ -17,7 +17,6 @@
 
 #include <fstream>
 #include <queue>
-#include <set>
 #include <cstdio>
 #include <sstream>
 
@@ -36,10 +35,6 @@ using json = nlohmann::json;
 #endif
 #define MAPSPOT(x, y, plane) m_map->planes[plane][(y)*MAPSIZE + (x)]
 #define FLOORSPOT(x, y) m_map->floorplane[(y)*MAPSIZE + (x)]
-#define MAPSPOT_ISDOOR(x, y)                                  \
-    (TILEINMAP(x, y) && MAPSPOT(x, y, 0) >= DOORTILE_FIRST && \
-     MAPSPOT(x, y, 0) <= DOORTILE_LAST)
-
 // Uncomment to enable dry-run mode: apply functions print inputs and skip execution
 //#define AGENT_DRY_RUN
 
@@ -91,95 +86,13 @@ static bool hasKey(const json &j, const std::string &key)
 }
 
 // ---------------------------------------------------------------------------
-// Context export: build JSON for agent_context.json
+// Context export: minimal stub — the agent no longer needs room/cursor data.
 // ---------------------------------------------------------------------------
-
-static json pointToJson(const Point2i &p)
-{
-    json arr = json::array();
-    arr.push_back(json(numStr(p.v[0])));
-    arr.push_back(json(numStr(p.v[1])));
-    return arr;
-}
-
-static json tileToJson(int x, int y, uint16_t plane0, uint16_t plane1,
-                        uint16_t floortex, uint16_t ceiltex)
-{
-    json arr = json::array();
-    arr.push_back(json(numStr(x)));
-    arr.push_back(json(numStr(y)));
-    arr.push_back(json(numStr(plane0)));
-    arr.push_back(json(numStr(plane1)));
-    arr.push_back(json(numStr(floortex)));
-    arr.push_back(json(numStr(ceiltex)));
-    return arr;
-}
-
-static json boxToJson(const Box2i &b)
-{
-    json obj = json::object();
-    obj["x_min"] = json(numStr(lwlib_X(b.p[0])));
-    obj["y_min"] = json(numStr(lwlib_Y(b.p[0])));
-    obj["x_max"] = json(numStr(lwlib_X(b.p[1])));
-    obj["y_max"] = json(numStr(lwlib_Y(b.p[1])));
-    return obj;
-}
-
-static json doorToJson(const RoomInfo::DoorInfo &d)
-{
-    json obj = json::object();
-    obj["x"] = json(numStr(d.pos.v[0]));
-    obj["y"] = json(numStr(d.pos.v[1]));
-    obj["tile"] = json(numStr(d.tile));
-    obj["connects_to_room_id"] = json(numStr(d.connects_to_room_id));
-    return obj;
-}
-
-static json roomToJson(const RoomInfo &room)
-{
-    json tilesArray = json::array();
-    for (const auto &t : room.tiles)
-    {
-        tilesArray.push_back(pointToJson(t));
-    }
-
-    json doorsArray = json::array();
-    for (const auto &d : room.doors)
-    {
-        doorsArray.push_back(doorToJson(d));
-    }
-
-    json obj = json::object();
-    obj["id"] = json(numStr(room.id));
-    obj["tiles"] = tilesArray;
-    obj["bounds"] = boxToJson(room.bounds);
-    obj["doors"] = doorsArray;
-    return obj;
-}
 
 static json contextToJson(const AgentContext &ctx)
 {
-    json roomsArray = json::array();
-    for (const auto &r : ctx.adjacent_rooms)
-    {
-        roomsArray.push_back(roomToJson(r));
-    }
-
-    json shellArr = json::array();
-    for (const auto &t : ctx.shell)
-    {
-        shellArr.push_back(tileToJson(
-            lwlib_X(std::get<0>(t)), lwlib_Y(std::get<0>(t)),
-            std::get<1>(t), std::get<2>(t), std::get<3>(t), std::get<4>(t)));
-    }
-
     json obj = json::object();
-    obj["version"] = json(numStr(1));
-    obj["map_size"] = json(numStr(ctx.map_size));
-    obj["cursor"] = pointToJson(ctx.cursor);
-    obj["current_room"] = roomToJson(ctx.current_room);
-    obj["adjacent_rooms"] = roomsArray;
-    obj["surrounding_shell"] = shellArr;
+    obj["version"] = json(numStr(ctx.version));
     return obj;
 }
 
@@ -236,29 +149,15 @@ static AgentOp parseOp(const json &opJson)
     {
         const json &r = std::as_const(opJson)["room_outline"];
         AgentOpRoomOutline ro;
-        ro.pos = parsePointFromObj(r);
+        // side is required — editor computes position from cursor + side
+        ro.side = std::as_const(r)["side"].get<std::string>();
         ro.w = intFromJson(std::as_const(r)["w"]);
         ro.h = intFromJson(std::as_const(r)["h"]);
-        ro.wall_tile = u16FromJson(std::as_const(r)["wall_tile"]);
-        ro.area_tile = hasKey(r, "area_tile")
-                           ? u16FromJson(std::as_const(r)["area_tile"])
-                           : 107; // AREATILE
-        ro.floor_texture = hasKey(r, "floor_texture")
-                               ? u16FromJson(std::as_const(r)["floor_texture"])
-                               : 0;
-
-        if (hasKey(r, "door"))
-        {
-            const json &d = std::as_const(r)["door"];
-            if (!isNull(d))
-            {
-                AgentOpRoomOutline::Door door;
-                door.side = std::as_const(d)["side"].get<std::string>();
-                door.offset = intFromJson(std::as_const(d)["offset"]);
-                door.tile = u16FromJson(std::as_const(d)["tile"]);
-                ro.door = door;
-            }
-        }
+        // wall_tile, area_tile, floor_texture, door are set by the editor
+        // in applyRoomOutline based on the cursor and map context.
+        ro.wall_tile = 0;
+        ro.area_tile = 0;
+        ro.floor_texture = 0;
         return ro;
     }
     if (hasKey(opJson, "flood_fill"))
@@ -306,47 +205,7 @@ MapAgent::MapAgent(MapTool_Map_t *map, Point2i cursor_pos)
 AgentContext MapAgent::buildContext()
 {
     AgentContext ctx;
-    ctx.map_size = MAPSIZE;
-    ctx.cursor = m_cursor;
-
-    ctx.current_room = extractRoom(m_cursor);
-    ctx.adjacent_rooms = findAdjacentRooms(ctx.current_room);
-
-    if (ctx.current_room.tiles.empty())
-    {
-        return ctx;
-    }
-
-    // Collect room tile positions for fast lookup
-    std::set<std::pair<int, int>> roomSet;
-    for (const auto &t : ctx.current_room.tiles)
-    {
-        roomSet.insert({t.v[0], t.v[1]});
-    }
-
-    const auto &b = ctx.current_room.bounds;
-    const int x1 = std::max(lwlib_X(b.p[0]) - 1, 0);
-    const int y1 = std::max(lwlib_Y(b.p[0]) - 1, 0);
-    const int x2 = std::min(lwlib_X(b.p[1]) + 1, MAPSIZE - 1);
-    const int y2 = std::min(lwlib_Y(b.p[1]) + 1, MAPSIZE - 1);
-
-    for (int y = y1; y <= y2; y++)
-    {
-        for (int x = x1; x <= x2; x++)
-        {
-            if (roomSet.count({x, y}))
-                continue;
-
-            uint16_t plane0 = MAPSPOT(x, y, 0);
-            uint16_t plane1 = MAPSPOT(x, y, 1);
-            uint16_t floorplane = FLOORSPOT(x, y);
-            uint16_t ceiltex = (floorplane >> 8) & 0xff;
-            uint16_t floortex = floorplane & 0xff;
-            ctx.shell.push_back(
-                std::make_tuple(vec2i(x, y), plane0, plane1, floortex, ceiltex));
-        }
-    }
-
+    ctx.version = 1;
     return ctx;
 }
 
@@ -462,60 +321,34 @@ std::string MapAgent::buildPromptSuffix(const std::string &userCommand,
        << "\n"
        << "When the user asks to insert a room, use the \"room_outline\" op.\n"
        << "This is the ONLY op that creates rooms.\n"
-       << "The \"room_outline\" op is sufficient to form a basic room on its own.\n"
+       << "You do NOT need to calculate coordinates, wall tiles, area tiles, or door tiles.\n"
+       << "The editor handles all of that automatically based on the cursor context.\n"
+       << "Just specify the side (\"left\", \"right\", \"top\", \"bottom\") and dimensions.\n"
        << "\n"
        << "Write tile operations to " << opsFilePath << " using the write tool.\n"
-       << "JSON format: {\"version\":\"1\",\"ops\":[\"op1\":{...},\"op2\":{...},...]}\n"
-       << "where \"op1\" and \"op2\", etc, are one of the available ops described below.\n"
+       << "JSON format: {\"version\":\"1\",\"ops\":[{...},{...}]}\n"
+       << "where each op object has a single key naming the operation.\n"
        << "IMPORTANT: All numeric values MUST be JSON strings, e.g. \"1\" not 1.\n"
        << "The JSON parser only supports strings, true, false, null.\n"
        << "\n"
-       << "Do make sure the JSON format above is adhered to. In particular the JSON array is REQUIRED and the op codes MUST be present and must be chosen from one of the available ops below!\n"
+       << "Do make sure the JSON format above is adhered to. In particular the JSON array\n"
+       << "is REQUIRED and the op codes MUST be present and must be chosen from one of the\n"
+       << "available ops below!\n"
        << "\n"
        << "Available ops:\n"
        << "- set: {\"x\":\"N\",\"y\":\"N\",\"plane\":\"N\",\"val\":\"N\"}\n"
        << "- fill_rect: {\"x\":\"N\",\"y\":\"N\",\"w\":\"N\",\"h\":\"N\","
        << "\"plane\":\"N\",\"val\":\"N\"}\n"
-       << "- room_outline: {\"x\":\"N\",\"y\":\"N\",\"w\":\"N\",\"h\":\"N\","
-       << "\"wall_tile\":\"N\",\"area_tile\":\"N\",\"floor_texture\":\"N\","
-       << "\"door\":{\"side\":\"left|right|top|bottom\","
-       << "\"offset\":\"N\",\"tile\":\"N\"}}\n"
+       << "- room_outline: {\"side\":\"left|right|top|bottom\",\"w\":\"N\",\"h\":\"N\"}\n"
        << "- door: {\"x\":\"N\",\"y\":\"N\",\"tile\":\"N\"}\n"
        << "- floorceil: {\"x\":\"N\",\"y\":\"N\",\"w\":\"N\",\"h\":\"N\","
        << "\"floor\":\"N\",\"ceil\":\"N\"}\n"
        << "- flood_fill: {\"x\":\"N\",\"y\":\"N\",\"plane\":\"N\",\"val\":\"N\"}\n"
        << "\n"
-       << "Map tile values: 0=empty, 1-89=solid wall, 90-105=door "
+       << "Map tile values (for set/fill_rect/door/flood_fill ops): "
+       << "0=empty, 1-89=solid wall, 90-105=door "
        << "(even=vertical odd=horizontal), "
        << "106=ambush, 107-145=area tile.\n"
-       << "For unlocked doors: 90=vertical, 91=horizontal.\n"
-       << "\n"
-       << "ROOM_OUTLINE RULES — follow these exactly when placing a room_outline:\n"
-       << "\n"
-       << "1. DOOR ADJACENCY: The door tile must be IMMEDIATELY adjacent to the cursor\n"
-       << "   (touching with no gap). For example, if cursor is at (26,20) and the user\n"
-       << "   says \"on the left\", the door goes at (25,20) — exactly one tile left of cursor.\n"
-       << "\n"
-       << "2. HOW TO CALCULATE ROOM X/Y FROM CURSOR AND DOOR SIDE:\n"
-       << "   The door sits on the room's border, on the side specified by \"side\".\n"
-       << "   - door side \"right\":  the door tile is at (x + w - 1, y + offset).\n"
-       << "     To make it adjacent to cursor, set x + w - 1 = cursor.x - 1 (if room is to the left)\n"
-       << "     so x = cursor.x - w.\n"
-       << "   - door side \"left\":   the door tile is at (x, y + offset).\n"
-       << "     To make it adjacent, set x = cursor.x + 1 (if room is to the right).\n"
-       << "   - door side \"bottom\": the door tile is at (x + offset, y + h - 1).\n"
-       << "     To make it adjacent, set y + h - 1 = cursor.y - 1 (if room is above)\n"
-       << "     so y = cursor.y - h.\n"
-       << "   - door side \"top\":    the door tile is at (x + offset, y).\n"
-       << "     To make it adjacent, set y = cursor.y + 1 (if room is below).\n"
-       << "\n"
-       << "3. TILE CONSTRAINTS:\n"
-       << "   - Tiles you change to form the new room must be solid walls already (1-89).\n"
-       << "   - All tiles you change (except the door tile) must be surrounded with solid\n"
-       << "     walls in all 4 directions (east, west, north, south).\n"
-       << "\n"
-       << "4. AREA TILE SELECTION:\n"
-       << "   - Use the area tile at the cursor to decide which area_tile value to store in the new room.\n"
        << "\n"
        << "Do NOT print the JSON. Only write the file. Do not explain your plan.";
     return ss.str();
@@ -583,20 +416,171 @@ void MapAgent::applyFillRect(const AgentOpFillRect &op)
 
 void MapAgent::applyRoomOutline(const AgentOpRoomOutline &op)
 {
-    printf("AGENT applyRoomOutline: pos=(%d,%d) w=%d h=%d wall_tile=%u area_tile=%u floor_tex=%u",
-           op.pos.v[0], op.pos.v[1], op.w, op.h, op.wall_tile, op.area_tile, op.floor_texture);
-    if (op.door)
-        printf(" door={side=%s off=%d tile=%u}",
-               op.door->side.c_str(), op.door->offset, op.door->tile);
-    printf("\n");
+    printf("AGENT applyRoomOutline: side=%s w=%d h=%d\n",
+           op.side.c_str(), op.w, op.h);
 #ifdef AGENT_DRY_RUN
     return;
 #endif
-    int rx = op.pos.v[0]; // top-left of interior
-    int ry = op.pos.v[1];
+    int cx = m_cursor.v[0];
+    int cy = m_cursor.v[1];
     int rw = op.w;
     int rh = op.h;
-    uint16_t wall = op.wall_tile;
+
+    // Compute door position (connection point) and interior top-left (rx,ry)
+    int doorX = 0, doorY = 0; // tile where the door goes (shared boundary)
+    int rx = 0, ry = 0;       // top-left of new room interior
+
+    // Whether the door is on a vertical wall of the new room
+    // (left/right placement → door on vertical wall; top/bottom → horizontal)
+    bool verticalDoorWall = false;
+
+    if (op.side == "left")
+    {
+        // Room is to the left of cursor. Door connects at (cx-1, cy).
+        doorX = cx - 1;
+        doorY = cy;
+        rx = doorX - rw;        // interior is left of the door
+        ry = cy - rh / 2;       // centre vertically on cursor
+        verticalDoorWall = true;
+    }
+    else if (op.side == "right")
+    {
+        doorX = cx + 1;
+        doorY = cy;
+        rx = doorX + 1;         // interior is right of the door; door sits on left wall
+        ry = cy - rh / 2;
+        verticalDoorWall = true;
+    }
+    else if (op.side == "top")
+    {
+        doorX = cx;
+        doorY = cy - 1;
+        rx = cx - rw / 2;       // centre horizontally on cursor
+        ry = doorY - rh;        // interior is above the door; door on bottom wall
+        verticalDoorWall = false;
+    }
+    else if (op.side == "bottom")
+    {
+        doorX = cx;
+        doorY = cy + 1;
+        rx = cx - rw / 2;
+        ry = doorY + 1;         // interior is below the door; door on top wall
+        verticalDoorWall = false;
+    }
+    else
+    {
+        printf("AGENT applyRoomOutline: unknown side '%s', skipping\n", op.side.c_str());
+        return;
+    }
+
+    // --- Editor sets defaults based on map context ---
+
+    // wall_tile: read the existing wall at the door position (the wall we're breaking through)
+    uint16_t wall = 0;
+    if (TILEINMAP(doorX, doorY))
+    {
+        wall = MAPSPOT(doorX, doorY, 0);
+        if (wall == 0)
+            wall = 1; // fallback if the tile is empty
+    }
+    if (wall == 0)
+        wall = 1;
+
+    // area_tile: find the next free area tile, starting from the cursor's area
+    uint16_t area_tile = 107; // AREATILE
+    {
+        bool used[39] = {}; // NUMAREAS = 39
+        for (int y = 0; y < MAPSIZE; y++)
+            for (int x = 0; x < MAPSIZE; x++)
+            {
+                uint16_t t = MAPSPOT(x, y, 0);
+                if (t >= 107 && t <= 145)
+                    used[t - 107] = true;
+            }
+        // Start search at the cursor's area tile if valid, otherwise at 107
+        uint16_t cursorArea = MAPSPOT(cx, cy, 0);
+        int startIdx = (cursorArea >= 107 && cursorArea <= 145) ? (cursorArea - 107) : 0;
+        for (int i = 0; i < 39; i++)
+        {
+            int idx = (startIdx + i) % 39;
+            if (!used[idx])
+            {
+                area_tile = 107 + idx;
+                break;
+            }
+        }
+    }
+
+    // floor_texture: copy from cursor position
+    uint16_t floor_texture = FLOORSPOT(cx, cy);
+
+    // door: always add, tile depends on orientation
+    AgentOpRoomOutline::Door door;
+    door.tile = verticalDoorWall ? 90 : 91;
+
+    printf("AGENT applyRoomOutline: defaults wall=%u area=%u floor_tex=%u door_tile=%u\n",
+           wall, area_tile, floor_texture, door.tile);
+
+    // Shift the room outward if the desired footprint collides with existing
+    // non-solid tiles (area tiles, other doors, empty space).
+    const int MAX_SHIFT = 32;
+    int bestRx = rx, bestRy = ry;
+    int shift = 0;
+    for (shift = 0; shift <= MAX_SHIFT; shift++)
+    {
+        int tryRx = rx;
+        int tryRy = ry;
+        if (op.side == "left")  tryRx = rx - shift;
+        if (op.side == "right") tryRx = rx + shift;
+        if (op.side == "top")   tryRy = ry - shift;
+        if (op.side == "bottom")tryRy = ry + shift;
+
+        // Check if the full footprint (walls + interior) is within map bounds
+        if (tryRx - 1 < 0 || tryRy - 1 < 0 ||
+            tryRx + rw + 1 >= MAPSIZE || tryRy + rh + 1 >= MAPSIZE)
+            continue;
+
+        // Check that no existing non-solid tiles are within the footprint
+        // (excluding the door tile itself, which may be a non-solid area tile
+        // belonging to the current room)
+        bool collision = false;
+        for (int y = tryRy - 1; y <= tryRy + rh && !collision; y++)
+        {
+            for (int x = tryRx - 1; x <= tryRx + rw && !collision; x++)
+            {
+                // Skip the door tile — it's allowed to overlap the current room
+                if (x == doorX && y == doorY)
+                    continue;
+
+                // Non-solid tiles (area tiles, empty) mean we'd overwrite
+                // an existing room or passageway.
+                if (!MAPSPOT_ISSOLID(x, y))
+                {
+                    collision = true;
+                }
+            }
+        }
+
+        if (!collision)
+        {
+            bestRx = tryRx;
+            bestRy = tryRy;
+            break;
+        }
+    }
+
+    if (shift > MAX_SHIFT)
+    {
+        printf("AGENT applyRoomOutline: could not find collision-free placement\n");
+        return;
+    }
+
+    rx = bestRx;
+    ry = bestRy;
+
+    int doorOffset = verticalDoorWall ? (cy - ry) : (cx - rx);
+    printf("AGENT applyRoomOutline: computed pos=(%d,%d) door=(%d,%d) side=%s offset=%d (shifted %d)\n",
+           rx, ry, doorX, doorY, op.side.c_str(), doorOffset, shift);
 
     // Top wall
     applyFillRect(AgentOpFillRect{vec2i(rx - 1, ry - 1), rw + 2, 1, 0, wall});
@@ -608,46 +592,16 @@ void MapAgent::applyRoomOutline(const AgentOpRoomOutline &op)
     applyFillRect(AgentOpFillRect{vec2i(rx + rw, ry), 1, rh, 0, wall});
 
     // Interior: fill with area tile
-    applyFillRect(AgentOpFillRect{vec2i(rx, ry), rw, rh, 0, op.area_tile});
+    applyFillRect(AgentOpFillRect{vec2i(rx, ry), rw, rh, 0, area_tile});
 
     // Floor/ceiling texture for interior
-    if (op.floor_texture != 0)
+    applyFillRect(AgentOpFillRect{vec2i(rx, ry), rw, rh, 2, floor_texture});
+
+    // Door placement (always present)
+    if (TILEINMAP(doorX, doorY))
     {
-        applyFillRect(AgentOpFillRect{vec2i(rx, ry), rw, rh, 2, op.floor_texture});
-    }
-
-    // Door placement
-    if (op.door)
-    {
-        const auto &d = *op.door;
-        int dx = 0, dy = 0;
-
-        if (d.side == "left")
-        {
-            dx = rx - 1;
-            dy = ry + d.offset;
-        }
-        else if (d.side == "right")
-        {
-            dx = rx + rw;
-            dy = ry + d.offset;
-        }
-        else if (d.side == "top")
-        {
-            dx = rx + d.offset;
-            dy = ry - 1;
-        }
-        else if (d.side == "bottom")
-        {
-            dx = rx + d.offset;
-            dy = ry + rh;
-        }
-
-        if (TILEINMAP(dx, dy))
-        {
-            MAPSPOT(dx, dy, 0) = d.tile;
-            MAPSPOT(dx, dy, 1) = 0; // clear actors at door
-        }
+        MAPSPOT(doorX, doorY, 0) = door.tile;
+        MAPSPOT(doorX, doorY, 1) = 0; // clear actors at door
     }
 }
 
@@ -788,154 +742,3 @@ void MapAgent::applyFloorCeil(const AgentOpFloorCeil &op)
     }
 }
 
-// --- Room extraction ---
-
-RoomInfo MapAgent::extractRoom(Point2i seed)
-{
-    RoomInfo room;
-    room.id = 0;
-
-    int sx = seed.v[0];
-    int sy = seed.v[1];
-
-    if (!TILEINMAP(sx, sy))
-        return room;
-
-    // If cursor is on a solid tile, return empty room
-    if (MAPSPOT_ISSOLID(sx, sy))
-        return room;
-
-    // BFS flood-fill for contiguous non-solid region
-    std::queue<Point2i> q;
-    std::set<std::pair<int, int>> visited;
-    std::set<std::pair<int, int>> perimeterSet;
-
-    q.push(seed);
-    visited.insert({sx, sy});
-
-    const int dx[4] = {1, -1, 0, 0};
-    const int dy[4] = {0, 0, 1, -1};
-
-    int minX = sx, minY = sy, maxX = sx, maxY = sy;
-
-    while (!q.empty())
-    {
-        Point2i cur = q.front();
-        q.pop();
-        int cx = cur.v[0];
-        int cy = cur.v[1];
-
-        room.tiles.push_back(cur);
-
-        if (cx < minX) minX = cx;
-        if (cy < minY) minY = cy;
-        if (cx > maxX) maxX = cx;
-        if (cy > maxY) maxY = cy;
-
-        for (int i = 0; i < 4; i++)
-        {
-            int nx = cx + dx[i];
-            int ny = cy + dy[i];
-
-            if (!TILEINMAP(nx, ny))
-            {
-                // Map edge acts as perimeter
-                perimeterSet.insert({nx, ny});
-                continue;
-            }
-
-            if (MAPSPOT_ISSOLID(nx, ny))
-            {
-                // Solid neighbor → perimeter
-                perimeterSet.insert({nx, ny});
-            }
-            else if (MAPSPOT_ISDOOR(nx, ny))
-            {
-                // Door neighbor → record as door, also perimeter
-                RoomInfo::DoorInfo di;
-                di.pos = vec2i(nx, ny);
-                di.tile = MAPSPOT(nx, ny, 0);
-                di.connects_to_room_id = -1;
-                room.doors.push_back(di);
-                perimeterSet.insert({nx, ny});
-            }
-            else if (!visited.count({nx, ny}))
-            {
-                visited.insert({nx, ny});
-                q.push(vec2i(nx, ny));
-            }
-        }
-    }
-
-    room.bounds.p[0] = vec2i(minX, minY);
-    room.bounds.p[1] = vec2i(maxX, maxY);
-
-    for (const auto &p : perimeterSet)
-    {
-        room.perimeter.push_back(vec2i(p.first, p.second));
-    }
-
-    return room;
-}
-
-std::vector<RoomInfo> MapAgent::findAdjacentRooms(const RoomInfo &room)
-{
-    std::vector<RoomInfo> adjacent;
-
-    if (room.doors.empty())
-        return adjacent;
-
-    // For each door, flood-fill into the connected room
-    for (const auto &doorInfo : room.doors)
-    {
-        int dx = doorInfo.pos.v[0];
-        int dy = doorInfo.pos.v[1];
-
-        // Determine door orientation: vertical door (even tile) connects horizontally
-        bool verticalDoor = (doorInfo.tile % 2 == 0);
-        int stepX = verticalDoor ? 1 : 0;
-        int stepY = verticalDoor ? 0 : 1;
-
-        // Try both directions from the door
-        for (int sign = -1; sign <= 1; sign += 2)
-        {
-            int nx = dx + stepX * sign;
-            int ny = dy + stepY * sign;
-
-            if (!TILEINMAP(nx, ny))
-                continue;
-            if (MAPSPOT_ISSOLID(nx, ny))
-                continue;
-            if (MAPSPOT_ISDOOR(nx, ny))
-                continue;
-
-            // Check that this tile isn't already in the current room
-            bool inCurrentRoom = false;
-            for (const auto &t : room.tiles)
-            {
-                if (t.v[0] == nx && t.v[1] == ny)
-                {
-                    inCurrentRoom = true;
-                    break;
-                }
-            }
-            if (inCurrentRoom)
-                continue;
-
-            RoomInfo adjRoom = extractRoom(vec2i(nx, ny));
-            if (!adjRoom.tiles.empty())
-            {
-                adjRoom.id = static_cast<int>(adjacent.size()) + 1;
-                // Update door connection info
-                for (auto &d : adjRoom.doors)
-                {
-                    if (d.pos.v[0] == dx && d.pos.v[1] == dy)
-                        d.connects_to_room_id = room.id;
-                }
-                adjacent.push_back(adjRoom);
-            }
-        }
-    }
-
-    return adjacent;
-}

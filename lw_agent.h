@@ -21,7 +21,6 @@
 #include <cstdint>
 #include <optional>
 #include <string>
-#include <tuple>
 #include <variant>
 #include <vector>
 
@@ -50,15 +49,16 @@ struct AgentOpFillRect
 
 struct AgentOpRoomOutline
 {
-    Point2i pos; // top-left of the room interior
+    // No pos — the editor computes placement automatically.
+    // side tells which direction from the cursor to place the room:
+    // "left", "right", "top", "bottom"
+    std::string side;
     int w, h;    // interior dimensions
     uint16_t wall_tile;
     uint16_t area_tile;    // tile value for interior floor (AREATILE..AREATILE+NUMAREAS-1, i.e. 107..145)
     uint16_t floor_texture; // combined floor+ceiling (low byte = floor, high byte = ceiling)
     struct Door
     {
-        std::string side;    // "left", "right", "top", "bottom"
-        int offset;          // tiles from top-left of that wall (0-based)
         uint16_t tile;       // door tile value (e.g. 90 = vertical, 91 = horizontal)
     };
     std::optional<Door> door;
@@ -96,30 +96,11 @@ struct AgentOpsFile
 
 // --- Context types ---
 
-struct RoomInfo
-{
-    int id;
-    std::vector<Point2i> tiles;    // all tile positions in the room
-    std::vector<Point2i> perimeter; // solid tiles bordering this room
-    Box2i bounds;
-    struct DoorInfo
-    {
-        Point2i pos;
-        uint16_t tile;
-        int connects_to_room_id; // -1 if unknown
-    };
-    std::vector<DoorInfo> doors; // doors on perimeter
-};
-
+// Minimal context — the agent no longer needs room detection or cursor position.
+// The editor handles all placement decisions internally.
 struct AgentContext
 {
-    int map_size;
-    Point2i cursor;
-    RoomInfo current_room;
-    std::vector<RoomInfo> adjacent_rooms;
-    // surrounding_shell: tiles in bounds.expand(1) not in current_room
-    // tuple: (x, y, plane0, plane1, floor_texture, ceiling_texture)
-    std::vector<std::tuple<Point2i, uint16_t, uint16_t, uint16_t, uint16_t>> shell;
+    int version;
 };
 
 /**
@@ -146,10 +127,6 @@ public:
 private:
     MapTool_Map_t *m_map;
     Point2i m_cursor;
-
-    // Flood-fill to find room boundaries
-    RoomInfo extractRoom(Point2i seed);
-    std::vector<RoomInfo> findAdjacentRooms(const RoomInfo &room);
 
     // Per-op applicators
     void applySet(const AgentOpSet &op);
