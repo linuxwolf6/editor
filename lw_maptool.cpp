@@ -727,6 +727,7 @@ struct MapTool::NonPodData
     std::function<bool()> pasteTileCb;
     std::function<void(int)> numberDownCb;
     std::function<void()> drawTileInfoCb;
+    AgentOpRoomOutline roomOutline;
 };
 
 void MapTool::map_UpdateEdit(Edit *edit)
@@ -3847,11 +3848,17 @@ void MapTool::addToEdit(Edit *edit)
 
 void MapTool::updateEdit(Edit *edit)
 {
+    edit->addItem_group("agent");
+
     edit->addItem_string("agentCommand", priv.agentCommandBuffer,
                          sizeof(priv.agentCommandBuffer));
     edit->addItem_string("agentStatus", priv.agentStatusBuffer,
                          sizeof(priv.agentStatusBuffer));
     edit->setItemFlag("agentStatus", Edit_ItemFlag::ReadOnly, true);
+
+    MapAgent::RoomOutline_AddToEdit(&priv.nonPodData->roomOutline, edit);
+
+    edit->navigateBack();
 
     edit->addItem_group("map");
     map_UpdateEdit(edit);
@@ -4353,6 +4360,19 @@ void MapTool::updateFrame()
     if (priv.commandSet.agentExecute->pending())
     {
         agentExecute();
+    }
+
+    auto& roomOutline = priv.nonPodData->roomOutline;
+    if (roomOutline.execute)
+    {
+        roomOutline.execute = false;
+
+        MapAgent agent(&priv.maps[priv.mapIndex], priv.tilePos);
+        agent.applyRoomOutline(roomOutline);
+
+        snprintf(priv.agentStatusBuffer, sizeof(priv.agentStatusBuffer),
+                 "roomOutline applied: side=%s w=%d h=%d", AgentSide_Str[roomOutline.side],
+                 roomOutline.w, roomOutline.h);
     }
 
     if (priv.agentThreadDone)

@@ -25,12 +25,29 @@
 #include <vector>
 
 #include "lw_vec.h"
-#include "lw_maptool.h"
 
 namespace lwlib
 {
 
+// Forward-declare types (full definitions in other headers)
+class Edit;
+struct MapTool_Map_s;
+
 // --- Operation types (mirrors JSON schema in agent_ops.json) ---
+
+namespace AgentSide
+{
+enum e
+{
+    Left,
+    Right,
+    Top,
+    Bottom,
+    Max,
+};
+}
+
+lwlib_EnumStrExtern(AgentSide);
 
 struct AgentOpSet
 {
@@ -50,13 +67,13 @@ struct AgentOpFillRect
 struct AgentOpRoomOutline
 {
     // No pos — the editor computes placement automatically.
-    // side tells which direction from the cursor to place the room:
-    // "left", "right", "top", "bottom"
-    std::string side;
-    int w, h;    // interior dimensions
-    uint16_t wall_tile;
-    uint16_t area_tile;    // tile value for interior floor (AREATILE..AREATILE+NUMAREAS-1, i.e. 107..145)
-    uint16_t floor_texture; // combined floor+ceiling (low byte = floor, high byte = ceiling)
+    // side tells which direction from the cursor to place the room.
+    AgentSide::e side = AgentSide::Left;
+    int w = 4, h = 4;    // interior dimensions
+    uint16_t wall_tile = 0;
+    uint16_t area_tile = 107;    // tile value for interior floor (AREATILE..AREATILE+NUMAREAS-1, i.e. 107..145)
+    uint16_t floor_texture = 0; // combined floor+ceiling (low byte = floor, high byte = ceiling)
+    bool execute = false;
     struct Door
     {
         uint16_t tile;       // door tile value (e.g. 90 = vertical, 91 = horizontal)
@@ -110,7 +127,7 @@ struct AgentContext
 class MapAgent
 {
 public:
-    MapAgent(MapTool_Map_t *map, Point2i cursor_pos);
+    MapAgent(struct MapTool_Map_s *map, Point2i cursor_pos);
 
     // --- Context export ---
     AgentContext buildContext();
@@ -120,18 +137,23 @@ public:
     static AgentOpsFile parseOpsFile(const std::string &path);
     bool applyOps(const AgentOpsFile &ops);
 
+    // Per-op applicators (public so editor can invoke individual ops directly)
+    void applyRoomOutline(const AgentOpRoomOutline &op);
+
+    // --- Edit panel helpers ---
+    static void RoomOutline_AddToEdit(AgentOpRoomOutline *ro, Edit *edit);
+
     // --- Prompt construction ---
     static std::string buildPromptSuffix(const std::string &userCommand,
                                          const std::string &opsFilePath);
 
 private:
-    MapTool_Map_t *m_map;
+    struct MapTool_Map_s *m_map;
     Point2i m_cursor;
 
     // Per-op applicators
     void applySet(const AgentOpSet &op);
     void applyFillRect(const AgentOpFillRect &op);
-    void applyRoomOutline(const AgentOpRoomOutline &op);
     void applyFloodFill(const AgentOpFloodFill &op);
     void applyDoor(const AgentOpDoor &op);
     void applyFloorCeil(const AgentOpFloorCeil &op);
