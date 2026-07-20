@@ -169,6 +169,17 @@ static AgentOp parseOp(const json &opJson)
             ro.side = AgentSide::Left; // fallback
         ro.w = intFromJson(std::as_const(r)["w"]);
         ro.h = intFromJson(std::as_const(r)["h"]);
+        // door_needed: default to true unless explicitly set to false
+        if (hasKey(r, "door_needed"))
+        {
+            const json &doorNeeded = std::as_const(r)["door_needed"];
+            std::string dnStr = doorNeeded.get<std::string>();
+            ro.door_needed = (dnStr != "false" && dnStr != "0" && dnStr != "no");
+        }
+        else
+        {
+            ro.door_needed = true;
+        }
         // wall_tile, area_tile, floor_texture, door are set by the editor
         // in applyRoomOutline based on the cursor and map context.
         ro.wall_tile = 0;
@@ -605,8 +616,8 @@ void MapAgent::applyRoomOutline(const AgentOpRoomOutline &op)
     // Floor/ceiling texture for interior
     applyFillRect(AgentOpFillRect{vec2i(rx, ry), rw, rh, 2, floor_texture});
 
-    // Door placement (always present)
-    if (TILEINMAP(doorX, doorY))
+    // Door placement (only if door_needed is true)
+    if (op.door_needed && TILEINMAP(doorX, doorY))
     {
         MAPSPOT(doorX, doorY, 0) = door.tile;
         MAPSPOT(doorX, doorY, 1) = 0; // clear actors at door
@@ -757,6 +768,7 @@ void MapAgent::RoomOutline_AddToEdit(AgentOpRoomOutline *ro, Edit *edit)
                        AgentSide_Str, NULL, AgentSide_StrCount);
     edit->addItem_int("w", &ro->w);
     edit->addItem_int("h", &ro->h);
+    edit->addItem_bool("door_needed", &ro->door_needed);
     edit->addItem_bool("execute", &ro->execute);
     edit->navigateBack();
 }
