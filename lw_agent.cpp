@@ -23,10 +23,16 @@
 #include <nlohmann/json.hpp>
 
 #include "lw_agent.h"
+#include "lw_edit.h"
+#include "lw_maptool.h"
 #include "wl_def.h"
 
 using namespace lwlib;
 using json = nlohmann::json;
+
+namespace lwlib {
+lwlib_EnumStr(AgentSide, "left", "right", "top", "bottom", );
+}
 
 // Local macros matching those in lw_maptool.cpp for accessing the map.
 // Undefine the wl_def.h version first.
@@ -150,7 +156,17 @@ static AgentOp parseOp(const json &opJson)
         const json &r = std::as_const(opJson)["room_outline"];
         AgentOpRoomOutline ro;
         // side is required — editor computes position from cursor + side
-        ro.side = std::as_const(r)["side"].get<std::string>();
+        std::string sideStr = std::as_const(r)["side"].get<std::string>();
+        if (sideStr == "left")
+            ro.side = AgentSide::Left;
+        else if (sideStr == "right")
+            ro.side = AgentSide::Right;
+        else if (sideStr == "top")
+            ro.side = AgentSide::Top;
+        else if (sideStr == "bottom")
+            ro.side = AgentSide::Bottom;
+        else
+            ro.side = AgentSide::Left; // fallback
         ro.w = intFromJson(std::as_const(r)["w"]);
         ro.h = intFromJson(std::as_const(r)["h"]);
         // wall_tile, area_tile, floor_texture, door are set by the editor
@@ -195,7 +211,7 @@ static AgentOp parseOp(const json &opJson)
 // MapAgent implementation
 // ---------------------------------------------------------------------------
 
-MapAgent::MapAgent(MapTool_Map_t *map, Point2i cursor_pos)
+MapAgent::MapAgent(struct MapTool_Map_s *map, Point2i cursor_pos)
     : m_map(map), m_cursor(cursor_pos)
 {
 }
@@ -417,7 +433,7 @@ void MapAgent::applyFillRect(const AgentOpFillRect &op)
 void MapAgent::applyRoomOutline(const AgentOpRoomOutline &op)
 {
     printf("AGENT applyRoomOutline: side=%s w=%d h=%d\n",
-           op.side.c_str(), op.w, op.h);
+           AgentSide_Str[op.side], op.w, op.h);
 #ifdef AGENT_DRY_RUN
     return;
 #endif
@@ -434,7 +450,7 @@ void MapAgent::applyRoomOutline(const AgentOpRoomOutline &op)
     // (left/right placement → door on vertical wall; top/bottom → horizontal)
     bool verticalDoorWall = false;
 
-    if (op.side == "left")
+    if (op.side == AgentSide::Left)
     {
         // Room is to the left of cursor. Door connects at (cx-1, cy).
         doorX = cx - 1;
@@ -443,7 +459,7 @@ void MapAgent::applyRoomOutline(const AgentOpRoomOutline &op)
         ry = cy - rh / 2;       // centre vertically on cursor
         verticalDoorWall = true;
     }
-    else if (op.side == "right")
+    else if (op.side == AgentSide::Right)
     {
         doorX = cx + 1;
         doorY = cy;
@@ -451,7 +467,7 @@ void MapAgent::applyRoomOutline(const AgentOpRoomOutline &op)
         ry = cy - rh / 2;
         verticalDoorWall = true;
     }
-    else if (op.side == "top")
+    else if (op.side == AgentSide::Top)
     {
         doorX = cx;
         doorY = cy - 1;
@@ -459,7 +475,7 @@ void MapAgent::applyRoomOutline(const AgentOpRoomOutline &op)
         ry = doorY - rh;        // interior is above the door; door on bottom wall
         verticalDoorWall = false;
     }
-    else if (op.side == "bottom")
+    else if (op.side == AgentSide::Bottom)
     {
         doorX = cx;
         doorY = cy + 1;
@@ -469,7 +485,7 @@ void MapAgent::applyRoomOutline(const AgentOpRoomOutline &op)
     }
     else
     {
-        printf("AGENT applyRoomOutline: unknown side '%s', skipping\n", op.side.c_str());
+        printf("AGENT applyRoomOutline: unknown side, skipping\n");
         return;
     }
 
@@ -518,11 +534,11 @@ void MapAgent::applyRoomOutline(const AgentOpRoomOutline &op)
 
         int tryRx = rx;
         int tryRy = ry;
-        if (op.side == "left" || op.side == "right")
+        if (op.side == AgentSide::Left || op.side == AgentSide::Right)
         {
             tryRy = ry + shift;
         }
-        if (op.side == "top" || op.side == "bottom")
+        if (op.side == AgentSide::Top || op.side == AgentSide::Bottom)
         {
             tryRx = rx + shift;
         }
@@ -572,7 +588,7 @@ void MapAgent::applyRoomOutline(const AgentOpRoomOutline &op)
 
     int doorOffset = verticalDoorWall ? (cy - ry) : (cx - rx);
     printf("AGENT applyRoomOutline: computed pos=(%d,%d) door=(%d,%d) side=%s offset=%d (shifted %d)\n",
-           rx, ry, doorX, doorY, op.side.c_str(), doorOffset, shift);
+           rx, ry, doorX, doorY, AgentSide_Str[op.side], doorOffset, shift);
 
     // Top wall
     applyFillRect(AgentOpFillRect{vec2i(rx - 1, ry - 1), rw + 2, 1, 0, wall});
@@ -732,5 +748,16 @@ void MapAgent::applyFloorCeil(const AgentOpFloorCeil &op)
             FLOORSPOT(x, y) = val;
         }
     }
+}
+
+void MapAgent::RoomOutline_AddToEdit(AgentOpRoomOutline *ro, Edit *edit)
+{
+    edit->addItem_group("roomOutline");
+    edit->addItem_enum("side", (int *)&ro->side,
+                       AgentSide_Str, NULL, AgentSide_StrCount);
+    edit->addItem_int("w", &ro->w);
+    edit->addItem_int("h", &ro->h);
+    edit->addItem_bool("execute", &ro->execute);
+    edit->navigateBack();
 }
 
