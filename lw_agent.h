@@ -74,6 +74,7 @@ struct AgentOpRoomOutline
     uint16_t area_tile = 107;    // tile value for interior floor (AREATILE..AREATILE+NUMAREAS-1, i.e. 107..145)
     uint16_t floor_texture = 0; // combined floor+ceiling (low byte = floor, high byte = ceiling)
     bool execute = false;
+    bool door_needed = true; // whether to insert a door when executing the operation
     struct Door
     {
         uint16_t tile;       // door tile value (e.g. 90 = vertical, 91 = horizontal)

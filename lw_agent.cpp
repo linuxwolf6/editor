@@ -169,6 +169,17 @@ static AgentOp parseOp(const json &opJson)
             ro.side = AgentSide::Left; // fallback
         ro.w = intFromJson(std::as_const(r)["w"]);
         ro.h = intFromJson(std::as_const(r)["h"]);
+        // door_needed: default to true unless explicitly set to false
+        if (hasKey(r, "door_needed"))
+        {
+            const json &doorNeeded = std::as_const(r)["door_needed"];
+            std::string dnStr = doorNeeded.get<std::string>();
+            ro.door_needed = (dnStr != "false" && dnStr != "0" && dnStr != "no");
+        }
+        else
+        {
+            ro.door_needed = true;
+        }
         // wall_tile, area_tile, floor_texture, door are set by the editor
         // in applyRoomOutline based on the cursor and map context.
         ro.wall_tile = 0;
@@ -341,6 +352,12 @@ std::string MapAgent::buildPromptSuffix(const std::string &userCommand,
        << "The editor handles all of that automatically based on the cursor context.\n"
        << "Just specify the side (\"left\", \"right\", \"top\", \"bottom\") and dimensions.\n"
        << "\n"
+       << "If the user explicitly asks for no door (phrases like \"without adding a door\", \"no door\", \"don't add a door\", or \"omit a door\"),\n"
+       << "include the optional field \"door_needed\":\"false\" in the room_outline op.\n"
+       << "If the user requests a door, set \"door_needed\":\"true\". Acceptable string values are\n"
+       << "\"true\"/\"false\", \"1\"/\"0\", or \"yes\"/\"no\". If unspecified, the editor\n"
+       << "will assume a door may be added (omit the field or set \"true\").\n"
+       << "\n"
        << "Write tile operations to " << opsFilePath << " using the write tool.\n"
        << "JSON format: {\"version\":\"1\",\"ops\":[{...},{...}]}\n"
        << "where each op object has a single key naming the operation.\n"
@@ -355,7 +372,7 @@ std::string MapAgent::buildPromptSuffix(const std::string &userCommand,
        << "- set: {\"x\":\"N\",\"y\":\"N\",\"plane\":\"N\",\"val\":\"N\"}\n"
        << "- fill_rect: {\"x\":\"N\",\"y\":\"N\",\"w\":\"N\",\"h\":\"N\","
        << "\"plane\":\"N\",\"val\":\"N\"}\n"
-       << "- room_outline: {\"side\":\"left|right|top|bottom\",\"w\":\"N\",\"h\":\"N\"}\n"
+       << "- room_outline: {\"side\":\"left|right|top|bottom\",\"w\":\"N\",\"h\":\"N\",\"door_needed\":\"true|false\"} (optional)\n"
        << "- door: {\"x\":\"N\",\"y\":\"N\",\"tile\":\"N\"}\n"
        << "- floorceil: {\"x\":\"N\",\"y\":\"N\",\"w\":\"N\",\"h\":\"N\","
        << "\"floor\":\"N\",\"ceil\":\"N\"}\n"
@@ -432,8 +449,8 @@ void MapAgent::applyFillRect(const AgentOpFillRect &op)
 
 void MapAgent::applyRoomOutline(const AgentOpRoomOutline &op)
 {
-    printf("AGENT applyRoomOutline: side=%s w=%d h=%d\n",
-           AgentSide_Str[op.side], op.w, op.h);
+    printf("AGENT applyRoomOutline: side=%s w=%d h=%d door_needed=%d\n",
+           AgentSide_Str[op.side], op.w, op.h, op.door_needed ? 1 : 0);
 #ifdef AGENT_DRY_RUN
     return;
 #endif
@@ -502,14 +519,37 @@ void MapAgent::applyRoomOutline(const AgentOpRoomOutline &op)
     if (wall == 0)
         wall = 1;
 
-    // area_tile: find the next free area tile, starting from the cursor's area
-    uint16_t area_tile = 107; // AREATILE
-
-    // Start search at the cursor's area tile if valid, otherwise at 107
-    uint16_t cursorArea = MAPSPOT(cx, cy, 0);
-    if (cursorArea >= AREATILE && cursorArea < AREATILE + NUMAREAS)
+    // area_tile: find an unused area code not yet present in the map.
+    // First, determine which area codes are already in use.
+    uint16_t area_tile = MAPSPOT(cx, cy, 0);
+    if (op.door_needed)
     {
-        area_tile = cursorArea;
+        bool areaUsed[NUMAREAS] = {};
+        for (int y = 0; y < MAPSIZE; y++)
+        {
+            for (int x = 0; x < MAPSIZE; x++)
+            {
+                uint16_t t = MAPSPOT(x, y, 0);
+                if (t >= AREATILE && t <= LASTAREA)
+                    areaUsed[t - AREATILE] = true;
+            }
+        }
+        // Pick the first unused area code (skip area 0 = AREATILE+0 if possible,
+        // to avoid reusing the same area as adjacent rooms).
+        for (int i = 1; i < NUMAREAS; i++)
+        {
+            if (!areaUsed[i])
+            {
+                area_tile = AREATILE + i;
+                break;
+            }
+        }
+        // Fallback: area 0 if no other code is available
+        if (area_tile == AREATILE && areaUsed[0])
+        {
+            // All areas used — reuse 0 anyway (shouldn't happen normally)
+            area_tile = AREATILE;
+        }
     }
 
     // floor_texture: copy from cursor position
@@ -587,8 +627,10 @@ void MapAgent::applyRoomOutline(const AgentOpRoomOutline &op)
     ry = bestRy;
 
     int doorOffset = verticalDoorWall ? (cy - ry) : (cx - rx);
-    printf("AGENT applyRoomOutline: computed pos=(%d,%d) door=(%d,%d) side=%s offset=%d (shifted %d)\n",
-           rx, ry, doorX, doorY, AgentSide_Str[op.side], doorOffset, shift);
+    printf(
+        "AGENT applyRoomOutline: computed pos=(%d,%d) door=(%d,%d) side=%s offset=%d (shifted "
+        "%d)\n",
+        rx, ry, doorX, doorY, AgentSide_Str[op.side], doorOffset, shift);
 
     // Top wall
     applyFillRect(AgentOpFillRect{vec2i(rx - 1, ry - 1), rw + 2, 1, 0, wall});
@@ -605,11 +647,59 @@ void MapAgent::applyRoomOutline(const AgentOpRoomOutline &op)
     // Floor/ceiling texture for interior
     applyFillRect(AgentOpFillRect{vec2i(rx, ry), rw, rh, 2, floor_texture});
 
-    // Door placement (always present)
+    // Door / open passage placement
     if (TILEINMAP(doorX, doorY))
     {
-        MAPSPOT(doorX, doorY, 0) = door.tile;
-        MAPSPOT(doorX, doorY, 1) = 0; // clear actors at door
+        if (op.door_needed)
+        {
+            // Place a door tile to connect the two rooms
+            MAPSPOT(doorX, doorY, 0) = door.tile;
+            MAPSPOT(doorX, doorY, 1) = 0; // clear actors at door
+        }
+        else
+        {
+            // Remove the common wall so the rooms connect openly.
+            // Replace the entire shared wall segment with the area tile
+            // from the cursor's position (the existing room).
+            uint16_t connectArea = MAPSPOT(cx, cy, 0);
+            if (!(connectArea >= AREATILE && connectArea <= LASTAREA))
+                connectArea = area_tile;
+
+            if (op.side == AgentSide::Left || op.side == AgentSide::Right)
+            {
+                // Shared wall runs vertically along x = doorX
+                int wx = doorX;
+                for (int wy = ry; wy < ry + rh; wy++)
+                {
+                    if (!TILEINMAP(wx, wy))
+                        continue;
+                    // Check that the tile on the cursor side is non-solid
+                    int adjX = (op.side == AgentSide::Left) ? wx + 1 : wx - 1;
+                    if (TILEINMAP(adjX, wy) && !MAPSPOT_ISSOLID(adjX, wy))
+                    {
+                        MAPSPOT(wx, wy, 0) = connectArea;
+                        MAPSPOT(wx, wy, 1) = 0;
+                    }
+                }
+            }
+            else // Top or Bottom
+            {
+                // Shared wall runs horizontally along y = doorY
+                int wy = doorY;
+                for (int wx = rx; wx < rx + rw; wx++)
+                {
+                    if (!TILEINMAP(wx, wy))
+                        continue;
+                    // Check that the tile on the cursor side is non-solid
+                    int adjY = (op.side == AgentSide::Top) ? wy + 1 : wy - 1;
+                    if (TILEINMAP(wx, adjY) && !MAPSPOT_ISSOLID(wx, adjY))
+                    {
+                        MAPSPOT(wx, wy, 0) = connectArea;
+                        MAPSPOT(wx, wy, 1) = 0;
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -757,6 +847,7 @@ void MapAgent::RoomOutline_AddToEdit(AgentOpRoomOutline *ro, Edit *edit)
                        AgentSide_Str, NULL, AgentSide_StrCount);
     edit->addItem_int("w", &ro->w);
     edit->addItem_int("h", &ro->h);
+    edit->addItem_bool("door_needed", &ro->door_needed);
     edit->addItem_bool("execute", &ro->execute);
     edit->navigateBack();
 }
