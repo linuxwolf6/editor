@@ -718,6 +718,7 @@ lwlib_EnumStr(MapTool_LightTileComponent, "Ambient", "Lit", );
 struct MapTool::NonPodData
 {
     std::filesystem::path programDataPath;
+    std::filesystem::path rawmapsPath;
     std::function<void()> drawTilesCb;
     std::function<void()> otherDrawTilesCb;
     std::function<void()> lightModeCb;
@@ -887,7 +888,7 @@ void MapTool::loadMaps_FileFormatRaw()
             continue;
 
         auto rawpath =
-            (priv.nonPodData->programDataPath / "rawmaps" / entry.rawFileName.v).string();
+            (priv.nonPodData->rawmapsPath / entry.rawFileName.v).string();
 
         fp = fopen(rawpath.c_str(), "rb");
         if (fp != NULL)
@@ -1127,7 +1128,7 @@ void MapTool::saveMaps_FileFormatRaw(const char *rawFileName)
         }
     }
 
-    auto rawpath = (priv.nonPodData->programDataPath / "rawmaps" / rawFileName).string();
+    auto rawpath = (priv.nonPodData->rawmapsPath / rawFileName).string();
     fp = fopen(rawpath.c_str(), "wb");
     if (fp == NULL)
     {
@@ -1182,7 +1183,7 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
         nbFileName = priv.nbFileName;
     }
 
-    auto rawpath = (priv.nonPodData->programDataPath / "rawmaps" / nbFileName).string();
+    auto rawpath = (priv.nonPodData->rawmapsPath / nbFileName).string();
 
     lwlib::CNbMap nbmap(lwlib::vec2i(64, 64));
     map = &priv.maps[priv.mapIndex];
@@ -3640,7 +3641,9 @@ MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t key
 
     // place all non POD data into this struct.
     priv.nonPodData =
-        new NonPodData{programDataPath, drawTilesCb,         otherDrawTilesCb,
+        new NonPodData{programDataPath, 
+                       std::filesystem::current_path() / "rawmaps",
+                       drawTilesCb,         otherDrawTilesCb,
                        lightModeCb,     toggleCeilingModeCb, toggleShadedLightModeCb,
                        yankTileCb,      pasteTileCb,         numberDownCb,
                        drawTileInfoCb};

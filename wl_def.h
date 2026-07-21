@@ -853,6 +853,7 @@ extern  boolean  param_goodtimes;
 extern  boolean  param_ignorenumchunks;
 extern  boolean  param_editmode;
 extern  boolean  param_gl;
+extern  boolean  param_largefont;
 extern  boolean  param_nosound;
 
 extern  ED_t     ed;

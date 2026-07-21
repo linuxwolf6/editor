@@ -324,10 +324,10 @@ void TileViewer::draw(Gl *gl)
 	cx = (sw / 2);
 	cy = (sh / 2);
 
-	sw = TEXTURESIZE;
+	sw = TEXTURESIZE * (param_largefont ? 2 : 1);
 	cx = cx - (sw + 2 * bw) * nw / 2;
 
-	sh = TEXTURESIZE;
+	sh = TEXTURESIZE * (param_largefont ? 2 : 1);
 	cy = cy - (sh + 2 * bh) * nh / 2;
 
 	tileStart = (priv.tileSelector / (nw * nh)) * (nw * nh);

@@ -19,6 +19,7 @@
 #include "wl_shade.h"
 
 #define ED_FONTPATH "editor/textures/ui/font.tga"
+#define ED_FONTPATH_LARGE "editor/textures/ui/font_big.tga"
 #ifdef EDITSTATE_FILE
 #define ED_STATEFILE EDITSTATE_FILE
 #else
@@ -176,6 +177,7 @@ typedef struct ED_NonPODData_s
 {
     std::filesystem::path programDataPath;
     std::filesystem::path gameSpecificDataPath;
+    std::filesystem::path rawmapsPath;
 } ED_NonPODData_t;
 
 typedef struct ED_NbTileMapping_s
@@ -686,6 +688,7 @@ ED_t ED_New(const std::filesystem::path &programDataPath, const std::filesystem:
     auto privNonPOD = priv->nonPODDataPtr;
     privNonPOD->programDataPath = programDataPath;
     privNonPOD->gameSpecificDataPath = gameSpecificDataPath;
+    privNonPOD->rawmapsPath = std::filesystem::current_path() / "rawmaps";
     priv->mapPlanes = MAPPLANES;
 
 	priv->gl = new lwlib::Gl();
@@ -695,8 +698,8 @@ ED_t ED_New(const std::filesystem::path &programDataPath, const std::filesystem:
 
 	priv->palette = gamepal;
 
-    auto fontPath = programDataPath / ED_FONTPATH;
-	priv->font = new lwlib::Font(fontPath.string().c_str(), priv->palette);
+    auto fontPath = programDataPath / (param_largefont ? ED_FONTPATH_LARGE : ED_FONTPATH);
+	priv->font = new lwlib::Font(fontPath.string().c_str(), priv->palette, param_largefont);
 	priv->font->setColorRemap(priv->colorRemap);
 	priv->font->setGl(priv->gl);
 
