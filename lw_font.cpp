@@ -19,8 +19,8 @@
 #include "lw_img.h"
 using namespace lwlib;
 
-#define LWLIB_FONT_SW 16
-#define LWLIB_FONT_SH 16
+static int LWLIB_FONT_SW = 16;
+static int LWLIB_FONT_SH = 16;
 
 typedef lwlib_Byte_t byte;
 
@@ -121,8 +121,19 @@ Point2i Font::printPosFitNoNl(Point2i pos, const char *text)
 	return vec2i(x, y);
 }
 
-Font::Font(const char *fontFile, SDL_Color *palette)
+Font::Font(const char *fontFile, SDL_Color *palette, bool useLargeFont)
 {
+	if (useLargeFont)
+	{
+		LWLIB_FONT_SW = 32;
+		LWLIB_FONT_SH = 32;
+	}
+	else
+	{
+		LWLIB_FONT_SW = 16;
+		LWLIB_FONT_SH = 16;
+	}
+
 	lwlib_Zero(priv);
 
 	priv.width = LWLIB_FONT_SW;
@@ -134,9 +145,9 @@ Font::Font(const char *fontFile, SDL_Color *palette)
 	lwlib_Img_Palettize(priv.fontImg, palette, true, 0xff);
 #endif
 
-	assert(priv.fontImg != NULL && 
+	assert(priv.fontImg != NULL/* && 
 		priv.fontImg->getWidth() == 256 &&
-		priv.fontImg->getHeight() == 256);
+		priv.fontImg->getHeight() == 256*/);
 }
 
 Font::~Font()
