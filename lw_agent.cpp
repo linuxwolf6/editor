@@ -583,6 +583,24 @@ void MapAgent::applyRoomOutline(const AgentOpRoomOutline &op)
             tryRx = rx + shift;
         }
 
+        // Check door tile is within placement
+        bool door_placement_ok = true;
+        switch (op.side)
+        {
+            case AgentSide::Left:
+            case AgentSide::Right:
+                door_placement_ok = (doorY >= tryRy && doorY < tryRy + rh);
+                break;
+            case AgentSide::Top:
+            case AgentSide::Bottom:
+                door_placement_ok = (doorX >= tryRx && doorX < tryRx + rw);
+                break;
+            default:
+                break;
+        }
+        if (!door_placement_ok)
+            continue;
+
         // Check if the full footprint (walls + interior) is within map bounds
         if (tryRx - 1 < 0 || tryRy - 1 < 0 ||
             tryRx + rw + 1 >= MAPSIZE || tryRy + rh + 1 >= MAPSIZE)
@@ -596,10 +614,6 @@ void MapAgent::applyRoomOutline(const AgentOpRoomOutline &op)
         {
             for (int x = tryRx - 1; x <= tryRx + rw && !collision; x++)
             {
-                // Skip the door tile — it's allowed to overlap the current room
-                if (x == doorX && y == doorY)
-                    continue;
-
                 // Non-solid tiles (area tiles, empty) mean we'd overwrite
                 // an existing room or passageway.
                 if (!MAPSPOT_ISSOLID(x, y))
