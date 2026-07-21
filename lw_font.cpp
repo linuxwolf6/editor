@@ -121,24 +121,6 @@ Point2i Font::printPosFitNoNl(Point2i pos, const char *text)
 	return vec2i(x, y);
 }
 
-Font::Font(const char *fontFile, SDL_Color *palette)
-{
-	lwlib_Zero(priv);
-
-	priv.width = LWLIB_FONT_SW;
-	priv.height = LWLIB_FONT_SH;
-	priv.color = Font_Color::Grey;
-
-	priv.fontImg = Img::load(fontFile);
-#ifndef SDL_TRUE_COLOR
-	lwlib_Img_Palettize(priv.fontImg, palette, true, 0xff);
-#endif
-
-	assert(priv.fontImg != NULL/* && 
-		priv.fontImg->getWidth() == 256 &&
-		priv.fontImg->getHeight() == 256*/);
-}
-
 Font::Font(const char *fontFile, SDL_Color *palette, bool useLargeFont)
 {
 	if (useLargeFont)
