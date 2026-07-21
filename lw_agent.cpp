@@ -564,23 +564,28 @@ void MapAgent::applyRoomOutline(const AgentOpRoomOutline &op)
 
     // Shift the room outward if the desired footprint collides with existing
     // non-solid tiles (area tiles, other doors, empty space).
-    const int MAX_SHIFT = 16;
+    const int MAX_SHIFT = 32;
+    const int MAX_SIDE_SHIFT = 16;
     int bestRx = rx, bestRy = ry;
     int shift = 0;
     int shift_ind = 0;
     for (shift_ind = 0; shift_ind < MAX_SHIFT; shift_ind++)
     {
-        shift = (shift_ind & 1) ? -(shift_ind/2) : (shift_ind/2);
+        const int shift_side = shift_ind % MAX_SIDE_SHIFT;
+        const int shift_out = shift_ind / MAX_SIDE_SHIFT;
+        shift = (shift_side & 1) ? -(shift_side/2) : (shift_side/2);
 
         int tryRx = rx;
         int tryRy = ry;
         if (op.side == AgentSide::Left || op.side == AgentSide::Right)
         {
             tryRy = ry + shift;
+            tryRx += (op.side == AgentSide::Left ? -shift_out : shift_out);
         }
         if (op.side == AgentSide::Top || op.side == AgentSide::Bottom)
         {
             tryRx = rx + shift;
+            tryRy += (op.side == AgentSide::Top ? -shift_out : shift_out);
         }
 
         // Check door tile is within placement
@@ -606,6 +611,18 @@ void MapAgent::applyRoomOutline(const AgentOpRoomOutline &op)
             tryRx + rw + 1 >= MAPSIZE || tryRy + rh + 1 >= MAPSIZE)
             continue;
 
+        // Lambda: check if a position is an existing room wall tile —
+        // a solid tile that neighbours at least one non-solid tile.
+        auto is_room_wall_tile = [this](int x, int y) -> bool {
+            if (!TILEINMAP(x, y) || !MAPSPOT_ISSOLID(x, y))
+                return false;
+            if (TILEINMAP(x - 1, y) && !MAPSPOT_ISSOLID(x - 1, y)) return true;
+            if (TILEINMAP(x + 1, y) && !MAPSPOT_ISSOLID(x + 1, y)) return true;
+            if (TILEINMAP(x, y - 1) && !MAPSPOT_ISSOLID(x, y - 1)) return true;
+            if (TILEINMAP(x, y + 1) && !MAPSPOT_ISSOLID(x, y + 1)) return true;
+            return false;
+        };
+
         // Check that no existing non-solid tiles are within the footprint
         // (excluding the door tile itself, which may be a non-solid area tile
         // belonging to the current room)
@@ -620,6 +637,64 @@ void MapAgent::applyRoomOutline(const AgentOpRoomOutline &op)
                 {
                     collision = true;
                 }
+            }
+        }
+
+        // Check that inserting the new room walls wouldn't change the
+        // value of any existing room wall tile.
+        if (!collision)
+        {
+            // Helper: scan a wall segment for room-wall-tile value changes.
+            auto wall_segment_ok = [&](const char *seg_name,
+                                        int x0, int y0, int x1, int y1) -> bool {
+                for (int y = y0; y <= y1; y++)
+                    for (int x = x0; x <= x1; x++)
+                    {
+                        // Door tile is always allowed to change
+                        if (x == doorX && y == doorY)
+                        {
+                            printf("AGENT applyRoomOutline: wall seg '%s' skipping door tile (%d,%d) shift_out=%d shift=%d\n",
+                                   seg_name, x, y, shift_out, shift);
+                            continue;
+                        }
+                        // When creating an open connection (no door), the
+                        // entire common-wall segment is allowed to change
+                        if (!op.door_needed)
+                        {
+                            if ((op.side == AgentSide::Left ||
+                                 op.side == AgentSide::Right) && x == doorX)
+                            {
+                                printf("AGENT applyRoomOutline: wall seg '%s' skipping common-wall tile (%d,%d) shift_out=%d shift=%d\n",
+                                       seg_name, x, y, shift_out, shift);
+                                continue;
+                            }
+                            if ((op.side == AgentSide::Top ||
+                                 op.side == AgentSide::Bottom) && y == doorY)
+                            {
+                                printf("AGENT applyRoomOutline: wall seg '%s' skipping common-wall tile (%d,%d) shift_out=%d shift=%d\n",
+                                       seg_name, x, y, shift_out, shift);
+                                continue;
+                            }
+                        }
+                        if (TILEINMAP(x, y) && is_room_wall_tile(x, y) &&
+                            MAPSPOT(x, y, 0) != wall)
+                        {
+                            printf("AGENT applyRoomOutline: wall seg '%s' REJECT tile (%d,%d) existing=%u new=%u shift_out=%d shift=%d\n",
+                                   seg_name, x, y, MAPSPOT(x, y, 0), wall, shift_out, shift);
+                            return false;
+                        }
+                    }
+                return true;
+            };
+
+            if (!wall_segment_ok("top", tryRx - 1, tryRy - 1, tryRx + rw, tryRy - 1) ||
+                !wall_segment_ok("bottom", tryRx - 1, tryRy + rh, tryRx + rw, tryRy + rh) ||
+                !wall_segment_ok("left", tryRx - 1, tryRy, tryRx - 1, tryRy + rh - 1) ||
+                !wall_segment_ok("right", tryRx + rw, tryRy, tryRx + rw, tryRy + rh - 1))
+            {
+                printf("AGENT applyRoomOutline: wall-change collision at try=(%d,%d) shift_out=%d shift=%d, rejecting\n",
+                       tryRx, tryRy, shift_out, shift);
+                collision = true;
             }
         }
 
