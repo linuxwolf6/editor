@@ -71,6 +71,7 @@ SKILL         ?= --hard
 NOSOUND       ?= --nosound
 #ENABLEGL      ?= --gl
 #IGNORENUMCHUNKS ?= --ignorenumchunks
+LARGEFONT     ?= --largefont
 #GAME_FOLDER   = sod1_eisenXtreme
 #GAME_FOLDER   = wolf3d_full
 GAME_FOLDER   = valentine_new
@@ -154,7 +155,7 @@ endif
 CFLAGS += -DSDL_TRUE_COLOR
 
 RUN_GAME_ARGS ?= $(WINDOWED) $(GAME_RES) $(NOSOUND) \
-	$(RES) $(TEDLEVEL) $(ENABLEGL) $(IGNORENUMCHUNKS) $(GAME_ARG)
+	$(RES) $(TEDLEVEL) $(ENABLEGL) $(IGNORENUMCHUNKS) $(LARGEFONT) $(GAME_ARG)
 #VALGRIND      := valgrind -v #--tool=massif
 
 CFLAGS += $(CFLAGS_SDL)

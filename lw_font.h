@@ -63,7 +63,7 @@ namespace lwlib
 		Point2i printPosFitNoNl(Point2i pos, const char *text);
 
 	public:
-		Font(const char *fontFile, SDL_Color *palette);
+		Font(const char *fontFile, SDL_Color *palette, bool useLargeFont);
 
 		~Font();
 
