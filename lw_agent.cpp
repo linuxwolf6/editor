@@ -553,11 +553,11 @@ void MapAgent::applyRoomOutline(const AgentOpRoomOutline &op)
     }
 
     // floor_texture: copy from cursor position
-    uint16_t floor_texture = FLOORSPOT(doorX, doorY);
+    uint16_t floor_texture = FLOORSPOT(cx, cy);
 
     // door: always add, tile depends on orientation
     AgentOpRoomOutline::Door door;
-    door.tile = verticalDoorWall ? (DOORTILE_FIRST+1) : DOORTILE_FIRST;
+    door.tile = verticalDoorWall ? DOORTILE_FIRST : (DOORTILE_FIRST+1);
 
     printf("AGENT applyRoomOutline: defaults wall=%u area=%u floor_tex=%u door_tile=%u\n",
            wall, area_tile, floor_texture, door.tile);
@@ -734,7 +734,7 @@ void MapAgent::applyRoomOutline(const AgentOpRoomOutline &op)
     applyFillRect(AgentOpFillRect{vec2i(rx, ry), rw, rh, 0, area_tile});
 
     // Floor/ceiling texture for interior
-    applyFillRect(AgentOpFillRect{vec2i(rx, ry), rw, rh, 2, floor_texture});
+    applyFillRect(AgentOpFillRect{vec2i(rx - 1, ry - 1), rw + 2, rh + 2, 2, floor_texture});
 
     // Door / open passage placement
     if (TILEINMAP(doorX, doorY))
