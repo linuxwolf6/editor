@@ -116,6 +116,7 @@ boolean param_goodtimes = false;
 boolean param_ignorenumchunks = true;
 boolean param_editmode = true;
 boolean param_gl = false;
+boolean param_largefont = false;
 const char *param_game = nullptr;
 
 ED_t    ed;
@@ -2043,6 +2044,8 @@ void CheckParameters(int argc, char *argv[])
 			param_editmode = true;
 		else IFARG("--gl")
 			param_gl = true;
+		else IFARG("--largefont")
+			param_largefont = true;
         else IFARG("--game")
         {
             if(++i >= argc)
@@ -2100,6 +2103,7 @@ void CheckParameters(int argc, char *argv[])
 #endif
 			" --editmode             Run built-in editor\n"
 			" --gl                   Enable editing in OpenGL\n"
+			" --largefont            Use larger font (font_big.tga)\n"
             " --game <game>          Game specific data folder name\n"
             , defaultSampleRate
         );
