@@ -65,6 +65,8 @@ namespace lwlib
 	public:
 		Font(const char *fontFile, SDL_Color *palette);
 
+		Font(const char *fontFile, SDL_Color *palette, bool useLargeFont);
+
 		~Font();
 
 		void setShadow(int shadow);
