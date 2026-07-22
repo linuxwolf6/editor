@@ -4465,6 +4465,8 @@ void MapTool::drawView3D(Gl *gl)
 
 void MapTool::agentFinish()
 {
+    using json = nlohmann::ordered_json;
+    
     if (!priv.agentThread)
         return;
 
@@ -4485,11 +4487,82 @@ void MapTool::agentFinish()
 
     if (std::filesystem::exists(opsPath))
     {
+        // Read raw JSON to detect room_outline operations
+        std::ifstream opsFile(opsPath.string());
+        json opsJson;
+        bool hasRoomOutline = false;
+        
+        if (opsFile.is_open())
+        {
+            try
+            {
+                opsFile >> opsJson;
+                
+                // Check if ops file contains a room_outline operation
+                // Try array format first: {"ops":[{...},{...}]}
+                json opsArray = opsJson["ops"];
+                if (opsArray.dump() != "null" && opsArray.size() > 0)
+                {
+                    for (size_t i = 0; i < opsArray.size(); i++)
+                    {
+                        const json &opItem = opsArray[i];
+                        json roomOutlineField = opItem["room_outline"];
+                        
+                        if (roomOutlineField.dump() != "null")
+                        {
+                            hasRoomOutline = true;
+                            const json &roomOutlineJson = roomOutlineField;
+                            
+                            // Update the room outline struct with only specified fields
+                            MapAgent::RoomOutline_UpdateFromJson(
+                                &priv.nonPodData->roomOutline,
+                                &roomOutlineJson);
+                            
+                            printf("AGENT: room_outline op loaded, Edit pane activated\n");
+                            break; // Process first room_outline op only
+                        }
+                    }
+                }
+                // Try single operation format: {"room_outline":{...}}
+                if (!hasRoomOutline)
+                {
+                    json roomOutlineField = opsJson["room_outline"];
+                    if (roomOutlineField.dump() != "null")
+                    {
+                        hasRoomOutline = true;
+                        const json &roomOutlineJson = roomOutlineField;
+                        MapAgent::RoomOutline_UpdateFromJson(
+                            &priv.nonPodData->roomOutline,
+                            &roomOutlineJson);
+                        printf("AGENT: room_outline op loaded, Edit pane activated\n");
+                    }
+                }
+            }
+            catch (const std::exception &e)
+            {
+                printf("AGENT: Error parsing ops JSON: %s\n", e.what());
+            }
+        }
+        
+        // Now parse and apply operations (skips room_outline in applyOps)
         auto ops = MapAgent::parseOpsFile(opsPath.string());
         agent.applyOps(ops);
-        //std::filesystem::remove(opsPath);
-        snprintf(priv.agentStatusBuffer, sizeof(priv.agentStatusBuffer),
-                 "OK (%zu ops applied)", ops.ops.size());
+        
+        if (hasRoomOutline)
+        {
+            // Activate Edit pane and navigate to room outline group
+            priv.edit->setActive(true);
+            priv.edit->navigateTop();
+            priv.edit->navigateItem("roomOutline");
+            
+            snprintf(priv.agentStatusBuffer, sizeof(priv.agentStatusBuffer),
+                     "Room outline configured - review and execute in Edit pane");
+        }
+        else
+        {
+            snprintf(priv.agentStatusBuffer, sizeof(priv.agentStatusBuffer),
+                     "OK (%zu ops applied)", ops.ops.size());
+        }
     }
     else
     {
@@ -4500,6 +4573,8 @@ void MapTool::agentFinish()
     //std::filesystem::remove(ctxPath);
     //std::filesystem::remove(promptPath);
 }
+
+
 
 void MapTool::agentExecute()
 {

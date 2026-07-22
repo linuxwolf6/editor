@@ -143,6 +143,12 @@ public:
 
     // --- Edit panel helpers ---
     static void RoomOutline_AddToEdit(AgentOpRoomOutline *ro, Edit *edit);
+    
+    // Update room outline struct selectively based on which fields are present in JSON.
+    // This allows partial updates where only specified fields change.
+    // Requires: JSON is an object containing room_outline fields (e.g. {"side": "...", "w": "..."})
+    static void RoomOutline_UpdateFromJson(AgentOpRoomOutline *ro_dest,
+                                           const void *json_obj);
 
     // --- Prompt construction ---
     static std::string buildPromptSuffix(const std::string &userCommand,

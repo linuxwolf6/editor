@@ -325,7 +325,12 @@ bool MapAgent::applyOps(const AgentOpsFile &ops)
                 else if constexpr (std::is_same_v<T, AgentOpFillRect>)
                     applyFillRect(concrete);
                 else if constexpr (std::is_same_v<T, AgentOpRoomOutline>)
-                    applyRoomOutline(concrete);
+                {
+                    // Room outline operations are not executed here.
+                    // Instead, the caller should detect and handle them by updating the
+                    // Edit pane. This allows the user to review and modify before execution.
+                    printf("AGENT: skipping room_outline op in applyOps (caller will handle)\n");
+                }
                 else if constexpr (std::is_same_v<T, AgentOpFloodFill>)
                     applyFloodFill(concrete);
                 else if constexpr (std::is_same_v<T, AgentOpDoor>)
@@ -939,5 +944,48 @@ void MapAgent::RoomOutline_AddToEdit(AgentOpRoomOutline *ro, Edit *edit)
     edit->addItem_bool("door_needed", &ro->door_needed);
     edit->addItem_bool("execute", &ro->execute);
     edit->navigateBack();
+}
+
+void MapAgent::RoomOutline_UpdateFromJson(AgentOpRoomOutline *ro_dest,
+                                          const void *json_obj)
+{
+    // Cast to JSON object and selectively update fields that are present
+    const json &r = *static_cast<const json *>(json_obj);
+    
+    // side: only update if present in JSON
+    if (hasKey(r, "side"))
+    {
+        std::string sideStr = std::as_const(r)["side"].get<std::string>();
+        if (sideStr == "left")
+            ro_dest->side = AgentSide::Left;
+        else if (sideStr == "right")
+            ro_dest->side = AgentSide::Right;
+        else if (sideStr == "top")
+            ro_dest->side = AgentSide::Top;
+        else if (sideStr == "bottom")
+            ro_dest->side = AgentSide::Bottom;
+    }
+    
+    // w: only update if present in JSON and non-zero
+    if (hasKey(r, "w"))
+    {
+        int w = intFromJson(std::as_const(r)["w"]);
+        if (w > 0) ro_dest->w = w;
+    }
+    
+    // h: only update if present in JSON and non-zero
+    if (hasKey(r, "h"))
+    {
+        int h = intFromJson(std::as_const(r)["h"]);
+        if (h > 0) ro_dest->h = h;
+    }
+    
+    // door_needed: only update if explicitly present in JSON
+    if (hasKey(r, "door_needed"))
+    {
+        const json &doorNeeded = std::as_const(r)["door_needed"];
+        std::string dnStr = doorNeeded.get<std::string>();
+        ro_dest->door_needed = (dnStr != "false" && dnStr != "0" && dnStr != "no");
+    }
 }
 
