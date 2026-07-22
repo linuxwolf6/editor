@@ -8,3 +8,7 @@ thirdparty/*
 TAGS
 TAGS~
 data/ts_export
+wolf3d
+data/agent_data/agent_context.json
+data/agent_data/agent_ops.json
+data/agent_data/agent_prompt.txt

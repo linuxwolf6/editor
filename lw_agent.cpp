@@ -935,9 +935,9 @@ void MapAgent::applyFloorCeil(const AgentOpFloorCeil &op)
     }
 }
 
-void MapAgent::RoomOutline_AddToEdit(AgentOpRoomOutline *ro, Edit *edit)
+lwlib::Edit_ItemHandle_t MapAgent::RoomOutline_AddToEdit(AgentOpRoomOutline *ro, Edit *edit)
 {
-    edit->addItem_group("roomOutline");
+    lwlib::Edit_ItemHandle_t roomOutlineItem = edit->addItem_group("roomOutline");
     edit->addItem_enum("side", (int *)&ro->side,
                        AgentSide_Str, NULL, AgentSide_StrCount);
     edit->addItem_int("w", &ro->w);
@@ -945,6 +945,7 @@ void MapAgent::RoomOutline_AddToEdit(AgentOpRoomOutline *ro, Edit *edit)
     edit->addItem_bool("door_needed", &ro->door_needed);
     edit->addItem_bool("execute", &ro->execute);
     edit->navigateBack();
+    return roomOutlineItem;
 }
 
 void MapAgent::RoomOutline_UpdateFromJson(AgentOpRoomOutline *ro_dest,
