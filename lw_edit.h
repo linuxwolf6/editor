@@ -280,6 +280,8 @@ namespace lwlib
 		void navigateTop();
 
 		bool navigateItem(const char *itemName);
+		
+		bool navigateGroupItem(const char *path[], int pathSize);
 
 		bool navigateBack();
 
@@ -299,7 +301,7 @@ namespace lwlib
 		void addItem_enum(const char *itemName, int *value, 
 			const char *valueNames[], const int *values, int numValues);
 
-		void addItem_group(const char *itemName);
+		Edit_ItemHandle_t addItem_group(const char *itemName);
 
 		void addItem_vec(const char *itemName, lwlib_VoidVec_t *value, 
 			int elemSize, VecInit_t elemInit, VecCleanup_t elemCleanup, 

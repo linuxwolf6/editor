@@ -1438,6 +1438,33 @@ bool Edit::navigateBack()
 	return found;
 }
 
+bool Edit::navigateGroupItem(const char *path[], int pathSize)
+{
+	if (pathSize <= 0)
+		return false;
+	
+	navigateTop();
+	
+	// Clear the display path
+	vec_free(priv.groupItemPath, lwlib_String_t);
+	
+	for (int i = 0; i < pathSize; i++)
+	{
+		if (!navigateItem(path[i]))
+		{
+			return false;
+		}
+		
+		// Add this step to the display path so the UI reflects the navigation
+		lwlib_String_t pathItem;
+		lwlib_Zero(pathItem);
+		lwlib_StrCopy(pathItem, path[i]);
+		vec_push(priv.groupItemPath, lwlib_String_t, pathItem);
+	}
+	
+	return true;
+}
+
 void Edit::addItem_int(const char *itemName, int *value)
 {
 	Edit_Item_t *newItem;
@@ -1559,16 +1586,19 @@ void Edit::addItem_enum(const char *itemName, int *value,
 		lwlib_VaString(tmpStr, "%s%s", depthStr.v, dispStr.v));
 }
 
-void Edit::addItem_group(const char *itemName)
+Edit_ItemHandle_t Edit::addItem_group(const char *itemName)
 {
 	lwlib_String_t tmpStr, depthStr;
+	Edit_Item_t *newItem;
 
 	navItemDepthSpacing(depthStr);
 	lwlib_Fs_CommitBlock(priv.fs, NULL, 0, Fs_VarType::Informative,
 		lwlib_VaString(tmpStr, "%s[%s]", depthStr.v, itemName));
 
-	addItem(itemName, Edit_ItemType::Group);
+	newItem = addItem(itemName, Edit_ItemType::Group);
 	navigateItem(itemName);
+	
+	return newItem;
 }
 
 void Edit::addItem_vec(const char *itemName, lwlib_VoidVec_t *value, 

@@ -325,7 +325,12 @@ bool MapAgent::applyOps(const AgentOpsFile &ops)
                 else if constexpr (std::is_same_v<T, AgentOpFillRect>)
                     applyFillRect(concrete);
                 else if constexpr (std::is_same_v<T, AgentOpRoomOutline>)
-                    applyRoomOutline(concrete);
+                {
+                    // Room outline operations are not executed here.
+                    // Instead, the caller should detect and handle them by updating the
+                    // Edit pane. This allows the user to review and modify before execution.
+                    printf("AGENT: skipping room_outline op in applyOps (caller will handle)\n");
+                }
                 else if constexpr (std::is_same_v<T, AgentOpFloodFill>)
                     applyFloodFill(concrete);
                 else if constexpr (std::is_same_v<T, AgentOpDoor>)
@@ -350,13 +355,14 @@ std::string MapAgent::buildPromptSuffix(const std::string &userCommand,
        << "This is the ONLY op that creates rooms.\n"
        << "You do NOT need to calculate coordinates, wall tiles, area tiles, or door tiles.\n"
        << "The editor handles all of that automatically based on the cursor context.\n"
-       << "Just specify the side (\"left\", \"right\", \"top\", \"bottom\") and dimensions.\n"
        << "\n"
-       << "If the user explicitly asks for no door (phrases like \"without adding a door\", \"no door\", \"don't add a door\", or \"omit a door\"),\n"
-       << "include the optional field \"door_needed\":\"false\" in the room_outline op.\n"
-       << "If the user requests a door, set \"door_needed\":\"true\". Acceptable string values are\n"
-       << "\"true\"/\"false\", \"1\"/\"0\", or \"yes\"/\"no\". If unspecified, the editor\n"
-       << "will assume a door may be added (omit the field or set \"true\").\n"
+       << "IMPORTANT: room_outline operations are NOT executed directly.\n"
+       << "Instead, they populate fields in the editor's Edit pane for user review.\n"
+       << "Only specify the fields that the user mentioned:\n"
+       << "  - If user says \"insert above\": only include {\"side\":\"top\"} or similar\n"
+       << "  - If user says \"5x5 room\": only include {\"w\":\"5\",\"h\":\"5\"}\n"
+       << "  - Omit fields the user didn't mention; unspecified fields keep their previous values\n"
+       << "  - If user explicitly asks for no door: include {\"door_needed\":\"false\"}\n"
        << "\n"
        << "Write tile operations to " << opsFilePath << " using the write tool.\n"
        << "JSON format: {\"version\":\"1\",\"ops\":[{...},{...}]}\n"
@@ -372,7 +378,7 @@ std::string MapAgent::buildPromptSuffix(const std::string &userCommand,
        << "- set: {\"x\":\"N\",\"y\":\"N\",\"plane\":\"N\",\"val\":\"N\"}\n"
        << "- fill_rect: {\"x\":\"N\",\"y\":\"N\",\"w\":\"N\",\"h\":\"N\","
        << "\"plane\":\"N\",\"val\":\"N\"}\n"
-       << "- room_outline: {\"side\":\"left|right|top|bottom\",\"w\":\"N\",\"h\":\"N\",\"door_needed\":\"true|false\"} (optional)\n"
+       << "- room_outline: {\"side\":\"left|right|top|bottom\",\"w\":\"N\",\"h\":\"N\",\"door_needed\":\"true|false\"} (optional, partial fields OK)\n"
        << "- door: {\"x\":\"N\",\"y\":\"N\",\"tile\":\"N\"}\n"
        << "- floorceil: {\"x\":\"N\",\"y\":\"N\",\"w\":\"N\",\"h\":\"N\","
        << "\"floor\":\"N\",\"ceil\":\"N\"}\n"
@@ -929,9 +935,9 @@ void MapAgent::applyFloorCeil(const AgentOpFloorCeil &op)
     }
 }
 
-void MapAgent::RoomOutline_AddToEdit(AgentOpRoomOutline *ro, Edit *edit)
+lwlib::Edit_ItemHandle_t MapAgent::RoomOutline_AddToEdit(AgentOpRoomOutline *ro, Edit *edit)
 {
-    edit->addItem_group("roomOutline");
+    lwlib::Edit_ItemHandle_t roomOutlineItem = edit->addItem_group("roomOutline");
     edit->addItem_enum("side", (int *)&ro->side,
                        AgentSide_Str, NULL, AgentSide_StrCount);
     edit->addItem_int("w", &ro->w);
@@ -939,5 +945,49 @@ void MapAgent::RoomOutline_AddToEdit(AgentOpRoomOutline *ro, Edit *edit)
     edit->addItem_bool("door_needed", &ro->door_needed);
     edit->addItem_bool("execute", &ro->execute);
     edit->navigateBack();
+    return roomOutlineItem;
+}
+
+void MapAgent::RoomOutline_UpdateFromJson(AgentOpRoomOutline *ro_dest,
+                                          const void *json_obj)
+{
+    // Cast to JSON object and selectively update fields that are present
+    const json &r = *static_cast<const json *>(json_obj);
+    
+    // side: only update if present in JSON
+    if (hasKey(r, "side"))
+    {
+        std::string sideStr = std::as_const(r)["side"].get<std::string>();
+        if (sideStr == "left")
+            ro_dest->side = AgentSide::Left;
+        else if (sideStr == "right")
+            ro_dest->side = AgentSide::Right;
+        else if (sideStr == "top")
+            ro_dest->side = AgentSide::Top;
+        else if (sideStr == "bottom")
+            ro_dest->side = AgentSide::Bottom;
+    }
+    
+    // w: only update if present in JSON and non-zero
+    if (hasKey(r, "w"))
+    {
+        int w = intFromJson(std::as_const(r)["w"]);
+        if (w > 0) ro_dest->w = w;
+    }
+    
+    // h: only update if present in JSON and non-zero
+    if (hasKey(r, "h"))
+    {
+        int h = intFromJson(std::as_const(r)["h"]);
+        if (h > 0) ro_dest->h = h;
+    }
+    
+    // door_needed: only update if explicitly present in JSON
+    if (hasKey(r, "door_needed"))
+    {
+        const json &doorNeeded = std::as_const(r)["door_needed"];
+        std::string dnStr = doorNeeded.get<std::string>();
+        ro_dest->door_needed = (dnStr != "false" && dnStr != "0" && dnStr != "no");
+    }
 }
 
