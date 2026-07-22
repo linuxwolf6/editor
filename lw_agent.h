@@ -32,6 +32,8 @@ namespace lwlib
 // Forward-declare types (full definitions in other headers)
 class Edit;
 struct MapTool_Map_s;
+struct Edit_Item_s;
+typedef struct Edit_Item_s *Edit_ItemHandle_t;
 
 // --- Operation types (mirrors JSON schema in agent_ops.json) ---
 
@@ -142,7 +144,13 @@ public:
     void applyRoomOutline(const AgentOpRoomOutline &op);
 
     // --- Edit panel helpers ---
-    static void RoomOutline_AddToEdit(AgentOpRoomOutline *ro, Edit *edit);
+    static lwlib::Edit_ItemHandle_t RoomOutline_AddToEdit(AgentOpRoomOutline *ro, Edit *edit);
+    
+    // Update room outline struct selectively based on which fields are present in JSON.
+    // This allows partial updates where only specified fields change.
+    // Requires: JSON is an object containing room_outline fields (e.g. {"side": "...", "w": "..."})
+    static void RoomOutline_UpdateFromJson(AgentOpRoomOutline *ro_dest,
+                                           const void *json_obj);
 
     // --- Prompt construction ---
     static std::string buildPromptSuffix(const std::string &userCommand,
