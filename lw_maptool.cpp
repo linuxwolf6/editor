@@ -4551,8 +4551,10 @@ void MapTool::agentFinish()
         if (hasRoomOutline)
         {
             // Activate Edit pane and navigate to room outline group
+            // Path is: agent → roomOutline
             priv.edit->setActive(true);
             priv.edit->navigateTop();
+            priv.edit->navigateItem("agent");
             priv.edit->navigateItem("roomOutline");
             
             snprintf(priv.agentStatusBuffer, sizeof(priv.agentStatusBuffer),
