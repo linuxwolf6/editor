@@ -1465,6 +1465,30 @@ bool Edit::navigateGroupItem(const char *path[], int pathSize)
 	return true;
 }
 
+bool Edit::beginStringEdit(const char *groupPath[], int groupPathSize,
+	const char *itemName)
+{
+	if (!navigateGroupItem(groupPath, groupPathSize))
+		return false;
+
+	if (!lwlib_Edit_Item_Exists(priv.nav, itemName))
+		return false;
+
+	Edit_Item_t *item = vec_at(priv.nav->groupItems,
+		lwlib_Edit_Item_Index(priv.nav, itemName));
+
+	if (item->type != Edit_ItemType::String)
+		return false;
+
+	item->stringValue[0] = '\0';
+
+	lwlib_StrCopy(priv.selectedItemName, itemName);
+	priv.editMode = Edit_EditMode::String;
+	priv.cursorCol = 0;
+
+	return true;
+}
+
 void Edit::addItem_int(const char *itemName, int *value)
 {
 	Edit_Item_t *newItem;

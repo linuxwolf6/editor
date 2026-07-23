@@ -4365,6 +4365,13 @@ void MapTool::updateFrame()
         agentExecute();
     }
 
+    if (lwlib_Keys_CheckEvent(priv.keys, "`", lwlib_Keys_Event(Pressed)))
+    {
+        const char *groupPath[] = {"mapTool", "agent"};
+        priv.edit->setActive(true);
+        priv.edit->beginStringEdit(groupPath, 2, "agentCommand");
+    }
+
     auto& roomOutline = priv.nonPodData->roomOutline;
     if (roomOutline.execute)
     {
