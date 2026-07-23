@@ -3467,6 +3467,7 @@ void MapTool::commandSet_AddToEdit(Edit *edit)
     lwlib_Edit_AddGroup(edit, "nbLowerHeight", priv.commandSet.nbLowerHeight->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "lightMode", priv.commandSet.lightMode->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "agentExecute", priv.commandSet.agentExecute->addToEdit(edit));
+    lwlib_Edit_AddGroup(edit, "agentCommandEdit", priv.commandSet.agentCommandEdit->addToEdit(edit));
 }
 
 void MapTool::tileReplace_AddToEdit(Edit *edit)
@@ -3757,6 +3758,7 @@ MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t key
     addCommand(priv.commandSet.nbLowerHeight);
     addCommand(priv.commandSet.lightMode);
     addCommand(priv.commandSet.agentExecute);
+    addCommand(priv.commandSet.agentCommandEdit);
 
     lwlib_Zero(priv.agentCommandBuffer);
     lwlib_Zero(priv.agentStatusBuffer);
@@ -4363,6 +4365,13 @@ void MapTool::updateFrame()
     if (priv.commandSet.agentExecute->pending())
     {
         agentExecute();
+    }
+
+    if (priv.commandSet.agentCommandEdit->pending())
+    {
+        const char *groupPath[] = {"mapTool", "agent"};
+        priv.edit->setActive(true);
+        priv.edit->beginStringEdit(groupPath, 2, "agentCommand");
     }
 
     auto& roomOutline = priv.nonPodData->roomOutline;

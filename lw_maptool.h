@@ -221,6 +221,7 @@ typedef struct MapTool_CommandSet_s
     Command *nbLowerHeight;
     Command *lightMode;
     Command *agentExecute;
+    Command *agentCommandEdit;
     CommandPtrVec_t all;
 } MapTool_CommandSet_t;
 

@@ -283,6 +283,9 @@ namespace lwlib
 		
 		bool navigateGroupItem(const char *path[], int pathSize);
 
+		bool beginStringEdit(const char *groupPath[], int groupPathSize,
+			const char *itemName);
+
 		bool navigateBack();
 
 		void addItem_int(const char *itemName, int *value);
