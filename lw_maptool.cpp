@@ -4525,7 +4525,8 @@ void MapTool::agentFinish()
                             // Update the room outline struct with only specified fields
                             MapAgent::RoomOutline_UpdateFromJson(
                                 &priv.nonPodData->roomOutline,
-                                &roomOutlineJson);
+                                &roomOutlineJson,
+                                &priv.tilePos);
                             
                             printf("AGENT: room_outline op loaded, Edit pane activated\n");
                             break; // Process first room_outline op only
@@ -4542,7 +4543,8 @@ void MapTool::agentFinish()
                         const json &roomOutlineJson = roomOutlineField;
                         MapAgent::RoomOutline_UpdateFromJson(
                             &priv.nonPodData->roomOutline,
-                            &roomOutlineJson);
+                            &roomOutlineJson,
+                            &priv.tilePos);
                         printf("AGENT: room_outline op loaded, Edit pane activated\n");
                     }
                 }

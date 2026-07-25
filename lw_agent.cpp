@@ -78,6 +78,16 @@ static uint8_t u8FromJson(const json &j)
     return static_cast<uint8_t>(std::stoul(s));
 }
 
+static bool boolFromJson(const json &j)
+{
+    const std::string raw = j.dump();
+    if (raw == "true") return true;
+    if (raw == "false") return false;
+
+    std::string s = j.get<std::string>();
+    return !(s.empty() || s == "false" || s == "0" || s == "no");
+}
+
 // Check if a json value is null (dump() is the only way to inspect kind)
 static bool isNull(const json &j)
 {
@@ -363,6 +373,7 @@ std::string MapAgent::buildPromptSuffix(const std::string &userCommand,
        << "  - If user says \"5x5 room\": only include {\"w\":\"5\",\"h\":\"5\"}\n"
        << "  - Omit fields the user didn't mention; unspecified fields keep their previous values\n"
        << "  - If user explicitly asks for no door: include {\"door_needed\":\"false\"}\n"
+       << "  - If user says \"using this room\" or \"based on this room\": include {\"request_source_pos\":true}\n"
        << "\n"
        << "Write tile operations to " << opsFilePath << " using the write tool.\n"
        << "JSON format: {\"version\":\"1\",\"ops\":[{...},{...}]}\n"
@@ -378,7 +389,7 @@ std::string MapAgent::buildPromptSuffix(const std::string &userCommand,
        << "- set: {\"x\":\"N\",\"y\":\"N\",\"plane\":\"N\",\"val\":\"N\"}\n"
        << "- fill_rect: {\"x\":\"N\",\"y\":\"N\",\"w\":\"N\",\"h\":\"N\","
        << "\"plane\":\"N\",\"val\":\"N\"}\n"
-       << "- room_outline: {\"side\":\"left|right|top|bottom\",\"w\":\"N\",\"h\":\"N\",\"door_needed\":\"true|false\"} (optional, partial fields OK)\n"
+       << "- room_outline: {\"side\":\"left|right|top|bottom\",\"w\":\"N\",\"h\":\"N\",\"door_needed\":\"true|false\",\"request_source_pos\":true|false} (optional, partial fields OK)\n"
        << "- door: {\"x\":\"N\",\"y\":\"N\",\"tile\":\"N\"}\n"
        << "- floorceil: {\"x\":\"N\",\"y\":\"N\",\"w\":\"N\",\"h\":\"N\","
        << "\"floor\":\"N\",\"ceil\":\"N\"}\n"
@@ -514,14 +525,44 @@ void MapAgent::applyRoomOutline(const AgentOpRoomOutline &op)
 
     // --- Editor sets defaults based on map context ---
 
-    // wall_tile: read the existing wall at the door position (the wall we're breaking through)
+    Point2i sourceRoomPos = m_cursor;
+    if (TILEINMAP(op.sourceRoomPos.v[0], op.sourceRoomPos.v[1]))
+        sourceRoomPos = op.sourceRoomPos;
+    const int sx = sourceRoomPos.v[0];
+    const int sy = sourceRoomPos.v[1];
+
+    // wall_tile: infer from the source room by finding the nearest solid tile.
     uint16_t wall = 0;
-    if (TILEINMAP(doorX, doorY))
+    if (TILEINMAP(sx, sy) && MAPSPOT_ISSOLID(sx, sy))
+        wall = MAPSPOT(sx, sy, 0);
+    if (wall == 0)
     {
-        wall = MAPSPOT(doorX, doorY, 0);
-        if (wall == 0)
-            wall = 1; // fallback if the tile is empty
+        for (int r = 1; r < MAPSIZE && wall == 0; r++)
+        {
+            int minX = sx - r;
+            int maxX = sx + r;
+            int minY = sy - r;
+            int maxY = sy + r;
+            for (int y = minY; y <= maxY && wall == 0; y++)
+            {
+                if (TILEINMAP(minX, y) && MAPSPOT_ISSOLID(minX, y))
+                    wall = MAPSPOT(minX, y, 0);
+                else if (TILEINMAP(maxX, y) && MAPSPOT_ISSOLID(maxX, y))
+                    wall = MAPSPOT(maxX, y, 0);
+            }
+            for (int x = minX + 1; x <= maxX - 1 && wall == 0; x++)
+            {
+                if (TILEINMAP(x, minY) && MAPSPOT_ISSOLID(x, minY))
+                    wall = MAPSPOT(x, minY, 0);
+                else if (TILEINMAP(x, maxY) && MAPSPOT_ISSOLID(x, maxY))
+                    wall = MAPSPOT(x, maxY, 0);
+            }
+        }
     }
+
+    // Fallback to the connection wall if no source-room wall was found.
+    if (wall == 0 && TILEINMAP(doorX, doorY))
+        wall = MAPSPOT(doorX, doorY, 0);
     if (wall == 0)
         wall = 1;
 
@@ -558,15 +599,15 @@ void MapAgent::applyRoomOutline(const AgentOpRoomOutline &op)
         }
     }
 
-    // floor_texture: copy from cursor position
-    uint16_t floor_texture = FLOORSPOT(cx, cy);
+    // floor_texture: copy from source room position
+    uint16_t floor_texture = FLOORSPOT(sx, sy);
 
     // door: always add, tile depends on orientation
     AgentOpRoomOutline::Door door;
     door.tile = verticalDoorWall ? DOORTILE_FIRST : (DOORTILE_FIRST+1);
 
-    printf("AGENT applyRoomOutline: defaults wall=%u area=%u floor_tex=%u door_tile=%u\n",
-           wall, area_tile, floor_texture, door.tile);
+    printf("AGENT applyRoomOutline: defaults wall=%u area=%u floor_tex=%u door_tile=%u source=(%d,%d)\n",
+           wall, area_tile, floor_texture, door.tile, sx, sy);
 
     // Shift the room outward if the desired footprint collides with existing
     // non-solid tiles (area tiles, other doors, empty space).
@@ -942,6 +983,7 @@ lwlib::Edit_ItemHandle_t MapAgent::RoomOutline_AddToEdit(AgentOpRoomOutline *ro,
                        AgentSide_Str, NULL, AgentSide_StrCount);
     edit->addItem_int("w", &ro->w);
     edit->addItem_int("h", &ro->h);
+    edit->addItem_TPoint2i("sourceRoomPos", &ro->sourceRoomPos);
     edit->addItem_bool("door_needed", &ro->door_needed);
     edit->addItem_bool("execute", &ro->execute);
     edit->navigateBack();
@@ -949,7 +991,8 @@ lwlib::Edit_ItemHandle_t MapAgent::RoomOutline_AddToEdit(AgentOpRoomOutline *ro,
 }
 
 void MapAgent::RoomOutline_UpdateFromJson(AgentOpRoomOutline *ro_dest,
-                                          const void *json_obj)
+                                          const void *json_obj,
+                                          const Point2i *request_source_room_pos)
 {
     // Cast to JSON object and selectively update fields that are present
     const json &r = *static_cast<const json *>(json_obj);
@@ -981,7 +1024,14 @@ void MapAgent::RoomOutline_UpdateFromJson(AgentOpRoomOutline *ro_dest,
         int h = intFromJson(std::as_const(r)["h"]);
         if (h > 0) ro_dest->h = h;
     }
-    
+
+    // request_source_pos: update source room position from caller-provided map cursor
+    if (hasKey(r, "request_source_pos") && request_source_room_pos &&
+        boolFromJson(std::as_const(r)["request_source_pos"]))
+    {
+        ro_dest->sourceRoomPos = *request_source_room_pos;
+    }
+
     // door_needed: only update if explicitly present in JSON
     if (hasKey(r, "door_needed"))
     {
@@ -990,4 +1040,3 @@ void MapAgent::RoomOutline_UpdateFromJson(AgentOpRoomOutline *ro_dest,
         ro_dest->door_needed = (dnStr != "false" && dnStr != "0" && dnStr != "no");
     }
 }
-
