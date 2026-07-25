@@ -729,6 +729,7 @@ struct MapTool::NonPodData
     std::function<void(int)> numberDownCb;
     std::function<void()> drawTileInfoCb;
     AgentOpRoomOutline roomOutline;
+    AgentOpLightHalo lightHalo;
 };
 
 void MapTool::map_UpdateEdit(Edit *edit)
@@ -3862,6 +3863,7 @@ void MapTool::updateEdit(Edit *edit)
     edit->setItemFlag("agentStatus", Edit_ItemFlag::ReadOnly, true);
 
     MapAgent::RoomOutline_AddToEdit(&priv.nonPodData->roomOutline, edit);
+    MapAgent::LightHalo_AddToEdit(&priv.nonPodData->lightHalo, edit);
 
     edit->navigateBack();
 
@@ -4387,6 +4389,18 @@ void MapTool::updateFrame()
                  roomOutline.w, roomOutline.h);
     }
 
+    auto& lightHalo = priv.nonPodData->lightHalo;
+    if (lightHalo.execute)
+    {
+        lightHalo.execute = false;
+
+        MapAgent agent(&priv.maps[priv.mapIndex], priv.tilePos);
+        agent.applyLightHalo(lightHalo);
+
+        snprintf(priv.agentStatusBuffer, sizeof(priv.agentStatusBuffer),
+                 "lightHalo applied: tileRadius=%d", lightHalo.tileRadius);
+    }
+
     if (priv.agentThreadDone)
     {
         agentFinish();
@@ -4500,6 +4514,14 @@ void MapTool::agentFinish()
         std::ifstream opsFile(opsPath.string());
         json opsJson;
         bool hasRoomOutline = false;
+        bool hasLightHalo = false;
+        enum class AgentEditGroup
+        {
+            None,
+            RoomOutline,
+            LightHalo
+        };
+        AgentEditGroup focusGroup = AgentEditGroup::None;
         
         if (opsFile.is_open())
         {
@@ -4527,13 +4549,27 @@ void MapTool::agentFinish()
                                 &priv.nonPodData->roomOutline,
                                 &roomOutlineJson,
                                 &priv.tilePos);
-                            
+                            if (focusGroup == AgentEditGroup::None)
+                                focusGroup = AgentEditGroup::RoomOutline;
                             printf("AGENT: room_outline op loaded, Edit pane activated\n");
-                            break; // Process first room_outline op only
+                        }
+
+                        json lightHaloField = opItem["light_halo"];
+                        if (lightHaloField.dump() != "null")
+                        {
+                            hasLightHalo = true;
+                            const json &lightHaloJson = lightHaloField;
+
+                            MapAgent::LightHalo_UpdateFromJson(
+                                &priv.nonPodData->lightHalo,
+                                &lightHaloJson);
+                            if (focusGroup == AgentEditGroup::None)
+                                focusGroup = AgentEditGroup::LightHalo;
+                            printf("AGENT: light_halo op loaded, Edit pane activated\n");
                         }
                     }
                 }
-                // Try single operation format: {"room_outline":{...}}
+                // Try single operation format: {"room_outline":{...}} or {"light_halo":{...}}
                 if (!hasRoomOutline)
                 {
                     json roomOutlineField = opsJson["room_outline"];
@@ -4541,15 +4577,29 @@ void MapTool::agentFinish()
                     {
                         hasRoomOutline = true;
                         const json &roomOutlineJson = roomOutlineField;
-                        MapAgent::RoomOutline_UpdateFromJson(
-                            &priv.nonPodData->roomOutline,
-                            &roomOutlineJson,
-                            &priv.tilePos);
+                        MapAgent::RoomOutline_UpdateFromJson(&priv.nonPodData->roomOutline,
+                                                             &roomOutlineJson, &priv.tilePos);
+                        if (focusGroup == AgentEditGroup::None)
+                            focusGroup = AgentEditGroup::RoomOutline;
                         printf("AGENT: room_outline op loaded, Edit pane activated\n");
                     }
                 }
-            }
-            catch (const std::exception &e)
+
+                if (!hasLightHalo)
+                {
+                    json lightHaloField = opsJson["light_halo"];
+                    if (lightHaloField.dump() != "null")
+                    {
+                        hasLightHalo = true;
+                        const json &lightHaloJson = lightHaloField;
+                        MapAgent::LightHalo_UpdateFromJson(&priv.nonPodData->lightHalo,
+                                                           &lightHaloJson);
+                        if (focusGroup == AgentEditGroup::None)
+                            focusGroup = AgentEditGroup::LightHalo;
+                        printf("AGENT: light_halo op loaded, Edit pane activated\n");
+                    }
+                }
+            } catch (const std::exception &e)
             {
                 printf("AGENT: Error parsing ops JSON: %s\n", e.what());
             }
@@ -4559,16 +4609,37 @@ void MapTool::agentFinish()
         auto ops = MapAgent::parseOpsFile(opsPath.string());
         agent.applyOps(ops);
         
-        if (hasRoomOutline)
+        if (hasRoomOutline || hasLightHalo)
         {
-            // Activate Edit pane and navigate to room outline group
+            // Activate Edit pane and navigate to the configured deferred op group.
             priv.edit->setActive(true);
-            
-            const char *navigationPath[] = {"mapTool", "agent", "roomOutline"};
-            priv.edit->navigateGroupItem(navigationPath, 3);
-            
-            snprintf(priv.agentStatusBuffer, sizeof(priv.agentStatusBuffer),
-                     "Room outline configured - review and execute in Edit pane");
+
+            if (focusGroup == AgentEditGroup::RoomOutline)
+            {
+                const char *navigationPath[] = {"mapTool", "agent", "roomOutline"};
+                priv.edit->navigateGroupItem(navigationPath, 3);
+            }
+            else if (focusGroup == AgentEditGroup::LightHalo)
+            {
+                const char *navigationPath[] = {"mapTool", "agent", "lightHalo"};
+                priv.edit->navigateGroupItem(navigationPath, 3);
+            }
+
+            if (hasRoomOutline && hasLightHalo)
+            {
+                snprintf(priv.agentStatusBuffer, sizeof(priv.agentStatusBuffer),
+                         "Room outline + light halo configured - review and execute in Edit pane");
+            }
+            else if (hasRoomOutline)
+            {
+                snprintf(priv.agentStatusBuffer, sizeof(priv.agentStatusBuffer),
+                         "Room outline configured - review and execute in Edit pane");
+            }
+            else
+            {
+                snprintf(priv.agentStatusBuffer, sizeof(priv.agentStatusBuffer),
+                         "Light halo configured - review and execute in Edit pane");
+            }
         }
         else
         {

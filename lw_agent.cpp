@@ -19,6 +19,8 @@
 #include <queue>
 #include <cstdio>
 #include <sstream>
+#include <algorithm>
+#include <cmath>
 
 #include <nlohmann/json.hpp>
 
@@ -32,6 +34,7 @@ using json = nlohmann::json;
 
 namespace lwlib {
 lwlib_EnumStr(AgentSide, "left", "right", "top", "bottom", );
+lwlib_EnumStr(AgentLightHaloShape, "round", "square", );
 }
 
 // Local macros matching those in lw_maptool.cpp for accessing the map.
@@ -209,6 +212,28 @@ static AgentOp parseOp(const json &opJson)
         ro.floor_texture = 0;
         return ro;
     }
+    if (hasKey(opJson, "light_halo"))
+    {
+        const json &l = std::as_const(opJson)["light_halo"];
+        AgentOpLightHalo lh;
+        if (hasKey(l, "tileRadius"))
+            lh.tileRadius = intFromJson(std::as_const(l)["tileRadius"]);
+        else if (hasKey(l, "tile_radius"))
+            lh.tileRadius = intFromJson(std::as_const(l)["tile_radius"]);
+        if (hasKey(l, "maxLitLevel"))
+            lh.maxLitLevel = clampU8(intFromJson(std::as_const(l)["maxLitLevel"]));
+        else if (hasKey(l, "max_lit_level"))
+            lh.maxLitLevel = clampU8(intFromJson(std::as_const(l)["max_lit_level"]));
+        if (hasKey(l, "shape"))
+        {
+            std::string shapeStr = std::as_const(l)["shape"].get<std::string>();
+            if (shapeStr == "square")
+                lh.shape = AgentLightHaloShape::Square;
+            else if (shapeStr == "round")
+                lh.shape = AgentLightHaloShape::Round;
+        }
+        return lh;
+    }
     if (hasKey(opJson, "flood_fill"))
     {
         const json &f = std::as_const(opJson)["flood_fill"];
@@ -288,7 +313,7 @@ AgentOpsFile MapAgent::parseOpsFile(const std::string &path)
     printf("finished parsing json file\n");
 
     // Handle bare op object (no version/ops wrapper at all)
-    static const char *opKeys[] = {"set", "fill_rect", "room_outline",
+    static const char *opKeys[] = {"set", "fill_rect", "room_outline", "light_halo",
                                    "flood_fill", "door", "floorceil"};
     bool isBareOp = false;
     for (const auto &key : opKeys)
@@ -353,6 +378,13 @@ bool MapAgent::applyOps(const AgentOpsFile &ops)
                     // Edit pane. This allows the user to review and modify before execution.
                     printf("AGENT: skipping room_outline op in applyOps (caller will handle)\n");
                 }
+                else if constexpr (std::is_same_v<T, AgentOpLightHalo>)
+                {
+                    // Light halo operations are not executed here.
+                    // Instead, the caller should detect and handle them by updating the
+                    // Edit pane. This allows the user to review and modify before execution.
+                    printf("AGENT: skipping light_halo op in applyOps (caller will handle)\n");
+                }
                 else if constexpr (std::is_same_v<T, AgentOpFloodFill>)
                     applyFloodFill(concrete);
                 else if constexpr (std::is_same_v<T, AgentOpDoor>)
@@ -387,6 +419,19 @@ std::string MapAgent::buildPromptSuffix(const std::string &userCommand,
        << "  - If user explicitly asks for no door: include {\"door_needed\":\"false\"}\n"
        << "  - If user says \"using this room\" or \"based on this room\": include {\"request_source_pos\":true}\n"
        << "\n"
+       << "When the user asks to insert/add a light halo around the cursor,\n"
+       << "use the \"light_halo\" op and set only fields the user mentioned.\n"
+       << "If shape is not specified, omit shape so it keeps the default \"round\".\n"
+       << "IMPORTANT: light_halo operations are NOT executed directly.\n"
+       << "They only populate mapTool.agent.lightHalo in the Edit pane.\n"
+       << "Example: user says \"insert 5-tile light\" => {\"tileRadius\":\"5\"}\n"
+       << "Example: user says \"insert 5-tile light up to intensity 10\" => "
+       << "{\"tileRadius\":\"5\",\"maxLitLevel\":\"10\"}\n"
+       << "Example: user says \"insert 5-tile square light\" => "
+       << "{\"tileRadius\":\"5\",\"shape\":\"square\"}\n"
+       << "Example: user says \"insert a 5-tile round light\" => "
+       << "{\"tileRadius\":\"5\",\"shape\":\"round\"}\n"
+       << "\n"
        << "Write tile operations to " << opsFilePath << " using the write tool.\n"
        << "JSON format: {\"version\":\"1\",\"ops\":[{...},{...}]}\n"
        << "where each op object has a single key naming the operation.\n"
@@ -402,6 +447,7 @@ std::string MapAgent::buildPromptSuffix(const std::string &userCommand,
        << "- fill_rect: {\"x\":\"N\",\"y\":\"N\",\"w\":\"N\",\"h\":\"N\","
        << "\"plane\":\"N\",\"val\":\"N\"}\n"
        << "- room_outline: {\"side\":\"left|right|top|bottom\",\"w\":\"N\",\"h\":\"N\",\"door_needed\":\"true|false\",\"request_source_pos\":true|false} (optional, partial fields OK)\n"
+       << "- light_halo: {\"tileRadius\":\"N\",\"maxLitLevel\":\"N\",\"shape\":\"round|square\"} (optional, partial fields OK)\n"
        << "- door: {\"x\":\"N\",\"y\":\"N\",\"tile\":\"N\"}\n"
        << "- floorceil: {\"x\":\"N\",\"y\":\"N\",\"w\":\"N\",\"h\":\"N\","
        << "\"floor\":\"N\",\"ceil\":\"N\"}\n"
@@ -870,6 +916,113 @@ void MapAgent::applyRoomOutline(const AgentOpRoomOutline &op)
     }
 }
 
+void MapAgent::applyLightHalo(const AgentOpLightHalo &op)
+{
+    printf("AGENT applyLightHalo: tileRadius=%d maxLitLevel=%u shape=%s\n",
+           op.tileRadius, op.maxLitLevel, AgentLightHaloShape_Str[op.shape]);
+#ifdef AGENT_DRY_RUN
+    return;
+#endif
+    const int cx = m_cursor.v[0];
+    const int cy = m_cursor.v[1];
+    if (!TILEINMAP(cx, cy))
+        return;
+
+    const int tileRadius = std::max(0, op.tileRadius);
+    const uint8_t maxLitLevel = static_cast<uint8_t>(std::min(15, static_cast<int>(op.maxLitLevel)));
+    const uint8_t ambientLitLevel =
+        static_cast<uint8_t>(LIGHTSPOT(cx, cy).at(MapTool_LightTileComponent::Ambient).first & 0x0f);
+
+    bool roomInterior[MAPSIZE][MAPSIZE] = {};
+    bool visited[MAPSIZE][MAPSIZE] = {};
+    std::queue<Point2i> q;
+
+    auto enqueueInteriorSeed = [&](int sx, int sy, uint16_t roomAreaTile) {
+        if (!TILEINMAP(sx, sy) || visited[sx][sy] || MAPSPOT(sx, sy, 0) != roomAreaTile)
+            return;
+        visited[sx][sy] = true;
+        q.push(vec2i(sx, sy));
+    };
+
+    const uint16_t roomAreaTile = MAPSPOT(cx, cy, 0);
+    enqueueInteriorSeed(cx, cy, roomAreaTile);
+    const int dx[4] = {1, -1, 0, 0};
+    const int dy[4] = {0, 0, 1, -1};
+    for (int i = 0; i < 4; i++)
+        enqueueInteriorSeed(cx + dx[i], cy + dy[i], roomAreaTile);
+
+    while (!q.empty())
+    {
+        const Point2i cur = q.front();
+        q.pop();
+        const int x = cur.v[0];
+        const int y = cur.v[1];
+        roomInterior[x][y] = true;
+
+        for (int i = 0; i < 4; i++)
+        {
+            const int nx = x + dx[i];
+            const int ny = y + dy[i];
+            if (!TILEINMAP(nx, ny) || visited[nx][ny] || MAPSPOT(nx, ny, 0) != roomAreaTile)
+                continue;
+            visited[nx][ny] = true;
+            q.push(vec2i(nx, ny));
+        }
+    }
+
+    auto isRoomWallTile = [&](int x, int y) -> bool {
+        if (!TILEINMAP(x, y) || !MAPSPOT_ISSOLID(x, y))
+            return false;
+        if (TILEINMAP(x - 1, y) && roomInterior[x - 1][y]) return true;
+        if (TILEINMAP(x + 1, y) && roomInterior[x + 1][y]) return true;
+        if (TILEINMAP(x, y - 1) && roomInterior[x][y - 1]) return true;
+        if (TILEINMAP(x, y + 1) && roomInterior[x][y + 1]) return true;
+        return false;
+    };
+
+    const int minX = std::max(0, cx - tileRadius);
+    const int maxX = std::min(MAPSIZE - 1, cx + tileRadius);
+    const int minY = std::max(0, cy - tileRadius);
+    const int maxY = std::min(MAPSIZE - 1, cy + tileRadius);
+
+    for (int y = minY; y <= maxY; y++)
+    {
+        for (int x = minX; x <= maxX; x++)
+        {
+            const int dx = x - cx;
+            const int dy = y - cy;
+            const int absDx = (dx < 0) ? -dx : dx;
+            const int absDy = (dy < 0) ? -dy : dy;
+            const double dist = (op.shape == AgentLightHaloShape::Square)
+                                    ? static_cast<double>(std::max(absDx, absDy))
+                                    : std::sqrt(static_cast<double>(dx * dx + dy * dy));
+            if (dist > static_cast<double>(tileRadius))
+                continue;
+
+            if (!roomInterior[x][y] && !isRoomWallTile(x, y))
+                continue;
+
+            uint8_t lit = maxLitLevel;
+            if (tileRadius > 0)
+            {
+                const double t = std::min(1.0, dist / static_cast<double>(tileRadius));
+                const double litf =
+                    static_cast<double>(maxLitLevel) +
+                    (static_cast<double>(ambientLitLevel) - static_cast<double>(maxLitLevel)) * t;
+                lit = static_cast<uint8_t>(std::max(0, std::min(15, static_cast<int>(litf + 0.5))));
+            }
+            if (lit < ambientLitLevel)
+                lit = ambientLitLevel;
+
+            auto &litComp = LIGHTSPOT(x, y).at(MapTool_LightTileComponent::Lit);
+            if (lit < litComp.first)
+                continue;
+            litComp.first = lit;
+            litComp.second = 1;
+        }
+    }
+}
+
 void MapAgent::applyFloodFill(const AgentOpFloodFill &op)
 {
     printf("AGENT applyFloodFill: seed=(%d,%d) plane=%d val=%u\n",
@@ -1022,6 +1175,18 @@ lwlib::Edit_ItemHandle_t MapAgent::RoomOutline_AddToEdit(AgentOpRoomOutline *ro,
     return roomOutlineItem;
 }
 
+lwlib::Edit_ItemHandle_t MapAgent::LightHalo_AddToEdit(AgentOpLightHalo *lh, Edit *edit)
+{
+    lwlib::Edit_ItemHandle_t lightHaloItem = edit->addItem_group("lightHalo");
+    edit->addItem_int("tileRadius", &lh->tileRadius);
+    edit->addItem_uchar("maxLitLevel", &lh->maxLitLevel);
+    edit->addItem_enum("shape", (int *)&lh->shape,
+                       AgentLightHaloShape_Str, NULL, AgentLightHaloShape_StrCount);
+    edit->addItem_bool("execute", &lh->execute);
+    edit->navigateBack();
+    return lightHaloItem;
+}
+
 void MapAgent::RoomOutline_UpdateFromJson(AgentOpRoomOutline *ro_dest,
                                           const void *json_obj,
                                           const Point2i *request_source_room_pos)
@@ -1076,5 +1241,37 @@ void MapAgent::RoomOutline_UpdateFromJson(AgentOpRoomOutline *ro_dest,
         const json &doorNeeded = std::as_const(r)["door_needed"];
         std::string dnStr = doorNeeded.get<std::string>();
         ro_dest->door_needed = (dnStr != "false" && dnStr != "0" && dnStr != "no");
+    }
+}
+
+void MapAgent::LightHalo_UpdateFromJson(AgentOpLightHalo *lh_dest, const void *json_obj)
+{
+    const json &l = *static_cast<const json *>(json_obj);
+
+    if (hasKey(l, "tileRadius"))
+    {
+        int tileRadius = intFromJson(std::as_const(l)["tileRadius"]);
+        if (tileRadius >= 0)
+            lh_dest->tileRadius = tileRadius;
+    }
+    else if (hasKey(l, "tile_radius"))
+    {
+        int tileRadius = intFromJson(std::as_const(l)["tile_radius"]);
+        if (tileRadius >= 0)
+            lh_dest->tileRadius = tileRadius;
+    }
+
+    if (hasKey(l, "maxLitLevel"))
+        lh_dest->maxLitLevel = clampU8(intFromJson(std::as_const(l)["maxLitLevel"]));
+    else if (hasKey(l, "max_lit_level"))
+        lh_dest->maxLitLevel = clampU8(intFromJson(std::as_const(l)["max_lit_level"]));
+
+    if (hasKey(l, "shape"))
+    {
+        std::string shapeStr = std::as_const(l)["shape"].get<std::string>();
+        if (shapeStr == "square")
+            lh_dest->shape = AgentLightHaloShape::Square;
+        else if (shapeStr == "round")
+            lh_dest->shape = AgentLightHaloShape::Round;
     }
 }
