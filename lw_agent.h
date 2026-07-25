@@ -51,6 +51,18 @@ enum e
 
 lwlib_EnumStrExtern(AgentSide);
 
+namespace AgentLightHaloShape
+{
+enum e
+{
+    Round,
+    Square,
+    Max,
+};
+}
+
+lwlib_EnumStrExtern(AgentLightHaloShape);
+
 struct AgentOpSet
 {
     Point2i pos;
@@ -86,6 +98,14 @@ struct AgentOpRoomOutline
     std::optional<Door> door;
 };
 
+struct AgentOpLightHalo
+{
+    int tileRadius = 4;
+    uint8_t maxLitLevel = 15;
+    AgentLightHaloShape::e shape = AgentLightHaloShape::Round;
+    bool execute = false;
+};
+
 struct AgentOpFloodFill
 {
     Point2i seed;
@@ -107,7 +127,7 @@ struct AgentOpFloorCeil
     uint8_t ceil_tex;
 };
 
-using AgentOp = std::variant<AgentOpSet, AgentOpFillRect, AgentOpRoomOutline,
+using AgentOp = std::variant<AgentOpSet, AgentOpFillRect, AgentOpRoomOutline, AgentOpLightHalo,
                               AgentOpFloodFill, AgentOpDoor, AgentOpFloorCeil>;
 
 struct AgentOpsFile
@@ -144,9 +164,11 @@ public:
 
     // Per-op applicators (public so editor can invoke individual ops directly)
     void applyRoomOutline(const AgentOpRoomOutline &op);
+    void applyLightHalo(const AgentOpLightHalo &op);
 
     // --- Edit panel helpers ---
     static lwlib::Edit_ItemHandle_t RoomOutline_AddToEdit(AgentOpRoomOutline *ro, Edit *edit);
+    static lwlib::Edit_ItemHandle_t LightHalo_AddToEdit(AgentOpLightHalo *lh, Edit *edit);
     
     // Update room outline struct selectively based on which fields are present in JSON.
     // This allows partial updates where only specified fields change.
@@ -154,6 +176,7 @@ public:
     static void RoomOutline_UpdateFromJson(AgentOpRoomOutline *ro_dest,
                                            const void *json_obj,
                                            const Point2i *request_source_room_pos = nullptr);
+    static void LightHalo_UpdateFromJson(AgentOpLightHalo *lh_dest, const void *json_obj);
 
     // --- Prompt construction ---
     static std::string buildPromptSuffix(const std::string &userCommand,
