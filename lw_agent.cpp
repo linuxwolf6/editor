@@ -41,6 +41,7 @@ lwlib_EnumStr(AgentSide, "left", "right", "top", "bottom", );
 #endif
 #define MAPSPOT(x, y, plane) m_map->planes[plane][(y)*MAPSIZE + (x)]
 #define FLOORSPOT(x, y) m_map->floorplane[(y)*MAPSIZE + (x)]
+#define LIGHTSPOT(x, y) m_map->lightplane[(y)*MAPSIZE + (x)]
 // Uncomment to enable dry-run mode: apply functions print inputs and skip execution
 //#define AGENT_DRY_RUN
 
@@ -76,6 +77,13 @@ static uint8_t u8FromJson(const json &j)
     std::string s = j.get<std::string>();
     if (s.empty()) return 0;
     return static_cast<uint8_t>(std::stoul(s));
+}
+
+static uint8_t clampU8(int v)
+{
+    if (v < 0) return 0;
+    if (v > 255) return 255;
+    return static_cast<uint8_t>(v);
 }
 
 static bool boolFromJson(const json &j)
@@ -179,6 +187,10 @@ static AgentOp parseOp(const json &opJson)
             ro.side = AgentSide::Left; // fallback
         ro.w = intFromJson(std::as_const(r)["w"]);
         ro.h = intFromJson(std::as_const(r)["h"]);
+        if (hasKey(r, "ambient_light_level"))
+            ro.ambient_light_level = clampU8(intFromJson(std::as_const(r)["ambient_light_level"]));
+        else if (hasKey(r, "ambient_light"))
+            ro.ambient_light_level = clampU8(intFromJson(std::as_const(r)["ambient_light"]));
         // door_needed: default to true unless explicitly set to false
         if (hasKey(r, "door_needed"))
         {
@@ -466,8 +478,8 @@ void MapAgent::applyFillRect(const AgentOpFillRect &op)
 
 void MapAgent::applyRoomOutline(const AgentOpRoomOutline &op)
 {
-    printf("AGENT applyRoomOutline: side=%s w=%d h=%d door_needed=%d\n",
-           AgentSide_Str[op.side], op.w, op.h, op.door_needed ? 1 : 0);
+    printf("AGENT applyRoomOutline: side=%s w=%d h=%d door_needed=%d ambient=%u\n",
+           AgentSide_Str[op.side], op.w, op.h, op.door_needed ? 1 : 0, op.ambient_light_level);
 #ifdef AGENT_DRY_RUN
     return;
 #endif
@@ -475,6 +487,7 @@ void MapAgent::applyRoomOutline(const AgentOpRoomOutline &op)
     int cy = m_cursor.v[1];
     int rw = op.w;
     int rh = op.h;
+    uint8_t ambientLightLevel = op.ambient_light_level;
 
     // Compute door position (connection point) and interior top-left (rx,ry)
     int doorX = 0, doorY = 0; // tile where the door goes (shared boundary)
@@ -601,6 +614,12 @@ void MapAgent::applyRoomOutline(const AgentOpRoomOutline &op)
 
     // floor_texture: copy from source room position
     uint16_t floor_texture = FLOORSPOT(sx, sy);
+
+    // Ambient light source:
+    // - door_needed=true: use the requested room-outline ambient value
+    // - door_needed=false: preserve continuity by using cursor tile ambient
+    if (!op.door_needed && TILEINMAP(cx, cy))
+        ambientLightLevel = LIGHTSPOT(cx, cy).at(MapTool_LightTileComponent::Ambient).first;
 
     // door: always add, tile depends on orientation
     AgentOpRoomOutline::Door door;
@@ -836,6 +855,18 @@ void MapAgent::applyRoomOutline(const AgentOpRoomOutline &op)
                 }
             }
         }
+
+        // Ambient light for all new room tiles (walls + interior).
+        for (int y = ry - 1; y <= ry + rh; y++)
+        {
+            for (int x = rx - 1; x <= rx + rw; x++)
+            {
+                if (!TILEINMAP(x, y))
+                    continue;
+                LIGHTSPOT(x, y).at(MapTool_LightTileComponent::Ambient).first =
+                    ambientLightLevel;
+            }
+        }
     }
 }
 
@@ -984,6 +1015,7 @@ lwlib::Edit_ItemHandle_t MapAgent::RoomOutline_AddToEdit(AgentOpRoomOutline *ro,
     edit->addItem_int("w", &ro->w);
     edit->addItem_int("h", &ro->h);
     edit->addItem_TPoint2i("sourceRoomPos", &ro->sourceRoomPos);
+    edit->addItem_uchar("ambient_light_level", &ro->ambient_light_level);
     edit->addItem_bool("door_needed", &ro->door_needed);
     edit->addItem_bool("execute", &ro->execute);
     edit->navigateBack();
@@ -1024,6 +1056,12 @@ void MapAgent::RoomOutline_UpdateFromJson(AgentOpRoomOutline *ro_dest,
         int h = intFromJson(std::as_const(r)["h"]);
         if (h > 0) ro_dest->h = h;
     }
+
+    // ambient_light_level: only update if present in JSON
+    if (hasKey(r, "ambient_light_level"))
+        ro_dest->ambient_light_level = clampU8(intFromJson(std::as_const(r)["ambient_light_level"]));
+    else if (hasKey(r, "ambient_light"))
+        ro_dest->ambient_light_level = clampU8(intFromJson(std::as_const(r)["ambient_light"]));
 
     // request_source_pos: update source room position from caller-provided map cursor
     if (hasKey(r, "request_source_pos") && request_source_room_pos &&
