@@ -72,6 +72,7 @@ struct AgentOpRoomOutline
     // side tells which direction from the cursor to place the room.
     AgentSide::e side = AgentSide::Left;
     int w = 4, h = 4;    // interior dimensions
+    Point2i sourceRoomPos = vec2i(-1, -1); // style source room position for wall/floor defaults
     uint16_t wall_tile = 0;
     uint16_t area_tile = 107;    // tile value for interior floor (AREATILE..AREATILE+NUMAREAS-1, i.e. 107..145)
     uint16_t floor_texture = 0; // combined floor+ceiling (low byte = floor, high byte = ceiling)
@@ -150,7 +151,8 @@ public:
     // This allows partial updates where only specified fields change.
     // Requires: JSON is an object containing room_outline fields (e.g. {"side": "...", "w": "..."})
     static void RoomOutline_UpdateFromJson(AgentOpRoomOutline *ro_dest,
-                                           const void *json_obj);
+                                           const void *json_obj,
+                                           const Point2i *request_source_room_pos = nullptr);
 
     // --- Prompt construction ---
     static std::string buildPromptSuffix(const std::string &userCommand,
