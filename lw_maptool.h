@@ -222,6 +222,7 @@ typedef struct MapTool_CommandSet_s
     Command *lightMode;
     Command *agentExecute;
     Command *agentCommandEdit;
+    Command *setMark;
     CommandPtrVec_t all;
 } MapTool_CommandSet_t;
 
@@ -297,6 +298,14 @@ typedef struct MapTool_View3D_s
     bool captureInput;
     double scale;
 } MapTool_View3D_t;
+
+typedef struct MapTool_MessageQueueEntry_s
+{
+    lwlib_String_t text;
+    lwlib::Timer createdAt;
+} MapTool_MessageQueueEntry_t;
+
+typedef vec_t(MapTool_MessageQueueEntry_t) MapTool_MessageQueueEntrySeq_t;
 
 class ActiveView3DWindow {
 public:
@@ -381,6 +390,9 @@ class MapTool : public Tool {
         char agentStatusBuffer[128];
         std::thread *agentThread;
         std::atomic<bool> agentThreadDone;
+        Point2i markPos;
+        bool markPosSet;
+        MapTool_MessageQueueEntrySeq_t messageQueue;
     } priv;
     MapToolDisp disp;
     std::map<int, bool> pfBlockActorMap;
@@ -498,6 +510,16 @@ class MapTool : public Tool {
     void seekActor(int actor);
 
     void updatePfMap();
+
+    void setMark();
+
+    void enqueueMessage(const char *message);
+
+    void pruneMessageQueue();
+
+    void drawMessageQueue();
+
+    Point2i resolveRoomOutlineSourcePos(Point2i requestedSourcePos) const;
 
     void prepare3DView(void);
 
