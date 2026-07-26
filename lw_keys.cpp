@@ -415,7 +415,10 @@ static void lwlib_Keys_RegisterAllButtons(lwlib_Keys_t keys)
 	RegKey("r-alt", SDLK_RALT);
 	// 9) enter, space, bksp, del, 
 	RegKey("enter", SDLK_RETURN);
-	RegKey("space", SDLK_SPACE);
+	lwlib_Keys_RegisterOneKeyButton(keys, "space",
+		lwlib_Keys_ButtonType(NoMod), SDLK_SPACE, SDLK_UNKNOWN);
+	lwlib_Keys_RegisterOneKeyButton(keys, "ctrl-space",
+		lwlib_Keys_ButtonType(Mod), SDLK_SPACE, SDLK_LCTRL);
 	RegKey("bksp", SDLK_BACKSPACE);
 	RegKey("del", SDLK_DELETE);
 	// 10) ins, pgup, pgdn, home, end, tab, esc

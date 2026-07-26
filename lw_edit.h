@@ -198,6 +198,22 @@ namespace lwlib
 
 	class Edit
 	{
+		typedef struct Edit_HistoryEntry_s
+		{
+			char text[256];
+		} Edit_HistoryEntry_t;
+
+		typedef vec_t(Edit_HistoryEntry_t) Edit_HistoryEntrySeq_t;
+
+		typedef struct Edit_StringHistoryField_s
+		{
+			char fieldKey[256];
+			Edit_HistoryEntrySeq_t entries;
+		} Edit_StringHistoryField_t;
+
+		typedef vec_t(Edit_StringHistoryField_t) Edit_StringHistoryFieldSeq_t;
+		typedef vec_t(int) Edit_IntSeq_t;
+
 		struct
 		{
 			Timer timeNow;
@@ -218,6 +234,11 @@ namespace lwlib
 			Point2i selectedRange;
 			bool gotSelectedRange;
 			Point2i titleRange;
+			Edit_StringHistoryFieldSeq_t stringHistoryFields;
+			char stringHistoryFileName[512];
+			bool stringHistoryVisible;
+			int stringHistoryPage;
+			char stringHistoryFieldKey[256];
 		} priv;
 
 		Edit_Item_t *findItem(const char *itemName);
@@ -269,6 +290,27 @@ namespace lwlib
 		void cycleSelectedItem(int cycle);
 
 		void scrollToSelected();
+
+		void clearStringHistory();
+
+		static lwlib_String_t makeHistoryFieldKey(const char *groupPath[], int groupPathSize,
+			const char *itemName);
+
+		lwlib_String_t currentHistoryFieldKey(const char *itemName);
+
+		Edit_StringHistoryField_t *findStringHistoryField(const char *fieldKey);
+
+		Edit_StringHistoryField_t *findOrCreateStringHistoryField(const char *fieldKey);
+
+		void saveStringHistory();
+
+		void loadStringHistory();
+
+		static bool fuzzyMatch(const char *needle, const char *haystack, Edit_IntSeq_t *matches);
+
+		static lwlib_String_t buildHighlightedHistoryEntry(const char *entry, Edit_IntSeq_t *matches);
+
+		void drawStringHistory(Edit_Item_t *selectedItem);
 
 	public:
 		Edit();
@@ -359,6 +401,11 @@ namespace lwlib
 			VecAddToEdit_t elemAddToEdit);
 
 		void setItemEnabled(const char *itemName, bool enabled);
+
+		void setStringHistoryFile(const char *fileName);
+
+		void addStringHistoryEntry(const char *groupPath[], int groupPathSize,
+			const char *itemName, const char *entry);
 	};
 }
 

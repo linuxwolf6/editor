@@ -96,6 +96,9 @@ using namespace lwlib;
 #define BOX_USE_LINES true
 #endif
 
+static constexpr int MapTool_MessageQueueMaxItems = 5;
+static constexpr int MapTool_MessageQueueDurationMs = 3000;
+
 static void TruncSxW(int &sx, int &w)
 {
     if (sx + w <= 0)
@@ -3469,6 +3472,7 @@ void MapTool::commandSet_AddToEdit(Edit *edit)
     lwlib_Edit_AddGroup(edit, "lightMode", priv.commandSet.lightMode->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "agentExecute", priv.commandSet.agentExecute->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "agentCommandEdit", priv.commandSet.agentCommandEdit->addToEdit(edit));
+    lwlib_Edit_AddGroup(edit, "setMark", priv.commandSet.setMark->addToEdit(edit));
 }
 
 void MapTool::tileReplace_AddToEdit(Edit *edit)
@@ -3612,6 +3616,87 @@ void MapTool::checkInsertActorBlock()
 
         actor++;
     }
+}
+
+void MapTool::setMark()
+{
+    priv.markPos = priv.tilePos;
+    priv.markPosSet = true;
+
+    lwlib_String_t message;
+    lwlib_Snprintf(message, "Mark set at (%d,%d)", priv.markPos.v[0], priv.markPos.v[1]);
+    enqueueMessage(message);
+}
+
+void MapTool::enqueueMessage(const char *message)
+{
+    if (message == NULL || message[0] == '\0')
+    {
+        return;
+    }
+
+    MapTool_MessageQueueEntry_t entry;
+    lwlib_Zero(entry);
+    lwlib_StrCopy(entry.text, message);
+    entry.createdAt = Timer();
+    vec_push(priv.messageQueue, MapTool_MessageQueueEntry_t, entry);
+
+    while ((int)vec_size(priv.messageQueue) > MapTool_MessageQueueMaxItems)
+    {
+        for (int i = 1; (size_t)i < vec_size(priv.messageQueue); i++)
+        {
+            vec_at(priv.messageQueue, i - 1) = vec_at(priv.messageQueue, i);
+        }
+        priv.messageQueue.sz--;
+    }
+}
+
+void MapTool::pruneMessageQueue()
+{
+    for (int i = 0; (size_t)i < vec_size(priv.messageQueue);)
+    {
+        if (vec_at(priv.messageQueue, i).createdAt.elapsed(MapTool_MessageQueueDurationMs))
+        {
+            for (int j = i + 1; (size_t)j < vec_size(priv.messageQueue); j++)
+            {
+                vec_at(priv.messageQueue, j - 1) = vec_at(priv.messageQueue, j);
+            }
+            priv.messageQueue.sz--;
+            continue;
+        }
+        i++;
+    }
+}
+
+void MapTool::drawMessageQueue()
+{
+    pruneMessageQueue();
+    const int queueSize = (int)vec_size(priv.messageQueue);
+    if (queueSize <= 0)
+    {
+        return;
+    }
+
+    const int startY = lwlib_MAX(0, priv.font->maxScreenPosY() - queueSize + 1);
+    priv.font->setColor(Font_Color::Grey);
+    for (int i = 0; i < queueSize; i++)
+    {
+        priv.font->printPos(0, startY + i, vec_at(priv.messageQueue, i).text);
+    }
+}
+
+Point2i MapTool::resolveRoomOutlineSourcePos(Point2i requestedSourcePos) const
+{
+    if (requestedSourcePos.v[0] == -1 && requestedSourcePos.v[1] == -1)
+    {
+        if (priv.markPosSet)
+        {
+            return priv.markPos;
+        }
+        return priv.tilePos;
+    }
+
+    return requestedSourcePos;
 }
 
 MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t keys, Edit *edit,
@@ -3760,6 +3845,8 @@ MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t key
     addCommand(priv.commandSet.lightMode);
     addCommand(priv.commandSet.agentExecute);
     addCommand(priv.commandSet.agentCommandEdit);
+    priv.commandSet.setMark = new Command(lwlib_String_t("ctrl-space"), lwlib_Keys_Event(Pressed));
+    vec_push(priv.commandSet.all, CommandPtr_t, priv.commandSet.setMark);
 
     lwlib_Zero(priv.agentCommandBuffer);
     lwlib_Zero(priv.agentStatusBuffer);
@@ -3792,6 +3879,7 @@ MapTool::~MapTool()
         delete priv.numberDownCommands[i];
     }
 
+    vec_free(priv.messageQueue, MapTool_MessageQueueEntry_t);
     delete priv.nonPodData;
 }
 
@@ -4089,6 +4177,8 @@ void MapTool::updateFrame()
         }
     }
 
+    pruneMessageQueue();
+
     if (!priv.edit->isActive())
     {
         std::vector<SDLKey> ignoreScans;
@@ -4376,10 +4466,16 @@ void MapTool::updateFrame()
         priv.edit->beginStringEdit(groupPath, 2, "agentCommand");
     }
 
+    if (priv.commandSet.setMark->pending())
+    {
+        setMark();
+    }
+
     auto& roomOutline = priv.nonPodData->roomOutline;
     if (roomOutline.execute)
     {
         roomOutline.execute = false;
+        roomOutline.sourceRoomPos = resolveRoomOutlineSourcePos(roomOutline.sourceRoomPos);
 
         MapAgent agent(&priv.maps[priv.mapIndex], priv.tilePos);
         agent.applyRoomOutline(roomOutline);
@@ -4665,6 +4761,9 @@ void MapTool::agentExecute()
     if (priv.agentThread && priv.agentThread->joinable())
         return;
 
+    const char *historyPath[] = {"mapTool", "agent"};
+    priv.edit->addStringHistoryEntry(historyPath, 2, "agentCommand", priv.agentCommandBuffer);
+
     MapAgent agent(&priv.maps[priv.mapIndex], priv.tilePos);
 
     auto agentDir =
@@ -4786,6 +4885,7 @@ void MapTool::draw(Gl *gl)
     if (activeView3DWindow.activeDisplay) drawView3D(gl);
 
     priv.nonPodData->drawTileInfoCb();
+    drawMessageQueue();
 }
 
 bool MapTool::pickerPending()

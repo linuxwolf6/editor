@@ -706,6 +706,7 @@ ED_t ED_New(const std::filesystem::path &programDataPath, const std::filesystem:
 	priv->edit = new lwlib::Edit();
 	priv->edit->setKeys(priv->keys);
 	priv->edit->setFont(priv->font);
+	priv->edit->setStringHistoryFile((gameSpecificDataPath / "edit-history.txt").string().c_str());
 
 	priv->mouse = new lwlib::Mouse(
 		lwlib::vec2i(screenWidth, screenHeight));
