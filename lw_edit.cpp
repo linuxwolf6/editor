@@ -20,6 +20,9 @@
 #include "lw_strmap.h"
 #include "lw_font.h"
 #include "lw_timer.h"
+#include <ctype.h>
+#include <stdio.h>
+#include <string>
 using namespace lwlib;
 
 #define lwlib_Edit_DoubleChangeSlow 0.01
@@ -50,6 +53,9 @@ using namespace lwlib;
 #define lwlib_Edit_KeyAction_CopyValue "y"
 #define lwlib_Edit_KeyAction_PasteValue "p"
 #define lwlib_Edit_KeyAction_AppendText "shift-a"
+#define lwlib_Edit_KeyAction_StringHistoryToggle "tab"
+#define lwlib_Edit_KeyAction_StringHistoryNextPage "alt-n"
+#define lwlib_Edit_KeyAction_StringHistoryPrevPage "alt-p"
 #define lwlib_Edit_KeyPressed(name) lwlib_Keys_CheckEvent(priv.keys, \
 	lwlib_Edit_KeyAction(name), lwlib_Keys_Event(Pressed))
 #define lwlib_Edit_KeyReleased(name) lwlib_Keys_CheckEvent(priv.keys, \
@@ -96,6 +102,72 @@ static int lwlib_Edit_Item_Index(Edit_Item_t *item, const char *itemName)
 	}
 
 	return -1;
+}
+
+static std::string lwlib_Edit_HistoryEscape(const char *text)
+{
+	std::string tmp;
+	for (const char *p = text; *p != '\0'; ++p)
+	{
+		switch (*p)
+		{
+		case '\\':
+			tmp += "\\\\";
+			break;
+		case '\t':
+			tmp += "\\t";
+			break;
+		case '\n':
+			tmp += "\\n";
+			break;
+		case '\r':
+			tmp += "\\r";
+			break;
+		default:
+			tmp += *p;
+			break;
+		}
+	}
+	return tmp;
+}
+
+static std::string lwlib_Edit_HistoryUnescape(const char *text)
+{
+	std::string tmp;
+	for (const char *p = text; *p != '\0'; ++p)
+	{
+		if (*p == '\\')
+		{
+			++p;
+			if (*p == '\0')
+			{
+				break;
+			}
+			switch (*p)
+			{
+			case '\\':
+				tmp += '\\';
+				break;
+			case 't':
+				tmp += '\t';
+				break;
+			case 'n':
+				tmp += '\n';
+				break;
+			case 'r':
+				tmp += '\r';
+				break;
+			default:
+				tmp += *p;
+				break;
+			}
+		}
+		else
+		{
+			tmp += *p;
+		}
+	}
+	return tmp;
 }
 
 Edit_Item_t *Edit::findItem(const char *itemName)
@@ -952,12 +1024,20 @@ void Edit::item_HandleStringEditKeys(Edit_Item_t *item)
 	char nextKey;
 	bool tmpStrModified;
 	int range;
+	int filteredMatches;
+	int pageCount;
 	lwlib_Str_t tmpStr;
+	lwlib_String_t fieldKey;
+	Edit_StringHistoryField_t *historyField;
+	Edit_IntSeq_t matches;
 
 	tmpStr = lwlib_Str(item->stringValue);
 	tmpStrModified = false;
+	lwlib_Zero(matches);
 
 	priv.cursorCol = lwlib_CLIP(priv.cursorCol, 0, strlen(tmpStr.v));
+	fieldKey = currentHistoryFieldKey(item->name);
+	historyField = findStringHistoryField(fieldKey.v);
 
 	if (lwlib_Edit_KeyRepeat(CursorBackspace))
 	{
@@ -966,6 +1046,45 @@ void Edit::item_HandleStringEditKeys(Edit_Item_t *item)
 			priv.cursorCol = lwlib_CLIP(priv.cursorCol - 1, 0, strlen(tmpStr) - 1);
 			tmpStr = lwlib_Str_DeleteChar(tmpStr, priv.cursorCol);
 			tmpStrModified = true;
+		}
+	}
+
+	if (lwlib_Edit_KeyPressed(StringHistoryToggle) && historyField != NULL)
+	{
+		if (priv.stringHistoryVisible && strcmp(priv.stringHistoryFieldKey, fieldKey.v) == 0)
+		{
+			priv.stringHistoryVisible = false;
+			priv.stringHistoryPage = 0;
+		}
+		else
+		{
+			priv.stringHistoryVisible = true;
+			priv.stringHistoryPage = 0;
+			snprintf(priv.stringHistoryFieldKey, sizeof(priv.stringHistoryFieldKey), "%s", fieldKey.v);
+		}
+	}
+
+	if (priv.stringHistoryVisible &&
+		strcmp(priv.stringHistoryFieldKey, fieldKey.v) == 0 &&
+		historyField != NULL)
+	{
+		filteredMatches = 0;
+		for (int i = 0; (size_t)i < vec_size(historyField->entries); i++)
+		{
+			if (fuzzyMatch(tmpStr.v, vec_at(historyField->entries, i).text, &matches))
+			{
+				filteredMatches++;
+			}
+		}
+		pageCount = lwlib_MAX(1, (filteredMatches + 4) / 5);
+
+		if (lwlib_Edit_KeyPressed(StringHistoryNextPage))
+		{
+			priv.stringHistoryPage = (priv.stringHistoryPage + 1) % pageCount;
+		}
+		else if (lwlib_Edit_KeyPressed(StringHistoryPrevPage))
+		{
+			priv.stringHistoryPage = (priv.stringHistoryPage + pageCount - 1) % pageCount;
 		}
 	}
 
@@ -990,6 +1109,7 @@ void Edit::item_HandleStringEditKeys(Edit_Item_t *item)
 		if (lwlib_Edit_KeyPressed(EditModeNormal))
 		{
 			priv.editMode = Edit_EditMode::Normal;
+			priv.stringHistoryVisible = false;
 		}
 	}
 	else
@@ -1032,6 +1152,14 @@ void Edit::item_HandleStringEditKeys(Edit_Item_t *item)
 		strncpy(item->stringValue, tmpStr.v, item->stringSize - 1);
 		item->stringValue[item->stringSize - 1] = '\0';
 	}
+
+	if (priv.stringHistoryVisible &&
+		strcmp(priv.stringHistoryFieldKey, fieldKey.v) != 0)
+	{
+		priv.stringHistoryVisible = false;
+	}
+
+	vec_free(matches, int);
 }
 
 void Edit::item_HandleGroupEditKeys(Edit_Item_t *item)
@@ -1222,6 +1350,323 @@ const char *Edit::navItemDepthSpacing(lwlib_String_t &depthStr)
 	return depthStr;
 }
 
+void Edit::clearStringHistory()
+{
+	int i;
+	int j;
+
+	for (i = 0; (size_t)i < vec_size(priv.stringHistoryFields); i++)
+	{
+		Edit_StringHistoryField_t *field = &vec_at(priv.stringHistoryFields, i);
+		for (j = 0; (size_t)j < vec_size(field->entries); j++) {}
+		vec_free(field->entries, Edit_HistoryEntry_t);
+	}
+	vec_free(priv.stringHistoryFields, Edit_StringHistoryField_t);
+}
+
+lwlib_String_t Edit::makeHistoryFieldKey(const char *groupPath[], int groupPathSize,
+	const char *itemName)
+{
+	lwlib_String_t out;
+	lwlib_Zero(out);
+
+	std::string key;
+	for (int i = 0; i < groupPathSize; i++)
+	{
+		if (i > 0)
+		{
+			key += "/";
+		}
+		key += groupPath[i];
+	}
+
+	if (!key.empty())
+	{
+		key += "/";
+	}
+	key += itemName;
+
+	lwlib_StrCopy(out, key.c_str());
+	return out;
+}
+
+lwlib_String_t Edit::currentHistoryFieldKey(const char *itemName)
+{
+	const int pathSize = (int)vec_size(priv.groupItemPath);
+	std::string key;
+	lwlib_String_t out;
+	lwlib_Zero(out);
+
+	for (int i = 0; i < pathSize; i++)
+	{
+		if (i > 0)
+		{
+			key += "/";
+		}
+		key += vec_at(priv.groupItemPath, i).v;
+	}
+
+	if (!key.empty())
+	{
+		key += "/";
+	}
+	key += itemName;
+
+	lwlib_StrCopy(out, key.c_str());
+	return out;
+}
+
+Edit::Edit_StringHistoryField_t *Edit::findStringHistoryField(const char *fieldKey)
+{
+	for (int i = 0; (size_t)i < vec_size(priv.stringHistoryFields); i++)
+	{
+		Edit_StringHistoryField_t *field = &vec_at(priv.stringHistoryFields, i);
+		if (strcmp(field->fieldKey, fieldKey) == 0)
+		{
+			return field;
+		}
+	}
+	return NULL;
+}
+
+Edit::Edit_StringHistoryField_t *Edit::findOrCreateStringHistoryField(const char *fieldKey)
+{
+	Edit_StringHistoryField_t *field = findStringHistoryField(fieldKey);
+	if (field != NULL)
+	{
+		return field;
+	}
+
+	Edit_StringHistoryField_t newField;
+	lwlib_Zero(newField);
+	snprintf(newField.fieldKey, sizeof(newField.fieldKey), "%s", fieldKey);
+	vec_push(priv.stringHistoryFields, Edit_StringHistoryField_t, newField);
+	return &vec_top(priv.stringHistoryFields);
+}
+
+void Edit::saveStringHistory()
+{
+	if (priv.stringHistoryFileName[0] == '\0')
+	{
+		return;
+	}
+
+	FILE *fp = fopen(priv.stringHistoryFileName, "wb");
+	if (fp == NULL)
+	{
+		return;
+	}
+
+	for (int i = 0; (size_t)i < vec_size(priv.stringHistoryFields); i++)
+	{
+		Edit_StringHistoryField_t *field = &vec_at(priv.stringHistoryFields, i);
+		std::string escField = lwlib_Edit_HistoryEscape(field->fieldKey);
+
+		for (int j = 0; (size_t)j < vec_size(field->entries); j++)
+		{
+			std::string escEntry = lwlib_Edit_HistoryEscape(vec_at(field->entries, j).text);
+			fprintf(fp, "%s\t%s\n", escField.c_str(), escEntry.c_str());
+		}
+	}
+
+	fclose(fp);
+}
+
+void Edit::loadStringHistory()
+{
+	clearStringHistory();
+
+	if (priv.stringHistoryFileName[0] == '\0')
+	{
+		return;
+	}
+
+	FILE *fp = fopen(priv.stringHistoryFileName, "rb");
+	if (fp == NULL)
+	{
+		return;
+	}
+
+	char line[1024];
+	while (fgets(line, sizeof(line), fp) != NULL)
+	{
+		int len = (int)strlen(line);
+		while (len > 0 && (line[len - 1] == '\n' || line[len - 1] == '\r'))
+		{
+			line[len - 1] = '\0';
+			len--;
+		}
+
+		char *tab = strchr(line, '\t');
+		if (tab == NULL)
+		{
+			continue;
+		}
+
+		*tab = '\0';
+		const char *fieldPart = line;
+		const char *entryPart = tab + 1;
+
+		std::string fieldKey = lwlib_Edit_HistoryUnescape(fieldPart);
+		std::string entry = lwlib_Edit_HistoryUnescape(entryPart);
+
+		if (fieldKey.empty() || entry.empty())
+		{
+			continue;
+		}
+
+		Edit_StringHistoryField_t *field = findOrCreateStringHistoryField(fieldKey.c_str());
+		Edit_HistoryEntry_t newEntry;
+		lwlib_Zero(newEntry);
+		snprintf(newEntry.text, sizeof(newEntry.text), "%s", entry.c_str());
+		vec_push(field->entries, Edit_HistoryEntry_t, newEntry);
+	}
+
+	fclose(fp);
+}
+
+bool Edit::fuzzyMatch(const char *needle, const char *haystack, Edit_IntSeq_t *matches)
+{
+	vec_clear(*matches);
+
+	const int needleLen = (int)strlen(needle);
+	if (needleLen == 0)
+	{
+		return true;
+	}
+
+	int n = 0;
+	for (int i = 0; haystack[i] != '\0' && n < needleLen; i++)
+	{
+		const int hc = tolower((unsigned char)haystack[i]);
+		const int nc = tolower((unsigned char)needle[n]);
+		if (hc == nc)
+		{
+			vec_push(*matches, int, i);
+			n++;
+		}
+	}
+
+	if (n != needleLen)
+	{
+		vec_clear(*matches);
+		return false;
+	}
+
+	return true;
+}
+
+lwlib_String_t Edit::buildHighlightedHistoryEntry(const char *entry, Edit_IntSeq_t *matches)
+{
+	lwlib_String_t out;
+	lwlib_Zero(out);
+
+	std::string text;
+	bool highlighting = false;
+	int matchIndex = 0;
+	int entryLen = strlen(entry);
+
+	for (int i = 0; i < entryLen; i++)
+	{
+		bool isMatch = (size_t)matchIndex < vec_size(*matches) &&
+			vec_at(*matches, matchIndex) == i;
+
+		if (isMatch && !highlighting)
+		{
+			text += "^4";
+			highlighting = true;
+		}
+		else if (!isMatch && highlighting)
+		{
+			text += "^8";
+			highlighting = false;
+		}
+
+		text += entry[i];
+
+		if (isMatch)
+		{
+			matchIndex++;
+		}
+	}
+
+	if (highlighting)
+	{
+		text += "^8";
+	}
+
+	lwlib_StrCopy(out, text.c_str());
+	return out;
+}
+
+void Edit::drawStringHistory(Edit_Item_t *selectedItem)
+{
+	if (!priv.stringHistoryVisible || selectedItem == NULL ||
+		selectedItem->type != Edit_ItemType::String)
+	{
+		return;
+	}
+
+	lwlib_String_t activeField = currentHistoryFieldKey(selectedItem->name);
+	if (strcmp(activeField.v, priv.stringHistoryFieldKey) != 0)
+	{
+		return;
+	}
+
+	Edit_StringHistoryField_t *field = findStringHistoryField(activeField.v);
+	if (field == NULL)
+	{
+		return;
+	}
+
+	typedef vec_t(int) IndexSeq_t;
+	IndexSeq_t filteredIndices = {0};
+	Edit_IntSeq_t matches = {0};
+
+	const char *query = selectedItem->stringValue;
+	for (int i = (int)vec_size(field->entries) - 1; i >= 0; i--)
+	{
+		const char *entry = vec_at(field->entries, i).text;
+		if (fuzzyMatch(query, entry, &matches))
+		{
+			vec_push(filteredIndices, int, i);
+		}
+	}
+
+	const int pageSize = 5;
+	const int pageCount = lwlib_MAX(1, ((int)vec_size(filteredIndices) + pageSize - 1) / pageSize);
+	priv.stringHistoryPage = lwlib_CLIP(priv.stringHistoryPage, 0, pageCount - 1);
+
+	const int maxY = priv.font->maxScreenPosY();
+	const int startY = lwlib_MAX(0, maxY - pageSize);
+	lwlib_String_t line;
+
+	priv.font->setColor(Font_Color::Grey);
+	lwlib_Snprintf(line, "history p%d/%d (%d matches, tab hide, alt-n/p page)",
+		priv.stringHistoryPage + 1, pageCount, (int)vec_size(filteredIndices));
+	priv.font->printPos(0, startY, line);
+
+	for (int row = 0; row < pageSize; row++)
+	{
+		const int itemIndex = priv.stringHistoryPage * pageSize + row;
+		const int y = startY + 1 + row;
+
+		lwlib_StrCopy(line, "");
+		if ((size_t)itemIndex < vec_size(filteredIndices))
+		{
+			const int sourceIndex = vec_at(filteredIndices, itemIndex);
+			const char *entry = vec_at(field->entries, sourceIndex).text;
+			fuzzyMatch(query, entry, &matches);
+			line = buildHighlightedHistoryEntry(entry, &matches);
+		}
+
+		priv.font->printPos(0, y, line);
+	}
+
+	vec_free(matches, int);
+	vec_free(filteredIndices, int);
+}
+
 Point2i Edit::drawGroupItems(Edit_Item_t *item, Point2i pos)
 {
 	int i;
@@ -1384,6 +1829,7 @@ Edit::~Edit()
 {
 	int i;
 	clearItems();
+	clearStringHistory();
 	if (priv.fsOwner)
 	{
 		delete priv.fs;
@@ -1852,6 +2298,7 @@ void Edit::draw()
 	Point2i pos;
 	const char *pathStr;
 	Edit_Item_t *item;
+	Edit_Item_t *selectedItem;
 
 	if (priv.active == false)
 	{
@@ -1875,12 +2322,20 @@ void Edit::draw()
 		pos = priv.font->printPosFit(pos, pathStr);
 	}
 	item = priv.nav;
+	selectedItem = NULL;
+	if (priv.selectedItemName.v[0] != '\0' &&
+		lwlib_Edit_Item_Exists(item, priv.selectedItemName.v))
+	{
+		selectedItem = vec_at(item->groupItems,
+			lwlib_Edit_Item_Index(item, priv.selectedItemName.v));
+	}
 	navigateTop();
 
 	lwlib_Y(priv.titleRange) = lwlib_Y(pos);
 
 	pos = vec2i(0, lwlib_Y(pos) + 1);
 	pos = drawGroupItems(item, pos);
+	drawStringHistory(selectedItem);
 
 	scrollToSelected();
 }
@@ -2053,6 +2508,7 @@ void Edit::updateFrame()
 	if (forceExitStringMode)
 	{
 		priv.editMode = Edit_EditMode::Normal;
+		priv.stringHistoryVisible = false;
 	}
 
 	navigateTop();
@@ -2132,4 +2588,64 @@ void Edit::setVecAddToEdit(const char *itemName,
 void Edit::setItemEnabled(const char *itemName, bool enabled)
 {
 	setItemFlag(itemName, Edit_ItemFlag::Disabled, !enabled);
+}
+
+void Edit::setStringHistoryFile(const char *fileName)
+{
+	if (fileName == NULL)
+	{
+		priv.stringHistoryFileName[0] = '\0';
+		clearStringHistory();
+		priv.stringHistoryVisible = false;
+		priv.stringHistoryPage = 0;
+		priv.stringHistoryFieldKey[0] = '\0';
+		return;
+	}
+
+	snprintf(priv.stringHistoryFileName, sizeof(priv.stringHistoryFileName), "%s", fileName);
+	loadStringHistory();
+	priv.stringHistoryVisible = false;
+	priv.stringHistoryPage = 0;
+	priv.stringHistoryFieldKey[0] = '\0';
+}
+
+void Edit::addStringHistoryEntry(const char *groupPath[], int groupPathSize,
+	const char *itemName, const char *entry)
+{
+	if (entry == NULL || entry[0] == '\0')
+	{
+		return;
+	}
+
+	lwlib_String_t fieldKey = makeHistoryFieldKey(groupPath, groupPathSize, itemName);
+	Edit_StringHistoryField_t *field = findOrCreateStringHistoryField(fieldKey.v);
+
+	for (int i = 0; (size_t)i < vec_size(field->entries); i++)
+	{
+		if (strcmp(vec_at(field->entries, i).text, entry) == 0)
+		{
+			for (int j = i + 1; (size_t)j < vec_size(field->entries); j++)
+			{
+				vec_at(field->entries, j - 1) = vec_at(field->entries, j);
+			}
+			field->entries.sz--;
+			break;
+		}
+	}
+
+	Edit_HistoryEntry_t newEntry;
+	lwlib_Zero(newEntry);
+	snprintf(newEntry.text, sizeof(newEntry.text), "%s", entry);
+	vec_push(field->entries, Edit_HistoryEntry_t, newEntry);
+
+	while (vec_size(field->entries) > 200)
+	{
+		for (int i = 1; (size_t)i < vec_size(field->entries); i++)
+		{
+			vec_at(field->entries, i - 1) = vec_at(field->entries, i);
+		}
+		field->entries.sz--;
+	}
+
+	saveStringHistory();
 }
