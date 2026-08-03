@@ -1,5 +1,5 @@
                      [sprites]
-2447                     sprites:vecsize
+2469                     sprites:vecsize
                          [sprites:0]
 "SPR_DEMO"                   name
                          [sprites:0]
@@ -7336,11 +7336,77 @@
 "SPR_MOLOTOV_EXPL8"          name
                          [sprites:2444]
                          [sprites:2445]
-""                           name
+"SPR_HIGHGRASS"              name
                          [sprites:2445]
                          [sprites:2446]
-""                           name
+"SPR_MACHETE"                name
                          [sprites:2446]
+                         [sprites:2447]
+"SPR_AXE"                    name
+                         [sprites:2447]
+                         [sprites:2448]
+"SPR_LIGHTER"                name
+                         [sprites:2448]
+                         [sprites:2449]
+"SPR_FALLENTREE"             name
+                         [sprites:2449]
+                         [sprites:2450]
+"SPR_FALLENTREE_BURN1"         name
+                         [sprites:2450]
+                         [sprites:2451]
+"SPR_FALLENTREE_BURN2"         name
+                         [sprites:2451]
+                         [sprites:2452]
+"SPR_FALLENTREE_BURN3"         name
+                         [sprites:2452]
+                         [sprites:2453]
+"SPR_FALLENTREE_BURN4"         name
+                         [sprites:2453]
+                         [sprites:2454]
+"SPR_FALLENTREE_BURN5"         name
+                         [sprites:2454]
+                         [sprites:2455]
+"SPR_FALLENTREE_BURN6"         name
+                         [sprites:2455]
+                         [sprites:2456]
+"SPR_FALLENTREE_RUBBLE"         name
+                         [sprites:2456]
+                         [sprites:2457]
+"SPR_MACHETEREADY"           name
+                         [sprites:2457]
+                         [sprites:2458]
+"SPR_MACHETEATK1"            name
+                         [sprites:2458]
+                         [sprites:2459]
+"SPR_MACHETEATK2"            name
+                         [sprites:2459]
+                         [sprites:2460]
+"SPR_MACHETEATK3"            name
+                         [sprites:2460]
+                         [sprites:2461]
+"SPR_LIGHTERREADY"           name
+                         [sprites:2461]
+                         [sprites:2462]
+"SPR_LIGHTERATK1"            name
+                         [sprites:2462]
+                         [sprites:2463]
+"SPR_LIGHTERATK2"            name
+                         [sprites:2463]
+                         [sprites:2464]
+"SPR_LIGHTERATK3"            name
+                         [sprites:2464]
+                         [sprites:2465]
+"SPR_LIGHTERATK4"            name
+                         [sprites:2465]
+                         [sprites:2466]
+"SPR_AXEREADY"               name
+                         [sprites:2466]
+                         [sprites:2467]
+"SPR_AXEATK1"                name
+                         [sprites:2467]
+                         [sprites:2468]
+"SPR_AXEATK2"                name
+                         [sprites:2468]
                      [sprites]
                      [extSprs]
 0                        extSprs:vecsize
