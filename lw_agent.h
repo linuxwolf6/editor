@@ -106,6 +106,13 @@ struct AgentOpLightHalo
     bool execute = false;
 };
 
+struct AgentOpSceneryBlocking
+{
+    int statInfoId = -1;
+    int type = 0;
+    bool execute = false;
+};
+
 struct AgentOpFloodFill
 {
     Point2i seed;
@@ -128,7 +135,8 @@ struct AgentOpFloorCeil
 };
 
 using AgentOp = std::variant<AgentOpSet, AgentOpFillRect, AgentOpRoomOutline, AgentOpLightHalo,
-                              AgentOpFloodFill, AgentOpDoor, AgentOpFloorCeil>;
+                              AgentOpSceneryBlocking, AgentOpFloodFill, AgentOpDoor,
+                              AgentOpFloorCeil>;
 
 struct AgentOpsFile
 {

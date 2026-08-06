@@ -118,6 +118,7 @@ boolean param_editmode = true;
 boolean param_gl = false;
 boolean param_largefont = false;
 const char *param_game = nullptr;
+const char *param_prompt_target_path = nullptr;
 
 ED_t    ed;
 
@@ -2055,6 +2056,15 @@ void CheckParameters(int argc, char *argv[])
             }
             else param_game = argv[i];
         }
+        else IFARG("--prompt-target-path")
+        {
+            if(++i >= argc)
+            {
+                printf("The prompt-target-path option is missing the source directory argument!\n");
+                hasError = true;
+            }
+            else param_prompt_target_path = argv[i];
+        }
         else hasError = true;
     }
     if(hasError || showHelp)
@@ -2105,6 +2115,8 @@ void CheckParameters(int argc, char *argv[])
 			" --gl                   Enable editing in OpenGL\n"
 			" --largefont            Use larger font (font_big.tga)\n"
             " --game <game>          Game specific data folder name\n"
+            " --prompt-target-path <path>\n"
+            "                        Game source folder used for Pi prompt sessions\n"
             , defaultSampleRate
         );
         exit(1);
