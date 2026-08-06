@@ -390,6 +390,8 @@ class MapTool : public Tool {
         char agentStatusBuffer[128];
         std::thread *agentThread;
         std::atomic<bool> agentThreadDone;
+        std::atomic<int> agentExitCode;
+        bool agentPromptTargetActive;
         Point2i markPos;
         bool markPosSet;
         MapTool_MessageQueueEntrySeq_t messageQueue;
@@ -529,6 +531,8 @@ class MapTool : public Tool {
 
     void agentFinish();
 
+    void agentRunSceneryBlocking();
+
     void updateView3D();
 
     bool view3DHasFocus() const;
@@ -559,7 +563,8 @@ class MapTool : public Tool {
 
 public:
     MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t keys, Edit *edit,
-            Font *font, Picker *picker, const std::filesystem::path &programDataPath);
+            Font *font, Picker *picker, const std::filesystem::path &programDataPath,
+            const std::filesystem::path &promptTargetPath);
 
     virtual ~MapTool();
 

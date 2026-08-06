@@ -855,6 +855,7 @@ extern  boolean  param_editmode;
 extern  boolean  param_gl;
 extern  boolean  param_largefont;
 extern  boolean  param_nosound;
+extern  const char *param_prompt_target_path;
 
 extern  ED_t     ed;
 

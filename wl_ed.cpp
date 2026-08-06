@@ -746,7 +746,10 @@ ED_t ED_New(const std::filesystem::path &programDataPath, const std::filesystem:
 
     priv->mapTool = new lwlib::MapTool(priv->gl, tileViewer, priv->mouse, priv->keys,
                                        priv->edit, priv->font, priv->picker,
-                                       programDataPath);
+                                       programDataPath,
+                                       param_prompt_target_path != nullptr
+                                           ? std::filesystem::path(param_prompt_target_path)
+                                           : std::filesystem::path());
 
 	// create generic vector of tools
 	vec_push(priv->toolPtrs, lwlib::ToolPtr_t, priv->mapTool);
