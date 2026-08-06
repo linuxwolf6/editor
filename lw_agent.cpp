@@ -234,6 +234,11 @@ static AgentOp parseOp(const json &opJson)
         }
         return lh;
     }
+    if (hasKey(opJson, "scenery_blocking"))
+    {
+        const json &s = std::as_const(opJson)["scenery_blocking"];
+        return AgentOpSceneryBlocking{-1, intFromJson(std::as_const(s)["type"]), false};
+    }
     if (hasKey(opJson, "flood_fill"))
     {
         const json &f = std::as_const(opJson)["flood_fill"];
@@ -314,7 +319,7 @@ AgentOpsFile MapAgent::parseOpsFile(const std::string &path)
 
     // Handle bare op object (no version/ops wrapper at all)
     static const char *opKeys[] = {"set", "fill_rect", "room_outline", "light_halo",
-                                   "flood_fill", "door", "floorceil"};
+                                   "scenery_blocking", "flood_fill", "door", "floorceil"};
     bool isBareOp = false;
     for (const auto &key : opKeys)
     {
@@ -385,6 +390,10 @@ bool MapAgent::applyOps(const AgentOpsFile &ops)
                     // Edit pane. This allows the user to review and modify before execution.
                     printf("AGENT: skipping light_halo op in applyOps (caller will handle)\n");
                 }
+                else if constexpr (std::is_same_v<T, AgentOpSceneryBlocking>)
+                {
+                    printf("AGENT: skipping scenery_blocking op in applyOps (caller will handle)\n");
+                }
                 else if constexpr (std::is_same_v<T, AgentOpFloodFill>)
                     applyFloodFill(concrete);
                 else if constexpr (std::is_same_v<T, AgentOpDoor>)
@@ -432,6 +441,12 @@ std::string MapAgent::buildPromptSuffix(const std::string &userCommand,
        << "Example: user says \"insert a 5-tile round light\" => "
        << "{\"tileRadius\":\"5\",\"shape\":\"round\"}\n"
        << "\n"
+       << "When the user asks to make this scenery blocking or non-blocking, use the "
+          "\"scenery_blocking\" op. Set type to \"1\" for block and \"0\" for none.\n"
+       << "IMPORTANT: scenery_blocking operations are NOT executed directly.\n"
+          "They populate mapTool.agent.sceneryBlocking for user review. The editor determines "
+          "the statInfo from the actor under the cursor.\n"
+       << "\n"
        << "Write tile operations to " << opsFilePath << " using the write tool.\n"
        << "JSON format: {\"version\":\"1\",\"ops\":[{...},{...}]}\n"
        << "where each op object has a single key naming the operation.\n"
@@ -448,6 +463,7 @@ std::string MapAgent::buildPromptSuffix(const std::string &userCommand,
        << "\"plane\":\"N\",\"val\":\"N\"}\n"
        << "- room_outline: {\"side\":\"left|right|top|bottom\",\"w\":\"N\",\"h\":\"N\",\"door_needed\":\"true|false\",\"request_source_pos\":true|false} (optional, partial fields OK)\n"
        << "- light_halo: {\"tileRadius\":\"N\",\"maxLitLevel\":\"N\",\"shape\":\"round|square\"} (optional, partial fields OK)\n"
+       << "- scenery_blocking: {\"type\":\"0|1\"} (0=none, 1=block)\n"
        << "- door: {\"x\":\"N\",\"y\":\"N\",\"tile\":\"N\"}\n"
        << "- floorceil: {\"x\":\"N\",\"y\":\"N\",\"w\":\"N\",\"h\":\"N\","
        << "\"floor\":\"N\",\"ceil\":\"N\"}\n"

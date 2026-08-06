@@ -99,6 +99,20 @@ using namespace lwlib;
 static constexpr int MapTool_MessageQueueMaxItems = 5;
 static constexpr int MapTool_MessageQueueDurationMs = 3000;
 
+namespace
+{
+std::string ShellQuote(const std::string &value)
+{
+    std::string result("'");
+    for (const char c : value)
+    {
+        result += (c == '\'') ? "'\\''" : std::string(1, c);
+    }
+    result += "'";
+    return result;
+}
+}  // namespace
+
 static void TruncSxW(int &sx, int &w)
 {
     if (sx + w <= 0)
@@ -721,6 +735,7 @@ lwlib_EnumStr(MapTool_LightTileComponent, "Ambient", "Lit", );
 struct MapTool::NonPodData
 {
     std::filesystem::path programDataPath;
+    std::filesystem::path promptTargetPath;
     std::filesystem::path rawmapsPath;
     std::function<void()> drawTilesCb;
     std::function<void()> otherDrawTilesCb;
@@ -733,6 +748,7 @@ struct MapTool::NonPodData
     std::function<void()> drawTileInfoCb;
     AgentOpRoomOutline roomOutline;
     AgentOpLightHalo lightHalo;
+    AgentOpSceneryBlocking sceneryBlocking;
 };
 
 void MapTool::map_UpdateEdit(Edit *edit)
@@ -3700,7 +3716,8 @@ Point2i MapTool::resolveRoomOutlineSourcePos(Point2i requestedSourcePos) const
 }
 
 MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t keys, Edit *edit,
-                 Font *font, Picker *picker, const std::filesystem::path &programDataPath)
+                 Font *font, Picker *picker, const std::filesystem::path &programDataPath,
+                 const std::filesystem::path &promptTargetPath)
 {
     lwlib_Zero(priv);
 
@@ -3728,7 +3745,7 @@ MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t key
 
     // place all non POD data into this struct.
     priv.nonPodData =
-        new NonPodData{programDataPath, 
+        new NonPodData{programDataPath, promptTargetPath,
                        std::filesystem::current_path() / "rawmaps",
                        drawTilesCb,         otherDrawTilesCb,
                        lightModeCb,     toggleCeilingModeCb, toggleShadedLightModeCb,
@@ -3952,6 +3969,12 @@ void MapTool::updateEdit(Edit *edit)
 
     MapAgent::RoomOutline_AddToEdit(&priv.nonPodData->roomOutline, edit);
     MapAgent::LightHalo_AddToEdit(&priv.nonPodData->lightHalo, edit);
+    edit->addItem_group("sceneryBlocking");
+    edit->addItem_int("statInfoId", &priv.nonPodData->sceneryBlocking.statInfoId);
+    edit->addItem_enum("type", (int *)&priv.nonPodData->sceneryBlocking.type, ED_Stat_Str, NULL,
+                       ED_Stat_StrCount);
+    edit->addItem_bool("execute", &priv.nonPodData->sceneryBlocking.execute);
+    edit->navigateBack();
 
     edit->navigateBack();
 
@@ -4497,6 +4520,11 @@ void MapTool::updateFrame()
                  "lightHalo applied: tileRadius=%d", lightHalo.tileRadius);
     }
 
+    if (priv.nonPodData->sceneryBlocking.execute)
+    {
+        agentRunSceneryBlocking();
+    }
+
     if (priv.agentThreadDone)
     {
         agentFinish();
@@ -4596,6 +4624,21 @@ void MapTool::agentFinish()
     priv.agentThreadDone = false;
     printf("Joined thread\n");
 
+    if (priv.agentPromptTargetActive)
+    {
+        priv.agentPromptTargetActive = false;
+        if (priv.agentExitCode == 0)
+        {
+            snprintf(priv.agentStatusBuffer, sizeof(priv.agentStatusBuffer), "Pi idle (session saved)");
+        }
+        else
+        {
+            snprintf(priv.agentStatusBuffer, sizeof(priv.agentStatusBuffer),
+                     "Error: Pi exited with status %d", priv.agentExitCode.load());
+        }
+        return;
+    }
+
     auto agentDir =
         priv.nonPodData->programDataPath / "agent_data";
     auto opsPath = agentDir / "agent_ops.json";
@@ -4611,11 +4654,13 @@ void MapTool::agentFinish()
         json opsJson;
         bool hasRoomOutline = false;
         bool hasLightHalo = false;
+        bool hasSceneryBlocking = false;
         enum class AgentEditGroup
         {
             None,
             RoomOutline,
-            LightHalo
+            LightHalo,
+            SceneryBlocking,
         };
         AgentEditGroup focusGroup = AgentEditGroup::None;
         
@@ -4624,6 +4669,30 @@ void MapTool::agentFinish()
             try
             {
                 opsFile >> opsJson;
+                auto updateSceneryBlocking = [&](const json &sceneryBlockingJson) {
+                    const int type = std::stoi(sceneryBlockingJson["type"].get<std::string>());
+                    if ((type != none && type != block) ||
+                        !TILEINMAP(lwlib_X(priv.tilePos), lwlib_Y(priv.tilePos)))
+                    {
+                        return;
+                    }
+
+                    MapTool_Map_t *map = &priv.maps[priv.mapIndex];
+                    const int statInfoId = ED_ActorStatInfo(ed, CURMAPSPOT(1));
+                    if (statInfoId < 0)
+                    {
+                        return;
+                    }
+
+                    auto &sceneryBlocking = priv.nonPodData->sceneryBlocking;
+                    sceneryBlocking.statInfoId = statInfoId;
+                    sceneryBlocking.type = static_cast<ED_Stat_t>(type);
+                    sceneryBlocking.execute = false;
+                    hasSceneryBlocking = true;
+                    if (focusGroup == AgentEditGroup::None)
+                        focusGroup = AgentEditGroup::SceneryBlocking;
+                    printf("AGENT: scenery_blocking op loaded, Edit pane activated\n");
+                };
                 
                 // Check if ops file contains a room_outline operation
                 // Try array format first: {"ops":[{...},{...}]}
@@ -4663,6 +4732,12 @@ void MapTool::agentFinish()
                                 focusGroup = AgentEditGroup::LightHalo;
                             printf("AGENT: light_halo op loaded, Edit pane activated\n");
                         }
+
+                        json sceneryBlockingField = opItem["scenery_blocking"];
+                        if (sceneryBlockingField.dump() != "null")
+                        {
+                            updateSceneryBlocking(sceneryBlockingField);
+                        }
                     }
                 }
                 // Try single operation format: {"room_outline":{...}} or {"light_halo":{...}}
@@ -4695,6 +4770,15 @@ void MapTool::agentFinish()
                         printf("AGENT: light_halo op loaded, Edit pane activated\n");
                     }
                 }
+
+                if (!hasSceneryBlocking)
+                {
+                    json sceneryBlockingField = opsJson["scenery_blocking"];
+                    if (sceneryBlockingField.dump() != "null")
+                    {
+                        updateSceneryBlocking(sceneryBlockingField);
+                    }
+                }
             } catch (const std::exception &e)
             {
                 printf("AGENT: Error parsing ops JSON: %s\n", e.what());
@@ -4705,7 +4789,7 @@ void MapTool::agentFinish()
         auto ops = MapAgent::parseOpsFile(opsPath.string());
         agent.applyOps(ops);
         
-        if (hasRoomOutline || hasLightHalo)
+        if (hasRoomOutline || hasLightHalo || hasSceneryBlocking)
         {
             // Activate Edit pane and navigate to the configured deferred op group.
             priv.edit->setActive(true);
@@ -4720,6 +4804,11 @@ void MapTool::agentFinish()
                 const char *navigationPath[] = {"mapTool", "agent", "lightHalo"};
                 priv.edit->navigateGroupItem(navigationPath, 3);
             }
+            else if (focusGroup == AgentEditGroup::SceneryBlocking)
+            {
+                const char *navigationPath[] = {"mapTool", "agent", "sceneryBlocking"};
+                priv.edit->navigateGroupItem(navigationPath, 3);
+            }
 
             if (hasRoomOutline && hasLightHalo)
             {
@@ -4730,6 +4819,11 @@ void MapTool::agentFinish()
             {
                 snprintf(priv.agentStatusBuffer, sizeof(priv.agentStatusBuffer),
                          "Room outline configured - review and execute in Edit pane");
+            }
+            else if (hasSceneryBlocking)
+            {
+                snprintf(priv.agentStatusBuffer, sizeof(priv.agentStatusBuffer),
+                         "Scenery blocking configured - review and execute in Edit pane");
             }
             else
             {
@@ -4764,6 +4858,7 @@ void MapTool::agentExecute()
     const char *historyPath[] = {"mapTool", "agent"};
     priv.edit->addStringHistoryEntry(historyPath, 2, "agentCommand", priv.agentCommandBuffer);
 
+    priv.agentPromptTargetActive = false;
     MapAgent agent(&priv.maps[priv.mapIndex], priv.tilePos);
 
     auto agentDir =
@@ -4832,6 +4927,87 @@ void MapTool::agentExecute()
             }
         }
 
+        priv.agentThreadDone = true;
+    });
+}
+
+void MapTool::agentRunSceneryBlocking()
+{
+    auto &sceneryBlocking = priv.nonPodData->sceneryBlocking;
+    sceneryBlocking.execute = false;
+
+    if (priv.agentThread && priv.agentThread->joinable())
+    {
+        snprintf(priv.agentStatusBuffer, sizeof(priv.agentStatusBuffer),
+                 "Error: another Pi session is already running");
+        return;
+    }
+
+    if (priv.nonPodData->promptTargetPath.empty())
+    {
+        snprintf(priv.agentStatusBuffer, sizeof(priv.agentStatusBuffer),
+                 "Error: start with --prompt-target-path");
+        return;
+    }
+
+    if (!std::filesystem::is_directory(priv.nonPodData->promptTargetPath))
+    {
+        snprintf(priv.agentStatusBuffer, sizeof(priv.agentStatusBuffer),
+                 "Error: prompt target path is not a directory");
+        return;
+    }
+
+    if (sceneryBlocking.statInfoId < 0 ||
+        (sceneryBlocking.type != none && sceneryBlocking.type != block))
+    {
+        snprintf(priv.agentStatusBuffer, sizeof(priv.agentStatusBuffer),
+                 "Error: scenery blocking must use type none or block");
+        return;
+    }
+
+    const int type = sceneryBlocking.type;
+    const char *typeName = ED_Stat_Str[type];
+    std::ostringstream prompt;
+    prompt << "change the type of statInfo " << sceneryBlocking.statInfoId << " to " << type << " (" << typeName
+           << ")\n\nModify games/legacy_newedition/editstate.wle to affect the statInfo type.\n";
+
+    const auto agentDir = priv.nonPodData->programDataPath / "agent_data";
+    const auto sessionDir = agentDir / "pi_sessions";
+    const auto promptPath = agentDir / "scenery_blocking_prompt.txt";
+    std::error_code ec;
+    std::filesystem::create_directories(sessionDir, ec);
+    if (ec)
+    {
+        snprintf(priv.agentStatusBuffer, sizeof(priv.agentStatusBuffer),
+                 "Error: failed to create Pi session directory");
+        return;
+    }
+
+    std::ofstream promptFile(promptPath);
+    if (!promptFile.is_open())
+    {
+        snprintf(priv.agentStatusBuffer, sizeof(priv.agentStatusBuffer),
+                 "Error: failed to write Pi prompt");
+        return;
+    }
+    promptFile << prompt.str();
+    promptFile.close();
+
+    constexpr const char *sessionId = "editor-scenery-statinfo";
+    const std::string targetPath = priv.nonPodData->promptTargetPath.string();
+    const std::string sessionPath = sessionDir.string();
+    printf("cd %s && pi --session-dir %s --session-id %s\n", ShellQuote(targetPath).c_str(),
+           ShellQuote(sessionPath).c_str(), sessionId);
+
+    const std::string piCommand =
+        "cd " + ShellQuote(targetPath) + " && pi -p -a --session-dir " + ShellQuote(sessionPath) +
+        " --session-id " + sessionId + " @" + ShellQuote(promptPath.string());
+    priv.agentPromptTargetActive = true;
+    priv.agentThreadDone = false;
+    priv.agentExitCode = -1;
+    snprintf(priv.agentStatusBuffer, sizeof(priv.agentStatusBuffer), "Pi thinking...");
+    priv.agentThread = new std::thread([piCommand, this]() {
+        priv.agentExitCode = system(piCommand.c_str());
         priv.agentThreadDone = true;
     });
 }
