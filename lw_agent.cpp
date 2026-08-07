@@ -239,6 +239,10 @@ static AgentOp parseOp(const json &opJson)
         const json &s = std::as_const(opJson)["scenery_blocking"];
         return AgentOpSceneryBlocking{-1, intFromJson(std::as_const(s)["type"]), false};
     }
+    if (hasKey(opJson, "engine_prompt"))
+    {
+        return AgentOpEnginePrompt{false};
+    }
     if (hasKey(opJson, "flood_fill"))
     {
         const json &f = std::as_const(opJson)["flood_fill"];
@@ -319,7 +323,8 @@ AgentOpsFile MapAgent::parseOpsFile(const std::string &path)
 
     // Handle bare op object (no version/ops wrapper at all)
     static const char *opKeys[] = {"set", "fill_rect", "room_outline", "light_halo",
-                                   "scenery_blocking", "flood_fill", "door", "floorceil"};
+                                   "scenery_blocking", "engine_prompt", "flood_fill",
+                                   "door", "floorceil"};
     bool isBareOp = false;
     for (const auto &key : opKeys)
     {
@@ -394,6 +399,10 @@ bool MapAgent::applyOps(const AgentOpsFile &ops)
                 {
                     printf("AGENT: skipping scenery_blocking op in applyOps (caller will handle)\n");
                 }
+                else if constexpr (std::is_same_v<T, AgentOpEnginePrompt>)
+                {
+                    printf("AGENT: skipping engine_prompt op in applyOps (caller will handle)\n");
+                }
                 else if constexpr (std::is_same_v<T, AgentOpFloodFill>)
                     applyFloodFill(concrete);
                 else if constexpr (std::is_same_v<T, AgentOpDoor>)
@@ -447,6 +456,14 @@ std::string MapAgent::buildPromptSuffix(const std::string &userCommand,
           "They populate mapTool.agent.sceneryBlocking for user review. The editor determines "
           "the statInfo from the actor under the cursor.\n"
        << "\n"
+       << "When the user says \"for this actor\" or \"for these actors\" followed by a request,\n"
+          "use the \"engine_prompt\" op with an empty object.\n"
+       << "IMPORTANT: engine_prompt operations are NOT executed directly.\n"
+          "They populate mapTool.agent.enginePrompt for user review. The user will fill in the "
+          "prompt field and execute it manually from the Edit pane.\n"
+       << "Example: user says \"for this actor: make the guard patrol faster\" => "
+          "{\"engine_prompt\":{}}\n"
+       << "\n"
        << "Write tile operations to " << opsFilePath << " using the write tool.\n"
        << "JSON format: {\"version\":\"1\",\"ops\":[{...},{...}]}\n"
        << "where each op object has a single key naming the operation.\n"
@@ -464,6 +481,7 @@ std::string MapAgent::buildPromptSuffix(const std::string &userCommand,
        << "- room_outline: {\"side\":\"left|right|top|bottom\",\"w\":\"N\",\"h\":\"N\",\"door_needed\":\"true|false\",\"request_source_pos\":true|false} (optional, partial fields OK)\n"
        << "- light_halo: {\"tileRadius\":\"N\",\"maxLitLevel\":\"N\",\"shape\":\"round|square\"} (optional, partial fields OK)\n"
        << "- scenery_blocking: {\"type\":\"0|1\"} (0=none, 1=block)\n"
+       << "- engine_prompt: {} (empty object, for \"for this actor\" / \"for these actors\" requests)\n"
        << "- door: {\"x\":\"N\",\"y\":\"N\",\"tile\":\"N\"}\n"
        << "- floorceil: {\"x\":\"N\",\"y\":\"N\",\"w\":\"N\",\"h\":\"N\","
        << "\"floor\":\"N\",\"ceil\":\"N\"}\n"
@@ -475,6 +493,35 @@ std::string MapAgent::buildPromptSuffix(const std::string &userCommand,
        << "106=ambush, 107-145=area tile.\n"
        << "\n"
        << "Do NOT print the JSON. Only write the file. Do not explain your plan.";
+    return ss.str();
+}
+
+// --- Engine prompt preamble ---
+
+std::string MapAgent::buildEnginePromptPreamble(const std::vector<int> &actorIds)
+{
+    std::ostringstream ss;
+    ss << "You are editing a Wolfenstein 3D level.\n"
+       << "\n"
+       << "The file games/legacy_newedition/editstate.wle has most data relating to\n"
+       << "static scenery, enemies and actors.\n"
+       << "\n"
+       << "An actor ID is the 'actor' field in a 'spawn' or 'statInfo' entry in editstate.wle.\n"
+       << "It is NOT an enemy type index. It identifies a specific placed instance on the map.\n"
+       << "\n"
+       << "Affected actor IDs:";
+    if (actorIds.empty())
+    {
+        ss << " (none)";
+    }
+    else
+    {
+        for (size_t i = 0; i < actorIds.size(); i++)
+        {
+            ss << (i == 0 ? " " : ", ") << actorIds[i];
+        }
+    }
+    ss << "\n";
     return ss.str();
 }
 

@@ -113,6 +113,12 @@ struct AgentOpSceneryBlocking
     bool execute = false;
 };
 
+struct AgentOpEnginePrompt
+{
+    bool execute = false;
+    char prompt[1024] = {};
+};
+
 struct AgentOpFloodFill
 {
     Point2i seed;
@@ -135,8 +141,8 @@ struct AgentOpFloorCeil
 };
 
 using AgentOp = std::variant<AgentOpSet, AgentOpFillRect, AgentOpRoomOutline, AgentOpLightHalo,
-                              AgentOpSceneryBlocking, AgentOpFloodFill, AgentOpDoor,
-                              AgentOpFloorCeil>;
+                              AgentOpSceneryBlocking, AgentOpEnginePrompt, AgentOpFloodFill,
+                              AgentOpDoor, AgentOpFloorCeil>;
 
 struct AgentOpsFile
 {
@@ -185,6 +191,9 @@ public:
                                            const void *json_obj,
                                            const Point2i *request_source_room_pos = nullptr);
     static void LightHalo_UpdateFromJson(AgentOpLightHalo *lh_dest, const void *json_obj);
+
+    // --- Engine prompt preamble ---
+    static std::string buildEnginePromptPreamble(const std::vector<int> &actorIds);
 
     // --- Prompt construction ---
     static std::string buildPromptSuffix(const std::string &userCommand,
