@@ -533,6 +533,8 @@ class MapTool : public Tool {
 
     void agentRunSceneryBlocking();
 
+    void agentRunEnginePrompt();
+
     void updateView3D();
 
     bool view3DHasFocus() const;

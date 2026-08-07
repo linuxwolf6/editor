@@ -22,6 +22,7 @@
 #include <functional>
 #include <fstream>
 #include <cstdio>
+#include <ctime>
 #include <iomanip>
 #include <iostream>
 #include <map>
@@ -31,6 +32,7 @@
 #include <thread>
 #include <type_traits>
 #include <regex>
+#include <set>
 #include <vector>
 
 #include <nlohmann/json.hpp>
@@ -749,6 +751,7 @@ struct MapTool::NonPodData
     AgentOpRoomOutline roomOutline;
     AgentOpLightHalo lightHalo;
     AgentOpSceneryBlocking sceneryBlocking;
+    AgentOpEnginePrompt enginePrompt;
 };
 
 void MapTool::map_UpdateEdit(Edit *edit)
@@ -3870,6 +3873,8 @@ MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t key
 
     snprintf(priv.agentCommandBuffer, sizeof(priv.agentCommandBuffer), "insert a 4x4 room on the left of this tile");
 
+    lwlib_Zero(priv.nonPodData->enginePrompt.prompt);
+
     for (int i = 0; i < 10; ++i)
     {
         lwlib_String_t key;
@@ -3974,6 +3979,12 @@ void MapTool::updateEdit(Edit *edit)
     edit->addItem_enum("type", (int *)&priv.nonPodData->sceneryBlocking.type, ED_Stat_Str, NULL,
                        ED_Stat_StrCount);
     edit->addItem_bool("execute", &priv.nonPodData->sceneryBlocking.execute);
+    edit->navigateBack();
+
+    edit->addItem_group("enginePrompt");
+    edit->addItem_string("prompt", priv.nonPodData->enginePrompt.prompt,
+                         sizeof(priv.nonPodData->enginePrompt.prompt));
+    edit->addItem_bool("execute", &priv.nonPodData->enginePrompt.execute);
     edit->navigateBack();
 
     edit->navigateBack();
@@ -4525,6 +4536,11 @@ void MapTool::updateFrame()
         agentRunSceneryBlocking();
     }
 
+    if (priv.nonPodData->enginePrompt.execute)
+    {
+        agentRunEnginePrompt();
+    }
+
     if (priv.agentThreadDone)
     {
         agentFinish();
@@ -4655,12 +4671,14 @@ void MapTool::agentFinish()
         bool hasRoomOutline = false;
         bool hasLightHalo = false;
         bool hasSceneryBlocking = false;
+        bool hasEnginePrompt = false;
         enum class AgentEditGroup
         {
             None,
             RoomOutline,
             LightHalo,
             SceneryBlocking,
+            EnginePrompt,
         };
         AgentEditGroup focusGroup = AgentEditGroup::None;
         
@@ -4738,6 +4756,15 @@ void MapTool::agentFinish()
                         {
                             updateSceneryBlocking(sceneryBlockingField);
                         }
+
+                        json enginePromptField = opItem["engine_prompt"];
+                        if (enginePromptField.dump() != "null")
+                        {
+                            hasEnginePrompt = true;
+                            if (focusGroup == AgentEditGroup::None)
+                                focusGroup = AgentEditGroup::EnginePrompt;
+                            printf("AGENT: engine_prompt op loaded, Edit pane activated\n");
+                        }
                     }
                 }
                 // Try single operation format: {"room_outline":{...}} or {"light_halo":{...}}
@@ -4779,6 +4806,18 @@ void MapTool::agentFinish()
                         updateSceneryBlocking(sceneryBlockingField);
                     }
                 }
+
+                if (!hasEnginePrompt)
+                {
+                    json enginePromptField = opsJson["engine_prompt"];
+                    if (enginePromptField.dump() != "null")
+                    {
+                        hasEnginePrompt = true;
+                        if (focusGroup == AgentEditGroup::None)
+                            focusGroup = AgentEditGroup::EnginePrompt;
+                        printf("AGENT: engine_prompt op loaded, Edit pane activated\n");
+                    }
+                }
             } catch (const std::exception &e)
             {
                 printf("AGENT: Error parsing ops JSON: %s\n", e.what());
@@ -4789,7 +4828,7 @@ void MapTool::agentFinish()
         auto ops = MapAgent::parseOpsFile(opsPath.string());
         agent.applyOps(ops);
         
-        if (hasRoomOutline || hasLightHalo || hasSceneryBlocking)
+        if (hasRoomOutline || hasLightHalo || hasSceneryBlocking || hasEnginePrompt)
         {
             // Activate Edit pane and navigate to the configured deferred op group.
             priv.edit->setActive(true);
@@ -4809,6 +4848,12 @@ void MapTool::agentFinish()
                 const char *navigationPath[] = {"mapTool", "agent", "sceneryBlocking"};
                 priv.edit->navigateGroupItem(navigationPath, 3);
             }
+            else if (focusGroup == AgentEditGroup::EnginePrompt)
+            {
+                const char *groupPath[] = {"mapTool", "agent", "enginePrompt"};
+                priv.edit->setActive(true);
+                priv.edit->beginStringEdit(groupPath, 3, "prompt");
+            }
 
             if (hasRoomOutline && hasLightHalo)
             {
@@ -4824,6 +4869,11 @@ void MapTool::agentFinish()
             {
                 snprintf(priv.agentStatusBuffer, sizeof(priv.agentStatusBuffer),
                          "Scenery blocking configured - review and execute in Edit pane");
+            }
+            else if (hasEnginePrompt)
+            {
+                snprintf(priv.agentStatusBuffer, sizeof(priv.agentStatusBuffer),
+                         "Engine prompt - enter your request and execute");
             }
             else
             {
@@ -4994,6 +5044,119 @@ void MapTool::agentRunSceneryBlocking()
     promptFile.close();
 
     constexpr const char *sessionId = "editor-scenery-statinfo";
+    const std::string targetPath = priv.nonPodData->promptTargetPath.string();
+    const std::string sessionPath = sessionDir.string();
+    printf("cd %s && pi --session-dir %s --session-id %s\n", ShellQuote(targetPath).c_str(),
+           ShellQuote(sessionPath).c_str(), sessionId);
+
+    const std::string piCommand =
+        "cd " + ShellQuote(targetPath) + " && pi -p -a --session-dir " + ShellQuote(sessionPath) +
+        " --session-id " + sessionId + " @" + ShellQuote(promptPath.string());
+    priv.agentPromptTargetActive = true;
+    priv.agentThreadDone = false;
+    priv.agentExitCode = -1;
+    snprintf(priv.agentStatusBuffer, sizeof(priv.agentStatusBuffer), "Pi thinking...");
+    priv.agentThread = new std::thread([piCommand, this]() {
+        priv.agentExitCode = system(piCommand.c_str());
+        priv.agentThreadDone = true;
+    });
+}
+
+void MapTool::agentRunEnginePrompt()
+{
+    auto &enginePrompt = priv.nonPodData->enginePrompt;
+    enginePrompt.execute = false;
+    MapTool_Map_t *map = &priv.maps[priv.mapIndex];
+
+    if (priv.agentThread && priv.agentThread->joinable())
+    {
+        snprintf(priv.agentStatusBuffer, sizeof(priv.agentStatusBuffer),
+                 "Error: another Pi session is already running");
+        return;
+    }
+
+    if (priv.nonPodData->promptTargetPath.empty())
+    {
+        snprintf(priv.agentStatusBuffer, sizeof(priv.agentStatusBuffer),
+                 "Error: start with --prompt-target-path");
+        return;
+    }
+
+    if (!std::filesystem::is_directory(priv.nonPodData->promptTargetPath))
+    {
+        snprintf(priv.agentStatusBuffer, sizeof(priv.agentStatusBuffer),
+                 "Error: prompt target path is not a directory");
+        return;
+    }
+
+    // Collect affected actor IDs from cursor or selection box.
+    std::vector<int> actorIds;
+    const int cx = lwlib_X(priv.tilePos);
+    const int cy = lwlib_Y(priv.tilePos);
+
+    // Collect from active tile box selection (forming or formed).
+    if (priv.yank.mode == MapTool_YankMode::TileBox)
+    {
+        const Box2i box = box_normalize(priv.yank.tileBox);
+        const Point2i lower = box.p[0];
+        const Point2i span = box_span(box);
+        std::set<int> seen;
+        for (int y = lower.v[1]; y <= lower.v[1] + span.v[1]; y++)
+        {
+            for (int x = lower.v[0]; x <= lower.v[0] + span.v[0]; x++)
+            {
+                if (!TILEINMAP(x, y))
+                    continue;
+                int actor = MAPSPOT(x, y, 1);
+                if (actor != 0 && seen.find(actor) == seen.end())
+                {
+                    seen.insert(actor);
+                    actorIds.push_back(actor);
+                }
+            }
+        }
+    }
+    else
+    {
+        // Single actor at cursor.
+        if (TILEINMAP(cx, cy))
+        {
+            int actor = MAPSPOT(cx, cy, 1);
+            if (actor != 0)
+                actorIds.push_back(actor);
+        }
+    }
+
+    // Build preamble + user prompt.
+    std::string preamble = MapAgent::buildEnginePromptPreamble(actorIds);
+    std::string fullPrompt = preamble + "\n" + priv.nonPodData->enginePrompt.prompt;
+
+    const auto agentDir = priv.nonPodData->programDataPath / "agent_data";
+    const auto sessionDir = agentDir / "pi_sessions";
+    const auto promptPath = agentDir / "engine_prompt.txt";
+    std::error_code ec;
+    std::filesystem::create_directories(sessionDir, ec);
+    if (ec)
+    {
+        snprintf(priv.agentStatusBuffer, sizeof(priv.agentStatusBuffer),
+                 "Error: failed to create Pi session directory");
+        return;
+    }
+
+    std::ofstream promptFile(promptPath);
+    if (!promptFile.is_open())
+    {
+        snprintf(priv.agentStatusBuffer, sizeof(priv.agentStatusBuffer),
+                 "Error: failed to write Pi prompt");
+        return;
+    }
+    promptFile << fullPrompt;
+    promptFile.close();
+
+    // Use a unique session ID so each execute starts a fresh session.
+    char sessionId[64];
+    snprintf(sessionId, sizeof(sessionId), "editor-engine-prompt-%lld",
+             (long long)time(nullptr));
     const std::string targetPath = priv.nonPodData->promptTargetPath.string();
     const std::string sessionPath = sessionDir.string();
     printf("cd %s && pi --session-dir %s --session-id %s\n", ShellQuote(targetPath).c_str(),
