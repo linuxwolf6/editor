@@ -117,6 +117,7 @@ struct AgentOpEnginePrompt
 {
     bool execute = false;
     char prompt[1024] = {};
+    char model[128] = "moonshotai/kimi-k3";
 };
 
 struct AgentOpFloodFill

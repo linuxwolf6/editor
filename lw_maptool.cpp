@@ -3873,6 +3873,8 @@ MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t key
 
     snprintf(priv.agentCommandBuffer, sizeof(priv.agentCommandBuffer), "insert a 4x4 room on the left of this tile");
 
+    snprintf(priv.agentModelBuffer, sizeof(priv.agentModelBuffer), "deepseek-v4-pro");
+
     lwlib_Zero(priv.nonPodData->enginePrompt.prompt);
 
     for (int i = 0; i < 10; ++i)
@@ -3968,6 +3970,8 @@ void MapTool::updateEdit(Edit *edit)
 
     edit->addItem_string("agentCommand", priv.agentCommandBuffer,
                          sizeof(priv.agentCommandBuffer));
+    edit->addItem_string("model", priv.agentModelBuffer,
+                         sizeof(priv.agentModelBuffer));
     edit->addItem_string("agentStatus", priv.agentStatusBuffer,
                          sizeof(priv.agentStatusBuffer));
     edit->setItemFlag("agentStatus", Edit_ItemFlag::ReadOnly, true);
@@ -3984,6 +3988,8 @@ void MapTool::updateEdit(Edit *edit)
     edit->addItem_group("enginePrompt");
     edit->addItem_string("prompt", priv.nonPodData->enginePrompt.prompt,
                          sizeof(priv.nonPodData->enginePrompt.prompt));
+    edit->addItem_string("model", priv.nonPodData->enginePrompt.model,
+                         sizeof(priv.nonPodData->enginePrompt.model));
     edit->addItem_bool("execute", &priv.nonPodData->enginePrompt.execute);
     edit->navigateBack();
 
@@ -4947,8 +4953,10 @@ void MapTool::agentExecute()
     snprintf(priv.agentStatusBuffer, sizeof(priv.agentStatusBuffer),
              "Running agent...");
 
-    std::string cmd = "pi -p --no-session -a @" + ctxPath.string() +
-                      " @" + promptPath.string();
+    std::string cmd = "pi -p --no-session";
+    if (priv.agentModelBuffer[0] != '\0')
+        cmd += " --model " + ShellQuote(priv.agentModelBuffer);
+    cmd += " -a @" + ctxPath.string() + " @" + promptPath.string();
     std::string opsPathStr = opsPath.string();
 
     priv.agentThreadDone = false;
@@ -5162,9 +5170,12 @@ void MapTool::agentRunEnginePrompt()
     printf("cd %s && pi --session-dir %s --session-id %s\n", ShellQuote(targetPath).c_str(),
            ShellQuote(sessionPath).c_str(), sessionId);
 
-    const std::string piCommand =
+    std::string piCommand =
         "cd " + ShellQuote(targetPath) + " && pi -p -a --session-dir " + ShellQuote(sessionPath) +
-        " --session-id " + sessionId + " @" + ShellQuote(promptPath.string());
+        " --session-id " + sessionId;
+    if (enginePrompt.model[0] != '\0')
+        piCommand += " --model " + ShellQuote(enginePrompt.model);
+    piCommand += " @" + ShellQuote(promptPath.string());
     priv.agentPromptTargetActive = true;
     priv.agentThreadDone = false;
     priv.agentExitCode = -1;

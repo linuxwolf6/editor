@@ -387,6 +387,7 @@ class MapTool : public Tool {
         bool isShadedLightMode;
         NonPodData* nonPodData;
         char agentCommandBuffer[256];
+        char agentModelBuffer[128];
         char agentStatusBuffer[128];
         std::thread *agentThread;
         std::atomic<bool> agentThreadDone;
