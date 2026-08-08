@@ -7417,7 +7417,7 @@
 false                    commit
                      [persist]
                      [statInfos]
-226                      statInfos:vecsize
+231                      statInfos:vecsize
                          [statInfos:0]
 "Blue lamp"                  name
 "SPR_STAT_0"                 picnum
@@ -8994,12 +8994,47 @@ false                    commit
 -1                           nbTileId -1:NONE
                          [statInfos:224]
                          [statInfos:225]
+"Axe"                         name
+"SPR_AXE"                     picnum
+430                           actor
+-1                            nbMrkId -1:NONE
+-1                            nbTileId -1:NONE
+                         [statInfos:225]
+                         [statInfos:226]
+"Fallen Tree"                 name
+"SPR_FALLENTREE"              picnum
+431                           actor
+-1                            nbMrkId -1:NONE
+-1                            nbTileId -1:NONE
+                         [statInfos:226]
+                         [statInfos:227]
+"Lighter"                     name
+"SPR_LIGHTER"                 picnum
+433                           actor
+-1                            nbMrkId -1:NONE
+-1                            nbTileId -1:NONE
+                         [statInfos:227]
+                         [statInfos:228]
+"Machete"                     name
+"SPR_MACHETE"                 picnum
+436                           actor
+-1                            nbMrkId -1:NONE
+-1                            nbTileId -1:NONE
+                         [statInfos:228]
+                         [statInfos:229]
+"Dense High Grass"            name
+"SPR_HIGHGRASS"               picnum
+437                           actor
+-1                            nbMrkId -1:NONE
+-1                            nbTileId -1:NONE
+                         [statInfos:229]
+                         [statInfos:230]
 "terminator"                 name
 "-1"                         picnum
 0                            actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
-                         [statInfos:225]
+                         [statInfos:230]
                      [statInfos]
                      [spawns]
 166                      spawns:vecsize
