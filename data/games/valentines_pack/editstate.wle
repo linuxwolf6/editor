@@ -8954,7 +8954,7 @@ false                    commit
                          [statInfos:219]
 "Shower A"                   name
 "SPR_SHOWERA_1"              picnum
-419                          actor
+0                            actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
                          [statInfos:219]

@@ -522,7 +522,7 @@ class MapTool : public Tool {
 
     void drawMessageQueue();
 
-    Point2i resolveRoomOutlineSourcePos(Point2i requestedSourcePos) const;
+    Point2i resolveRoomOutlineSourcePos() const;
 
     void prepare3DView(void);
 

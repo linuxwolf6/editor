@@ -3704,18 +3704,13 @@ void MapTool::drawMessageQueue()
     }
 }
 
-Point2i MapTool::resolveRoomOutlineSourcePos(Point2i requestedSourcePos) const
+Point2i MapTool::resolveRoomOutlineSourcePos() const
 {
-    if (requestedSourcePos.v[0] == -1 && requestedSourcePos.v[1] == -1)
+    if (priv.markPosSet)
     {
-        if (priv.markPosSet)
-        {
-            return priv.markPos;
-        }
-        return priv.tilePos;
+        return priv.markPos;
     }
-
-    return requestedSourcePos;
+    return priv.tilePos;
 }
 
 MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t keys, Edit *edit,
@@ -4515,7 +4510,7 @@ void MapTool::updateFrame()
     if (roomOutline.execute)
     {
         roomOutline.execute = false;
-        roomOutline.sourceRoomPos = resolveRoomOutlineSourcePos(roomOutline.sourceRoomPos);
+        roomOutline.sourceRoomPos = resolveRoomOutlineSourcePos();
 
         MapAgent agent(&priv.maps[priv.mapIndex], priv.tilePos);
         agent.applyRoomOutline(roomOutline);
