@@ -89,6 +89,7 @@ static uint8_t clampU8(int v)
     return static_cast<uint8_t>(v);
 }
 
+#if 0
 static bool boolFromJson(const json &j)
 {
     const std::string raw = j.dump();
@@ -98,6 +99,7 @@ static bool boolFromJson(const json &j)
     std::string s = j.get<std::string>();
     return !(s.empty() || s == "false" || s == "0" || s == "no");
 }
+#endif
 
 // Check if a json value is null (dump() is the only way to inspect kind)
 static bool isNull(const json &j)
@@ -1290,13 +1292,6 @@ void MapAgent::RoomOutline_UpdateFromJson(AgentOpRoomOutline *ro_dest,
         ro_dest->ambient_light_level = clampU8(intFromJson(std::as_const(r)["ambient_light_level"]));
     else if (hasKey(r, "ambient_light"))
         ro_dest->ambient_light_level = clampU8(intFromJson(std::as_const(r)["ambient_light"]));
-
-    // request_source_pos: update source room position from caller-provided map cursor
-    if (hasKey(r, "request_source_pos") && request_source_room_pos &&
-        boolFromJson(std::as_const(r)["request_source_pos"]))
-    {
-        ro_dest->sourceRoomPos = *request_source_room_pos;
-    }
 
     // door_needed: only update if explicitly present in JSON
     if (hasKey(r, "door_needed"))
