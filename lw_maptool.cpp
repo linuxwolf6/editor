@@ -3572,7 +3572,20 @@ void MapTool::checkTileReplace()
     {
         for (x = x1; x <= x2; x++)
         {
-            if (tileReplace->plane != -1)
+            if (tileReplace->plane == 2)
+            {
+                tile = FLOORSPOT(x, y);
+                if (tile >= tileReplace->sourceTileFirst &&
+                    tile <= tileReplace->sourceTileLast &&
+                    tileReplace->destTileFirst <= tileReplace->destTileLast)
+                {
+                    tile = (tile - tileReplace->sourceTileFirst) + tileReplace->destTileFirst;
+                    // tile = US_RndT_Range(tileReplace->destTileFirst,
+                    // tileReplace->destTileLast);
+                }
+                FLOORSPOT(x, y) = tile;
+            }
+            else if (tileReplace->plane != -1)
             {
                 tile = MAPSPOT(x, y, tileReplace->plane);
                 if (tile >= tileReplace->sourceTileFirst &&
