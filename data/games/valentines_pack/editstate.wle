@@ -10701,7 +10701,7 @@ true                         patrol
                      [spawns]
 0                    activeTool 0:mapTool
                      [mapTool]
-6                        mapIndex
+0                        mapIndex
 42                       tilePos.x
 17                       tilePos.y
 0.020000                 tileMoveSensitivity
@@ -11200,17 +11200,17 @@ false                        captureInput
 7                            rawMapEntrySeq:vecsize
                              [rawMapEntrySeq:0]
 3                                fileFormat 3:CE
-"oktoberfest_test.map"           rawFileName
-"maps/LinuxWolf/oktoberfest_test.map"          ceFileName
-"maps/LinuxWolf/oktoberfest_test_ts.map"          tsFileName
+"forrest_gulp.map"               rawFileName
+"maps/LinuxWolf/forrest_gulp.map"              ceFileName
+"maps/LinuxWolf/forrest_gulp_ts.map"              tsFileName
 true                             loadable
                              [rawMapEntrySeq:0]
                              [rawMapEntrySeq:1]
 3                                fileFormat 3:CE
-"token_gesture.map"              rawFileName
-"maps/LinuxWolf/token_gesture.map"             ceFileName
-"maps/LinuxWolf/token_gesture_ts.map"             tsFileName
-false                            loadable
+"oktoberfest_test.map"           rawFileName
+"maps/LinuxWolf/oktoberfest_test.map"          ceFileName
+"maps/LinuxWolf/oktoberfest_test_ts.map"          tsFileName
+true                             loadable
                              [rawMapEntrySeq:1]
                              [rawMapEntrySeq:2]
 3                                fileFormat 3:CE
