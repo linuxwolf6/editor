@@ -1,5 +1,5 @@
                      [sprites]
-2469                     sprites:vecsize
+2472                     sprites:vecsize
                          [sprites:0]
 "SPR_DEMO"                   name
                          [sprites:0]
@@ -7407,6 +7407,15 @@
                          [sprites:2468]
 "SPR_AXEATK2"                name
                          [sprites:2468]
+                         [sprites:2469]
+"SPR_SPEAKER"                name
+                         [sprites:2469]
+                         [sprites:2470]
+"SPR_DJ1"                    name
+                         [sprites:2470]
+                         [sprites:2471]
+"SPR_DJ2"                    name
+                         [sprites:2471]
                      [sprites]
                      [extSprs]
 0                        extSprs:vecsize
@@ -7417,7 +7426,7 @@
 false                    commit
                      [persist]
                      [statInfos]
-231                      statInfos:vecsize
+233                      statInfos:vecsize
                          [statInfos:0]
 "Blue lamp"                  name
 "SPR_STAT_0"                 picnum
@@ -8994,50 +9003,64 @@ false                    commit
 -1                           nbTileId -1:NONE
                          [statInfos:224]
                          [statInfos:225]
-"Axe"                         name
-"SPR_AXE"                     picnum
-430                           actor
--1                            nbMrkId -1:NONE
--1                            nbTileId -1:NONE
+"Axe"                        name
+"SPR_AXE"                    picnum
+430                          actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:225]
                          [statInfos:226]
-"Fallen Tree"                 name
-"SPR_FALLENTREE"              picnum
-431                           actor
--1                            nbMrkId -1:NONE
--1                            nbTileId -1:NONE
+"Fallen Tree"                name
+"SPR_FALLENTREE"             picnum
+431                          actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:226]
                          [statInfos:227]
-"Lighter"                     name
-"SPR_LIGHTER"                 picnum
-433                           actor
--1                            nbMrkId -1:NONE
--1                            nbTileId -1:NONE
+"Lighter"                    name
+"SPR_LIGHTER"                picnum
+433                          actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:227]
                          [statInfos:228]
-"Machete"                     name
-"SPR_MACHETE"                 picnum
-436                           actor
--1                            nbMrkId -1:NONE
--1                            nbTileId -1:NONE
+"Machete"                    name
+"SPR_MACHETE"                picnum
+436                          actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:228]
                          [statInfos:229]
-"Dense High Grass"            name
-"SPR_HIGHGRASS"               picnum
-437                           actor
--1                            nbMrkId -1:NONE
--1                            nbTileId -1:NONE
+"Dense High Grass"           name
+"SPR_HIGHGRASS"              picnum
+437                          actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
                          [statInfos:229]
                          [statInfos:230]
+"Used STG44 Clip"            name
+"SPR_STG44_AMMO_CLIP"        picnum
+0                            actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+                         [statInfos:230]
+                         [statInfos:231]
+"Speaker"                    name
+"SPR_SPEAKER"                picnum
+432                          actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+                         [statInfos:231]
+                         [statInfos:232]
 "terminator"                 name
 "-1"                         picnum
 0                            actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
-                         [statInfos:230]
+                         [statInfos:232]
                      [statInfos]
                      [spawns]
-166                      spawns:vecsize
+167                      spawns:vecsize
                          [spawns:0]
 "en_guard"                   enemyName
 "SPR_GRD_S_1"                startState
@@ -10698,6 +10721,16 @@ true                         patrol
 0                            rotate
 -1                           nbMrkId -1:NONE
                          [spawns:165]
+                         [spawns:166]
+"en_dj"                      enemyName
+"SPR_DJ1"                    startState
+8                            dir
+false                        patrol
+0                            skill
+434                          actor
+0                            rotate
+-1                           nbMrkId -1:NONE
+                         [spawns:166]
                      [spawns]
 0                    activeTool 0:mapTool
                      [mapTool]
