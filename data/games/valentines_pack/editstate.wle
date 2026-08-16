@@ -11290,6 +11290,7 @@ true                             loadable
 false                        toSpriteStart
 false                        toWallStart
 false                        toSoundStart
+false                        exportTile
                          [extraOptions]
                          [statInfoMaker]
 false                        doInsert
