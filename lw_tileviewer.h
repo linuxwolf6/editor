@@ -58,6 +58,8 @@ namespace lwlib
 			bool toSpriteStart;
 			bool toWallStart;
 			bool toSoundStart;
+			bool exportTile;
+			lwlib_String_t dataPath;
 			ImgVec_t tileImgs;
 			lwlib_IntMap_t tileImgMap;
 			ImgVec_t diagWallImgs;
@@ -69,6 +71,8 @@ namespace lwlib
 		ED_Sprite_t *selectedSprite();
 
 		void drawTileInfo();
+
+		void exportTile();
 	
 	public:
 		TileViewer();
@@ -90,6 +94,8 @@ namespace lwlib
 		void setFont(Font *font);
 
 		void setPalette(SDL_Color *palette);
+
+		void setDataPath(const char *dataPath);
 
 		void setEdit(Edit *edit);
 

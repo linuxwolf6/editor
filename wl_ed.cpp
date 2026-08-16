@@ -717,6 +717,7 @@ ED_t ED_New(const std::filesystem::path &programDataPath, const std::filesystem:
 	tileViewer->setKeys(priv->keys);
 	tileViewer->setFont(priv->font);
 	tileViewer->setPalette(priv->palette);
+	tileViewer->setDataPath(programDataPath.string().c_str());
 	tileViewer->setEdit(priv->edit);
 
 	picViewer = new lwlib::PicViewer();

@@ -19,6 +19,7 @@
 #include "lw_img.h"
 #include "lw_intmap.h"
 #include "wl_def.h"
+#include <filesystem>
 using namespace lwlib;
 
 #define LWLIB_TILEVIEWER_BORDER 0.015
@@ -179,6 +180,7 @@ void TileViewer::addToEdit(Edit *edit)
 	edit->addItem_bool("toSpriteStart", &priv.toSpriteStart);
 	edit->addItem_bool("toWallStart", &priv.toWallStart);
 	edit->addItem_bool("toSoundStart", &priv.toSoundStart);
+	edit->addItem_bool("exportTile", &priv.exportTile);
 	edit->navigateBack();
 	lwlib_Edit_AddGroup(edit, "statInfoMaker", 
 		lwlib_TileViewer_StatInfoMaker_AddToEdit(&priv.statInfoMaker, edit));
@@ -189,6 +191,12 @@ void TileViewer::addToEdit(Edit *edit)
 void TileViewer::updateEdit(Edit *edit)
 {
 	ED_Sprite_t *sprite;
+
+	if (priv.exportTile)
+	{
+		priv.exportTile = false;
+		exportTile();
+	}
 
 	sprite = selectedSprite();
 	if (sprite != NULL)
@@ -376,6 +384,63 @@ void TileViewer::setFont(Font *font)
 void TileViewer::setPalette(SDL_Color *palette)
 {
 	priv.palette = palette;
+}
+
+void TileViewer::setDataPath(const char *dataPath)
+{
+	lwlib_StrCopy(priv.dataPath, dataPath);
+}
+
+void TileViewer::exportTile()
+{
+	byte *source;
+	SDL_Surface *surf;
+	int x, y;
+
+	if (priv.tileSelector < 0 || priv.tileSelector >= PMSoundStart)
+	{
+		printf("exportTile: tile %d has no image\n", priv.tileSelector);
+		return;
+	}
+
+	source = lwlib_CallocMany(byte, TEXTURESIZE * TEXTURESIZE);
+	if (priv.tileSelector < PMSpriteStart)
+	{
+		memcpy(source, (byte *)PM_GetPage(priv.tileSelector),
+			TEXTURESIZE * TEXTURESIZE);
+	}
+	else
+	{
+		lwlib_TileViewer_ShapeToImage(priv.tileSelector - PMSpriteStart,
+			source);
+	}
+
+	surf = SDL_CreateRGBSurface(SDL_SWSURFACE, TEXTURESIZE, TEXTURESIZE,
+		8, 0, 0, 0, 0);
+	if (surf != NULL)
+	{
+		auto path = (std::filesystem::path(priv.dataPath.v) /
+			(std::to_string(priv.tileSelector) + ".bmp")).string();
+
+		SDL_SetColors(surf, priv.palette, 0, 256);
+
+		// source is column major; transpose to row major
+		for (y = 0; y < TEXTURESIZE; y++)
+		{
+			for (x = 0; x < TEXTURESIZE; x++)
+			{
+				((byte *)surf->pixels)[y * surf->pitch + x] =
+					source[x * TEXTURESIZE + y];
+			}
+		}
+
+		SDL_SaveBMP(surf, path.c_str());
+		SDL_FreeSurface(surf);
+
+		printf("exportTile: wrote %s\n", path.c_str());
+	}
+
+	free(source);
 }
 
 void TileViewer::setEdit(Edit *edit)
