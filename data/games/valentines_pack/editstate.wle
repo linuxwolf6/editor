@@ -7433,6 +7433,7 @@ false                    commit
 23                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:0]
                          [statInfos:1]
 "Brown lamp"                 name
@@ -7440,6 +7441,7 @@ false                    commit
 32                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:1]
                          [statInfos:2]
 "Ceiling light"              name
@@ -7447,6 +7449,7 @@ false                    commit
 37                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+0                            lightId
                          [statInfos:2]
                          [statInfos:3]
 "Red ceiling light"          name
@@ -7454,6 +7457,7 @@ false                    commit
 42                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:3]
                          [statInfos:4]
 "Blue ceiling light"         name
@@ -7461,6 +7465,7 @@ false                    commit
 46                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:4]
                          [statInfos:5]
 "Orange ceiling light"         name
@@ -7468,6 +7473,7 @@ false                    commit
 57                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:5]
                          [statInfos:6]
 "Light rod"                  name
@@ -7475,6 +7481,7 @@ false                    commit
 61                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:6]
                          [statInfos:7]
 "Ceiling Candles"            name
@@ -7482,6 +7489,7 @@ false                    commit
 156                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:7]
                          [statInfos:8]
 "Ceiling Lamp"               name
@@ -7489,6 +7497,7 @@ false                    commit
 171                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:8]
                          [statInfos:9]
 "Sprinklers"                 name
@@ -7496,6 +7505,7 @@ false                    commit
 38                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:9]
                          [statInfos:10]
 "Candelabra"                 name
@@ -7503,6 +7513,7 @@ false                    commit
 40                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:10]
                          [statInfos:11]
 "Light post"                 name
@@ -7510,6 +7521,7 @@ false                    commit
 60                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:11]
                          [statInfos:12]
 "Skull Torch"                name
@@ -7517,6 +7529,7 @@ false                    commit
 153                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:12]
                          [statInfos:13]
 "Round Torch"                name
@@ -7524,6 +7537,7 @@ false                    commit
 154                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:13]
                          [statInfos:14]
 "Torch"                      name
@@ -7531,6 +7545,7 @@ false                    commit
 155                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:14]
                          [statInfos:15]
 "Camp Fire"                  name
@@ -7538,6 +7553,7 @@ false                    commit
 206                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:15]
                          [statInfos:16]
 "Drum Fire"                  name
@@ -7545,6 +7561,7 @@ false                    commit
 207                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:16]
                          [statInfos:17]
 "Gold Candle"                name
@@ -7552,6 +7569,7 @@ false                    commit
 208                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:17]
                          [statInfos:18]
 "Steel Candle"               name
@@ -7559,6 +7577,7 @@ false                    commit
 209                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:18]
                          [statInfos:19]
 "Wax Candle"                 name
@@ -7566,6 +7585,7 @@ false                    commit
 210                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:19]
                          [statInfos:20]
 "Tomb stone"                 name
@@ -7573,6 +7593,7 @@ false                    commit
 24                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:20]
                          [statInfos:21]
 "Cemetary cross"             name
@@ -7580,6 +7601,7 @@ false                    commit
 25                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:21]
                          [statInfos:22]
 "Tombstone"                  name
@@ -7587,6 +7609,7 @@ false                    commit
 28                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:22]
                          [statInfos:23]
 "Tombstone cross"            name
@@ -7594,6 +7617,7 @@ false                    commit
 30                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:23]
                          [statInfos:24]
 "RIP gravestone"             name
@@ -7601,6 +7625,7 @@ false                    commit
 63                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:24]
                          [statInfos:25]
 "Rip Grave Stone 1"          name
@@ -7608,6 +7633,7 @@ false                    commit
 212                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:25]
                          [statInfos:26]
 "Rip Grave Stone 2"          name
@@ -7615,6 +7641,7 @@ false                    commit
 213                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:26]
                          [statInfos:27]
 "Wooden pillar"              name
@@ -7622,6 +7649,7 @@ false                    commit
 26                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:27]
                          [statInfos:28]
 "Blood pillar"               name
@@ -7629,6 +7657,7 @@ false                    commit
 33                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:28]
                          [statInfos:29]
 "Stone pillar"               name
@@ -7636,6 +7665,7 @@ false                    commit
 39                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:29]
                          [statInfos:30]
 "Black Pillar 1"             name
@@ -7643,6 +7673,7 @@ false                    commit
 191                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:30]
                          [statInfos:31]
 "Black Pillar 2"             name
@@ -7650,6 +7681,7 @@ false                    commit
 192                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:31]
                          [statInfos:32]
 "Black Pillar 3"             name
@@ -7657,6 +7689,7 @@ false                    commit
 211                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:32]
                          [statInfos:33]
 "Sewer Pillar 1"             name
@@ -7664,6 +7697,7 @@ false                    commit
 328                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:33]
                          [statInfos:34]
 "Sewer Pillar 2"             name
@@ -7671,6 +7705,7 @@ false                    commit
 329                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:34]
                          [statInfos:35]
 "Brown table"                name
@@ -7678,6 +7713,7 @@ false                    commit
 34                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:35]
                          [statInfos:36]
 "Brown table/chairs"         name
@@ -7685,6 +7721,7 @@ false                    commit
 35                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:36]
                          [statInfos:37]
 "Brown table single chair"         name
@@ -7692,6 +7729,7 @@ false                    commit
 36                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:37]
                          [statInfos:38]
 "Red pot plant"              name
@@ -7699,6 +7737,7 @@ false                    commit
 31                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:38]
                          [statInfos:39]
 "Bed"                        name
@@ -7706,6 +7745,7 @@ false                    commit
 45                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:39]
                          [statInfos:40]
 "Dog food"                   name
@@ -7713,6 +7753,7 @@ false                    commit
 29                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:40]
                          [statInfos:41]
 "Good food"                  name
@@ -7720,6 +7761,7 @@ false                    commit
 47                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:41]
                          [statInfos:42]
 "Medkit"                     name
@@ -7727,6 +7769,7 @@ false                    commit
 48                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:42]
                          [statInfos:43]
 "one up"                     name
@@ -7734,6 +7777,7 @@ false                    commit
 56                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:43]
                          [statInfos:44]
 "Helmet Armor"               name
@@ -7741,6 +7785,7 @@ false                    commit
 55                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:44]
                          [statInfos:45]
 "Body Armor"                 name
@@ -7748,6 +7793,7 @@ false                    commit
 279                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:45]
                          [statInfos:46]
 "Gold key"                   name
@@ -7755,6 +7801,7 @@ false                    commit
 43                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:46]
                          [statInfos:47]
 "Silver key"                 name
@@ -7762,6 +7809,7 @@ false                    commit
 44                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:47]
                          [statInfos:48]
 "Key 3"                      name
@@ -7769,6 +7817,7 @@ false                    commit
 252                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:48]
                          [statInfos:49]
 "Key 4"                      name
@@ -7776,6 +7825,7 @@ false                    commit
 253                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:49]
                          [statInfos:50]
 "Mounted MG42"               name
@@ -7783,6 +7833,7 @@ false                    commit
 72                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:50]
                          [statInfos:51]
 "Kar98k"                     name
@@ -7790,6 +7841,7 @@ false                    commit
 73                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:51]
                          [statInfos:52]
 "Gewehr 43"                  name
@@ -7797,6 +7849,7 @@ false                    commit
 74                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:52]
                          [statInfos:53]
 "Flamethrower"               name
@@ -7804,6 +7857,7 @@ false                    commit
 75                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:53]
                          [statInfos:54]
 "Panzerschreck"              name
@@ -7811,6 +7865,7 @@ false                    commit
 76                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:54]
                          [statInfos:55]
 "STG44"                      name
@@ -7818,6 +7873,7 @@ false                    commit
 77                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:55]
                          [statInfos:56]
 "Shotgun"                    name
@@ -7825,6 +7881,7 @@ false                    commit
 78                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:56]
                          [statInfos:57]
 "MP40"                       name
@@ -7832,6 +7889,7 @@ false                    commit
 50                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:57]
                          [statInfos:58]
 "Chaingun"                   name
@@ -7839,6 +7897,7 @@ false                    commit
 51                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:58]
                          [statInfos:59]
 "Clip"                       name
@@ -7846,6 +7905,7 @@ false                    commit
 49                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:59]
                          [statInfos:60]
 "Used Clip"                  name
@@ -7853,6 +7913,7 @@ false                    commit
 79                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:60]
                          [statInfos:61]
 "Luger Ammo"                 name
@@ -7860,6 +7921,7 @@ false                    commit
 311                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:61]
                          [statInfos:62]
 "Shotgun Ammo"               name
@@ -7867,6 +7929,7 @@ false                    commit
 312                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:62]
                          [statInfos:63]
 "Shotgun Ammo Pack"          name
@@ -7874,6 +7937,7 @@ false                    commit
 313                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:63]
                          [statInfos:64]
 "Rocket Ammo"                name
@@ -7881,6 +7945,7 @@ false                    commit
 254                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:64]
                          [statInfos:65]
 "Rocket Ammo Box"            name
@@ -7888,6 +7953,7 @@ false                    commit
 255                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:65]
                          [statInfos:66]
 "Kar98k Ammo"                name
@@ -7895,6 +7961,7 @@ false                    commit
 256                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:66]
                          [statInfos:67]
 "Gewehr Sniper Ammo"         name
@@ -7902,6 +7969,7 @@ false                    commit
 257                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:67]
                          [statInfos:68]
 "MP40 Ammo Clip"             name
@@ -7909,6 +7977,7 @@ false                    commit
 258                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:68]
                          [statInfos:69]
 "MP40 Ammo Box"              name
@@ -7916,6 +7985,7 @@ false                    commit
 259                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:69]
                          [statInfos:70]
 "Chaingun Ammo Pack"         name
@@ -7923,6 +7993,7 @@ false                    commit
 260                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:70]
                          [statInfos:71]
 "Flamer Gas"                 name
@@ -7930,6 +8001,7 @@ false                    commit
 310                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:71]
                          [statInfos:72]
 "Fuel Tank"                  name
@@ -7937,6 +8009,7 @@ false                    commit
 350                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:72]
                          [statInfos:73]
 "Chalice"                    name
@@ -7944,6 +8017,7 @@ false                    commit
 270                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:73]
                          [statInfos:74]
 "Cross"                      name
@@ -7951,6 +8025,7 @@ false                    commit
 271                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:74]
                          [statInfos:75]
 "Crown"                      name
@@ -7958,6 +8033,7 @@ false                    commit
 272                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:75]
                          [statInfos:76]
 "Tome"                       name
@@ -7965,6 +8041,7 @@ false                    commit
 41                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:76]
                          [statInfos:77]
 "Green Tome"                 name
@@ -7972,6 +8049,7 @@ false                    commit
 52                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:77]
                          [statInfos:78]
 "Swastika Book Blue"         name
@@ -7979,6 +8057,7 @@ false                    commit
 53                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:78]
                          [statInfos:79]
 "Bible"                      name
@@ -7986,6 +8065,7 @@ false                    commit
 54                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:79]
                          [statInfos:80]
 "Blue Skull Tome"            name
@@ -7993,6 +8073,7 @@ false                    commit
 316                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:80]
                          [statInfos:81]
 "Red Bone Tome"              name
@@ -8000,6 +8081,7 @@ false                    commit
 318                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:81]
                          [statInfos:82]
 "Mutant Tome Pedestal"         name
@@ -8007,6 +8089,7 @@ false                    commit
 315                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:82]
                          [statInfos:83]
 "Red Key Tome Pedestal"         name
@@ -8014,6 +8097,7 @@ false                    commit
 317                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:83]
                          [statInfos:84]
 "Cyan Cross Tome Pedestal"         name
@@ -8021,6 +8105,7 @@ false                    commit
 319                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:84]
                          [statInfos:85]
 "Gold Book Tome Pedestal"         name
@@ -8028,6 +8113,7 @@ false                    commit
 353                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:85]
                          [statInfos:86]
 "White Book Tome Pedestal"         name
@@ -8035,6 +8121,7 @@ false                    commit
 354                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:86]
                          [statInfos:87]
 "Well"                       name
@@ -8042,6 +8129,7 @@ false                    commit
 58                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:87]
                          [statInfos:88]
 "Haystack"                   name
@@ -8049,6 +8137,7 @@ false                    commit
 59                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:88]
                          [statInfos:89]
 "Scarecrow"                  name
@@ -8056,6 +8145,7 @@ false                    commit
 62                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:89]
                          [statInfos:90]
 "Floor grass small"          name
@@ -8063,6 +8153,7 @@ false                    commit
 64                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:90]
                          [statInfos:91]
 "Floor grass"                name
@@ -8070,6 +8161,7 @@ false                    commit
 65                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:91]
                          [statInfos:92]
 "Floor grass tall"           name
@@ -8077,6 +8169,7 @@ false                    commit
 66                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:92]
                          [statInfos:93]
 "Grass Tall"                 name
@@ -8084,6 +8177,7 @@ false                    commit
 314                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:93]
                          [statInfos:94]
 "Ceiling foliage"            name
@@ -8091,6 +8185,7 @@ false                    commit
 27                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:94]
                          [statInfos:95]
 "Ceiling grass hanging"         name
@@ -8098,6 +8193,7 @@ false                    commit
 67                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:95]
                          [statInfos:96]
 "stove"                      name
@@ -8105,6 +8201,7 @@ false                    commit
 68                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:96]
                          [statInfos:97]
 "Dead tree"                  name
@@ -8112,6 +8209,7 @@ false                    commit
 69                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:97]
                          [statInfos:98]
 "Tree 1"                     name
@@ -8119,6 +8217,7 @@ false                    commit
 249                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:98]
                          [statInfos:99]
 "Tree 2"                     name
@@ -8126,6 +8225,7 @@ false                    commit
 250                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:99]
                          [statInfos:100]
 "Tree 3"                     name
@@ -8133,6 +8233,7 @@ false                    commit
 251                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:100]
                          [statInfos:101]
 "Surgical Table 1"           name
@@ -8140,6 +8241,7 @@ false                    commit
 137                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:101]
                          [statInfos:102]
 "Surgical Table 2"           name
@@ -8147,6 +8249,7 @@ false                    commit
 142                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:102]
                          [statInfos:103]
 "Surgical Table 3"           name
@@ -8154,6 +8257,7 @@ false                    commit
 143                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:103]
                          [statInfos:104]
 "Surgical Table 4"           name
@@ -8161,6 +8265,7 @@ false                    commit
 144                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:104]
                          [statInfos:105]
 "Surgical Table 5"           name
@@ -8168,6 +8273,7 @@ false                    commit
 145                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:105]
                          [statInfos:106]
 "Bio Hazard"                 name
@@ -8175,6 +8281,7 @@ false                    commit
 146                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:106]
                          [statInfos:107]
 "Operating Table 1"          name
@@ -8182,6 +8289,7 @@ false                    commit
 147                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:107]
                          [statInfos:108]
 "Operating Table 2"          name
@@ -8189,6 +8297,7 @@ false                    commit
 148                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:108]
                          [statInfos:109]
 "Operating Table 3"          name
@@ -8196,6 +8305,7 @@ false                    commit
 149                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:109]
                          [statInfos:110]
 "Operating Table 4"          name
@@ -8203,6 +8313,7 @@ false                    commit
 150                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:110]
                          [statInfos:111]
 "Rocks Small 1"              name
@@ -8210,6 +8321,7 @@ false                    commit
 151                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:111]
                          [statInfos:112]
 "Rocks Small 2"              name
@@ -8217,6 +8329,7 @@ false                    commit
 152                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:112]
                          [statInfos:113]
 "Pottery 1"                  name
@@ -8224,6 +8337,7 @@ false                    commit
 157                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:113]
                          [statInfos:114]
 "Pottery 2"                  name
@@ -8231,6 +8345,7 @@ false                    commit
 158                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:114]
                          [statInfos:115]
 "Pottery 3"                  name
@@ -8238,6 +8353,7 @@ false                    commit
 159                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:115]
                          [statInfos:116]
 "Pottery 4"                  name
@@ -8245,6 +8361,7 @@ false                    commit
 160                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:116]
                          [statInfos:117]
 "Pottery 5"                  name
@@ -8252,6 +8369,7 @@ false                    commit
 161                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:117]
                          [statInfos:118]
 "Pottery 6"                  name
@@ -8259,6 +8377,7 @@ false                    commit
 170                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:118]
                          [statInfos:119]
 "Free Wheel"                 name
@@ -8266,6 +8385,7 @@ false                    commit
 172                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:119]
                          [statInfos:120]
 "Hydrant"                    name
@@ -8273,6 +8393,7 @@ false                    commit
 173                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:120]
                          [statInfos:121]
 "Skull Post"                 name
@@ -8280,6 +8401,7 @@ false                    commit
 174                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:121]
                          [statInfos:122]
 "Brown Barrel"               name
@@ -8287,6 +8409,7 @@ false                    commit
 175                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:122]
                          [statInfos:123]
 "Fire Wood"                  name
@@ -8294,6 +8417,7 @@ false                    commit
 176                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:123]
                          [statInfos:124]
 "Bags"                       name
@@ -8301,6 +8425,7 @@ false                    commit
 177                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:124]
                          [statInfos:125]
 "Well"                       name
@@ -8308,6 +8433,7 @@ false                    commit
 193                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:125]
                          [statInfos:126]
 "Toilet"                     name
@@ -8315,6 +8441,7 @@ false                    commit
 194                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:126]
                          [statInfos:127]
 "Toilet Pool"                name
@@ -8322,6 +8449,7 @@ false                    commit
 195                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:127]
                          [statInfos:128]
 "Vanity"                     name
@@ -8329,6 +8457,7 @@ false                    commit
 196                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:128]
                          [statInfos:129]
 "Toilet Filth"               name
@@ -8336,6 +8465,7 @@ false                    commit
 197                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:129]
                          [statInfos:130]
 "Toilet Open"                name
@@ -8343,6 +8473,7 @@ false                    commit
 214                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:130]
                          [statInfos:131]
 "Two Monks Pray"             name
@@ -8350,6 +8481,7 @@ false                    commit
 284                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:131]
                          [statInfos:132]
 "Knight"                     name
@@ -8357,6 +8489,7 @@ false                    commit
 334                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:132]
                          [statInfos:133]
 "Mutant Blood Pool 1"         name
@@ -8364,6 +8497,7 @@ false                    commit
 320                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:133]
                          [statInfos:134]
 "Mutant Blood Pool 2"         name
@@ -8371,6 +8505,7 @@ false                    commit
 321                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:134]
                          [statInfos:135]
 "Mutant Blood Pool 3"         name
@@ -8378,6 +8513,7 @@ false                    commit
 322                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:135]
                          [statInfos:136]
 "Mutant Stake"               name
@@ -8385,6 +8521,7 @@ false                    commit
 323                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:136]
                          [statInfos:137]
 "Mutant Blood Pool 4"         name
@@ -8392,6 +8529,7 @@ false                    commit
 324                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:137]
                          [statInfos:138]
 "Mutant Blood Pool 5"         name
@@ -8399,6 +8537,7 @@ false                    commit
 325                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:138]
                          [statInfos:139]
 "Mud Pool"                   name
@@ -8406,6 +8545,7 @@ false                    commit
 330                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:139]
                          [statInfos:140]
 "Water Pool"                 name
@@ -8413,6 +8553,7 @@ false                    commit
 331                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:140]
                          [statInfos:141]
 "Water Drip"                 name
@@ -8420,6 +8561,7 @@ false                    commit
 332                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:141]
                          [statInfos:142]
 "Mud Drip"                   name
@@ -8427,6 +8569,7 @@ false                    commit
 333                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:142]
                          [statInfos:143]
 "Pool Leak"                  name
@@ -8434,6 +8577,7 @@ false                    commit
 383                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:143]
                          [statInfos:144]
 "Sewer Ceiling Pipe Horz"         name
@@ -8441,6 +8585,7 @@ false                    commit
 326                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:144]
                          [statInfos:145]
 "Sewer Ceiling Pipe Vert"         name
@@ -8448,6 +8593,7 @@ false                    commit
 327                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:145]
                          [statInfos:146]
 "Vines Horz"                 name
@@ -8455,6 +8601,7 @@ false                    commit
 71                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:146]
                          [statInfos:147]
 "Vines Vert"                 name
@@ -8462,6 +8609,7 @@ false                    commit
 70                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:147]
                          [statInfos:148]
 "Gate 1 Horz"                name
@@ -8469,6 +8617,7 @@ false                    commit
 80                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:148]
                          [statInfos:149]
 "Gate 1 Vert"                name
@@ -8476,6 +8625,7 @@ false                    commit
 81                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:149]
                          [statInfos:150]
 "Gate 2 Horz"                name
@@ -8483,6 +8633,7 @@ false                    commit
 82                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:150]
                          [statInfos:151]
 "Gate 2 Vert"                name
@@ -8490,6 +8641,7 @@ false                    commit
 83                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:151]
                          [statInfos:152]
 "Gate 3 Horz"                name
@@ -8497,6 +8649,7 @@ false                    commit
 84                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:152]
                          [statInfos:153]
 "Gate 3 Vert"                name
@@ -8504,6 +8657,7 @@ false                    commit
 85                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:153]
                          [statInfos:154]
 "Arch 1 Horz"                name
@@ -8511,6 +8665,7 @@ false                    commit
 86                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:154]
                          [statInfos:155]
 "Arch 1 Vert"                name
@@ -8518,6 +8673,7 @@ false                    commit
 87                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:155]
                          [statInfos:156]
 "Arch 2 Horz"                name
@@ -8525,6 +8681,7 @@ false                    commit
 88                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:156]
                          [statInfos:157]
 "Arch 2 Vert"                name
@@ -8532,6 +8689,7 @@ false                    commit
 89                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:157]
                          [statInfos:158]
 "Grate 2 Vert"               name
@@ -8539,6 +8697,7 @@ false                    commit
 382                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:158]
                          [statInfos:159]
 "Grate 3 Horz"               name
@@ -8546,6 +8705,7 @@ false                    commit
 384                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:159]
                          [statInfos:160]
 "Grate 3 Vert"               name
@@ -8553,6 +8713,7 @@ false                    commit
 385                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:160]
                          [statInfos:161]
 "Grate 4 Horz"               name
@@ -8560,6 +8721,7 @@ false                    commit
 386                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:161]
                          [statInfos:162]
 "Grate 4 Vert"               name
@@ -8567,6 +8729,7 @@ false                    commit
 387                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:162]
                          [statInfos:163]
 "Grate 5 Horz"               name
@@ -8574,6 +8737,7 @@ false                    commit
 388                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:163]
                          [statInfos:164]
 "Grate 5 Vert"               name
@@ -8581,6 +8745,7 @@ false                    commit
 244                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:164]
                          [statInfos:165]
 "White Curt 1 Horz"          name
@@ -8588,6 +8753,7 @@ false                    commit
 245                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:165]
                          [statInfos:166]
 "White Curt 1 Vert"          name
@@ -8595,6 +8761,7 @@ false                    commit
 246                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:166]
                          [statInfos:167]
 "White Curt 2 Horz"          name
@@ -8602,6 +8769,7 @@ false                    commit
 125                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:167]
                          [statInfos:168]
 "White Curt 2 Vert"          name
@@ -8609,6 +8777,7 @@ false                    commit
 134                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:168]
                          [statInfos:169]
 "White Curt 3 Horz"          name
@@ -8616,6 +8785,7 @@ false                    commit
 135                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:169]
                          [statInfos:170]
 "White Curt 3 Vert"          name
@@ -8623,6 +8793,7 @@ false                    commit
 136                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:170]
                          [statInfos:171]
 "Fence Horz"                 name
@@ -8630,6 +8801,7 @@ false                    commit
 178                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:171]
                          [statInfos:172]
 "Fence Vert"                 name
@@ -8637,6 +8809,7 @@ false                    commit
 179                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:172]
                          [statInfos:173]
 "Posts SeaGull Horz"         name
@@ -8644,6 +8817,7 @@ false                    commit
 187                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:173]
                          [statInfos:174]
 "Posts SeaGull Vert"         name
@@ -8651,6 +8825,7 @@ false                    commit
 188                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:174]
                          [statInfos:175]
 "Posts Horz"                 name
@@ -8658,6 +8833,7 @@ false                    commit
 189                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:175]
                          [statInfos:176]
 "Posts Vert"                 name
@@ -8665,6 +8841,7 @@ false                    commit
 190                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:176]
                          [statInfos:177]
 "Red Curtain Horz"           name
@@ -8672,6 +8849,7 @@ false                    commit
 215                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:177]
                          [statInfos:178]
 "Red Curtain Vert"           name
@@ -8679,6 +8857,7 @@ false                    commit
 243                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:178]
                          [statInfos:179]
 "Blue Curtain Horz"          name
@@ -8686,6 +8865,7 @@ false                    commit
 247                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:179]
                          [statInfos:180]
 "Blue Curtain Vert"          name
@@ -8693,6 +8873,7 @@ false                    commit
 248                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:180]
                          [statInfos:181]
 "Rubble Horz"                name
@@ -8700,6 +8881,7 @@ false                    commit
 261                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:181]
                          [statInfos:182]
 "Rubble Vert"                name
@@ -8707,6 +8889,7 @@ false                    commit
 262                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:182]
                          [statInfos:183]
 "Arch 3 Horz"                name
@@ -8714,6 +8897,7 @@ false                    commit
 263                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:183]
                          [statInfos:184]
 "Arch 3 Vert"                name
@@ -8721,6 +8905,7 @@ false                    commit
 264                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:184]
                          [statInfos:185]
 "Arch 4 Horz"                name
@@ -8728,6 +8913,7 @@ false                    commit
 265                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:185]
                          [statInfos:186]
 "Arch 4 Vert"                name
@@ -8735,6 +8921,7 @@ false                    commit
 266                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:186]
                          [statInfos:187]
 "Grate 1 Horz"               name
@@ -8742,6 +8929,7 @@ false                    commit
 267                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:187]
                          [statInfos:188]
 "Grate 1 Vert"               name
@@ -8749,6 +8937,7 @@ false                    commit
 268                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:188]
                          [statInfos:189]
 "Grate 2 Horz"               name
@@ -8756,6 +8945,7 @@ false                    commit
 269                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:189]
                          [statInfos:190]
 "Dead Rat"                   name
@@ -8763,6 +8953,7 @@ false                    commit
 340                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:190]
                          [statInfos:191]
 "Wire Cutters"               name
@@ -8770,6 +8961,7 @@ false                    commit
 355                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:191]
                          [statInfos:192]
 "Open Wire Fence Horz"         name
@@ -8777,6 +8969,7 @@ false                    commit
 356                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:192]
                          [statInfos:193]
 "Open Wire Fence Vert"         name
@@ -8784,6 +8977,7 @@ false                    commit
 357                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:193]
                          [statInfos:194]
 "Wire Fence Horz"            name
@@ -8791,6 +8985,7 @@ false                    commit
 358                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:194]
                          [statInfos:195]
 "Wire Fence Vert"            name
@@ -8798,6 +8993,7 @@ false                    commit
 359                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:195]
                          [statInfos:196]
 "Med Kit"                    name
@@ -8805,6 +9001,7 @@ false                    commit
 360                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:196]
                          [statInfos:197]
 "Health Backpack"            name
@@ -8812,6 +9009,7 @@ false                    commit
 361                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:197]
                          [statInfos:198]
 "Ammo Backpack"              name
@@ -8819,6 +9017,7 @@ false                    commit
 362                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:198]
                          [statInfos:199]
 "Cyringe"                    name
@@ -8826,6 +9025,7 @@ false                    commit
 380                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:199]
                          [statInfos:200]
 "Antidote"                   name
@@ -8833,6 +9033,7 @@ false                    commit
 381                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:200]
                          [statInfos:201]
 "Cave 1"                     name
@@ -8840,6 +9041,7 @@ false                    commit
 107                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:201]
                          [statInfos:202]
 "Cave 2"                     name
@@ -8847,6 +9049,7 @@ false                    commit
 389                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:202]
                          [statInfos:203]
 "Cave 3"                     name
@@ -8854,6 +9057,7 @@ false                    commit
 390                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:203]
                          [statInfos:204]
 "Cave 4"                     name
@@ -8861,6 +9065,7 @@ false                    commit
 391                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:204]
                          [statInfos:205]
 "Cave 5"                     name
@@ -8868,6 +9073,7 @@ false                    commit
 392                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:205]
                          [statInfos:206]
 "Cave 6"                     name
@@ -8875,6 +9081,7 @@ false                    commit
 393                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:206]
                          [statInfos:207]
 "Cave 7"                     name
@@ -8882,6 +9089,7 @@ false                    commit
 394                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:207]
                          [statInfos:208]
 "Cave 8"                     name
@@ -8889,6 +9097,7 @@ false                    commit
 395                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:208]
                          [statInfos:209]
 "Cave 9"                     name
@@ -8896,6 +9105,7 @@ false                    commit
 396                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:209]
                          [statInfos:210]
 "Cave 10"                    name
@@ -8903,6 +9113,7 @@ false                    commit
 397                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:210]
                          [statInfos:211]
 "Rope"                       name
@@ -8910,6 +9121,7 @@ false                    commit
 404                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:211]
                          [statInfos:212]
 "Ladder Half"                name
@@ -8917,6 +9129,7 @@ false                    commit
 405                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:212]
                          [statInfos:213]
 "Ladder Full"                name
@@ -8924,6 +9137,7 @@ false                    commit
 406                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:213]
                          [statInfos:214]
 "Fountain"                   name
@@ -8931,6 +9145,7 @@ false                    commit
 407                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:214]
                          [statInfos:215]
 "Cage 2"                     name
@@ -8938,6 +9153,7 @@ false                    commit
 408                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:215]
                          [statInfos:216]
 "Cage 3"                     name
@@ -8945,6 +9161,7 @@ false                    commit
 409                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:216]
                          [statInfos:217]
 "Stone Knight"               name
@@ -8952,6 +9169,7 @@ false                    commit
 422                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:217]
                          [statInfos:218]
 "Broken Dome"                name
@@ -8959,6 +9177,7 @@ false                    commit
 514                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:218]
                          [statInfos:219]
 "Shower A"                   name
@@ -8966,6 +9185,7 @@ false                    commit
 0                            actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:219]
                          [statInfos:220]
 "Shower B"                   name
@@ -8973,6 +9193,7 @@ false                    commit
 420                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:220]
                          [statInfos:221]
 "Shower C"                   name
@@ -8980,6 +9201,7 @@ false                    commit
 421                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:221]
                          [statInfos:222]
 "Kar98k Slug"                name
@@ -8987,6 +9209,7 @@ false                    commit
 0                            actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:222]
                          [statInfos:223]
 "STG44 Ammo"                 name
@@ -8994,6 +9217,7 @@ false                    commit
 426                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:223]
                          [statInfos:224]
 "Toilet Window Vert"         name
@@ -9001,6 +9225,7 @@ false                    commit
 427                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:224]
                          [statInfos:225]
 "Axe"                        name
@@ -9008,6 +9233,7 @@ false                    commit
 430                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:225]
                          [statInfos:226]
 "Fallen Tree"                name
@@ -9015,6 +9241,7 @@ false                    commit
 431                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:226]
                          [statInfos:227]
 "Lighter"                    name
@@ -9022,6 +9249,7 @@ false                    commit
 433                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:227]
                          [statInfos:228]
 "Machete"                    name
@@ -9029,6 +9257,7 @@ false                    commit
 436                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:228]
                          [statInfos:229]
 "Dense High Grass"           name
@@ -9036,6 +9265,7 @@ false                    commit
 437                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:229]
                          [statInfos:230]
 "Used STG44 Clip"            name
@@ -9043,6 +9273,7 @@ false                    commit
 0                            actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:230]
                          [statInfos:231]
 "Speaker"                    name
@@ -9050,6 +9281,7 @@ false                    commit
 432                          actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:231]
                          [statInfos:232]
 "terminator"                 name
@@ -9057,8 +9289,18 @@ false                    commit
 0                            actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:232]
                      [statInfos]
+                     [lightInfos]
+1                        lightInfos:vecsize
+                         [lightInfos:0]
+"5x5 round"                  name
+0                            shape 0:round
+5                            tileRadius
+12                           maxLitLevel
+                         [lightInfos:0]
+                     [lightInfos]
                      [spawns]
 167                      spawns:vecsize
                          [spawns:0]
@@ -11195,6 +11437,14 @@ false                            mouseEnabled
 0                                mouseButton 0:Left
 0                                mouseEvent 0:Down
                              [setMark]
+                             [lightScenery]
+""                               key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [lightScenery]
                          [commandSet]
                          [tileReplace]
 0                            sourceTileFirst
@@ -11268,9 +11518,9 @@ true                             loadable
                              [rawMapEntrySeq:4]
                              [rawMapEntrySeq:5]
 3                                fileFormat 3:CE
-"oktoberfest_test.map"                rawFileName
-"maps/LinuxWolf/oktoberfest_test.map"        ceFileName
-"maps/LinuxWolf/oktoberfest_test_ts.map"             tsFileName
+"test.map"                rawFileName
+"maps/LinuxWolf/test.map"        ceFileName
+"maps/LinuxWolf/test_ts.map"             tsFileName
 true                             loadable
                              [rawMapEntrySeq:5]
                          [rawMapEntrySeq]
