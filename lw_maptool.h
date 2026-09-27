@@ -223,6 +223,7 @@ typedef struct MapTool_CommandSet_s
     Command *agentExecute;
     Command *agentCommandEdit;
     Command *setMark;
+    Command *lightScenery;
     CommandPtrVec_t all;
 } MapTool_CommandSet_t;
 
@@ -447,6 +448,8 @@ class MapTool : public Tool {
     void removeSolidWall();
 
     void fixUpFloors();
+
+    void lightScenery();
 
     void setYankMode(MapTool_YankMode::e yankMode);
 

@@ -14,6 +14,7 @@
 #include <vector>
 #include "lw_glfw.h"
 #include "lw.h"
+#include "lw_agent.h"
 #include "lw_nbmap.h"
 #include "wl_def.h"
 #include "wl_shade.h"
@@ -234,6 +235,7 @@ typedef struct ED_Priv_s
 	lwlib_StrMap_t extSprMap;
 	ED_StatInfoSeq_t statInfos;
 	lwlib_IntMap_t statInfoMap;
+	ED_LightInfoSeq_t lightInfos;
 	lwlib::MapTool *mapTool;
 	lwlib::Picker *picker;
 	lwlib::ToolPtrSeq_t toolPtrs;
@@ -457,6 +459,21 @@ static void ED_StatInfo_AddToEdit(void *elem, lwlib::Edit *edit)
 	edit->addItem_enum("nbTileId",
                        (int *)&statInfo->nbTileId, lwlib::NbInfoEnums_TileInfoId_Str,
                        NULL, lwlib::NbInfoEnums_TileInfoId_StrCount);
+	edit->addItem_int("lightId", &statInfo->lightId);
+}
+
+static void ED_LightInfo_AddToEdit(void *elem, lwlib::Edit *edit)
+{
+	ED_LightInfo_t *lightInfo;
+
+	lightInfo = (ED_LightInfo_t *)elem;
+
+	edit->addItem_string("name", lightInfo->name, sizeof(lightInfo->name));
+	edit->addItem_enum("shape", &lightInfo->shape,
+                       lwlib::AgentLightHaloShape_Str, NULL,
+                       lwlib::AgentLightHaloShape_StrCount);
+	edit->addItem_int("tileRadius", &lightInfo->tileRadius);
+	edit->addItem_int("maxLitLevel", &lightInfo->maxLitLevel);
 }
 
 static void ED_Spawn_AddToEdit(void *elem, lwlib::Edit *edit)
@@ -526,6 +543,16 @@ static void ED_AddToEdit(ED_t ed, lwlib::Edit *edit)
         memset(statInfo, 0, sizeof(*statInfo));
         statInfo->nbMrkId = lwlib::NbInfoEnums::mrk_NONE;
         statInfo->nbTileId = lwlib::NbInfoEnums::til_NONE;
+        statInfo->lightId = -1;
+    };
+
+    auto initLightInfoElem = [](void *elem)
+    {
+        auto lightInfo = reinterpret_cast<ED_LightInfo_t *>(elem);
+        memset(lightInfo, 0, sizeof(*lightInfo));
+        lightInfo->shape = lwlib::AgentLightHaloShape::Round;
+        lightInfo->tileRadius = 4;
+        lightInfo->maxLitLevel = 15;
     };
 
     edit->navigateTop();
@@ -536,6 +563,8 @@ static void ED_AddToEdit(ED_t ed, lwlib::Edit *edit)
 	edit->addPersistGroup(&priv->persist);
 	lwlib_Edit_AddVec(edit, "statInfos", priv->statInfos, 
 		initStatInfoElem, NULL, ED_StatInfo_AddToEdit);
+	lwlib_Edit_AddVec(edit, "lightInfos", priv->lightInfos,
+		initLightInfoElem, NULL, ED_LightInfo_AddToEdit);
 	lwlib_Edit_AddVec(edit, "spawns", priv->spawns,
 		initSpawnElem, NULL, ED_Spawn_AddToEdit);
 	edit->addItem_enum("activeTool", (int *)&priv->activeTool,
@@ -946,6 +975,7 @@ ED_t ED_Free(ED_t ed)
 		lwlib_StrMapClear(&priv->stateHandlerMap);
 		lwlib_IntMapClear(&priv->statInfoMap);
 		vec_free(priv->statInfos, ED_StatInfo_t);
+		vec_free(priv->lightInfos, ED_LightInfo_t);
 		lwlib_StrMapClear(&priv->spriteMap);
 		vec_free(priv->sprites, ED_Sprite_t);
 		lwlib_StrMapClear(&priv->extSprMap);
@@ -1138,6 +1168,24 @@ ED_StatInfo_t *ED_GetStatInfos(ED_t ed)
 {
 	lwlib_GetPrivAssert(ED_Priv_t, ed);
 	return &vec_at(priv->statInfos, 0);
+}
+
+ED_LightInfoSeq_t ED_LightInfos(ED_t ed)
+{
+	lwlib_GetPrivAssert(ED_Priv_t, ed);
+	return priv->lightInfos;
+}
+
+ED_LightInfo_t *ED_LightInfo(ED_t ed, int lightId)
+{
+	lwlib_GetPrivAssert(ED_Priv_t, ed);
+
+	if (lightId < 0 || (size_t)lightId >= vec_size(priv->lightInfos))
+	{
+		return nullptr;
+	}
+
+	return &vec_at(priv->lightInfos, lightId);
 }
 
 int ED_ActorStatInfo(ED_t ed, int actor)

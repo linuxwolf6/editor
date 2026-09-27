@@ -134,9 +134,20 @@ typedef struct ED_StatInfo_s
 	int actor;
     lwlib::NbInfoEnums::MarkerInfoId nbMrkId;
     lwlib::NbInfoEnums::TileInfoId nbTileId;
+	int lightId;
 } ED_StatInfo_t;
 
 typedef vec_t(ED_StatInfo_t) ED_StatInfoSeq_t;
+
+typedef struct ED_LightInfo_s
+{
+	lwlib_String_t name;
+	int shape;
+	int tileRadius;
+	int maxLitLevel;
+} ED_LightInfo_t;
+
+typedef vec_t(ED_LightInfo_t) ED_LightInfoSeq_t;
 
 typedef lwlib_String_t ED_ThinkDef_t;
 typedef void (*ED_ThinkFunc_t)(void *obj);
@@ -712,6 +723,10 @@ int ED_NumSprites(ED_t ed);
 short ED_SpriteNum(ED_t ed, const char *name);
 
 ED_StatInfo_t *ED_GetStatInfos(ED_t ed);
+
+ED_LightInfoSeq_t ED_LightInfos(ED_t ed);
+
+ED_LightInfo_t *ED_LightInfo(ED_t ed, int lightId);
 
 int ED_ActorStatInfo(ED_t ed, int actor);
 

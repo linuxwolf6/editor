@@ -1835,6 +1835,46 @@ void MapTool::fixUpFloors()
     }
 }
 
+void MapTool::lightScenery()
+{
+    MapTool_Map_t *map = &priv.maps[priv.mapIndex];
+    int numLit = 0;
+
+    for (int y = 0; y < map->height; ++y)
+    {
+        for (int x = 0; x < map->width; ++x)
+        {
+            const int statInfoNum = ED_ActorStatInfo(ed, MAPSPOT(x, y, 1));
+            if (statInfoNum < 0)
+            {
+                continue;
+            }
+
+            const ED_StatInfo_t *statInfo = ED_StatInfo(ed, statInfoNum);
+            const ED_LightInfo_t *lightInfo =
+                (statInfo != nullptr) ? ED_LightInfo(ed, statInfo->lightId) : nullptr;
+            if (lightInfo == nullptr)
+            {
+                continue;
+            }
+
+            AgentOpLightHalo op;
+            op.tileRadius = lightInfo->tileRadius;
+            op.maxLitLevel = (uint8_t)lightInfo->maxLitLevel;
+            op.shape = (AgentLightHaloShape::e)lightInfo->shape;
+            op.execute = false;
+
+            MapAgent agent(map, vec2i(x, y));
+            agent.applyLightHalo(op);
+            numLit++;
+        }
+    }
+
+    lwlib_String_t message;
+    lwlib_Snprintf(message, "Scenery lighting applied (%d lights)", numLit);
+    enqueueMessage(message);
+}
+
 void MapTool::setYankMode(MapTool_YankMode::e yankMode)
 {
     priv.yank.mode = yankMode;
@@ -3492,6 +3532,7 @@ void MapTool::commandSet_AddToEdit(Edit *edit)
     lwlib_Edit_AddGroup(edit, "agentExecute", priv.commandSet.agentExecute->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "agentCommandEdit", priv.commandSet.agentCommandEdit->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "setMark", priv.commandSet.setMark->addToEdit(edit));
+    lwlib_Edit_AddGroup(edit, "lightScenery", priv.commandSet.lightScenery->addToEdit(edit));
 }
 
 void MapTool::tileReplace_AddToEdit(Edit *edit)
@@ -3875,6 +3916,7 @@ MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t key
     addCommand(priv.commandSet.agentCommandEdit);
     priv.commandSet.setMark = new Command(lwlib_String_t("ctrl-space"), lwlib_Keys_Event(Pressed));
     vec_push(priv.commandSet.all, CommandPtr_t, priv.commandSet.setMark);
+    addCommand(priv.commandSet.lightScenery);
 
     lwlib_Zero(priv.agentCommandBuffer);
     lwlib_Zero(priv.agentStatusBuffer);
@@ -4500,6 +4542,11 @@ void MapTool::updateFrame()
     if (priv.commandSet.lightMode->pending())
     {
         priv.nonPodData->lightModeCb();
+    }
+
+    if (priv.commandSet.lightScenery->pending())
+    {
+        lightScenery();
     }
 
     if (priv.commandSet.agentExecute->pending())
