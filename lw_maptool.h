@@ -229,7 +229,6 @@ typedef struct MapTool_CommandSet_s
     Command *tilesetMode;
     Command *prepareTileset;
     Command *clearTileset;
-    Command *matchTilesetDims;
     Command *updateFrameTilesetCb;
     Command *agentExecute;
     Command *agentCommandEdit;

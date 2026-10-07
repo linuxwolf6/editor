@@ -751,7 +751,6 @@ struct MapTool::NonPodData
     std::function<void()> tilesetModeCb;
     std::function<void()> prepareTilesetCb;
     std::function<void()> clearTilesetCb;
-    std::function<void()> matchTilesetDimsCb;
     std::function<void()> updateFrameTilesetCb;
     std::function<void()> cutTileCb;
     std::function<void()> flipXTileBoxCb;
@@ -3553,7 +3552,6 @@ void MapTool::commandSet_AddToEdit(Edit *edit)
     lwlib_Edit_AddGroup(edit, "tilesetMode", priv.commandSet.tilesetMode->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "prepareTileset", priv.commandSet.prepareTileset->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "clearTileset", priv.commandSet.clearTileset->addToEdit(edit));
-    lwlib_Edit_AddGroup(edit, "matchTilesetDims", priv.commandSet.matchTilesetDims->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "agentExecute", priv.commandSet.agentExecute->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "agentCommandEdit", priv.commandSet.agentCommandEdit->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "setMark", priv.commandSet.setMark->addToEdit(edit));
@@ -3844,7 +3842,6 @@ MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t key
     auto tilesetModeCb = std::bind(&MapTool::enterTilesetMode, this);
     auto prepareTilesetCb = []{};
     auto clearTilesetCb = []{};
-    auto matchTilesetDimsCb = []{};
     auto updateFrameTilesetCb = []{};
     auto cutTileCb = std::bind(&MapTool::cutTile, this);
     auto flipXTileBoxCb = std::bind(&MapTool::flipXTileBox, this);
@@ -3858,7 +3855,7 @@ MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t key
                        drawTilesCb,         otherDrawTilesCb,
                        lightModeCb,     toggleCeilingModeCb, toggleShadedLightModeCb,
                        yankTileCb,      pasteTileCb,         numberDownCb,
-                       drawTileInfoCb, tilesetModeCb, prepareTilesetCb, clearTilesetCb, matchTilesetDimsCb, updateFrameTilesetCb,
+                       drawTileInfoCb, tilesetModeCb, prepareTilesetCb, clearTilesetCb, updateFrameTilesetCb,
                        cutTileCb, flipXTileBoxCb, flipYTileBoxCb, flipXyTileBoxCb};
 
     priv.commandSet.yankTile = new Command();
@@ -3972,7 +3969,6 @@ MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t key
     addCommand(priv.commandSet.tilesetMode);
     addCommand(priv.commandSet.prepareTileset);
     addCommand(priv.commandSet.clearTileset);
-    addCommand(priv.commandSet.matchTilesetDims);
     addCommand(priv.commandSet.agentExecute);
     addCommand(priv.commandSet.agentCommandEdit);
     priv.commandSet.setMark = new Command(lwlib_String_t("ctrl-space"), lwlib_Keys_Event(Pressed));
@@ -4624,11 +4620,6 @@ void MapTool::updateFrame()
     if (priv.commandSet.clearTileset->pending())
     {
         priv.nonPodData->clearTilesetCb();
-    }
-
-    if (priv.commandSet.matchTilesetDims->pending())
-    {
-        priv.nonPodData->matchTilesetDimsCb();
     }
 
     priv.nonPodData->updateFrameTilesetCb();
@@ -5837,7 +5828,6 @@ void MapTool::enterTilesetMode()
     data->tilesetModeCb = std::bind(&MapTool::leaveTilesetMode, this);
     data->prepareTilesetCb = std::bind(&MapTool::prepareTilesets, this);
     data->clearTilesetCb = std::bind(&MapTool::clearTilesets, this);
-    data->matchTilesetDimsCb = std::bind(&MapTool::matchTilesetDims, this);
     data->updateFrameTilesetCb = std::bind(&MapTool::updateFrameTileset, this);
     data->yankTileCb = std::bind(&MapTool::yankTileset, this);
     data->pasteTileCb = std::bind(&MapTool::pasteTileset, this);
@@ -5855,7 +5845,6 @@ void MapTool::leaveTilesetMode()
     data->tilesetModeCb = std::bind(&MapTool::enterTilesetMode, this);
     data->prepareTilesetCb = {};
     data->clearTilesetCb = {};
-    data->matchTilesetDimsCb = {};
     data->updateFrameTilesetCb = []{};
     data->yankTileCb = std::bind(&MapTool::yankTile, this);
     data->pasteTileCb = std::bind(&MapTool::pasteTile, this);
