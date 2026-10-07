@@ -20,7 +20,7 @@ When editing files preserve existing line endings, do not convert line endings.
 There is no dedicated automated test suite in the repository. Validate changes by building the project and exercising the relevant editor flow or map path manually. When a change affects map loading, saving, or rendering, verify it against a known fixture in `data/rawmaps/` or a profile under `data/games/`.
 
 ## Commit & Pull Request Guidelines
-Recent commits use short imperative subjects, often prefixed by a ticket or area tag, for example `TSH-21: No need to load JSON file, only write it`. Keep commit messages focused on one change. Pull requests should describe the user-visible effect, list the build or runtime paths you exercised, and include screenshots or short recordings for UI changes.
+Recent commits use short imperative subjects, often prefixed by a ticket or area tag, for example `TSH-21: No need to load JSON file, only write it`. Keep commit messages focused on one change. Use the body to explain the reason, behavior, and relevant validation. Wrap every commit body line at 80 characters or fewer. Pull requests should describe the user-visible effect, list the build or runtime paths you exercised, and include screenshots or short recordings for UI changes.
 
 ## Configuration Notes
 Local defaults come from `config.default` when present. Avoid committing machine-specific paths or build outputs; keep generated binaries and intermediate files out of version control.

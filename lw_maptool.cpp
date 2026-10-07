@@ -5416,6 +5416,40 @@ bool MapTool::pickerPending()
     return pending;
 }
 
+void MapTool::pickerReturned()
+{
+    Picker_ObjType::e pickerObjType = priv.picker->getObjType();
+    const auto pickerTile = priv.picker->tileSelector();
+    if (priv.yank.mode != MapTool_YankMode::Picker ||
+        pickerObjType != Picker_ObjType::Tileset)
+    {
+        return;
+    }
+
+    matchTilesetDims();
+
+    const auto &tilesets = priv.nonPodData->tilesets;
+    const auto tilesetIt = tilesets.find(pickerTile);
+    const auto &dims = priv.nonPodData->tilesetDimsByIdRange;
+    const auto tileset_bounds = priv.tilesetBounds;
+    const auto it = std::find_if(std::begin(dims), std::end(dims),
+                                 [pickerTile, tileset_dims = tileset_bounds.p[1]](auto value) {
+                                     const auto id = static_cast<std::size_t>(pickerTile);
+                                     const auto range = value.first;
+                                     return id >= range.first && id < range.second &&
+                                         vec_equal(tileset_dims, value.second, {});
+                                 });
+    if (tilesetIt != std::end(tilesets) && it != std::end(dims))
+    {
+        priv.yank.tileset = tilesetIt->second;
+        priv.yank.tilesetTargetLayers.fill(true);
+    }
+    else
+    {
+        enqueueMessage("Cannot use tileset %d from picker", pickerTile);
+    }
+}
+
 int MapTool::getPickerDoorTile(int lock)
 {
     MapTool_Map_t *map;
@@ -5691,7 +5725,7 @@ void MapTool::matchTilesetDims()
             const auto range = value.first;
             return id >= range.first && id < range.second;
         });
-        if (it != std::end(dims))
+        if (it != std::end(dims) && !vec_equal(it->second, priv.tilesetDims, {}))
         {
             priv.tilePos = tilesetCorner();
             priv.tilesetBounds.p[1] = it->second;
@@ -5943,35 +5977,6 @@ bool MapTool::pasteTileset()
     map = &priv.maps[priv.mapIndex];
     yank = &priv.yank;
 
-    // insert tileset from the picker
-    Picker_ObjType::e pickerObjType;
-    pickerObjType = priv.picker->getObjType();
-    const auto pickerTile = priv.picker->tileSelector();
-    const auto tilesets = priv.nonPodData->tilesets;
-    if (priv.yank.mode == MapTool_YankMode::Picker && pickerObjType == Picker_ObjType::Tileset)
-    {
-        const auto tilesetIt = tilesets.find(pickerTile);
-        const auto &dims = priv.nonPodData->tilesetDimsByIdRange;
-        auto it = std::find_if(std::begin(dims), std::end(dims),
-                               [pickerTile, dims = tileset_bounds.p[1]](auto value) {
-                                   const auto id = static_cast<std::size_t>(pickerTile);
-                                   const auto range = value.first;
-                                   return id >= range.first && id < range.second &&
-                                       vec_equal(dims, value.second, {});
-                               });
-        if (tilesetIt != std::end(tilesets) && it != std::end(dims))
-        {
-            yank->tileset = tilesetIt->second;
-            yank->tilesetTargetLayers.fill(true);
-        }
-        else
-        {
-            enqueueMessage("Cannot insert tileset %d", pickerTile);
-            return false;
-        }
-    }
-
-    // otherwise insert from yank
     for(int i = 0; i < MapTool_TilesetLayer::Max; ++i)
     {
         auto layer = static_cast<MapTool_TilesetLayer::e>(i);
