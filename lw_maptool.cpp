@@ -753,6 +753,10 @@ struct MapTool::NonPodData
     std::function<void()> clearTilesetCb;
     std::function<void()> matchTilesetDimsCb;
     std::function<void()> updateFrameTilesetCb;
+    std::function<void()> cutTileCb;
+    std::function<void()> flipXTileBoxCb;
+    std::function<void()> flipYTileBoxCb;
+    std::function<void()> flipXyTileBoxCb;
     AgentOpRoomOutline roomOutline;
     AgentOpLightHalo lightHalo;
     AgentOpSceneryBlocking sceneryBlocking;
@@ -2421,6 +2425,12 @@ void MapTool::removeTile()
     }
 }
 
+void MapTool::cutTile()
+{
+    yankTile();
+    removeTile();
+}
+
 void MapTool::tileManip()
 {
     MapTool_Map_t *map;
@@ -2466,15 +2476,15 @@ void MapTool::tileManip()
     }
     if (priv.commandSet.flipXyTileBox->pending())
     {
-        flipXyTileBox();
+        priv.nonPodData->flipXyTileBoxCb();
     }
     if (priv.commandSet.flipXTileBox->pending())
     {
-        flipXTileBox();
+        priv.nonPodData->flipXTileBoxCb();
     }
     if (priv.commandSet.flipYTileBox->pending())
     {
-        flipYTileBox();
+        priv.nonPodData->flipYTileBoxCb();
     }
 }
 
@@ -3836,6 +3846,10 @@ MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t key
     auto clearTilesetCb = []{};
     auto matchTilesetDimsCb = []{};
     auto updateFrameTilesetCb = []{};
+    auto cutTileCb = std::bind(&MapTool::cutTile, this);
+    auto flipXTileBoxCb = std::bind(&MapTool::flipXTileBox, this);
+    auto flipYTileBoxCb = std::bind(&MapTool::flipYTileBox, this);
+    auto flipXyTileBoxCb = std::bind(&MapTool::flipXyTileBox, this);
 
     // place all non POD data into this struct.
     priv.nonPodData =
@@ -3844,7 +3858,8 @@ MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t key
                        drawTilesCb,         otherDrawTilesCb,
                        lightModeCb,     toggleCeilingModeCb, toggleShadedLightModeCb,
                        yankTileCb,      pasteTileCb,         numberDownCb,
-                       drawTileInfoCb, tilesetModeCb, prepareTilesetCb, clearTilesetCb, matchTilesetDimsCb, updateFrameTilesetCb};
+                       drawTileInfoCb, tilesetModeCb, prepareTilesetCb, clearTilesetCb, matchTilesetDimsCb, updateFrameTilesetCb,
+                       cutTileCb, flipXTileBoxCb, flipYTileBoxCb, flipXyTileBoxCb};
 
     priv.commandSet.yankTile = new Command();
     vec_push(priv.commandSet.all, CommandPtr_t, priv.commandSet.yankTile);
@@ -4450,8 +4465,7 @@ void MapTool::updateFrame()
 
     if (priv.commandSet.cutTile->pending() && !inLightMode)
     {
-        yankTile();
-        removeTile();
+        priv.nonPodData->cutTileCb();
     }
 
     if (priv.commandSet.tileBox->pending())
@@ -5793,6 +5807,10 @@ void MapTool::enterTilesetMode()
     data->updateFrameTilesetCb = std::bind(&MapTool::updateFrameTileset, this);
     data->yankTileCb = std::bind(&MapTool::yankTileset, this);
     data->pasteTileCb = std::bind(&MapTool::pasteTileset, this);
+    data->cutTileCb = [] {};
+    data->flipXTileBoxCb = std::bind(&MapTool::flipXTileset, this);
+    data->flipYTileBoxCb = std::bind(&MapTool::flipYTileset, this);
+    data->flipXyTileBoxCb = std::bind(&MapTool::flipXyTileset, this);
     priv.tilesetBounds = Box2i{priv.tilesetAdjust, priv.tilesetDims};
     priv.tilePos = tilesetPos();
 }
@@ -5807,6 +5825,10 @@ void MapTool::leaveTilesetMode()
     data->updateFrameTilesetCb = []{};
     data->yankTileCb = std::bind(&MapTool::yankTile, this);
     data->pasteTileCb = std::bind(&MapTool::pasteTile, this);
+    data->cutTileCb = std::bind(&MapTool::cutTile, this);
+    data->flipXTileBoxCb = std::bind(&MapTool::flipXTileBox, this);
+    data->flipYTileBoxCb = std::bind(&MapTool::flipYTileBox, this);
+    data->flipXyTileBoxCb = std::bind(&MapTool::flipXyTileBox, this);
     priv.tilePos = tilesetCorner();
     priv.tilesetBounds = Box2i{vec2i_zero(), vec2i(1, 1)};
 }
@@ -5847,6 +5869,65 @@ void MapTool::yankTileset()
 
     yank->tilesetTargetLayers.fill(true);
     //yank->tilesetTargetLayers[MapTool_TilesetLayer::Walls] = true;
+}
+
+void MapTool::flipXTileset()
+{
+    const int tileset_w = priv.tilesetBounds.p[1].v[0];
+    const int tileset_h = priv.tilesetBounds.p[1].v[1];
+
+    for (auto &layer : priv.yank.tileset)
+    {
+        for (int y = 0; y < tileset_h; ++y)
+        {
+            for (int x = 0; x < tileset_w / 2; ++x)
+            {
+                std::swap(layer[y * MapTool_Const::TilesetStride + x],
+                          layer[y * MapTool_Const::TilesetStride + tileset_w - 1 - x]);
+            }
+        }
+    }
+}
+
+void MapTool::flipYTileset()
+{
+    const int tileset_w = priv.tilesetBounds.p[1].v[0];
+    const int tileset_h = priv.tilesetBounds.p[1].v[1];
+
+    for (auto &layer : priv.yank.tileset)
+    {
+        for (int y = 0; y < tileset_h / 2; ++y)
+        {
+            for (int x = 0; x < tileset_w; ++x)
+            {
+                std::swap(layer[y * MapTool_Const::TilesetStride + x],
+                          layer[(tileset_h - 1 - y) * MapTool_Const::TilesetStride + x]);
+            }
+        }
+    }
+}
+
+void MapTool::flipXyTileset()
+{
+    const int tileset_w = priv.tilesetBounds.p[1].v[0];
+    const int tileset_h = priv.tilesetBounds.p[1].v[1];
+    if (tileset_w != tileset_h)
+    {
+        enqueueMessage("Unsupported operation: cannot transpose a non-square tileset");
+        return;
+    }
+
+    for (auto &layer : priv.yank.tileset)
+    {
+        for (int y = 0; y < tileset_h; ++y)
+        {
+            for (int x = y + 1; x < tileset_w; ++x)
+            {
+                std::swap(layer[y * MapTool_Const::TilesetStride + x],
+                          layer[x * MapTool_Const::TilesetStride + y]);
+            }
+        }
+    }
 }
 
 bool MapTool::pasteTileset()

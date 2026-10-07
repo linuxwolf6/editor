@@ -512,6 +512,14 @@ class MapTool : public Tool {
 
     void flipYTileBox();
 
+    void flipXTileset();
+
+    void flipYTileset();
+
+    void flipXyTileset();
+
+    void cutTile();
+
     void removeTile();
 
     void tileManip();
