@@ -11413,6 +11413,38 @@ false                            mouseEnabled
 0                                mouseButton 0:Left
 0                                mouseEvent 0:Down
                              [lightMode]
+                             [tilesetMode]
+"shift-t"                        key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [tilesetMode]
+                             [prepareTileset]
+"u"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [prepareTileset]
+                             [clearTileset]
+"r"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [clearTileset]
+                             [matchTilesetDims]
+"i"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [matchTilesetDims]
                              [agentExecute]
 "ctrl-g"                         key
 false                            go
@@ -11628,6 +11660,14 @@ false                            mouseEnabled
 0                                mouseButton 0:Left
 0                                mouseEvent 0:Down
                              [colorIndex]
+                             [tileset]
+"t"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [tileset]
                              [nextPage]
 "pgdn"                           key
 false                            go

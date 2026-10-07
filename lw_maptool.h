@@ -33,6 +33,7 @@
 #include "lw_tileviewer.h"
 #include "lw_tool.h"
 #include "lw_vec.h"
+#include "lw_tilesetpreview.h"
 
 namespace lwlib
 {
@@ -119,6 +120,11 @@ enum e
     MapSize = (1 << MapShift),
     MapArea = MapSize * MapSize,
     NumMaps = 60,  // NUMMAPS
+
+    // tileset is up to 32x32 but we wastefully store up to 64x32
+    // storage is y-major consistent with map planes
+    TilesetStride = MapSize,
+    TilesetMaxSize = 32 * TilesetStride,
 };
 }  // namespace MapTool_Const
 
@@ -220,12 +226,32 @@ typedef struct MapTool_CommandSet_s
     Command *nbRaiseHeight;
     Command *nbLowerHeight;
     Command *lightMode;
+    Command *tilesetMode;
+    Command *prepareTileset;
+    Command *clearTileset;
+    Command *matchTilesetDims;
+    Command *updateFrameTilesetCb;
     Command *agentExecute;
     Command *agentCommandEdit;
     Command *setMark;
     Command *lightScenery;
     CommandPtrVec_t all;
 } MapTool_CommandSet_t;
+
+using MapTool_Tileset = std::array<MapTool_Word_t, MapTool_Const::TilesetMaxSize>;
+
+namespace MapTool_TilesetLayer
+{
+enum e
+{
+    Walls,
+    Actors,
+    Floors,
+    Max,
+};
+}; // namespace MapTool_TilesetLayer
+
+using MapTool_LayeredTileset = std::array<MapTool_Tileset, MapTool_TilesetLayer::Max>;
 
 typedef struct lwlib_MapTool_Yank_s
 {
@@ -242,6 +268,8 @@ typedef struct lwlib_MapTool_Yank_s
     MapTool_Map_t::THeightPlane heightPlane;
     MapTool_Plane_t floorplane;
     MapTool_LightPlane_t lightplane;
+    MapTool_LayeredTileset tileset;
+    std::array<bool, MapTool_TilesetLayer::Max> tilesetTargetLayers;
 } lwlib_MapTool_Yank_t;
 
 typedef struct lwlib_MapTool_LockEdit_s
@@ -397,6 +425,11 @@ class MapTool : public Tool {
         Point2i markPos;
         bool markPosSet;
         MapTool_MessageQueueEntrySeq_t messageQueue;
+        Point2i tilesetAdjust;
+        Point2i tilesetDims;
+        Box2i tilesetBounds;
+        TilesetPreview* tilesetPreviewPtr;
+        std::size_t lastTilesetId;
     } priv;
     MapToolDisp disp;
     std::map<int, bool> pfBlockActorMap;
@@ -519,7 +552,11 @@ class MapTool : public Tool {
 
     void setMark();
 
-    void enqueueMessage(const char *message);
+#ifdef __GNUC__
+    void enqueueMessage(const char *format, ...) __attribute__((format(printf, 2, 3)));
+#else
+    void enqueueMessage(const char *format, ...);
+#endif
 
     void pruneMessageQueue();
 
@@ -567,10 +604,28 @@ class MapTool : public Tool {
 
     lwlib::Point2i getActiveViewDims();
 
+    void prepareTilesets();
+
+    void clearTilesets();
+
+    void matchTilesetDims();
+
+    void updateFrameTileset();
+
+    Img_t tilesetImage(const MapTool_Tileset &tileset);
+
+    void enterTilesetMode();
+
+    void leaveTilesetMode();
+
+    void yankTileset();
+
+    bool pasteTileset();
+
 public:
     MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t keys, Edit *edit,
             Font *font, Picker *picker, const std::filesystem::path &programDataPath,
-            const std::filesystem::path &promptTargetPath);
+            const std::filesystem::path &promptTargetPath, TilesetPreview &tilesetPreview);
 
     virtual ~MapTool();
 
@@ -585,6 +640,10 @@ public:
     bool pickerPending();
 
     int getPickerDoorTile(int lock);
+
+    Point2i tilesetCorner() const;
+
+    Point2i tilesetPos() const;
 };
 }  // namespace lwlib
 
