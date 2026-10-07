@@ -647,6 +647,8 @@ public:
 
     bool pickerPending();
 
+    void pickerReturned();
+
     int getPickerDoorTile(int lock);
 
     Point2i tilesetCorner() const;

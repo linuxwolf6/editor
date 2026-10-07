@@ -679,6 +679,7 @@ static void ED_UpdateFrame(ED_t ed)
 	{
 		priv->activeTool = ED_ToolId_MapTool;
         priv->mouse->freeCursorMode();
+		priv->mapTool->pickerReturned();
 	}
 }
 
