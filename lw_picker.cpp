@@ -47,6 +47,7 @@ lwlib_EnumStr(
 	"Door",
 	"Area",
 	"ColorIndex",
+	"Tileset",
 );
 
 Img_t Picker::captionImg(const std::string &str)
@@ -217,7 +218,16 @@ Img_t Picker::getTileImg(int tile)
 		}
 		tile = -1;
 		break;
-	}
+        case Picker_ObjType::Tileset: {
+            const auto &imgs = *(priv.tilesetPreviewPtr);
+            auto it = priv.tilesetPreviewPtr->find(tile);
+            if (it == std::end(imgs))
+                return img;
+            img = it->second;
+            tile = -1;
+        }
+        break;
+        }
 
 	if (tile != -1)
 	{
@@ -234,10 +244,12 @@ void Picker::drawTile(int tile, int cx, int cy, int sw, int sh)
 
 	gl = priv.gl;
 
+	const bool transparent = (priv.curObjType == Picker_ObjType::Tileset);
+
 	img = getTileImg(tile);
 	if (img != NULL)
 	{
-		img->drawScaled(gl, cx, cy, sw, sh, false, 0);
+		img->drawScaled(gl, cx, cy, sw, sh, transparent, 0);
 	}
 }
 
@@ -335,6 +347,9 @@ void Picker::drawTileInfo()
 			gamepal[tile].r, gamepal[tile].g, gamepal[tile].b);
 		lwlib_Snprintf(infoStr, "%s%s", tmpStr[0].v, tmpStr[1].v);
 		break;
+	case Picker_ObjType::Tileset:
+		lwlib_Snprintf(infoStr, "tileset: %d", tile);
+		break;
 	}
 
 	if (infoStr[0] != '\0')
@@ -377,6 +392,8 @@ static void lwlib_Picker_CommandSet_AddToEdit(
 		commandSet->area->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "colorIndex",
 		commandSet->colorIndex->addToEdit(edit));
+	lwlib_Edit_AddGroup(edit, "tileset",
+		commandSet->tileset->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "nextPage",
 		commandSet->nextPage->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "prevPage",
@@ -401,7 +418,8 @@ Picker::Picker(
 	TileViewer *tileViewer,
 	Mouse_t mouse,
 	SDL_Color *palette,
-	Picker_DelegateAPI_t delegateAPI
+	Picker_DelegateAPI_t delegateAPI,
+	const TilesetPreview& tilesetPreview
 	)
 {
 	lwlib_Zero(priv);
@@ -419,6 +437,7 @@ Picker::Picker(
 	priv.tileMoveSensitivity = 0.005;
 	priv.tileCursorSize = 0.2;
     priv.useExternalLoader = true;
+    priv.tilesetPreviewPtr = &tilesetPreview;
 	priv.commandSet.wall = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.wall);
@@ -446,6 +465,9 @@ Picker::Picker(
 	priv.commandSet.colorIndex = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.colorIndex);
+	priv.commandSet.tileset = new Command();
+	vec_push(priv.commandSet.all, CommandPtr_t,
+		priv.commandSet.tileset);
 	priv.commandSet.nextPage = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.nextPage);
@@ -554,6 +576,10 @@ void Picker::updateFrame()
 	if (priv.commandSet.colorIndex->pending())
 	{
 		priv.objType = Picker_ObjType::ColorIndex;
+	}
+	if (priv.commandSet.tileset->pending())
+	{
+		priv.objType = Picker_ObjType::Tileset;
 	}
 
 	if (!priv.edit->isActive())

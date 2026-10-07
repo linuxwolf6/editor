@@ -748,10 +748,17 @@ struct MapTool::NonPodData
     std::function<bool()> pasteTileCb;
     std::function<void(int)> numberDownCb;
     std::function<void()> drawTileInfoCb;
+    std::function<void()> tilesetModeCb;
+    std::function<void()> prepareTilesetCb;
+    std::function<void()> clearTilesetCb;
+    std::function<void()> matchTilesetDimsCb;
+    std::function<void()> updateFrameTilesetCb;
     AgentOpRoomOutline roomOutline;
     AgentOpLightHalo lightHalo;
     AgentOpSceneryBlocking sceneryBlocking;
     AgentOpEnginePrompt enginePrompt;
+    std::map<std::size_t, MapTool_LayeredTileset> tilesets;
+    std::map<std::pair<std::size_t, std::size_t>, Point2i> tilesetDimsByIdRange;
 };
 
 void MapTool::map_UpdateEdit(Edit *edit)
@@ -1554,25 +1561,28 @@ void MapTool::tilePosMotion()
 
     for (i = 0; i < 2; i++)
     {
+        const auto igrid = priv.grid * priv.tilesetBounds.p[1].v[i];
+
         if (!panning)
         {
             auto oldPos = priv.tilePos;
             auto oldMove = priv.tileMove;
 
-            auto pos = (lwlib_C(mousePos, i) - static_cast<int>(lwlib_C(priv.pan, i)));
-            lwlib_C(priv.tilePos, i) = pos / priv.grid;
-            lwlib_C(priv.tileMove, i) = static_cast<double>(pos % priv.grid) / priv.grid;
+            const auto pos = (lwlib_C(mousePos, i) - static_cast<int>(lwlib_C(priv.pan, i)));
+            const auto adjustPos = (pos - priv.grid * priv.tilesetBounds.p[0].v[i]);
+            lwlib_C(priv.tilePos, i) = adjustPos / igrid;
+            lwlib_C(priv.tileMove, i) = static_cast<double>(adjustPos % igrid) / igrid;
 
             // Do not let mouse move tile out of window boundary, to mitigate issue with view
             // panning off to infinity.
 #ifdef PANVIEW_MAP_BOUNDARY
             auto glDims = getActiveViewDims();
-            if (lwlib_C(priv.tilePos, i) * priv.grid < -lwlib_C(priv.pan, i))
+            if (lwlib_C(priv.tilePos, i) * igrid < -lwlib_C(priv.pan, i))
             {
                 priv.tilePos = oldPos;
                 priv.tileMove = oldMove;
             }
-            else if ((lwlib_C(priv.tilePos, i) + 1) * priv.grid >
+            else if ((lwlib_C(priv.tilePos, i) + 1) * igrid >
                      -lwlib_C(priv.pan, i) + lwlib_C(glDims, i))
             {
                 priv.tilePos = oldPos;
@@ -1594,7 +1604,7 @@ void MapTool::tilePosMotion()
             lwlib_C(priv.tilePos, i)++;
             if (panning)
             {
-                lwlib_C(priv.pan, i) -= priv.grid;
+                lwlib_C(priv.pan, i) -= igrid;
             }
 
             lwlib_C(priv.tileMove, i) -= 1.0;
@@ -1604,7 +1614,7 @@ void MapTool::tilePosMotion()
             lwlib_C(priv.tilePos, i)--;
             if (panning)
             {
-                lwlib_C(priv.pan, i) += priv.grid;
+                lwlib_C(priv.pan, i) += igrid;
             }
 
             lwlib_C(priv.tileMove, i) += 1.0;
@@ -1870,9 +1880,7 @@ void MapTool::lightScenery()
         }
     }
 
-    lwlib_String_t message;
-    lwlib_Snprintf(message, "Scenery lighting applied (%d lights)", numLit);
-    enqueueMessage(message);
+    enqueueMessage("Scenery lighting applied (%d lights)", numLit);
 }
 
 void MapTool::setYankMode(MapTool_YankMode::e yankMode)
@@ -2589,9 +2597,12 @@ void MapTool::drawTileCursor()
 
     const int grid = priv.grid;
 
+    const Point2i tilesetAnchor = tilesetCorner();
+
     for (i = 0; i < 2; i++)
     {
-        lwlib_C(pos, i) = (lwlib_C(priv.tilePos, i) + lwlib_C(priv.tileMove, i) -
+        lwlib_C(pos, i) = (lwlib_C(tilesetAnchor, i) +
+                           (lwlib_C(priv.tileMove, i) * priv.tilesetBounds.p[1].v[i]) -
                            (priv.tileCursorSize / 2)) *
                           grid;
         lwlib_C(size, i) = priv.tileCursorSize * grid;
@@ -3529,6 +3540,10 @@ void MapTool::commandSet_AddToEdit(Edit *edit)
     lwlib_Edit_AddGroup(edit, "nbRaiseHeight", priv.commandSet.nbRaiseHeight->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "nbLowerHeight", priv.commandSet.nbLowerHeight->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "lightMode", priv.commandSet.lightMode->addToEdit(edit));
+    lwlib_Edit_AddGroup(edit, "tilesetMode", priv.commandSet.tilesetMode->addToEdit(edit));
+    lwlib_Edit_AddGroup(edit, "prepareTileset", priv.commandSet.prepareTileset->addToEdit(edit));
+    lwlib_Edit_AddGroup(edit, "clearTileset", priv.commandSet.clearTileset->addToEdit(edit));
+    lwlib_Edit_AddGroup(edit, "matchTilesetDims", priv.commandSet.matchTilesetDims->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "agentExecute", priv.commandSet.agentExecute->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "agentCommandEdit", priv.commandSet.agentCommandEdit->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "setMark", priv.commandSet.setMark->addToEdit(edit));
@@ -3696,21 +3711,43 @@ void MapTool::setMark()
     priv.markPos = priv.tilePos;
     priv.markPosSet = true;
 
-    lwlib_String_t message;
-    lwlib_Snprintf(message, "Mark set at (%d,%d)", priv.markPos.v[0], priv.markPos.v[1]);
-    enqueueMessage(message);
+    enqueueMessage("Mark set at (%d,%d)", priv.markPos.v[0], priv.markPos.v[1]);
 }
 
-void MapTool::enqueueMessage(const char *message)
+void MapTool::enqueueMessage(const char *format, ...)
 {
-    if (message == NULL || message[0] == '\0')
+    if (format == NULL || format[0] == '\0')
     {
         return;
     }
 
     MapTool_MessageQueueEntry_t entry;
     lwlib_Zero(entry);
-    lwlib_StrCopy(entry.text, message);
+
+    va_list args;
+    va_start(args, format);
+    vsnprintf(entry.text.v, sizeof(entry.text.v), format, args);
+    va_end(args);
+
+    if (entry.text.v[0] == '\0')
+    {
+        return;
+    }
+
+    for (int i = 0; (size_t)i < vec_size(priv.messageQueue);)
+    {
+        if (strcmp(vec_at(priv.messageQueue, i).text.v, entry.text.v) == 0)
+        {
+            for (int j = i + 1; (size_t)j < vec_size(priv.messageQueue); j++)
+            {
+                vec_at(priv.messageQueue, j - 1) = vec_at(priv.messageQueue, j);
+            }
+            priv.messageQueue.sz--;
+            continue;
+        }
+        i++;
+    }
+
     entry.createdAt = Timer();
     vec_push(priv.messageQueue, MapTool_MessageQueueEntry_t, entry);
 
@@ -3769,7 +3806,7 @@ Point2i MapTool::resolveRoomOutlineSourcePos() const
 
 MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t keys, Edit *edit,
                  Font *font, Picker *picker, const std::filesystem::path &programDataPath,
-                 const std::filesystem::path &promptTargetPath)
+                 const std::filesystem::path &promptTargetPath, TilesetPreview &tilesetPreview)
 {
     lwlib_Zero(priv);
 
@@ -3794,6 +3831,11 @@ MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t key
     auto pasteTileCb = std::bind(&MapTool::pasteTile, this);
     auto numberDownCb = [](int){};
     auto drawTileInfoCb = std::bind(&MapTool::drawTileInfo, this);
+    auto tilesetModeCb = std::bind(&MapTool::enterTilesetMode, this);
+    auto prepareTilesetCb = []{};
+    auto clearTilesetCb = []{};
+    auto matchTilesetDimsCb = []{};
+    auto updateFrameTilesetCb = []{};
 
     // place all non POD data into this struct.
     priv.nonPodData =
@@ -3802,7 +3844,7 @@ MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t key
                        drawTilesCb,         otherDrawTilesCb,
                        lightModeCb,     toggleCeilingModeCb, toggleShadedLightModeCb,
                        yankTileCb,      pasteTileCb,         numberDownCb,
-                       drawTileInfoCb};
+                       drawTileInfoCb, tilesetModeCb, prepareTilesetCb, clearTilesetCb, matchTilesetDimsCb, updateFrameTilesetCb};
 
     priv.commandSet.yankTile = new Command();
     vec_push(priv.commandSet.all, CommandPtr_t, priv.commandSet.yankTile);
@@ -3912,6 +3954,10 @@ MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t key
     addCommand(priv.commandSet.nbRaiseHeight);
     addCommand(priv.commandSet.nbLowerHeight);
     addCommand(priv.commandSet.lightMode);
+    addCommand(priv.commandSet.tilesetMode);
+    addCommand(priv.commandSet.prepareTileset);
+    addCommand(priv.commandSet.clearTileset);
+    addCommand(priv.commandSet.matchTilesetDims);
     addCommand(priv.commandSet.agentExecute);
     addCommand(priv.commandSet.agentCommandEdit);
     priv.commandSet.setMark = new Command(lwlib_String_t("ctrl-space"), lwlib_Keys_Event(Pressed));
@@ -3934,6 +3980,10 @@ MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t key
         key.v[1] = '\0';
         priv.numberDownCommands[i] = new Command(key, lwlib_Keys_Event(Down));
     }
+
+    priv.tilesetBounds = Box2i{vec2i_zero(), vec2i(1, 1)};
+    priv.tilesetDims = Point2i{3,3};
+    priv.tilesetPreviewPtr = &tilesetPreview;
 }
 
 MapTool::~MapTool()
@@ -4044,6 +4094,9 @@ void MapTool::updateEdit(Edit *edit)
     edit->navigateBack();
 
     edit->navigateBack();
+
+    edit->addItem_TPoint2i("tilesetAdjust", &priv.tilesetAdjust);
+    edit->addItem_TPoint2i("tilesetDims", &priv.tilesetDims);
 
     edit->addItem_group("map");
     map_UpdateEdit(edit);
@@ -4543,6 +4596,28 @@ void MapTool::updateFrame()
     {
         priv.nonPodData->lightModeCb();
     }
+
+    if (priv.commandSet.tilesetMode->pending())
+    {
+        priv.nonPodData->tilesetModeCb();
+    }
+
+    if (priv.commandSet.prepareTileset->pending())
+    {
+        priv.nonPodData->prepareTilesetCb();
+    }
+
+    if (priv.commandSet.clearTileset->pending())
+    {
+        priv.nonPodData->clearTilesetCb();
+    }
+
+    if (priv.commandSet.matchTilesetDims->pending())
+    {
+        priv.nonPodData->matchTilesetDimsCb();
+    }
+
+    priv.nonPodData->updateFrameTilesetCb();
 
     if (priv.commandSet.lightScenery->pending())
     {
@@ -5241,6 +5316,22 @@ void MapTool::agentRunEnginePrompt()
     });
 }
 
+lwlib::Point2i MapTool::tilesetCorner() const
+{
+    const auto& tileset_bounds = priv.tilesetBounds;
+    return vec2i(lwlib_X(priv.tilePos) * tileset_bounds.p[1].v[0] + tileset_bounds.p[0].v[0],
+                 lwlib_Y(priv.tilePos) * tileset_bounds.p[1].v[1] + tileset_bounds.p[0].v[1]);
+}
+
+lwlib::Point2i MapTool::tilesetPos() const
+{
+    const auto &tileset_bounds = priv.tilesetBounds;
+    const int tileset_w = tileset_bounds.p[1].v[0];
+    const int tileset_h = tileset_bounds.p[1].v[1];
+    return vec2i((priv.tilePos.v[0] - tileset_bounds.p[0].v[0]) / tileset_w,
+                 (priv.tilePos.v[1] - tileset_bounds.p[0].v[1]) / tileset_h);
+}
+
 void MapTool::draw(Gl *gl)
 {
     gl->pushMatrix();
@@ -5275,8 +5366,13 @@ void MapTool::draw(Gl *gl)
         priv.gl->drawBox(0, 0, MAPSIZE * grid, MAPSIZE * grid,
                          GAMEPAL_RGBA(LWLIB_MAPTOOL_WHITE, 0), true, 0);
 
-        priv.gl->drawBox(lwlib_X(priv.tilePos) * grid, lwlib_Y(priv.tilePos) * grid, grid,
-                         grid, GAMEPAL_RGBA(LWLIB_MAPTOOL_RED, 192), BOX_USE_LINES, 0);
+        const auto tileset_corner = tilesetCorner();
+        const auto tileset_bounds = priv.tilesetBounds;
+        priv.gl->drawBox(
+            tileset_corner.v[0] * grid,
+            tileset_corner.v[1] * grid,
+            tileset_bounds.p[1].v[0] * grid, tileset_bounds.p[1].v[1] * grid,
+            GAMEPAL_RGBA(LWLIB_MAPTOOL_RED, 192), BOX_USE_LINES, 0);
 
         drawTileCursor();
         drawTileBox();
@@ -5457,4 +5553,374 @@ lwlib::Point2i MapTool::getActiveViewDims()
         glDims.v[0] /= 2;
     }
     return glDims;
+}
+
+void MapTool::prepareTilesets()
+{
+    MapTool_Map_t *map;
+    map = &priv.maps[priv.mapIndex];
+
+    const auto tileset_bounds = priv.tilesetBounds;
+    const int tileset_w = tileset_bounds.p[1].v[0];
+    const int tileset_h = tileset_bounds.p[1].v[1];
+
+    auto has_area_neighbour = [=](const auto& tileset, int tx, int ty) {
+        constexpr std::array<Point2i, 4> NEIGHPOS{{-1, 0, 1, 0, 0, -1, 0, 1}};
+        for (auto neighpos : NEIGHPOS)
+        {
+            const auto pos = vec_add(vec2i(tx, ty), neighpos);
+            if (pos.v[0] < 0 || pos.v[1] >= tileset_w || pos.v[1] < 0 || pos.v[1] >= tileset_h)
+                continue;
+            const auto tile = tileset[pos.v[1] * MapTool_Const::TilesetStride + pos.v[0]];
+            if (tile >= AREATILE && tile < AREATILE + NUMAREAS)
+                return true;
+        }
+        return false;
+    };
+
+    auto filter = [=](auto& tileset) {
+        for(int ty = 0; ty < tileset_h; ++ty) {
+            for(int tx = 0; tx < tileset_w; ++tx) {
+                auto& tile = tileset[ty * MapTool_Const::TilesetStride + tx];
+                if((tile >= AREATILE && tile < NUMAREAS) || has_area_neighbour(tileset, tx, ty))
+                    continue;
+                tile = 0;
+            }
+        }
+    };
+
+    auto prepare = [=](auto tileset_corner) {
+        MapTool_LayeredTileset tileset = {};
+        for (int i = 0; i < MapTool_TilesetLayer::Max; ++i)
+        {
+            MapTool_Word_t *plane = nullptr;
+            if (i < MapTool_Const::MapPlanes)
+            {
+                plane = map->planes[i];
+            }
+            else
+            {
+                plane = map->floorplane;
+            }
+            const int tileset_off =
+                tileset_corner.v[1] * MapTool_Const::MapSize + tileset_corner.v[0];
+            const auto start = plane + tileset_off;
+            std::copy(start, start + (tileset_h - 1) * MapTool_Const::MapSize + tileset_w,
+                      tileset[i].data());
+        }
+        filter(tileset[MapTool_TilesetLayer::Walls]);
+        return tileset;
+    };
+
+    auto& id = priv.lastTilesetId;
+    const auto rangeId = id;
+    for (int y = 0; y < MapTool_Const::MapSize / tileset_h; ++y)
+    {
+        if (y * tileset_h + tileset_h > MapTool_Const::MapSize)
+            break;
+        for (int x = 0; x < MapTool_Const::MapSize / tileset_w; ++x, ++id)
+        {
+            if (x * tileset_w + tileset_w > MapTool_Const::MapSize)
+                break;
+            const Point2i tileset_corner{{x * tileset_w, y * tileset_h}};
+            const auto tileset = prepare(tileset_corner);
+            priv.nonPodData->tilesets[id] = tileset;
+
+            TilesetPreview &previews = *(priv.tilesetPreviewPtr);
+            auto& img = previews[id];
+            if (img != nullptr)
+            {
+                if (img->texId() != 0)
+                {
+                    priv.gl->deleteTex(img->texId());
+                }
+                delete img;
+            }
+            img = tilesetImage(tileset[MapTool_TilesetLayer::Walls]);
+        }
+    }
+
+    priv.nonPodData->tilesetDimsByIdRange[std::make_pair(rangeId, id)] = tileset_bounds.p[1];
+
+    enqueueMessage("Added %d tilesets", static_cast<int>(id - rangeId));
+}
+
+void MapTool::clearTilesets()
+{
+    priv.nonPodData->tilesets.clear();
+    for (auto preview : *(priv.tilesetPreviewPtr))
+    {
+        auto img = preview.second;
+        if (img->texId() != 0)
+        {
+            priv.gl->deleteTex(img->texId());
+        }
+        delete img;
+    }
+    priv.tilesetPreviewPtr->clear();
+    priv.nonPodData->tilesetDimsByIdRange.clear();
+
+    enqueueMessage("Cleared tilesets");
+}
+
+void MapTool::matchTilesetDims()
+{
+    Picker_ObjType::e pickerObjType;
+    pickerObjType = priv.picker->getObjType();
+    const auto pickerTile = priv.picker->tileSelector();
+    const auto tilesets = priv.nonPodData->tilesets;
+    if (priv.yank.mode == MapTool_YankMode::Picker && pickerObjType == Picker_ObjType::Tileset)
+    {
+        const auto &dims = priv.nonPodData->tilesetDimsByIdRange;
+        auto it = std::find_if(std::begin(dims), std::end(dims), [pickerTile](auto value) {
+            const auto id = static_cast<std::size_t>(pickerTile);
+            const auto range = value.first;
+            return id >= range.first && id < range.second;
+        });
+        if (it != std::end(dims))
+        {
+            priv.tilePos = tilesetCorner();
+            priv.tilesetBounds.p[1] = it->second;
+            priv.tilesetDims = it->second;
+            priv.tilePos = tilesetPos();
+
+            enqueueMessage("Changed tileset dims to (%d,%d)", priv.tilesetDims.v[0],
+                           priv.tilesetDims.v[1]);
+        }
+    }
+}
+
+void MapTool::updateFrameTileset()
+{
+    if (!vec_equal(priv.tilesetAdjust, priv.tilesetBounds.p[0], {}))
+    {
+        auto& tileset_bounds = priv.tilesetBounds;
+        auto& corner = tileset_bounds.p[0];
+        const int tileset_w = tileset_bounds.p[1].v[0];
+        const int tileset_h = tileset_bounds.p[1].v[1];
+
+        corner.v[0] = priv.tilesetAdjust.v[0] % tileset_w;
+        corner.v[1] = priv.tilesetAdjust.v[1] % tileset_h;
+    }
+
+    if (!vec_equal(priv.tilesetDims, priv.tilesetBounds.p[1], {}))
+    {
+        priv.tilesetBounds = {};
+        priv.tilesetBounds.p[1] = priv.tilesetDims;
+    }
+}
+
+Img_t MapTool::tilesetImage(const MapTool_Tileset &tileset)
+{
+    auto sampleTileImg = priv.tileViewer->getTileImg(0);
+
+    const auto tileset_bounds = priv.tilesetBounds;
+    const int tileset_w = tileset_bounds.p[1].v[0];
+    const int tileset_h = tileset_bounds.p[1].v[1];
+
+    std::vector<uint8_t> bitmap;
+    const auto bpp = sampleTileImg->getBpp();
+    const auto sample_w = sampleTileImg->getWidth();
+    const auto sample_h = sampleTileImg->getHeight();
+    const auto bitmap_w = sample_w * tileset_w;
+    const auto bitmap_h = sample_h * tileset_h;
+    const auto bitmap_pitch = bitmap_w * bpp;
+    bitmap.resize(bitmap_pitch * bitmap_h);
+    for (int ty = 0; ty < tileset_h; ++ty)
+    {
+        for (int tx = 0; tx < tileset_w; ++tx)
+        {
+            const auto tile = tileset[ty * MapTool_Const::TilesetStride + tx];
+            if (tile == 0)
+            {
+                continue;
+            }
+            if (tile >= AREATILE && tile < AREATILE + NUMAREAS)
+            {
+                if (bpp < 3)
+                    continue;
+                unsigned area = tile - AREATILE;
+                uint32_t areacol = (area * 0x1000000 / NUMAREAS) | 0xff000000;
+                const auto src = reinterpret_cast<uint8_t *>(&areacol);
+                if(bpp == 4)
+                    src[3] = 0x80; // half transparent
+                for (int y = 0; y < sample_h; ++y)
+                {
+                    for (int x = 0; x < sample_w; ++x)
+                    {
+                        const auto dest = bitmap.data() + ((tx * sample_w + x) * bpp) +
+                                          ((ty * sample_h + y) * bitmap_pitch);
+                        memcpy(dest, src, bpp);
+                    }
+                }
+                continue;
+            }
+            const auto horiztile = horizwall[(byte)tile];
+            auto img = priv.tileViewer->getTileImg(horiztile);
+            if (!img || sample_w != img->getWidth() || sample_h != img->getHeight() ||
+                bpp != img->getBpp())
+            {
+                continue;
+            }
+            for (int y = 0; y < sample_h; ++y)
+            {
+                const auto dest = bitmap.data() + (tx * sample_w * bpp) +
+                                  ((ty * sample_h + y) * bitmap_pitch);
+                const auto src = img->getData() + img->getPitch() * y;
+                memcpy(dest, src, img->getWidth() * bpp);
+            }
+        }
+    }
+
+    // release bitmap memory from vector
+    auto bitmap_data_dup = new uint8_t[bitmap.size()];
+    memcpy(bitmap_data_dup, bitmap.data(), bitmap.size());
+    bitmap.clear();
+
+    auto img = std::make_unique<Img>();
+    img->fromSource(bitmap_data_dup, bitmap_w, bitmap_h, bpp, bitmap_w * bpp, true,
+                    nullptr /*assuming true color!*/);
+    return img.release();
+}
+
+void MapTool::enterTilesetMode()
+{
+    auto data = priv.nonPodData;
+    data->tilesetModeCb = std::bind(&MapTool::leaveTilesetMode, this);
+    data->prepareTilesetCb = std::bind(&MapTool::prepareTilesets, this);
+    data->clearTilesetCb = std::bind(&MapTool::clearTilesets, this);
+    data->matchTilesetDimsCb = std::bind(&MapTool::matchTilesetDims, this);
+    data->updateFrameTilesetCb = std::bind(&MapTool::updateFrameTileset, this);
+    data->yankTileCb = std::bind(&MapTool::yankTileset, this);
+    data->pasteTileCb = std::bind(&MapTool::pasteTileset, this);
+    priv.tilesetBounds = Box2i{priv.tilesetAdjust, priv.tilesetDims};
+    priv.tilePos = tilesetPos();
+}
+
+void MapTool::leaveTilesetMode()
+{
+    auto data = priv.nonPodData;
+    data->tilesetModeCb = std::bind(&MapTool::enterTilesetMode, this);
+    data->prepareTilesetCb = {};
+    data->clearTilesetCb = {};
+    data->matchTilesetDimsCb = {};
+    data->updateFrameTilesetCb = []{};
+    data->yankTileCb = std::bind(&MapTool::yankTile, this);
+    data->pasteTileCb = std::bind(&MapTool::pasteTile, this);
+    priv.tilePos = tilesetCorner();
+    priv.tilesetBounds = Box2i{vec2i_zero(), vec2i(1, 1)};
+}
+
+void MapTool::yankTileset()
+{
+    MapTool_Map_t *map;
+    lwlib_MapTool_Yank_t *yank;
+
+    map = &priv.maps[priv.mapIndex];
+    yank = &priv.yank;
+
+    const auto tileset_corner = tilesetCorner();
+    const auto tileset_bounds = priv.tilesetBounds;
+    const int tileset_w = tileset_bounds.p[1].v[0];
+    const int tileset_h = tileset_bounds.p[1].v[1];
+    if (tileset_corner.v[0] + tileset_w > MapTool_Const::MapSize)
+        return;
+    if (tileset_corner.v[1] + tileset_h > MapTool_Const::MapSize)
+        return;
+    for (int i = 0; i < MapTool_TilesetLayer::Max; ++i)
+    {
+        MapTool_Word_t *plane = nullptr;
+        if (i < MapTool_Const::MapPlanes)
+        {
+            plane = map->planes[i];
+        }
+        else
+        {
+            plane = map->floorplane;
+        }
+        const int tileset_off =
+            tileset_corner.v[1] * MapTool_Const::MapSize + tileset_corner.v[0];
+        const auto start = plane + tileset_off;
+        std::copy(start, start + (tileset_h - 1) * MapTool_Const::MapSize + tileset_w,
+                  yank->tileset[i].data());
+    }
+
+    yank->tilesetTargetLayers.fill(true);
+    //yank->tilesetTargetLayers[MapTool_TilesetLayer::Walls] = true;
+}
+
+bool MapTool::pasteTileset()
+{
+    MapTool_Map_t *map;
+    lwlib_MapTool_Yank_t *yank;
+
+    const auto tileset_corner = tilesetCorner();
+    const auto tileset_bounds = priv.tilesetBounds;
+    const int tileset_w = tileset_bounds.p[1].v[0];
+    const int tileset_h = tileset_bounds.p[1].v[1];
+
+    map = &priv.maps[priv.mapIndex];
+    yank = &priv.yank;
+
+    // insert tileset from the picker
+    Picker_ObjType::e pickerObjType;
+    pickerObjType = priv.picker->getObjType();
+    const auto pickerTile = priv.picker->tileSelector();
+    const auto tilesets = priv.nonPodData->tilesets;
+    if (priv.yank.mode == MapTool_YankMode::Picker && pickerObjType == Picker_ObjType::Tileset)
+    {
+        const auto tilesetIt = tilesets.find(pickerTile);
+        const auto &dims = priv.nonPodData->tilesetDimsByIdRange;
+        auto it = std::find_if(std::begin(dims), std::end(dims),
+                               [pickerTile, dims = tileset_bounds.p[1]](auto value) {
+                                   const auto id = static_cast<std::size_t>(pickerTile);
+                                   const auto range = value.first;
+                                   return id >= range.first && id < range.second &&
+                                       vec_equal(dims, value.second, {});
+                               });
+        if (tilesetIt != std::end(tilesets) && it != std::end(dims))
+        {
+            yank->tileset = tilesetIt->second;
+            yank->tilesetTargetLayers.fill(true);
+        }
+        else
+        {
+            enqueueMessage("Cannot insert tileset %d", pickerTile);
+            return false;
+        }
+    }
+
+    // otherwise insert from yank
+    for(int i = 0; i < MapTool_TilesetLayer::Max; ++i)
+    {
+        auto layer = static_cast<MapTool_TilesetLayer::e>(i);
+
+        // only write into layer if in target array
+        if(!yank->tilesetTargetLayers[layer])
+            continue;
+
+        MapTool_Word_t *plane = nullptr;
+        if(layer == MapTool_TilesetLayer::Floors)
+            plane = map->floorplane;
+        else
+            plane = map->planes[layer];
+
+        for (int y = 0; y < tileset_h; ++y)
+        {
+            const auto start = yank->tileset[layer].data() + y * MapTool_Const::TilesetStride;
+
+            const int tileset_off =
+                (tileset_corner.v[1] + y) * MapTool_Const::MapSize + tileset_corner.v[0];
+            const auto key_start = yank->tileset[0].data() + y * MapTool_Const::TilesetStride;
+            for (int x = 0; x < tileset_w; ++x)
+            {
+                if (key_start[x] != 0)
+                {
+                    plane[tileset_off + x] = start[x];
+                }
+            }
+        }
+    }
+
+    return false;
 }

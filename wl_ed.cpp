@@ -16,6 +16,7 @@
 #include "lw.h"
 #include "lw_agent.h"
 #include "lw_nbmap.h"
+#include "lw_tilesetpreview.h"
 #include "wl_def.h"
 #include "wl_shade.h"
 
@@ -179,6 +180,7 @@ typedef struct ED_NonPODData_s
     std::filesystem::path programDataPath;
     std::filesystem::path gameSpecificDataPath;
     std::filesystem::path rawmapsPath;
+    lwlib::TilesetPreview tilesetPreview;
 } ED_NonPODData_t;
 
 typedef struct ED_NbTileMapping_s
@@ -771,17 +773,19 @@ ED_t ED_New(const std::filesystem::path &programDataPath, const std::filesystem:
 		tileViewer,
 		priv->mouse,
 		priv->palette,
-		pickerDelegateAPI
+		pickerDelegateAPI,
+        priv->nonPODDataPtr->tilesetPreview
 		);
 
-    priv->mapTool = new lwlib::MapTool(priv->gl, tileViewer, priv->mouse, priv->keys,
-                                       priv->edit, priv->font, priv->picker,
-                                       programDataPath,
-                                       param_prompt_target_path != nullptr
-                                           ? std::filesystem::path(param_prompt_target_path)
-                                           : std::filesystem::path());
+        priv->mapTool =
+            new lwlib::MapTool(priv->gl, tileViewer, priv->mouse, priv->keys, priv->edit,
+                               priv->font, priv->picker, programDataPath,
+                               param_prompt_target_path != nullptr
+                                   ? std::filesystem::path(param_prompt_target_path)
+                                   : std::filesystem::path(),
+                               priv->nonPODDataPtr->tilesetPreview);
 
-	// create generic vector of tools
+        // create generic vector of tools
 	vec_push(priv->toolPtrs, lwlib::ToolPtr_t, priv->mapTool);
 	vec_push(priv->toolPtrs, lwlib::ToolPtr_t, tileViewer);
 	vec_push(priv->toolPtrs, lwlib::ToolPtr_t, priv->picViewer);

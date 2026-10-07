@@ -28,6 +28,7 @@
 #include "lw_misc.h"
 #include "lw_gl.h"
 #include "lw_command.h"
+#include "lw_tilesetpreview.h"
 
 namespace lwlib
 {
@@ -44,6 +45,7 @@ namespace lwlib
 			Door,
 			Area,
 			ColorIndex,
+			Tileset,
 		};
 	}
 
@@ -70,6 +72,7 @@ namespace lwlib
 		Command *door;
 		Command *area;
 		Command *colorIndex;
+		Command *tileset;
 		Command *nextPage;
 		Command *prevPage;
 		Command *mapToolPending;
@@ -106,6 +109,7 @@ namespace lwlib
 			Picker_CommandSet_t commandSet;
 			bool mapToolPending;
 			Img_t colorIndexImgs[256];
+            const TilesetPreview* tilesetPreviewPtr;
 		} priv;
 
 		Img_t captionImg(const std::string &str);
@@ -127,7 +131,8 @@ namespace lwlib
 			TileViewer *tileViewer,
 			Mouse_t mouse,
 			SDL_Color *palette,
-			Picker_DelegateAPI_t delegateAPI
+			Picker_DelegateAPI_t delegateAPI,
+			const TilesetPreview& tilesetPreview
 			);
 
 		virtual ~Picker();
