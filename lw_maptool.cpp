@@ -5604,12 +5604,15 @@ void MapTool::prepareTilesets()
     const int tileset_h = tileset_bounds.p[1].v[1];
 
     auto has_area_neighbour = [=](const auto& tileset, int tx, int ty) {
-        constexpr std::array<Point2i, 4> NEIGHPOS{{-1, 0, 1, 0, 0, -1, 0, 1}};
+        constexpr std::array<Point2i, 8> NEIGHPOS{{-1, 0, 1, 0, 0, -1, 0, 1, 1, 1, -1, -1, 1, -1, -1, 1}};
         for (auto neighpos : NEIGHPOS)
         {
             const auto pos = vec_add(vec2i(tx, ty), neighpos);
-            if (pos.v[0] < 0 || pos.v[1] >= tileset_w || pos.v[1] < 0 || pos.v[1] >= tileset_h)
+            if (pos.v[0] < 0 || pos.v[0] >= tileset_w || pos.v[1] < 0 ||
+                pos.v[1] >= tileset_h)
+            {
                 continue;
+            }
             const auto tile = tileset[pos.v[1] * MapTool_Const::TilesetStride + pos.v[0]];
             if (tile >= AREATILE && tile < AREATILE + NUMAREAS)
                 return true;
@@ -5617,14 +5620,25 @@ void MapTool::prepareTilesets()
         return false;
     };
 
-    auto filter = [=](auto& tileset) {
-        for(int ty = 0; ty < tileset_h; ++ty) {
-            for(int tx = 0; tx < tileset_w; ++tx) {
-                auto& tile = tileset[ty * MapTool_Const::TilesetStride + tx];
-                if((tile >= AREATILE && tile < NUMAREAS) || has_area_neighbour(tileset, tx, ty))
+    auto filter = [=](const auto &tileset_in, auto &tileset_out) {
+        std::size_t total_filtered = 0;
+        for(int ty = 0; ty < tileset_h; ++ty)
+        {
+            for(int tx = 0; tx < tileset_w; ++tx)
+            {
+                const auto tile_offset = ty * MapTool_Const::TilesetStride + tx;
+                const auto tile = tileset_in[tile_offset];
+                auto& out_tile = tileset_out[tile_offset];
+                out_tile = tile;
+                if((tile >= AREATILE && tile < AREATILE + NUMAREAS) || has_area_neighbour(tileset_in, tx, ty))
                     continue;
-                tile = 0;
+                out_tile = 0;
+                ++total_filtered;
             }
+        }
+        if (total_filtered == tileset_w * tileset_h)
+        {
+            tileset_out = tileset_in;
         }
     };
 
@@ -5647,7 +5661,10 @@ void MapTool::prepareTilesets()
             std::copy(start, start + (tileset_h - 1) * MapTool_Const::MapSize + tileset_w,
                       tileset[i].data());
         }
-        filter(tileset[MapTool_TilesetLayer::Walls]);
+        auto& key_tiles = tileset[MapTool_TilesetLayer::Walls];
+        auto out = key_tiles;
+        filter(key_tiles, out);
+        key_tiles = out;
         return tileset;
     };
 
