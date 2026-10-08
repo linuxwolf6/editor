@@ -11514,9 +11514,9 @@ true                             loadable
                              [rawMapEntrySeq:0]
                              [rawMapEntrySeq:1]
 3                                fileFormat 3:CE
-"see_no_evil.map"           rawFileName
-"maps/LinuxWolf/see_no_evil.map"          ceFileName
-"maps/LinuxWolf/see_no_evil_ts.map"          tsFileName
+"tileset-3x3.map"           rawFileName
+""                                        ceFileName
+""                                           tsFileName
 true                             loadable
                              [rawMapEntrySeq:1]
                              [rawMapEntrySeq:2]
