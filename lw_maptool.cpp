@@ -2734,7 +2734,50 @@ void MapTool::drawTiles()
     lwlib_Copy(map->lightplane, priv.maps[priv.mapIndex].lightplane);
 
     const bool boxFormed = (yank->mode == MapTool_YankMode::TileBox && !yank->tileBoxForming);
-    if (inLightMode && boxFormed)
+    if (priv.tilesetMode)
+    {
+        const auto tileset_corner = tilesetCorner();
+        const auto tileset_bounds = priv.tilesetBounds;
+        const int tileset_w = tileset_bounds.p[1].v[0];
+        const int tileset_h = tileset_bounds.p[1].v[1];
+
+        for (int layer_index = 0; layer_index < MapTool_TilesetLayer::Max; ++layer_index)
+        {
+            const auto layer = static_cast<MapTool_TilesetLayer::e>(layer_index);
+            if (!yank->tilesetTargetLayers[layer])
+            {
+                continue;
+            }
+
+            MapTool_Word_t *plane = (layer == MapTool_TilesetLayer::Floors)
+                                        ? map->floorplane
+                                        : map->planes[layer_index];
+            for (int tile_y = 0; tile_y < tileset_h; ++tile_y)
+            {
+                const auto key_start = yank->tileset[MapTool_TilesetLayer::Walls].data() +
+                                       tile_y * MapTool_Const::TilesetStride;
+                const auto layer_start = yank->tileset[layer].data() +
+                                         tile_y * MapTool_Const::TilesetStride;
+                const int map_y = tileset_corner.v[1] + tile_y;
+                if (map_y < 0 || map_y >= MapTool_Const::MapSize)
+                {
+                    continue;
+                }
+
+                for (int tile_x = 0; tile_x < tileset_w; ++tile_x)
+                {
+                    const int map_x = tileset_corner.v[0] + tile_x;
+                    if (map_x < 0 || map_x >= MapTool_Const::MapSize || key_start[tile_x] == 0)
+                    {
+                        continue;
+                    }
+
+                    plane[map_y * MapTool_Const::MapSize + map_x] = layer_start[tile_x];
+                }
+            }
+        }
+    }
+    else if (inLightMode && boxFormed)
     {
         pos = priv.tilePos;
         span = box_span(yank->tileBox);
@@ -5852,6 +5895,7 @@ void MapTool::enterTilesetMode()
     data->flipXTileBoxCb = std::bind(&MapTool::flipXTileset, this);
     data->flipYTileBoxCb = std::bind(&MapTool::flipYTileset, this);
     data->flipXyTileBoxCb = std::bind(&MapTool::flipXyTileset, this);
+    priv.tilesetMode = true;
     priv.tilesetBounds = Box2i{priv.tilesetAdjust, priv.tilesetDims};
     priv.tilePos = tilesetPos();
 }
@@ -5869,6 +5913,7 @@ void MapTool::leaveTilesetMode()
     data->flipXTileBoxCb = std::bind(&MapTool::flipXTileBox, this);
     data->flipYTileBoxCb = std::bind(&MapTool::flipYTileBox, this);
     data->flipXyTileBoxCb = std::bind(&MapTool::flipXyTileBox, this);
+    priv.tilesetMode = false;
     priv.tilePos = tilesetCorner();
     priv.tilesetBounds = Box2i{vec2i_zero(), vec2i(1, 1)};
 }

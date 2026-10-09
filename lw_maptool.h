@@ -427,6 +427,7 @@ class MapTool : public Tool {
         Point2i tilesetAdjust;
         Point2i tilesetDims;
         Box2i tilesetBounds;
+        bool tilesetMode;
         TilesetPreview* tilesetPreviewPtr;
         std::size_t lastTilesetId;
     } priv;
