@@ -5720,9 +5720,28 @@ void MapTool::prepareTilesets()
         return tileset;
     };
 
+    auto identical_tilesets = [=](const auto &a, const auto &b) {
+        for (int layer = 0; layer < MapTool_TilesetLayer::Max; ++layer)
+        {
+            for (int ty = 0; ty < tileset_h; ++ty)
+            {
+                for (int tx = 0; tx < tileset_w; ++tx)
+                {
+                    const auto tile_offset = ty * MapTool_Const::TilesetStride + tx;
+                    if (a[layer][tile_offset] != b[layer][tile_offset])
+                        return false;
+                }
+            }
+        }
+        return true;
+    };
+
     auto& id = priv.lastTilesetId;
     const auto rangeId = id;
-    for (int y = 0; y < MapTool_Const::MapSize / tileset_h; ++y)
+    MapTool_LayeredTileset previous_tileset = {};
+    bool has_previous_tileset = false;
+    bool stop_generation = false;
+    for (int y = 0; y < MapTool_Const::MapSize / tileset_h && !stop_generation; ++y)
     {
         if (y * tileset_h + tileset_h > MapTool_Const::MapSize)
             break;
@@ -5732,6 +5751,13 @@ void MapTool::prepareTilesets()
                 break;
             const Point2i tileset_corner{{x * tileset_w, y * tileset_h}};
             const auto tileset = prepare(tileset_corner);
+            if (has_previous_tileset && identical_tilesets(tileset, previous_tileset))
+            {
+                stop_generation = true;
+                break;
+            }
+            previous_tileset = tileset;
+            has_previous_tileset = true;
             priv.nonPodData->tilesets[id] = tileset;
 
             TilesetPreview &previews = *(priv.tilesetPreviewPtr);
