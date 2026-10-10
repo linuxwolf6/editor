@@ -5454,13 +5454,22 @@ void MapTool::pickerReturned()
 {
     Picker_ObjType::e pickerObjType = priv.picker->getObjType();
     const auto pickerTile = priv.picker->tileSelector();
+
+    if (pickerObjType == Picker_ObjType::Tileset)
+    {
+        matchTilesetDims();
+        enterTilesetMode();
+    }
+    else if (priv.tilesetMode)
+    {
+        leaveTilesetMode();
+    }
+
     if (priv.yank.mode != MapTool_YankMode::Picker ||
         pickerObjType != Picker_ObjType::Tileset)
     {
         return;
     }
-
-    matchTilesetDims();
 
     const auto &tilesets = priv.nonPodData->tilesets;
     const auto tilesetIt = tilesets.find(pickerTile);
@@ -5767,8 +5776,7 @@ void MapTool::matchTilesetDims()
     Picker_ObjType::e pickerObjType;
     pickerObjType = priv.picker->getObjType();
     const auto pickerTile = priv.picker->tileSelector();
-    const auto tilesets = priv.nonPodData->tilesets;
-    if (priv.yank.mode == MapTool_YankMode::Picker && pickerObjType == Picker_ObjType::Tileset)
+    if (pickerObjType == Picker_ObjType::Tileset)
     {
         const auto &dims = priv.nonPodData->tilesetDimsByIdRange;
         auto it = std::find_if(std::begin(dims), std::end(dims), [pickerTile](auto value) {
@@ -5778,11 +5786,7 @@ void MapTool::matchTilesetDims()
         });
         if (it != std::end(dims) && !vec_equal(it->second, priv.tilesetDims, {}))
         {
-            priv.tilePos = tilesetCorner();
-            priv.tilesetBounds.p[1] = it->second;
             priv.tilesetDims = it->second;
-            priv.tilePos = tilesetPos();
-
             enqueueMessage("Changed tileset dims to (%d,%d)", priv.tilesetDims.v[0],
                            priv.tilesetDims.v[1]);
         }
