@@ -229,6 +229,7 @@ typedef struct MapTool_CommandSet_s
     Command *tilesetMode;
     Command *prepareTileset;
     Command *clearTileset;
+    Command *regenerateTilesets;
     Command *updateFrameTilesetCb;
     Command *agentExecute;
     Command *agentCommandEdit;
@@ -614,13 +615,17 @@ class MapTool : public Tool {
 
     void prepareTilesets();
 
+    void prepareTilesetsForMap(MapTool_Map_t *map, Point2i dims);
+
+    void prepareTilesetsFromEntries();
+
     void clearTilesets();
 
     void matchTilesetDims();
 
     void updateFrameTileset();
 
-    Img_t tilesetImage(const MapTool_Tileset &tileset);
+    Img_t tilesetImage(const MapTool_Tileset &tileset, Point2i dims);
 
     void enterTilesetMode();
 

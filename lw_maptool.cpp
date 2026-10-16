@@ -3595,6 +3595,8 @@ void MapTool::commandSet_AddToEdit(Edit *edit)
     lwlib_Edit_AddGroup(edit, "tilesetMode", priv.commandSet.tilesetMode->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "prepareTileset", priv.commandSet.prepareTileset->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "clearTileset", priv.commandSet.clearTileset->addToEdit(edit));
+    lwlib_Edit_AddGroup(edit, "regenerateTilesets",
+                        priv.commandSet.regenerateTilesets->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "agentExecute", priv.commandSet.agentExecute->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "agentCommandEdit", priv.commandSet.agentCommandEdit->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "setMark", priv.commandSet.setMark->addToEdit(edit));
@@ -4012,6 +4014,7 @@ MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t key
     addCommand(priv.commandSet.tilesetMode);
     addCommand(priv.commandSet.prepareTileset);
     addCommand(priv.commandSet.clearTileset);
+    addCommand(priv.commandSet.regenerateTilesets);
     addCommand(priv.commandSet.agentExecute);
     addCommand(priv.commandSet.agentCommandEdit);
     priv.commandSet.setMark = new Command(lwlib_String_t("ctrl-space"), lwlib_Keys_Event(Pressed));
@@ -4663,6 +4666,11 @@ void MapTool::updateFrame()
     if (priv.commandSet.clearTileset->pending())
     {
         priv.nonPodData->clearTilesetCb();
+    }
+    if (priv.commandSet.regenerateTilesets->pending())
+    {
+        clearTilesets();
+        prepareTilesetsFromEntries();
     }
 
     priv.nonPodData->updateFrameTilesetCb();
@@ -5648,12 +5656,48 @@ lwlib::Point2i MapTool::getActiveViewDims()
 
 void MapTool::prepareTilesets()
 {
-    MapTool_Map_t *map;
-    map = &priv.maps[priv.mapIndex];
+    prepareTilesetsForMap(&priv.maps[priv.mapIndex], priv.tilesetBounds.p[1]);
+}
 
-    const auto tileset_bounds = priv.tilesetBounds;
-    const int tileset_w = tileset_bounds.p[1].v[0];
-    const int tileset_h = tileset_bounds.p[1].v[1];
+void MapTool::prepareTilesetsFromEntries()
+{
+    constexpr const char *TILESET_PREFIX = "tileset-";
+    constexpr std::size_t TILESET_PREFIX_LEN = 8;
+
+    for (std::size_t i = 0; i < vec_size(priv.rawMapEntrySeq); ++i)
+    {
+        const auto &entry = vec_at(priv.rawMapEntrySeq, i);
+        const std::string rawFileName = entry.rawFileName.v;
+        if (rawFileName.compare(0, TILESET_PREFIX_LEN, TILESET_PREFIX) != 0)
+        {
+            continue;
+        }
+
+        int tileset_w = 0;
+        int tileset_h = 0;
+        if (std::sscanf(rawFileName.c_str() + TILESET_PREFIX_LEN, "%dx%d",
+                        &tileset_w, &tileset_h) != 2 ||
+            tileset_w <= 0 || tileset_w > MapTool_Const::TilesetStride ||
+            tileset_h <= 0 || tileset_h > MapTool_Const::TilesetMaxSize / MapTool_Const::TilesetStride)
+        {
+            enqueueMessage("Invalid tileset dimensions in %s", rawFileName.c_str());
+            continue;
+        }
+
+        if (!entry.loadable)
+        {
+            continue;
+        }
+
+        prepareTilesetsForMap(&priv.maps[i], vec2i(tileset_w, tileset_h));
+    }
+}
+
+void MapTool::prepareTilesetsForMap(MapTool_Map_t *map, Point2i dims)
+{
+
+    const int tileset_w = dims.v[0];
+    const int tileset_h = dims.v[1];
 
     auto has_area_neighbour = [=](const auto& tileset, int tx, int ty) {
         constexpr std::array<Point2i, 8> NEIGHPOS{{-1, 0, 1, 0, 0, -1, 0, 1, 1, 1, -1, -1, 1, -1, -1, 1}};
@@ -5770,11 +5814,11 @@ void MapTool::prepareTilesets()
                 }
                 delete img;
             }
-            img = tilesetImage(tileset[MapTool_TilesetLayer::Walls]);
+            img = tilesetImage(tileset[MapTool_TilesetLayer::Walls], dims);
         }
     }
 
-    priv.nonPodData->tilesetDimsByIdRange[std::make_pair(rangeId, id)] = tileset_bounds.p[1];
+    priv.nonPodData->tilesetDimsByIdRange[std::make_pair(rangeId, id)] = dims;
 
     enqueueMessage("Added %d tilesets", static_cast<int>(id - rangeId));
 }
@@ -5793,6 +5837,7 @@ void MapTool::clearTilesets()
     }
     priv.tilesetPreviewPtr->clear();
     priv.nonPodData->tilesetDimsByIdRange.clear();
+    priv.lastTilesetId = 0;
 
     enqueueMessage("Cleared tilesets");
 }
@@ -5839,13 +5884,12 @@ void MapTool::updateFrameTileset()
     }
 }
 
-Img_t MapTool::tilesetImage(const MapTool_Tileset &tileset)
+Img_t MapTool::tilesetImage(const MapTool_Tileset &tileset, Point2i dims)
 {
     auto sampleTileImg = priv.tileViewer->getTileImg(0);
 
-    const auto tileset_bounds = priv.tilesetBounds;
-    const int tileset_w = tileset_bounds.p[1].v[0];
-    const int tileset_h = tileset_bounds.p[1].v[1];
+    const int tileset_w = dims.v[0];
+    const int tileset_h = dims.v[1];
 
     std::vector<uint8_t> bitmap;
     const auto bpp = sampleTileImg->getBpp();
