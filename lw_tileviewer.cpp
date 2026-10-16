@@ -498,6 +498,58 @@ Img_t TileViewer::getTileImg(int tile)
 	return img;
 }
 
+Img_t TileViewer::getDoorImg(int maptile, int doorThemeTile, bool &transparent)
+{
+	const bool vertical = (maptile % 2 == 0);
+	const int lock = (maptile - DOORTILE_FIRST) / 2;
+	Img_t img = nullptr;
+	int tile;
+
+	transparent = false;
+	if (ED_GetTileInfo(ed)->enableDoorThemes)
+	{
+		tile = doorThemeTile ? doorThemeTile : 185;
+		tile += lock * 4;
+		tile += vertical;
+		img = ED_ExtTextureImg(ed, tile, std::nullopt);
+		transparent = true;
+	}
+	else
+	{
+		tile = DOORWALL;
+#ifdef USE_NBDOORS
+		tile += lock;
+#else
+		if (lock >= 1 && lock <= 4)
+			tile += 6;
+		else if (lock == 5)
+			tile += 4;
+		else if (lock == 6)
+		{
+			img = ED_ExtSprImg(ed, vertical ? "SPR_ENEMYDOOR_VERT" : "SPR_ENEMYDOOR_HORZ");
+		}
+		else if (lock == 7)
+		{
+			img = ED_ExtSprImg(ed,
+							   vertical ? "T2KSPR_INCINDOOR_VERT" : "T2KSPR_INCINDOOR_HORZ");
+		}
+		tile += vertical;
+#endif
+		if (img == nullptr)
+		{
+			img = ED_ExtTextureImg(ed, tile, std::nullopt);
+			transparent = true;
+		}
+	}
+
+	if (img == nullptr)
+	{
+		img = getTileImg(tile);
+	}
+
+	return img;
+}
+
 Img_t TileViewer::getDiagWallImg(int tile)
 {
     byte *source;

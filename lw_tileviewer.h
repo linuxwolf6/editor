@@ -101,6 +101,8 @@ namespace lwlib
 
 		Img_t getTileImg(int tile);
 
+		Img_t getDoorImg(int tile, int doorThemeTile, bool &transparent);
+
 		Img_t getDiagWallImg(int tile);
 
 		void drawTile(int tile, int cx, int cy, int sw, int sh);
