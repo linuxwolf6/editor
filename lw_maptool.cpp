@@ -2696,9 +2696,7 @@ void MapTool::drawTiles()
 {
     int type;
     int tile;
-    int lock;
     word maptile;
-    bool vertical;
     int x, y;
     Img_t img;
     Gl *gl;
@@ -3031,52 +3029,10 @@ void MapTool::drawTiles()
             maptile = MAPSPOT(x, y, 0);
             if (maptile >= DOORTILE_FIRST && maptile <= DOORTILE_LAST)
             {
-                vertical = (maptile % 2 == 0);
-                lock = (maptile - DOORTILE_FIRST) / 2;
-
-                img = NULL;
-
-                if (ED_GetTileInfo(ed)->enableDoorThemes)
-                {
-                    tile = MAPSPOT(MAPSIZE - 1, MAPSIZE - 1, 0);
-                    tile = tile ? tile : 185;
-                    tile += lock * 4;  // a little bit hardcode-ish
-                    tile += vertical;
-                }
-                else
-                {
-                    tile = DOORWALL;
-#ifdef USE_NBDOORS
-                    tile += lock;
-#else
-                    if (lock >= 1 && lock <= 4)
-                        tile += 6;
-                    else if (lock == 5)
-                        tile += 4;
-                    else if (lock == 6)
-                    {
-                        img = ED_ExtSprImg(
-                            ed, vertical ? "SPR_ENEMYDOOR_VERT" : "SPR_ENEMYDOOR_HORZ");
-                    }
-                    else if (lock == 7)
-                    {
-                        img = ED_ExtSprImg(
-                            ed, vertical ? "T2KSPR_INCINDOOR_VERT" : "T2KSPR_INCINDOOR_HORZ");
-                    }
-                    tile += vertical;
-#endif
-                }
-
+                const int lock = (maptile - DOORTILE_FIRST) / 2;
+                const word doorThemeTile = MAPSPOT(MAPSIZE - 1, MAPSIZE - 1, 0);
                 bool transparent = false;
-                if (img == nullptr)
-                {
-                    img = ED_ExtTextureImg(ed, tile, std::nullopt);
-                    transparent = true;
-                }
-                if (img == nullptr)
-                {
-                    img = priv.tileViewer->getTileImg(tile);
-                }
+                img = priv.tileViewer->getDoorImg(maptile, doorThemeTile, transparent);
 
                 gl->setCurColor(drawcolor);
 
@@ -5814,7 +5770,8 @@ void MapTool::prepareTilesetsForMap(MapTool_Map_t *map, Point2i dims)
                 }
                 delete img;
             }
-            img = tilesetImage(tileset[MapTool_TilesetLayer::Walls], dims);
+            const auto doorThemeTile = map->planes[0][MapTool_Const::MapArea - 1];
+            img = tilesetImage(tileset[MapTool_TilesetLayer::Walls], dims, doorThemeTile);
         }
     }
 
@@ -5884,7 +5841,7 @@ void MapTool::updateFrameTileset()
     }
 }
 
-Img_t MapTool::tilesetImage(const MapTool_Tileset &tileset, Point2i dims)
+Img_t MapTool::tilesetImage(const MapTool_Tileset &tileset, Point2i dims, int doorThemeTile)
 {
     auto sampleTileImg = priv.tileViewer->getTileImg(0);
 
@@ -5908,7 +5865,13 @@ Img_t MapTool::tilesetImage(const MapTool_Tileset &tileset, Point2i dims)
             {
                 continue;
             }
-            if (tile >= AREATILE && tile < AREATILE + NUMAREAS)
+            Img_t img = nullptr;
+            if (tile >= DOORTILE_FIRST && tile <= DOORTILE_LAST)
+            {
+                bool transparent = false;
+                img = priv.tileViewer->getDoorImg(tile, doorThemeTile, transparent);
+            }
+            else if (tile >= AREATILE && tile < AREATILE + NUMAREAS)
             {
                 if (bpp < 3)
                     continue;
@@ -5928,8 +5891,11 @@ Img_t MapTool::tilesetImage(const MapTool_Tileset &tileset, Point2i dims)
                 }
                 continue;
             }
-            const auto horiztile = horizwall[(byte)tile];
-            auto img = priv.tileViewer->getTileImg(horiztile);
+            else
+            {
+                const auto horiztile = horizwall[(byte)tile];
+                img = priv.tileViewer->getTileImg(horiztile);
+            }
             if (!img || sample_w != img->getWidth() || sample_h != img->getHeight() ||
                 bpp != img->getBpp())
             {
