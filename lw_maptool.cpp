@@ -103,6 +103,45 @@ static constexpr int MapTool_MessageQueueDurationMs = 3000;
 
 namespace
 {
+constexpr const char *TILESET_PREFIX = "tileset-";
+constexpr std::size_t TILESET_PREFIX_LEN = 8;
+
+bool IsTilesetMapName(const std::string &rawFileName)
+{
+    return rawFileName.compare(0, TILESET_PREFIX_LEN, TILESET_PREFIX) == 0;
+}
+
+bool IsValidTilesetDimensions(Point2i dims)
+{
+    return dims.v[0] > 0 && dims.v[0] <= MapTool_Const::TilesetStride && dims.v[1] > 0 &&
+           dims.v[1] <= MapTool_Const::TilesetMaxSize / MapTool_Const::TilesetStride;
+}
+
+bool ParseTilesetDimensions(const std::string &rawFileName, Point2i &dims)
+{
+    if (!IsTilesetMapName(rawFileName))
+    {
+        return false;
+    }
+
+    int tileset_w = 0;
+    int tileset_h = 0;
+    if (std::sscanf(rawFileName.c_str() + TILESET_PREFIX_LEN, "%dx%d", &tileset_w,
+                    &tileset_h) != 2)
+    {
+        return false;
+    }
+
+    const auto parsed_dims = vec2i(tileset_w, tileset_h);
+    if (!IsValidTilesetDimensions(parsed_dims))
+    {
+        return false;
+    }
+
+    dims = parsed_dims;
+    return true;
+}
+
 std::string ShellQuote(const std::string &value)
 {
     std::string result("'");
@@ -4039,6 +4078,7 @@ void MapTool::RawMapEntry_AddToEdit(void *elem, lwlib::Edit *edit)
                        NULL, lwlib_CountArray(MapTool_FileFormat_Str));
     edit->addItem_string("rawFileName", rawMapEntry->rawFileName,
                          sizeof(rawMapEntry->rawFileName));
+    ParseTilesetDimensions(rawMapEntry->rawFileName.v, rawMapEntry->tilesetDims);
     edit->addItem_string("ceFileName", rawMapEntry->ceFileName,
                          sizeof(rawMapEntry->ceFileName));
     edit->addItem_string("tsFileName", rawMapEntry->tsFileName,
@@ -5378,6 +5418,36 @@ void MapTool::draw(Gl *gl)
         priv.gl->drawBox(0, 0, MAPSIZE * grid, MAPSIZE * grid,
                          GAMEPAL_RGBA(LWLIB_MAPTOOL_WHITE, 0), true, 0);
 
+        if (grid > 0)
+        {
+            std::string rawFileName = priv.rawFileName.v;
+            Point2i tileset_dims = priv.tilesetDims;
+            if (priv.mapIndex >= 0 && priv.mapIndex < vec_size(priv.rawMapEntrySeq))
+            {
+                const auto &entry = vec_at(priv.rawMapEntrySeq, priv.mapIndex);
+                rawFileName = entry.rawFileName.v;
+                if (IsTilesetMapName(rawFileName) &&
+                    IsValidTilesetDimensions(entry.tilesetDims))
+                {
+                    tileset_dims = entry.tilesetDims;
+                }
+            }
+
+            const bool tileset_map = IsTilesetMapName(rawFileName);
+            if (tileset_map || priv.tilesetMode)
+            {
+                const auto guide_color = GAMEPAL_RGBA(LWLIB_MAPTOOL_RED, 128);
+                for (int x = tileset_dims.v[0]; x < MAPSIZE; x += tileset_dims.v[0])
+                {
+                    priv.gl->drawLine(x * grid, 0, x * grid, MAPSIZE * grid, guide_color);
+                }
+                for (int y = tileset_dims.v[1]; y < MAPSIZE; y += tileset_dims.v[1])
+                {
+                    priv.gl->drawLine(0, y * grid, MAPSIZE * grid, y * grid, guide_color);
+                }
+            }
+        }
+
         const auto tileset_corner = tilesetCorner();
         const auto tileset_bounds = priv.tilesetBounds;
         priv.gl->drawBox(
@@ -5617,24 +5687,16 @@ void MapTool::prepareTilesets()
 
 void MapTool::prepareTilesetsFromEntries()
 {
-    constexpr const char *TILESET_PREFIX = "tileset-";
-    constexpr std::size_t TILESET_PREFIX_LEN = 8;
-
     for (std::size_t i = 0; i < vec_size(priv.rawMapEntrySeq); ++i)
     {
-        const auto &entry = vec_at(priv.rawMapEntrySeq, i);
+        auto &entry = vec_at(priv.rawMapEntrySeq, i);
         const std::string rawFileName = entry.rawFileName.v;
-        if (rawFileName.compare(0, TILESET_PREFIX_LEN, TILESET_PREFIX) != 0)
+        if (!IsTilesetMapName(rawFileName))
         {
             continue;
         }
 
-        int tileset_w = 0;
-        int tileset_h = 0;
-        if (std::sscanf(rawFileName.c_str() + TILESET_PREFIX_LEN, "%dx%d",
-                        &tileset_w, &tileset_h) != 2 ||
-            tileset_w <= 0 || tileset_w > MapTool_Const::TilesetStride ||
-            tileset_h <= 0 || tileset_h > MapTool_Const::TilesetMaxSize / MapTool_Const::TilesetStride)
+        if (!IsValidTilesetDimensions(entry.tilesetDims))
         {
             enqueueMessage("Invalid tileset dimensions in %s", rawFileName.c_str());
             continue;
@@ -5645,7 +5707,7 @@ void MapTool::prepareTilesetsFromEntries()
             continue;
         }
 
-        prepareTilesetsForMap(&priv.maps[i], vec2i(tileset_w, tileset_h));
+        prepareTilesetsForMap(&priv.maps[i], entry.tilesetDims);
     }
 }
 
