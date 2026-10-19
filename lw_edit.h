@@ -98,6 +98,7 @@ namespace lwlib
 		{
 			Int,
 			Short,
+			UShort,
 			UChar,
 			Double,
 			String,
@@ -154,6 +155,8 @@ namespace lwlib
 		int *intValue;
 		// Edit_ItemType(Short)
 		short *shortValue;
+		// Edit_ItemType(UShort)
+		unsigned short *ushortValue;
 		// Edit_ItemType(UChar)
 		unsigned char *ucharValue;
 		// Edit_ItemType(Double)
@@ -271,6 +274,8 @@ namespace lwlib
 
 		void item_HandleShortEditKeys(Edit_Item_t *item);
 
+		void item_HandleUShortEditKeys(Edit_Item_t *item);
+
 		void item_HandleUCharEditKeys(Edit_Item_t *item);
 
 		void item_HandleDoubleEditKeys(Edit_Item_t *item);
@@ -333,6 +338,8 @@ namespace lwlib
 		void addItem_int(const char *itemName, int *value);
 
 		void addItem_short(const char *itemName, short *value);
+
+		void addItem_ushort(const char *itemName, unsigned short *value);
 
 		void addItem_uchar(const char *itemName, unsigned char *value);
 

@@ -830,6 +830,7 @@ void MapTool::map_UpdateEdit(Edit *edit)
     }
     edit->addItem_uchar("floor", &((unsigned char *)&CURFLOORSPOT())[0]);
     edit->addItem_uchar("ceiling", &((unsigned char *)&CURFLOORSPOT())[1]);
+    edit->addItem_ushort("floorceil", &CURFLOORSPOT());
 #ifdef USE_DIAGWALLS
     edit->addItem_uchar("walltile", &((unsigned char *)&CURMAPSPOT(0))[0]);
     edit->addItem_uchar("diagtile", &((unsigned char *)&CURMAPSPOT(0))[1]);

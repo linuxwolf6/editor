@@ -328,6 +328,10 @@ void Edit::item_DisplayString(Edit_Item_t *item,
 		lwlib_VaString(dispStr, "%s %d", 
 			item->name, (int)lwlib_Edit_AccessItem(item, short));
 		break;
+	case Edit_ItemType::UShort:
+		lwlib_VaString(dispStr, "%s %u", 
+			item->name, (unsigned int)lwlib_Edit_AccessItem(item, ushort));
+		break;
 	case Edit_ItemType::UChar:
 		lwlib_VaString(dispStr, "%s %d", 
 			item->name, (int)lwlib_Edit_AccessItem(item, uchar));
@@ -463,6 +467,12 @@ int Edit::item_CursorCol(Edit_Item_t *item)
 		intValue = (int)lwlib_Edit_AccessItem(item, short);
 		lwlib_Snprintf(tmpStr, "%d", intValue);
 		colRange = vec2i(intValue < 0 ? 1 : 0, strlen(tmpStr));
+		cursorCol = lwlib_CLIP(priv.cursorCol, lwlib_X(colRange), lwlib_Y(colRange) - 1);
+		break;
+	case Edit_ItemType::UShort:
+		intValue = (int)lwlib_Edit_AccessItem(item, ushort);
+		lwlib_Snprintf(tmpStr, "%u", (unsigned int)intValue);
+		colRange = vec2i(0, strlen(tmpStr));
 		cursorCol = lwlib_CLIP(priv.cursorCol, lwlib_X(colRange), lwlib_Y(colRange) - 1);
 		break;
 	case Edit_ItemType::UChar:
@@ -882,6 +892,92 @@ void Edit::item_HandleUCharEditKeys(Edit_Item_t *item)
 	}
 	
 	lwlib_Edit_AccessItem(item, uchar) = ucharValue;
+}
+
+void Edit::item_HandleUShortEditKeys(Edit_Item_t *item)
+{
+	unsigned short change;
+	unsigned short ushortValue;
+	unsigned short tmpValue;
+	char *nextKey;
+	bool tmpStrModified;
+	Point2i colRange;
+	lwlib_Str_t tmpStr;
+
+	ushortValue = lwlib_Edit_AccessItem(item, ushort);
+
+	change = queryIncDecKeys();
+	if (change != 0)
+	{
+		ushortValue += change;
+	}
+
+	if (lwlib_Edit_KeyRepeat(ClearValue))
+	{
+		ushortValue = 0;
+		priv.cursorCol = 0;
+	}
+
+	lwlib_Snprintf(tmpStr, "%hu", ushortValue);
+	colRange = vec2i(0, strlen(tmpStr.v));
+	priv.cursorCol = lwlib_CLIP(priv.cursorCol, lwlib_X(colRange), lwlib_Y(colRange) - 1);
+
+	if (lwlib_Edit_KeyRepeat(CursorLeft))
+	{
+		priv.cursorCol = lwlib_X(colRange) +
+			((priv.cursorCol - lwlib_X(colRange)) + vec_range(colRange) - 1) %
+			vec_range(colRange);
+	}
+	else if (lwlib_Edit_KeyRepeat(CursorRight))
+	{
+		priv.cursorCol = lwlib_X(colRange) +
+			((priv.cursorCol - lwlib_X(colRange)) + 1) %
+			vec_range(colRange);
+	}
+
+	tmpStrModified = false;
+	if (lwlib_Edit_KeyRepeat(CursorDelete))
+	{
+		if (strlen(tmpStr.v) == 1)
+		{
+			tmpStr.v[priv.cursorCol] = '0';
+		}
+		else
+		{
+			tmpStr = lwlib_Str_DeleteChar(tmpStr, priv.cursorCol);
+		}
+		tmpStrModified = true;
+	}
+
+	lwlib_Keys_EventQueueReset(priv.keys,
+		lwlib_Keys_NumericBtnStrs(priv.keys), lwlib_Keys_Event(Repeat));
+
+	while (lwlib_Keys_EventQueuePending(priv.keys) && !tmpStrModified)
+	{
+		nextKey = lwlib_Keys_EventQueueNext(priv.keys);
+
+		if (strlen(tmpStr.v) == 1 && tmpStr.v[priv.cursorCol] == '0')
+		{
+			tmpStr.v[priv.cursorCol] = *nextKey;
+		}
+		else
+		{
+			priv.cursorCol++;
+			tmpStr = lwlib_Str_InsertStr(tmpStr, lwlib_Str(nextKey), priv.cursorCol);
+		}
+		tmpStrModified = true;
+	}
+
+	if (tmpStrModified)
+	{
+		tmpValue = 0;
+		if (sscanf(tmpStr.v, "%hu", &tmpValue) == 1)
+		{
+			ushortValue = tmpValue;
+		}
+	}
+
+	lwlib_Edit_AccessItem(item, ushort) = ushortValue;
 }
 
 void Edit::item_HandleDoubleEditKeys(Edit_Item_t *item)
@@ -1963,6 +2059,20 @@ void Edit::addItem_short(const char *itemName, short *value)
 		lwlib_VaString(tmpStr, "%s%s", depthStr.v, itemName));
 }
 
+void Edit::addItem_ushort(const char *itemName, unsigned short *value)
+{
+	Edit_Item_t *newItem;
+	lwlib_String_t tmpStr, depthStr;
+
+	newItem = addItem_WithValue(itemName, Edit_ItemType::UShort,
+		value, sizeof(unsigned short));
+	newItem->ushortValue = value;
+
+	navItemDepthSpacing(depthStr);
+	lwlib_Fs_CommitVar(priv.fs, value, Fs_VarType::UShort,
+		lwlib_VaString(tmpStr, "%s%s", depthStr.v, itemName));
+}
+
 void Edit::addItem_uchar(const char *itemName, unsigned char *value)
 {
 	Edit_Item_t *newItem;
@@ -2408,6 +2518,9 @@ void Edit::updateFrame()
 			break;
 		case Edit_ItemType::Short:
 			item_HandleShortEditKeys(selectedItem);
+			break;
+		case Edit_ItemType::UShort:
+			item_HandleUShortEditKeys(selectedItem);
 			break;
 		case Edit_ItemType::UChar:
 			item_HandleUCharEditKeys(selectedItem);
