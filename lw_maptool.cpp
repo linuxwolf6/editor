@@ -117,9 +117,10 @@ bool IsValidTilesetDimensions(Point2i dims)
            dims.v[1] <= MapTool_Const::TilesetMaxSize / MapTool_Const::TilesetStride;
 }
 
-bool ParseTilesetDimensions(const std::string &rawFileName, Point2i &dims)
+bool ParseTilesetDimensions(const std::string &rawFileName, bool hasTilesetPrefix,
+                            Point2i &dims)
 {
-    if (!IsTilesetMapName(rawFileName))
+    if (!hasTilesetPrefix)
     {
         return false;
     }
@@ -2749,6 +2750,10 @@ void MapTool::drawTiles()
     map = &priv.drawCache;
     yank = &priv.yank;
 
+    const bool isTilesetMap =
+        priv.mapIndex >= 0 && priv.mapIndex < vec_size(priv.rawMapEntrySeq) &&
+        vec_at(priv.rawMapEntrySeq, priv.mapIndex).isTileset;
+
     const bool inLightMode = (priv.planeEditMode == MapTool_PlaneEditMode::Light);
 
     auto isValidAreaTile = [map](int x, int y) {
@@ -3098,7 +3103,7 @@ void MapTool::drawTiles()
                 gl->resetCurColor();
             }
             else if (((maptile > 0 && maptile < AMBUSHTILE) || maptile >= 256) &&
-                     getNearValidAreaTile(x, y) != 0)
+                     (isTilesetMap || getNearValidAreaTile(x, y) != 0))
             {
                 tile = maptile;
 #ifndef USE_NOELEVATORS
@@ -4078,7 +4083,10 @@ void MapTool::RawMapEntry_AddToEdit(void *elem, lwlib::Edit *edit)
                        NULL, lwlib_CountArray(MapTool_FileFormat_Str));
     edit->addItem_string("rawFileName", rawMapEntry->rawFileName,
                          sizeof(rawMapEntry->rawFileName));
-    ParseTilesetDimensions(rawMapEntry->rawFileName.v, rawMapEntry->tilesetDims);
+    const bool hasTilesetPrefix = IsTilesetMapName(rawMapEntry->rawFileName.v);
+    rawMapEntry->isTileset = ParseTilesetDimensions(rawMapEntry->rawFileName.v,
+                                                    hasTilesetPrefix,
+                                                    rawMapEntry->tilesetDims);
     edit->addItem_string("ceFileName", rawMapEntry->ceFileName,
                          sizeof(rawMapEntry->ceFileName));
     edit->addItem_string("tsFileName", rawMapEntry->tsFileName,
@@ -5420,20 +5428,18 @@ void MapTool::draw(Gl *gl)
 
         if (grid > 0)
         {
-            std::string rawFileName = priv.rawFileName.v;
             Point2i tileset_dims = priv.tilesetDims;
+            bool tileset_map = false;
             if (priv.mapIndex >= 0 && priv.mapIndex < vec_size(priv.rawMapEntrySeq))
             {
                 const auto &entry = vec_at(priv.rawMapEntrySeq, priv.mapIndex);
-                rawFileName = entry.rawFileName.v;
-                if (IsTilesetMapName(rawFileName) &&
-                    IsValidTilesetDimensions(entry.tilesetDims))
+                tileset_map = entry.isTileset;
+                if (entry.isTileset)
                 {
                     tileset_dims = entry.tilesetDims;
                 }
             }
 
-            const bool tileset_map = IsTilesetMapName(rawFileName);
             if (tileset_map || priv.tilesetMode)
             {
                 const auto guide_color = GAMEPAL_RGBA(LWLIB_MAPTOOL_RED, 128);
@@ -5690,15 +5696,8 @@ void MapTool::prepareTilesetsFromEntries()
     for (std::size_t i = 0; i < vec_size(priv.rawMapEntrySeq); ++i)
     {
         auto &entry = vec_at(priv.rawMapEntrySeq, i);
-        const std::string rawFileName = entry.rawFileName.v;
-        if (!IsTilesetMapName(rawFileName))
+        if (!entry.isTileset)
         {
-            continue;
-        }
-
-        if (!IsValidTilesetDimensions(entry.tilesetDims))
-        {
-            enqueueMessage("Invalid tileset dimensions in %s", rawFileName.c_str());
             continue;
         }
 
@@ -5802,24 +5801,23 @@ void MapTool::prepareTilesetsForMap(MapTool_Map_t *map, Point2i dims)
     const auto rangeId = id;
     MapTool_LayeredTileset previous_tileset = {};
     bool has_previous_tileset = false;
-    bool stop_generation = false;
-    for (int y = 0; y < MapTool_Const::MapSize / tileset_h && !stop_generation; ++y)
+    for (int y = 0; y < MapTool_Const::MapSize / tileset_h; ++y)
     {
         if (y * tileset_h + tileset_h > MapTool_Const::MapSize)
             break;
-        for (int x = 0; x < MapTool_Const::MapSize / tileset_w; ++x, ++id)
+        for (int x = 0; x < MapTool_Const::MapSize / tileset_w; ++x)
         {
             if (x * tileset_w + tileset_w > MapTool_Const::MapSize)
                 break;
             const Point2i tileset_corner{{x * tileset_w, y * tileset_h}};
             const auto tileset = prepare(tileset_corner);
-            if (has_previous_tileset && identical_tilesets(tileset, previous_tileset))
-            {
-                stop_generation = true;
-                break;
-            }
+            const bool duplicate = has_previous_tileset &&
+                                   identical_tilesets(tileset, previous_tileset);
             previous_tileset = tileset;
             has_previous_tileset = true;
+            if (duplicate)
+                continue;
+
             priv.nonPodData->tilesets[id] = tileset;
 
             TilesetPreview &previews = *(priv.tilesetPreviewPtr);
@@ -5834,6 +5832,7 @@ void MapTool::prepareTilesetsForMap(MapTool_Map_t *map, Point2i dims)
             }
             const auto doorThemeTile = map->planes[0][MapTool_Const::MapArea - 1];
             img = tilesetImage(tileset[MapTool_TilesetLayer::Walls], dims, doorThemeTile);
+            ++id;
         }
     }
 

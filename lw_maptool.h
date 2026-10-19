@@ -354,6 +354,7 @@ class MapTool : public Tool {
     {
         MapTool_FileFormat::e fileFormat;
         lwlib_String_t rawFileName;
+        bool isTileset;  // True only when tileset dimensions are valid.
         Point2i tilesetDims;  // Parsed from rawFileName's tileset-<w>x<h> prefix.
         lwlib_String_t ceFileName;
         lwlib_String_t tsFileName;
