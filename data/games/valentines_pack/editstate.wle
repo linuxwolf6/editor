@@ -7441,7 +7441,7 @@ false                    commit
 32                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
--1                           lightId
+1                            lightId
                          [statInfos:1]
                          [statInfos:2]
 "Ceiling light"              name
@@ -7457,7 +7457,7 @@ false                    commit
 42                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
--1                           lightId
+1                            lightId
                          [statInfos:3]
                          [statInfos:4]
 "Blue ceiling light"         name
@@ -9269,7 +9269,7 @@ false                    commit
                          [statInfos:229]
                          [statInfos:230]
 "Used STG44 Clip"            name
-"SPR_STG44_AMMO_CLIP"        picnum
+"SPR_STG44_AMMO_CLIP"         picnum
 0                            actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
@@ -9293,13 +9293,19 @@ false                    commit
                          [statInfos:232]
                      [statInfos]
                      [lightInfos]
-1                        lightInfos:vecsize
+2                        lightInfos:vecsize
                          [lightInfos:0]
 "5x5 round"                  name
 0                            shape 0:round
 5                            tileRadius
 12                           maxLitLevel
                          [lightInfos:0]
+                         [lightInfos:1]
+"4x4 round"                  name
+0                            shape 0:round
+4                            tileRadius
+12                           maxLitLevel
+                         [lightInfos:1]
                      [lightInfos]
                      [spawns]
 167                      spawns:vecsize
@@ -9585,7 +9591,7 @@ true                         patrol
                          [spawns:27]
                          [spawns:28]
 "en_mutantss"                enemyName
-"SPR_MSS_S_1"                 startState
+"SPR_MSS_S_1"                startState
 0                            dir
 false                        patrol
 1                            skill
@@ -9595,7 +9601,7 @@ false                        patrol
                          [spawns:28]
                          [spawns:29]
 "en_mutantss"                enemyName
-"SPR_MSS_S_1"                 startState
+"SPR_MSS_S_1"                startState
 1                            dir
 false                        patrol
 1                            skill
@@ -9605,7 +9611,7 @@ false                        patrol
                          [spawns:29]
                          [spawns:30]
 "en_mutantss"                enemyName
-"SPR_MSS_S_1"                 startState
+"SPR_MSS_S_1"                startState
 2                            dir
 false                        patrol
 1                            skill
@@ -9615,7 +9621,7 @@ false                        patrol
                          [spawns:30]
                          [spawns:31]
 "en_mutantss"                enemyName
-"SPR_MSS_S_1"                 startState
+"SPR_MSS_S_1"                startState
 3                            dir
 false                        patrol
 1                            skill
@@ -9625,7 +9631,7 @@ false                        patrol
                          [spawns:31]
                          [spawns:32]
 "en_mutantss"                enemyName
-"SPR_MSS_W1_1"                startState
+"SPR_MSS_W1_1"               startState
 0                            dir
 true                         patrol
 1                            skill
@@ -9635,7 +9641,7 @@ true                         patrol
                          [spawns:32]
                          [spawns:33]
 "en_mutantss"                enemyName
-"SPR_MSS_W1_1"                startState
+"SPR_MSS_W1_1"               startState
 1                            dir
 true                         patrol
 1                            skill
@@ -9645,7 +9651,7 @@ true                         patrol
                          [spawns:33]
                          [spawns:34]
 "en_mutantss"                enemyName
-"SPR_MSS_W1_1"                startState
+"SPR_MSS_W1_1"               startState
 2                            dir
 true                         patrol
 1                            skill
@@ -9655,7 +9661,7 @@ true                         patrol
                          [spawns:34]
                          [spawns:35]
 "en_mutantss"                enemyName
-"SPR_MSS_W1_1"                startState
+"SPR_MSS_W1_1"               startState
 3                            dir
 true                         patrol
 1                            skill
@@ -10835,7 +10841,7 @@ false                        patrol
                          [spawns:152]
                          [spawns:153]
 "en_mutantofficer"           enemyName
-"SPR_MOFC_S_1"                startState
+"SPR_MOFC_S_1"               startState
 1                            dir
 false                        patrol
 1                            skill
@@ -10845,7 +10851,7 @@ false                        patrol
                          [spawns:153]
                          [spawns:154]
 "en_mutantofficer"           enemyName
-"SPR_MOFC_S_1"                startState
+"SPR_MOFC_S_1"               startState
 2                            dir
 false                        patrol
 1                            skill
@@ -10855,7 +10861,7 @@ false                        patrol
                          [spawns:154]
                          [spawns:155]
 "en_mutantofficer"           enemyName
-"SPR_MOFC_S_1"                startState
+"SPR_MOFC_S_1"               startState
 3                            dir
 false                        patrol
 1                            skill
@@ -10865,7 +10871,7 @@ false                        patrol
                          [spawns:155]
                          [spawns:156]
 "en_mutantofficer"           enemyName
-"SPR_MOFC_W1_1"               startState
+"SPR_MOFC_W1_1"              startState
 0                            dir
 true                         patrol
 1                            skill
@@ -10875,7 +10881,7 @@ true                         patrol
                          [spawns:156]
                          [spawns:157]
 "en_mutantofficer"           enemyName
-"SPR_MOFC_W1_1"               startState
+"SPR_MOFC_W1_1"              startState
 1                            dir
 true                         patrol
 1                            skill
@@ -10885,7 +10891,7 @@ true                         patrol
                          [spawns:157]
                          [spawns:158]
 "en_mutantofficer"           enemyName
-"SPR_MOFC_W1_1"               startState
+"SPR_MOFC_W1_1"              startState
 2                            dir
 true                         patrol
 1                            skill
@@ -10895,7 +10901,7 @@ true                         patrol
                          [spawns:158]
                          [spawns:159]
 "en_mutantofficer"           enemyName
-"SPR_MOFC_W1_1"               startState
+"SPR_MOFC_W1_1"              startState
 3                            dir
 true                         patrol
 1                            skill
@@ -10977,12 +10983,12 @@ false                        patrol
 0                    activeTool 0:mapTool
                      [mapTool]
 0                        mapIndex
-42                       tilePos.x
-17                       tilePos.y
+24                       tilePos.x
+11                       tilePos.y
 0.020000                 tileMoveSensitivity
 48                       grid
 0.200000                 tileCursorSize
-0                        ceilingMode
+1                        ceilingMode
 0                        lightTileComponent 0:Ambient
 0                        lightTileControlMask
 0                        planeToManip
@@ -11515,43 +11521,43 @@ false                        captureInput
 6                            rawMapEntrySeq:vecsize
                              [rawMapEntrySeq:0]
 3                                fileFormat 3:CE
-"blind_sided.map"               rawFileName
-"maps/LinuxWolf/blind_sided.map"              ceFileName
-"maps/LinuxWolf/blind_sided_ts.map"              tsFileName
+"repatriated.map"                rawFileName
+"maps/LinuxWolf/repatriated.map"             ceFileName
+"maps/LinuxWolf/repatriated_ts.map"             tsFileName
 true                             loadable
                              [rawMapEntrySeq:0]
                              [rawMapEntrySeq:1]
 3                                fileFormat 3:CE
-"tileset-3x3.map"           rawFileName
-""                                        ceFileName
-""                                           tsFileName
+"tileset-3x3.map"                rawFileName
+""                               ceFileName
+""                               tsFileName
 true                             loadable
                              [rawMapEntrySeq:1]
                              [rawMapEntrySeq:2]
 3                                fileFormat 3:CE
-"forrest_gulp.map"                   rawFileName
-"maps/LinuxWolf/forrest_gulp.map"         ceFileName
+"forrest_gulp.map"               rawFileName
+"maps/LinuxWolf/forrest_gulp.map"             ceFileName
 "maps/LinuxWolf/forrest_gulp_ts.map"             tsFileName
 true                             loadable
                              [rawMapEntrySeq:2]
                              [rawMapEntrySeq:3]
 3                                fileFormat 3:CE
-"fifty_fifty.map"               rawFileName
-"maps/LinuxWolf/fifty_fifty.map"              ceFileName
-"maps/LinuxWolf/fifty_fifty_ts.map"          tsFileName
+"fifty_fifty.map"                rawFileName
+"maps/LinuxWolf/fifty_fifty.map"             ceFileName
+"maps/LinuxWolf/fifty_fifty_ts.map"             tsFileName
 true                             loadable
                              [rawMapEntrySeq:3]
                              [rawMapEntrySeq:4]
 3                                fileFormat 3:CE
-"afinity.map"               rawFileName
-"maps/LinuxWolf/afinity.map"              ceFileName
-"maps/LinuxWolf/afinity_ts.map"          tsFileName
+"afinity.map"                    rawFileName
+"maps/LinuxWolf/afinity.map"             ceFileName
+"maps/LinuxWolf/afinity_ts.map"             tsFileName
 true                             loadable
                              [rawMapEntrySeq:4]
                              [rawMapEntrySeq:5]
 3                                fileFormat 3:CE
-"test.map"                rawFileName
-"maps/LinuxWolf/test.map"        ceFileName
+"test.map"                       rawFileName
+"maps/LinuxWolf/test.map"             ceFileName
 "maps/LinuxWolf/test_ts.map"             tsFileName
 true                             loadable
                              [rawMapEntrySeq:5]
@@ -11583,7 +11589,7 @@ false                        generateReport
 0                        picSelector
                      [picViewer]
                      [picker]
-82                       tileSelector
+1                        tileSelector
 6                        tilesAcross
 5                        tilesDown
 4                        objType 4:StatActor

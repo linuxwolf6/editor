@@ -106,6 +106,12 @@ struct AgentOpLightHalo
     bool execute = false;
 };
 
+struct AgentOpLightScenery
+{
+    uint8_t ambient_light_level = 4;
+    bool execute = false;
+};
+
 struct AgentOpSceneryBlocking
 {
     int statInfoId = -1;
@@ -142,8 +148,8 @@ struct AgentOpFloorCeil
 };
 
 using AgentOp = std::variant<AgentOpSet, AgentOpFillRect, AgentOpRoomOutline, AgentOpLightHalo,
-                              AgentOpSceneryBlocking, AgentOpEnginePrompt, AgentOpFloodFill,
-                              AgentOpDoor, AgentOpFloorCeil>;
+                              AgentOpLightScenery, AgentOpSceneryBlocking, AgentOpEnginePrompt,
+                              AgentOpFloodFill, AgentOpDoor, AgentOpFloorCeil>;
 
 struct AgentOpsFile
 {
@@ -180,10 +186,12 @@ public:
     // Per-op applicators (public so editor can invoke individual ops directly)
     void applyRoomOutline(const AgentOpRoomOutline &op);
     void applyLightHalo(const AgentOpLightHalo &op);
+    int applyLightScenery(const AgentOpLightScenery &op);
 
     // --- Edit panel helpers ---
     static lwlib::Edit_ItemHandle_t RoomOutline_AddToEdit(AgentOpRoomOutline *ro, Edit *edit);
     static lwlib::Edit_ItemHandle_t LightHalo_AddToEdit(AgentOpLightHalo *lh, Edit *edit);
+    static lwlib::Edit_ItemHandle_t LightScenery_AddToEdit(AgentOpLightScenery *ls, Edit *edit);
     
     // Update room outline struct selectively based on which fields are present in JSON.
     // This allows partial updates where only specified fields change.
@@ -192,6 +200,8 @@ public:
                                            const void *json_obj,
                                            const Point2i *request_source_room_pos = nullptr);
     static void LightHalo_UpdateFromJson(AgentOpLightHalo *lh_dest, const void *json_obj);
+    static void LightScenery_UpdateFromJson(AgentOpLightScenery *ls_dest,
+                                            const void *json_obj);
 
     // --- Engine prompt preamble ---
     static std::string buildEnginePromptPreamble(const std::vector<int> &actorIds);
