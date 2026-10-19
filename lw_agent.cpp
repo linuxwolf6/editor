@@ -236,6 +236,15 @@ static AgentOp parseOp(const json &opJson)
         }
         return lh;
     }
+    if (hasKey(opJson, "light_scenery"))
+    {
+        const json &l = std::as_const(opJson)["light_scenery"];
+        AgentOpLightScenery ls;
+        if (hasKey(l, "ambient_light_level"))
+            ls.ambient_light_level = static_cast<uint8_t>(
+                std::clamp(intFromJson(std::as_const(l)["ambient_light_level"]), 0, 15));
+        return ls;
+    }
     if (hasKey(opJson, "scenery_blocking"))
     {
         const json &s = std::as_const(opJson)["scenery_blocking"];
@@ -325,8 +334,8 @@ AgentOpsFile MapAgent::parseOpsFile(const std::string &path)
 
     // Handle bare op object (no version/ops wrapper at all)
     static const char *opKeys[] = {"set", "fill_rect", "room_outline", "light_halo",
-                                   "scenery_blocking", "engine_prompt", "flood_fill",
-                                   "door", "floorceil"};
+                                   "light_scenery", "scenery_blocking", "engine_prompt",
+                                   "flood_fill", "door", "floorceil"};
     bool isBareOp = false;
     for (const auto &key : opKeys)
     {
@@ -397,6 +406,11 @@ bool MapAgent::applyOps(const AgentOpsFile &ops)
                     // Edit pane. This allows the user to review and modify before execution.
                     printf("AGENT: skipping light_halo op in applyOps (caller will handle)\n");
                 }
+                else if constexpr (std::is_same_v<T, AgentOpLightScenery>)
+                {
+                    // This operation is configured in the Edit pane and executed by MapTool.
+                    printf("AGENT: skipping light_scenery op in applyOps (caller will handle)\n");
+                }
                 else if constexpr (std::is_same_v<T, AgentOpSceneryBlocking>)
                 {
                     printf("AGENT: skipping scenery_blocking op in applyOps (caller will handle)\n");
@@ -452,6 +466,10 @@ std::string MapAgent::buildPromptSuffix(const std::string &userCommand,
        << "Example: user says \"insert a 5-tile round light\" => "
        << "{\"tileRadius\":\"5\",\"shape\":\"round\"}\n"
        << "\n"
+       << "When the user asks to light scenery, use the \"light_scenery\" op and set "
+          "ambient_light_level only if they specify it.\n"
+       << "This operation is configured in the Edit pane and must be executed there.\n"
+       << "\n"
        << "When the user asks to make this scenery blocking or non-blocking, use the "
           "\"scenery_blocking\" op. Set type to \"1\" for block and \"0\" for none.\n"
        << "IMPORTANT: scenery_blocking operations are NOT executed directly.\n"
@@ -482,6 +500,7 @@ std::string MapAgent::buildPromptSuffix(const std::string &userCommand,
        << "\"plane\":\"N\",\"val\":\"N\"}\n"
        << "- room_outline: {\"side\":\"left|right|top|bottom\",\"w\":\"N\",\"h\":\"N\",\"door_needed\":\"true|false\",\"request_source_pos\":true|false} (optional, partial fields OK)\n"
        << "- light_halo: {\"tileRadius\":\"N\",\"maxLitLevel\":\"N\",\"shape\":\"round|square\"} (optional, partial fields OK)\n"
+       << "- light_scenery: {\"ambient_light_level\":\"0-15\"} (optional)\n"
        << "- scenery_blocking: {\"type\":\"0|1\"} (0=none, 1=block)\n"
        << "- engine_prompt: {} (empty object, for \"for this actor\" / \"for these actors\" requests)\n"
        << "- door: {\"x\":\"N\",\"y\":\"N\",\"tile\":\"N\"}\n"
@@ -1088,6 +1107,48 @@ void MapAgent::applyLightHalo(const AgentOpLightHalo &op)
     }
 }
 
+int MapAgent::applyLightScenery(const AgentOpLightScenery &op)
+{
+    int numLit = 0;
+    const uint8_t ambientLightLevel =
+        static_cast<uint8_t>(std::min(15, static_cast<int>(op.ambient_light_level)));
+
+    for (int y = 0; y < m_map->height; ++y)
+    {
+        for (int x = 0; x < m_map->width; ++x)
+        {
+            LIGHTSPOT(x, y).at(MapTool_LightTileComponent::Ambient).first = ambientLightLevel;
+        }
+    }
+
+    for (int y = 0; y < m_map->height; ++y)
+    {
+        for (int x = 0; x < m_map->width; ++x)
+        {
+            const int statInfoNum = ED_ActorStatInfo(ed, MAPSPOT(x, y, 1));
+            if (statInfoNum < 0)
+                continue;
+
+            const ED_StatInfo_t *statInfo = ED_StatInfo(ed, statInfoNum);
+            const ED_LightInfo_t *lightInfo =
+                (statInfo != nullptr) ? ED_LightInfo(ed, statInfo->lightId) : nullptr;
+            if (lightInfo == nullptr)
+                continue;
+
+            AgentOpLightHalo halo;
+            halo.tileRadius = lightInfo->tileRadius;
+            halo.maxLitLevel = static_cast<uint8_t>(lightInfo->maxLitLevel);
+            halo.shape = static_cast<AgentLightHaloShape::e>(lightInfo->shape);
+
+            MapAgent agent(m_map, vec2i(x, y));
+            agent.applyLightHalo(halo);
+            ++numLit;
+        }
+    }
+
+    return numLit;
+}
+
 void MapAgent::applyFloodFill(const AgentOpFloodFill &op)
 {
     printf("AGENT applyFloodFill: seed=(%d,%d) plane=%d val=%u\n",
@@ -1252,6 +1313,15 @@ lwlib::Edit_ItemHandle_t MapAgent::LightHalo_AddToEdit(AgentOpLightHalo *lh, Edi
     return lightHaloItem;
 }
 
+lwlib::Edit_ItemHandle_t MapAgent::LightScenery_AddToEdit(AgentOpLightScenery *ls, Edit *edit)
+{
+    lwlib::Edit_ItemHandle_t lightSceneryItem = edit->addItem_group("lightScenery");
+    edit->addItem_uchar("ambient_light_level", &ls->ambient_light_level);
+    edit->addItem_bool("execute", &ls->execute);
+    edit->navigateBack();
+    return lightSceneryItem;
+}
+
 void MapAgent::RoomOutline_UpdateFromJson(AgentOpRoomOutline *ro_dest,
                                           const void *json_obj,
                                           const Point2i *request_source_room_pos)
@@ -1331,5 +1401,16 @@ void MapAgent::LightHalo_UpdateFromJson(AgentOpLightHalo *lh_dest, const void *j
             lh_dest->shape = AgentLightHaloShape::Square;
         else if (shapeStr == "round")
             lh_dest->shape = AgentLightHaloShape::Round;
+    }
+}
+
+void MapAgent::LightScenery_UpdateFromJson(AgentOpLightScenery *ls_dest,
+                                           const void *json_obj)
+{
+    const json &l = *static_cast<const json *>(json_obj);
+    if (hasKey(l, "ambient_light_level"))
+    {
+        ls_dest->ambient_light_level = static_cast<uint8_t>(
+            std::clamp(intFromJson(std::as_const(l)["ambient_light_level"]), 0, 15));
     }
 }

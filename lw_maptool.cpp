@@ -798,6 +798,7 @@ struct MapTool::NonPodData
     std::function<void()> flipXyTileBoxCb;
     AgentOpRoomOutline roomOutline;
     AgentOpLightHalo lightHalo;
+    AgentOpLightScenery lightScenery;
     AgentOpSceneryBlocking sceneryBlocking;
     AgentOpEnginePrompt enginePrompt;
     std::map<std::size_t, MapTool_LayeredTileset> tilesets;
@@ -1890,39 +1891,11 @@ void MapTool::fixUpFloors()
 
 void MapTool::lightScenery()
 {
+    AgentOpLightScenery &op = priv.nonPodData->lightScenery;
+    op.execute = false;
     MapTool_Map_t *map = &priv.maps[priv.mapIndex];
-    int numLit = 0;
-
-    for (int y = 0; y < map->height; ++y)
-    {
-        for (int x = 0; x < map->width; ++x)
-        {
-            const int statInfoNum = ED_ActorStatInfo(ed, MAPSPOT(x, y, 1));
-            if (statInfoNum < 0)
-            {
-                continue;
-            }
-
-            const ED_StatInfo_t *statInfo = ED_StatInfo(ed, statInfoNum);
-            const ED_LightInfo_t *lightInfo =
-                (statInfo != nullptr) ? ED_LightInfo(ed, statInfo->lightId) : nullptr;
-            if (lightInfo == nullptr)
-            {
-                continue;
-            }
-
-            AgentOpLightHalo op;
-            op.tileRadius = lightInfo->tileRadius;
-            op.maxLitLevel = (uint8_t)lightInfo->maxLitLevel;
-            op.shape = (AgentLightHaloShape::e)lightInfo->shape;
-            op.execute = false;
-
-            MapAgent agent(map, vec2i(x, y));
-            agent.applyLightHalo(op);
-            numLit++;
-        }
-    }
-
+    MapAgent agent(map, vec2i(0, 0));
+    const int numLit = agent.applyLightScenery(op);
     enqueueMessage("Scenery lighting applied (%d lights)", numLit);
 }
 
@@ -4139,6 +4112,7 @@ void MapTool::updateEdit(Edit *edit)
 
     MapAgent::RoomOutline_AddToEdit(&priv.nonPodData->roomOutline, edit);
     MapAgent::LightHalo_AddToEdit(&priv.nonPodData->lightHalo, edit);
+    MapAgent::LightScenery_AddToEdit(&priv.nonPodData->lightScenery, edit);
     edit->addItem_group("sceneryBlocking");
     edit->addItem_int("statInfoId", &priv.nonPodData->sceneryBlocking.statInfoId);
     edit->addItem_enum("type", (int *)&priv.nonPodData->sceneryBlocking.type, ED_Stat_Str, NULL,
@@ -4684,6 +4658,11 @@ void MapTool::updateFrame()
         lightScenery();
     }
 
+    if (priv.nonPodData->lightScenery.execute)
+    {
+        lightScenery();
+    }
+
     if (priv.commandSet.agentExecute->pending())
     {
         agentExecute();
@@ -4866,6 +4845,7 @@ void MapTool::agentFinish()
         json opsJson;
         bool hasRoomOutline = false;
         bool hasLightHalo = false;
+        bool hasLightScenery = false;
         bool hasSceneryBlocking = false;
         bool hasEnginePrompt = false;
         enum class AgentEditGroup
@@ -4873,6 +4853,7 @@ void MapTool::agentFinish()
             None,
             RoomOutline,
             LightHalo,
+            LightScenery,
             SceneryBlocking,
             EnginePrompt,
         };
@@ -4947,6 +4928,18 @@ void MapTool::agentFinish()
                             printf("AGENT: light_halo op loaded, Edit pane activated\n");
                         }
 
+                        json lightSceneryField = opItem["light_scenery"];
+                        if (lightSceneryField.dump() != "null")
+                        {
+                            hasLightScenery = true;
+                            MapAgent::LightScenery_UpdateFromJson(
+                                &priv.nonPodData->lightScenery,
+                                &lightSceneryField);
+                            if (focusGroup == AgentEditGroup::None)
+                                focusGroup = AgentEditGroup::LightScenery;
+                            printf("AGENT: light_scenery op loaded, Edit pane activated\n");
+                        }
+
                         json sceneryBlockingField = opItem["scenery_blocking"];
                         if (sceneryBlockingField.dump() != "null")
                         {
@@ -4991,6 +4984,20 @@ void MapTool::agentFinish()
                         if (focusGroup == AgentEditGroup::None)
                             focusGroup = AgentEditGroup::LightHalo;
                         printf("AGENT: light_halo op loaded, Edit pane activated\n");
+                    }
+                }
+
+                if (!hasLightScenery)
+                {
+                    json lightSceneryField = opsJson["light_scenery"];
+                    if (lightSceneryField.dump() != "null")
+                    {
+                        hasLightScenery = true;
+                        MapAgent::LightScenery_UpdateFromJson(
+                            &priv.nonPodData->lightScenery, &lightSceneryField);
+                        if (focusGroup == AgentEditGroup::None)
+                            focusGroup = AgentEditGroup::LightScenery;
+                        printf("AGENT: light_scenery op loaded, Edit pane activated\n");
                     }
                 }
 
@@ -5039,6 +5046,11 @@ void MapTool::agentFinish()
                 const char *navigationPath[] = {"mapTool", "agent", "lightHalo"};
                 priv.edit->navigateGroupItem(navigationPath, 3);
             }
+            else if (focusGroup == AgentEditGroup::LightScenery)
+            {
+                const char *navigationPath[] = {"mapTool", "agent", "lightScenery"};
+                priv.edit->navigateGroupItem(navigationPath, 3);
+            }
             else if (focusGroup == AgentEditGroup::SceneryBlocking)
             {
                 const char *navigationPath[] = {"mapTool", "agent", "sceneryBlocking"};
@@ -5060,6 +5072,11 @@ void MapTool::agentFinish()
             {
                 snprintf(priv.agentStatusBuffer, sizeof(priv.agentStatusBuffer),
                          "Room outline configured - review and execute in Edit pane");
+            }
+            else if (hasLightScenery)
+            {
+                snprintf(priv.agentStatusBuffer, sizeof(priv.agentStatusBuffer),
+                         "Scenery lighting configured - review and execute in Edit pane");
             }
             else if (hasSceneryBlocking)
             {
