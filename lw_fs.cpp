@@ -149,6 +149,7 @@ void Fs::commit(void *buf, int count, Fs_VarType::e varType,
 	double *bufDouble;
 	bool *bufBool;
 	short *bufShort;
+	unsigned short *bufUShort;
 	unsigned char *bufUChar;
 	char *tmpStrPtr;
 	lwlib_String_t tmpStr;
@@ -186,6 +187,15 @@ void Fs::commit(void *buf, int count, Fs_VarType::e varType,
 			if (ret != 1)
 			{
 				*bufShort = 0;
+			}
+			consumeLine(tmpStr);
+			break;
+		case Fs_VarType::UShort:
+			bufUShort = (unsigned short *)buf;
+			ret = fscanf(priv.fp, "%hu", bufUShort);
+			if (ret != 1)
+			{
+				*bufUShort = 0;
 			}
 			consumeLine(tmpStr);
 			break;
@@ -262,6 +272,11 @@ void Fs::commit(void *buf, int count, Fs_VarType::e varType,
 			bufShort = (short *)buf;
 			lwlib_Snprintf(tmpStr, "%%-%dhd %s\r\n", LWLIB_FIELD_SPACE, desc);
 			fprintf(priv.fp, tmpStr, *bufShort);
+			break;
+		case Fs_VarType::UShort:
+			bufUShort = (unsigned short *)buf;
+			lwlib_Snprintf(tmpStr, "%%-%dhu %s\r\n", LWLIB_FIELD_SPACE, desc);
+			fprintf(priv.fp, tmpStr, *bufUShort);
 			break;
 		case Fs_VarType::UChar:
 			bufUChar = (unsigned char *)buf;

@@ -55,6 +55,7 @@ namespace lwlib
 		{
 			Int,
 			Short,
+			UShort,
 			UChar,
 			Double,
 			Bool,
