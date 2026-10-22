@@ -5461,11 +5461,13 @@ void MapTool::draw(Gl *gl)
             if (tileset_map || priv.tilesetMode)
             {
                 const auto guide_color = GAMEPAL_RGBA(LWLIB_MAPTOOL_RED, 128);
-                for (int x = tileset_dims.v[0]; x < MAPSIZE; x += tileset_dims.v[0])
+                const int adjx = priv.tilesetAdjust.v[0] % tileset_dims.v[0];
+                const int adjy = priv.tilesetAdjust.v[1] % tileset_dims.v[1];
+                for (int x = adjx; x < MAPSIZE; x += tileset_dims.v[0])
                 {
                     priv.gl->drawLine(x * grid, 0, x * grid, MAPSIZE * grid, guide_color);
                 }
-                for (int y = tileset_dims.v[1]; y < MAPSIZE; y += tileset_dims.v[1])
+                for (int y = adjy; y < MAPSIZE; y += tileset_dims.v[1])
                 {
                     priv.gl->drawLine(0, y * grid, MAPSIZE * grid, y * grid, guide_color);
                 }
