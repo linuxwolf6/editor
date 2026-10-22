@@ -7465,7 +7465,7 @@ false                    commit
 46                           actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
--1                           lightId
+1                            lightId
                          [statInfos:4]
                          [statInfos:5]
 "Orange ceiling light"         name
