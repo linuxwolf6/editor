@@ -1895,7 +1895,7 @@ void MapTool::lightScenery()
     AgentOpLightScenery &op = priv.nonPodData->lightScenery;
     op.execute = false;
     MapTool_Map_t *map = &priv.maps[priv.mapIndex];
-    MapAgent agent(map, vec2i(0, 0));
+    MapAgent agent(map, priv.tilePos);
     const int numLit = agent.applyLightScenery(op);
     enqueueMessage("Scenery lighting applied (%d lights)", numLit);
 }

@@ -1109,15 +1109,41 @@ void MapAgent::applyLightHalo(const AgentOpLightHalo &op)
 
 int MapAgent::applyLightScenery(const AgentOpLightScenery &op)
 {
+    const unsigned tilepos_area = MAPSPOT(m_cursor.v[0], m_cursor.v[1], 0) - AREATILE;
+    if (tilepos_area >= NUMAREAS)
+        return 0;
+
     int numLit = 0;
     const uint8_t ambientLightLevel =
         static_cast<uint8_t>(std::min(15, static_cast<int>(op.ambient_light_level)));
+
+    auto has_area_neighbour = [=](int tx, int ty) {
+        constexpr std::array<Point2i, 9> NEIGHPOS{
+            {-1, 0, 1, 0, 0, -1, 0, 1, 1, 1, -1, -1, 1, -1, -1, 1, 0, 0}};
+        for (auto neighpos : NEIGHPOS)
+        {
+            const auto pos = vec_add(vec2i(tx, ty), neighpos);
+            if (pos.v[0] < 0 || pos.v[0] >= m_map->width || pos.v[1] < 0 ||
+                pos.v[1] >= m_map->height)
+            {
+                continue;
+            }
+            const auto tile = MAPSPOT(pos.v[0], pos.v[1], 0);
+            if (tile >= AREATILE && tile < AREATILE + NUMAREAS)
+                return true;
+        }
+        return false;
+    };
 
     for (int y = 0; y < m_map->height; ++y)
     {
         for (int x = 0; x < m_map->width; ++x)
         {
-            LIGHTSPOT(x, y).at(MapTool_LightTileComponent::Ambient).first = ambientLightLevel;
+            if (has_area_neighbour(x,y))
+            {
+                LIGHTSPOT(x, y).at(MapTool_LightTileComponent::Ambient).first =
+                    ambientLightLevel;
+            }
         }
     }
 
@@ -1127,6 +1153,10 @@ int MapAgent::applyLightScenery(const AgentOpLightScenery &op)
         {
             const int statInfoNum = ED_ActorStatInfo(ed, MAPSPOT(x, y, 1));
             if (statInfoNum < 0)
+                continue;
+
+            const unsigned area = MAPSPOT(x, y, 0) - AREATILE;
+            if (area != tilepos_area)
                 continue;
 
             const ED_StatInfo_t *statInfo = ED_StatInfo(ed, statInfoNum);
