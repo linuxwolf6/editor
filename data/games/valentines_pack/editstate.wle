@@ -11535,9 +11535,9 @@ true                             loadable
                              [rawMapEntrySeq:1]
                              [rawMapEntrySeq:2]
 3                                fileFormat 3:CE
-"forrest_gulp.map"               rawFileName
-"maps/LinuxWolf/forrest_gulp.map"             ceFileName
-"maps/LinuxWolf/forrest_gulp_ts.map"             tsFileName
+"tileset-4x4.map"                rawFileName
+""                               ceFileName
+""                               tsFileName
 true                             loadable
                              [rawMapEntrySeq:2]
                              [rawMapEntrySeq:3]
