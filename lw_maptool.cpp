@@ -5851,7 +5851,7 @@ void MapTool::prepareTilesetsForMap(MapTool_Map_t *map, Point2i dims)
                 delete img;
             }
             const auto doorThemeTile = map->planes[0][MapTool_Const::MapArea - 1];
-            img = tilesetImage(tileset[MapTool_TilesetLayer::Walls], dims, doorThemeTile);
+            img = tilesetImage(tileset, dims, doorThemeTile);
             ++id;
         }
     }
@@ -5922,80 +5922,194 @@ void MapTool::updateFrameTileset()
     }
 }
 
-Img_t MapTool::tilesetImage(const MapTool_Tileset &tileset, Point2i dims, int doorThemeTile)
+Img_t MapTool::tilesetImage(const MapTool_LayeredTileset &tileset, Point2i dims,
+                            int doorThemeTile)
 {
     auto sampleTileImg = priv.tileViewer->getTileImg(0);
-
     const int tileset_w = dims.v[0];
     const int tileset_h = dims.v[1];
-
-    std::vector<uint8_t> bitmap;
     const auto bpp = sampleTileImg->getBpp();
     const auto sample_w = sampleTileImg->getWidth();
     const auto sample_h = sampleTileImg->getHeight();
     const auto bitmap_w = sample_w * tileset_w;
     const auto bitmap_h = sample_h * tileset_h;
     const auto bitmap_pitch = bitmap_w * bpp;
-    bitmap.resize(bitmap_pitch * bitmap_h);
+    std::vector<uint8_t> bitmap(bitmap_pitch * bitmap_h, 0);
+
+    auto blendPixel = [](uint8_t *dest, const uint8_t *src) {
+        const auto alpha = src[3];
+        if (alpha == 0)
+            return;
+        if (alpha == 255)
+        {
+            memcpy(dest, src, 4);
+            return;
+        }
+
+        const auto dest_alpha = dest[3];
+        const auto out_alpha = alpha + (dest_alpha * (255 - alpha) + 127) / 255;
+        for (int channel = 0; channel < 3; ++channel)
+        {
+            const auto source_value = src[channel];
+            const auto dest_value = dest[channel];
+            dest[channel] = static_cast<uint8_t>(
+                (source_value * alpha +
+                 (dest_value * dest_alpha * (255 - alpha) + 127) / 255 +
+                 out_alpha / 2) /
+                out_alpha);
+        }
+        dest[3] = static_cast<uint8_t>(out_alpha);
+    };
+
+    auto drawTile = [&](Img_t img, int tx, int ty, bool transparent,
+                        uint8_t intensity = 255) {
+        if (!img || sample_w != img->getWidth() || sample_h != img->getHeight() ||
+            bpp != img->getBpp())
+        {
+            return;
+        }
+
+        for (int y = 0; y < sample_h; ++y)
+        {
+            const auto src = img->getData() + img->getPitch() * y;
+            auto dest = bitmap.data() + (tx * sample_w * bpp) +
+                        ((ty * sample_h + y) * bitmap_pitch);
+            if (bpp == 4)
+            {
+                for (int x = 0; x < sample_w; ++x)
+                {
+                    const auto source = src + x * bpp;
+                    if (intensity == 255)
+                    {
+                        blendPixel(dest + x * bpp, source);
+                    }
+                    else
+                    {
+                        uint8_t shaded[4] = {
+                            static_cast<uint8_t>(source[0] * intensity / 255),
+                            static_cast<uint8_t>(source[1] * intensity / 255),
+                            static_cast<uint8_t>(source[2] * intensity / 255), source[3]};
+                        blendPixel(dest + x * bpp, shaded);
+                    }
+                }
+            }
+            else if (bpp == 3 && intensity != 255)
+            {
+                for (int x = 0; x < sample_w; ++x)
+                {
+                    for (int channel = 0; channel < 3; ++channel)
+                    {
+                        dest[x * bpp + channel] =
+                            static_cast<uint8_t>(src[x * bpp + channel] * intensity / 255);
+                    }
+                }
+            }
+            else if (bpp == 1 && transparent)
+            {
+                for (int x = 0; x < sample_w; ++x)
+                {
+                    if (src[x] != 255)
+                        dest[x] = src[x];
+                }
+            }
+            else
+            {
+                memcpy(dest, src, sample_w * bpp);
+            }
+        }
+    };
+
+    // Floors sit behind walls and actors. Solid wall tiles do not have a floor
+    // texture in the preview, matching the map view's wall test.
+    const auto &walls = tileset[MapTool_TilesetLayer::Walls];
+    const auto &floors = tileset[MapTool_TilesetLayer::Floors];
     for (int ty = 0; ty < tileset_h; ++ty)
     {
         for (int tx = 0; tx < tileset_w; ++tx)
         {
-            const auto tile = tileset[ty * MapTool_Const::TilesetStride + tx];
-            if (tile == 0)
-            {
+            const auto offset = ty * MapTool_Const::TilesetStride + tx;
+            const auto wall = walls[offset];
+            if (wall > 0 && wall < AMBUSHTILE)
                 continue;
-            }
+
+            const auto floor = floors[offset] & 0xff;
+            if (floor == 0)
+                continue;
+
+            auto img = ED_ExtTextureImg(ed, floor, std::nullopt, true);
+            if (!img)
+                img = priv.tileViewer->getTileImg(floor);
+            drawTile(img, tx, ty, false, 128);
+        }
+    }
+
+    for (int ty = 0; ty < tileset_h; ++ty)
+    {
+        for (int tx = 0; tx < tileset_w; ++tx)
+        {
+            const auto tile = walls[ty * MapTool_Const::TilesetStride + tx];
+            if (tile == 0)
+                continue;
+
             Img_t img = nullptr;
+            bool transparent = false;
             if (tile >= DOORTILE_FIRST && tile <= DOORTILE_LAST)
             {
-                bool transparent = false;
                 img = priv.tileViewer->getDoorImg(tile, doorThemeTile, transparent);
             }
             else if (tile >= AREATILE && tile < AREATILE + NUMAREAS)
             {
-                if (bpp < 3)
-                    continue;
-                unsigned area = tile - AREATILE;
-                uint32_t areacol = (area * 0x1000000 / NUMAREAS) | 0xff000000;
-                const auto src = reinterpret_cast<uint8_t *>(&areacol);
-                if(bpp == 4)
-                    src[3] = 0x80; // half transparent
-                for (int y = 0; y < sample_h; ++y)
-                {
-                    for (int x = 0; x < sample_w; ++x)
-                    {
-                        const auto dest = bitmap.data() + ((tx * sample_w + x) * bpp) +
-                                          ((ty * sample_h + y) * bitmap_pitch);
-                        memcpy(dest, src, bpp);
-                    }
-                }
                 continue;
             }
             else
             {
-                const auto horiztile = horizwall[(byte)tile];
-                img = priv.tileViewer->getTileImg(horiztile);
+                auto walltile = static_cast<byte>(tile);
+#ifndef USE_NOELEVATORS
+                walltile &= ~0x40;
+#endif
+                auto horiztile = horizwall[walltile];
+#ifndef USE_NOELEVATORS
+                horiztile = (horiztile == 42 ? 41 : horiztile);
+#endif
+                img = ED_ExtTextureImg(ed, tile, std::nullopt);
+                if (!img)
+                    img = priv.tileViewer->getTileImg(horiztile);
             }
-            if (!img || sample_w != img->getWidth() || sample_h != img->getHeight() ||
-                bpp != img->getBpp())
+            drawTile(img, tx, ty, transparent);
+        }
+    }
+
+    const auto &actors = tileset[MapTool_TilesetLayer::Actors];
+    auto drawActor = [&](Img_t img, int tx, int ty) {
+        drawTile(img, tx, ty, true);
+    };
+    for (int ty = 0; ty < tileset_h; ++ty)
+    {
+        for (int tx = 0; tx < tileset_w; ++tx)
+        {
+            const auto actor = actors[ty * MapTool_Const::TilesetStride + tx];
+            if (const auto type = ED_ActorStatInfo(ed, actor); type != -1)
             {
-                continue;
+                const auto &statInfo = ED_STATINFO[type];
+                auto img = ED_ExtSprImg(ed, statInfo.picnum.v, statInfo.nbMrkId);
+                if (!img && ED_SPR(statInfo.picnum) != -1)
+                    img = priv.tileViewer->getTileImg(ED_SPR(statInfo.picnum) + PMSpriteStart);
+                drawActor(img, tx, ty);
             }
-            for (int y = 0; y < sample_h; ++y)
+
+            if (const auto spawn = ED_ActorSpawn(ed, actor))
             {
-                const auto dest = bitmap.data() + (tx * sample_w * bpp) +
-                                  ((ty * sample_h + y) * bitmap_pitch);
-                const auto src = img->getData() + img->getPitch() * y;
-                memcpy(dest, src, img->getWidth() * bpp);
+                auto img = ED_ExtSprImg(ed, spawn->startState.v, spawn->nbMrkId);
+                const auto sprite = ED_SPR(spawn->startState);
+                if (!img)
+                    img = priv.tileViewer->getTileImg((sprite == -1 ? 0 : sprite) + PMSpriteStart);
+                drawActor(img, tx, ty);
             }
         }
     }
 
-    // release bitmap memory from vector
     auto bitmap_data_dup = new uint8_t[bitmap.size()];
     memcpy(bitmap_data_dup, bitmap.data(), bitmap.size());
-    bitmap.clear();
 
     auto img = std::make_unique<Img>();
     img->fromSource(bitmap_data_dup, bitmap_w, bitmap_h, bpp, bitmap_w * bpp, true,

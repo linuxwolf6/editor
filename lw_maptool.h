@@ -627,7 +627,7 @@ class MapTool : public Tool {
 
     void updateFrameTileset();
 
-    Img_t tilesetImage(const MapTool_Tileset &tileset, Point2i dims, int doorThemeTile);
+    Img_t tilesetImage(const MapTool_LayeredTileset &tileset, Point2i dims, int doorThemeTile);
 
     void enterTilesetMode();
 
