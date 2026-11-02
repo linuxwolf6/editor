@@ -1,5 +1,5 @@
                      [sprites]
-2478                     sprites:vecsize
+2480                     sprites:vecsize
                          [sprites:0]
 "SPR_DEMO"                   name
                          [sprites:0]
@@ -7432,8 +7432,14 @@
 "SPR_WINEBARREL5"            name
                          [sprites:2476]
                          [sprites:2477]
-"SPR_FLASHHALO1"             name
+"SPR_FLASHLIGHTHALO"         name
                          [sprites:2477]
+                         [sprites:2478]
+"SPR_FLASHLIGHT"             name
+                         [sprites:2478]
+                         [sprites:2479]
+"SPR_FLASHLIGHTREADY"         name
+                         [sprites:2479]
                      [sprites]
                      [extSprs]
 0                        extSprs:vecsize
@@ -7444,7 +7450,7 @@
 false                    commit
                      [persist]
                      [statInfos]
-233                      statInfos:vecsize
+234                      statInfos:vecsize
                          [statInfos:0]
 "Blue lamp"                  name
 "SPR_STAT_0"                 picnum
@@ -9302,13 +9308,21 @@ false                    commit
 -1                           lightId
                          [statInfos:231]
                          [statInfos:232]
+"Flashlight"                 name
+"SPR_FLASHLIGHT"             picnum
+438                          actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
+                         [statInfos:232]
+                         [statInfos:233]
 "terminator"                 name
 "-1"                         picnum
 0                            actor
 -1                           nbMrkId -1:NONE
 -1                           nbTileId -1:NONE
 -1                           lightId
-                         [statInfos:232]
+                         [statInfos:233]
                      [statInfos]
                      [lightInfos]
 2                        lightInfos:vecsize
@@ -11001,8 +11015,8 @@ false                        patrol
 0                    activeTool 0:mapTool
                      [mapTool]
 0                        mapIndex
-24                       tilePos.x
-11                       tilePos.y
+0                        tilePos.x
+0                        tilePos.y
 0.020000                 tileMoveSensitivity
 48                       grid
 0.200000                 tileCursorSize
