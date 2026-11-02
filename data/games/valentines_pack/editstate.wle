@@ -1,5 +1,5 @@
                      [sprites]
-2472                     sprites:vecsize
+2478                     sprites:vecsize
                          [sprites:0]
 "SPR_DEMO"                   name
                          [sprites:0]
@@ -7416,6 +7416,24 @@
                          [sprites:2471]
 "SPR_DJ2"                    name
                          [sprites:2471]
+                         [sprites:2472]
+"SPR_WINEBARREL1"            name
+                         [sprites:2472]
+                         [sprites:2473]
+"SPR_WINEBARREL2"            name
+                         [sprites:2473]
+                         [sprites:2474]
+"SPR_WINEBARREL3"            name
+                         [sprites:2474]
+                         [sprites:2475]
+"SPR_WINEBARREL4"            name
+                         [sprites:2475]
+                         [sprites:2476]
+"SPR_WINEBARREL5"            name
+                         [sprites:2476]
+                         [sprites:2477]
+"SPR_FLASHHALO1"             name
+                         [sprites:2477]
                      [sprites]
                      [extSprs]
 0                        extSprs:vecsize
