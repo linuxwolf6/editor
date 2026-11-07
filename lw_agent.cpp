@@ -1129,8 +1129,11 @@ int MapAgent::applyLightScenery(const AgentOpLightScenery &op)
                 continue;
             }
             const auto tile = MAPSPOT(pos.v[0], pos.v[1], 0);
-            if (tile >= AREATILE && tile < AREATILE + NUMAREAS)
+            if (tile >= AREATILE && tile < AREATILE + NUMAREAS &&
+                tile - AREATILE == tilepos_area)
+            {
                 return true;
+            }
         }
         return false;
     };
