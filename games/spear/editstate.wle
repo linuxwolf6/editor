@@ -1278,266 +1278,425 @@ false                    commit
 "puddle"                     name
 "SPR_STAT_0"                 picnum
 23                           actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:0]
                          [statInfos:1]
 "Green Barrel"               name
 "SPR_STAT_1"                 picnum
 24                           actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:1]
                          [statInfos:2]
 "Table/chairs"               name
 "SPR_STAT_2"                 picnum
 25                           actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:2]
                          [statInfos:3]
 "Floor lamp"                 name
 "SPR_STAT_3"                 picnum
 26                           actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:3]
                          [statInfos:4]
 "Chandelier"                 name
 "SPR_STAT_4"                 picnum
 27                           actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:4]
                          [statInfos:5]
 "Hanged man"                 name
 "SPR_STAT_5"                 picnum
 28                           actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:5]
                          [statInfos:6]
 "Bad food"                   name
 "SPR_STAT_6"                 picnum
 29                           actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:6]
                          [statInfos:7]
 "Red pillar"                 name
 "SPR_STAT_7"                 picnum
 30                           actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:7]
                          [statInfos:8]
 "Tree"                       name
 "SPR_STAT_8"                 picnum
 31                           actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:8]
                          [statInfos:9]
 "Skeleton flat"              name
 "SPR_STAT_9"                 picnum
 32                           actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:9]
                          [statInfos:10]
 "Sink"                       name
 "SPR_STAT_10"                picnum
 33                           actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:10]
                          [statInfos:11]
 "Potted plant"               name
 "SPR_STAT_11"                picnum
 34                           actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:11]
                          [statInfos:12]
 "Urn"                        name
 "SPR_STAT_12"                picnum
 35                           actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:12]
                          [statInfos:13]
 "Bare table"                 name
 "SPR_STAT_13"                picnum
 36                          actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:13]
                          [statInfos:14]
 "Ceiling light"              name
 "SPR_STAT_14"                picnum
 37                           actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:14]
                          [statInfos:15]
 "Gibs!"                      name
 "SPR_STAT_15"                picnum
 38                           actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:15]
                          [statInfos:16]
 "suit of armor"              name
 "SPR_STAT_16"                picnum
 39                           actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:16]
                          [statInfos:17]
 "Hanging cage"               name
 "SPR_STAT_17"                picnum
 40                           actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:17]
                          [statInfos:18]
 "SkeletoninCage"             name
 "SPR_STAT_18"                picnum
 41                           actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:18]
                          [statInfos:19]
 "Skeleton relax"             name
 "SPR_STAT_19"                picnum
 42                           actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:19]
                          [statInfos:20]
 "Key 1"                      name
 "SPR_STAT_20"                picnum
 43                            actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:20]
                          [statInfos:21]
 "Key 2"                      name
 "SPR_STAT_21"                picnum
 44                            actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:21]
                          [statInfos:22]
 "gibs"                       name
 "SPR_STAT_22"                picnum
 45                            actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:22]
                          [statInfos:23]
 "stuff"                      name
 "SPR_STAT_23"                picnum
 46                           actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:23]
                          [statInfos:24]
 "Good food"                  name
 "SPR_STAT_24"                picnum
 47                            actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:24]
                          [statInfos:25]
 "First aid"                  name
 "SPR_STAT_25"                 picnum
 48                           actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:25]
                          [statInfos:26]
 "Clip"                       name
 "SPR_STAT_26"                 picnum
 49                           actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:26]
                          [statInfos:27]
 "Machine gun"                name
 "SPR_STAT_27"                picnum
 50                            actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:27]
                          [statInfos:28]
 "Gatling gun"                name
 "SPR_STAT_28"                picnum
 51                            actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:28]
                          [statInfos:29]
 "Cross"                      name
 "SPR_STAT_29"                picnum
 52                            actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:29]
                          [statInfos:30]
 "Chalice"                    name
 "SPR_STAT_30"                picnum
 53                           actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:30]
                          [statInfos:31]
 "Bible"                      name
 "SPR_STAT_31"                picnum
 54                           actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:31]
                          [statInfos:32]
 "crown"                      name
 "SPR_STAT_32"                picnum
 55                           actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:32]
                          [statInfos:33]
 "one up"                     name
 "SPR_STAT_33"                picnum
 56                           actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:33]
                          [statInfos:34]
 "gibs"                       name
 "SPR_STAT_34"                picnum
 57                           actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:34]
                          [statInfos:35]
 "barrel"                     name
 "SPR_STAT_35"                picnum
 58                            actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:35]
                          [statInfos:36]
 "well"                       name
 "SPR_STAT_36"                picnum
 59                            actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:36]
                          [statInfos:37]
 "Empty well"                 name
 "SPR_STAT_37"                picnum
 60                            actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:37]
                          [statInfos:38]
 "Gibs 2"                     name
 "SPR_STAT_38"                picnum
 61                            actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:38]
                          [statInfos:39]
 "flag"                       name
 "SPR_STAT_39"                picnum
 62                            actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:39]
                          [statInfos:40]
 "Red light"                  name
 "SPR_STAT_40"                picnum
 63                            actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:40]
                          [statInfos:41]
 "junk"                       name
 "SPR_STAT_41"                picnum
 64                            actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:41]
                          [statInfos:42]
 "junk 2"                     name
 "SPR_STAT_42"                picnum
 65                            actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:42]
                          [statInfos:43]
 "junk 3"                     name
 "SPR_STAT_43"                picnum
 66                            actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:43]
                          [statInfos:44]
 "Gibs!"                      name
 "SPR_STAT_44"                picnum
 67                            actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:44]
                          [statInfos:45]
 "stove"                      name
 "SPR_STAT_45"                picnum
 68                           actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:45]
                          [statInfos:46]
 "spears"                     name
 "SPR_STAT_46"                picnum
 69                            actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:46]
                          [statInfos:47]
 "vines"                      name
 "SPR_STAT_47"                picnum
 70                            actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:47]
                          [statInfos:48]
 "marble pillar"              name
 "SPR_STAT_48"                picnum
 71                           actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:48]
                          [statInfos:49]
 "bonus 25 clip"              name
 "SPR_STAT_49"                picnum
 72                           actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:49]
                          [statInfos:50]
 "truck"                      name
 "SPR_STAT_50"                picnum
 73                            actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:50]
                          [statInfos:51]
 "SPEAR OF DESTINY!"          name
 "SPR_STAT_51"                picnum
 74                            actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:51]
                          [statInfos:61]
 "dead guard"                 name
 "SPR_GRD_DEAD"               picnum
 124                          actor
+-1                           nbMrkId -1:NONE
+-1                           nbTileId -1:NONE
+-1                           lightId
                          [statInfos:61]
                      [statInfos]
                      [spawns]
@@ -1550,6 +1709,7 @@ false                        patrol
 1                            skill
 108                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:0]
                          [spawns:1]
 "guard"                      enemyName
@@ -1559,6 +1719,7 @@ false                        patrol
 1                            skill
 109                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:1]
                          [spawns:2]
 "guard"                      enemyName
@@ -1568,6 +1729,7 @@ false                        patrol
 1                            skill
 110                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:2]
                          [spawns:3]
 "guard"                      enemyName
@@ -1577,6 +1739,7 @@ false                        patrol
 1                            skill
 111                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:3]
                          [spawns:4]
 "guard"                      enemyName
@@ -1586,6 +1749,7 @@ true                         patrol
 1                            skill
 112                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:4]
                          [spawns:5]
 "guard"                      enemyName
@@ -1595,6 +1759,7 @@ true                         patrol
 1                            skill
 113                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:5]
                          [spawns:6]
 "guard"                      enemyName
@@ -1604,6 +1769,7 @@ true                         patrol
 1                            skill
 114                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:6]
                          [spawns:7]
 "guard"                      enemyName
@@ -1613,6 +1779,7 @@ true                         patrol
 1                            skill
 115                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:7]
                          [spawns:8]
 "guard"                      enemyName
@@ -1622,6 +1789,7 @@ false                        patrol
 2                            skill
 144                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:8]
                          [spawns:9]
 "guard"                      enemyName
@@ -1631,6 +1799,7 @@ false                        patrol
 2                            skill
 145                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:9]
                          [spawns:10]
 "guard"                      enemyName
@@ -1640,6 +1809,7 @@ false                        patrol
 2                            skill
 146                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:10]
                          [spawns:11]
 "guard"                      enemyName
@@ -1649,6 +1819,7 @@ false                        patrol
 2                            skill
 147                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:11]
                          [spawns:12]
 "guard"                      enemyName
@@ -1658,6 +1829,7 @@ true                         patrol
 2                            skill
 148                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:12]
                          [spawns:13]
 "guard"                      enemyName
@@ -1667,6 +1839,7 @@ true                         patrol
 2                            skill
 149                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:13]
                          [spawns:14]
 "guard"                      enemyName
@@ -1676,6 +1849,7 @@ true                         patrol
 2                            skill
 150                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:14]
                          [spawns:15]
 "guard"                      enemyName
@@ -1685,6 +1859,7 @@ true                         patrol
 2                            skill
 151                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:15]
                          [spawns:16]
 "guard"                      enemyName
@@ -1694,6 +1869,7 @@ false                        patrol
 3                            skill
 180                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:16]
                          [spawns:17]
 "guard"                      enemyName
@@ -1703,6 +1879,7 @@ false                        patrol
 3                            skill
 181                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:17]
                          [spawns:18]
 "guard"                      enemyName
@@ -1712,6 +1889,7 @@ false                        patrol
 3                            skill
 182                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:18]
                          [spawns:19]
 "guard"                      enemyName
@@ -1721,6 +1899,7 @@ false                        patrol
 3                            skill
 183                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:19]
                          [spawns:20]
 "guard"                      enemyName
@@ -1730,6 +1909,7 @@ true                         patrol
 3                            skill
 184                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:20]
                          [spawns:21]
 "guard"                      enemyName
@@ -1739,6 +1919,7 @@ true                         patrol
 3                            skill
 185                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:21]
                          [spawns:22]
 "guard"                      enemyName
@@ -1748,6 +1929,7 @@ true                         patrol
 3                            skill
 186                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:22]
                          [spawns:23]
 "guard"                      enemyName
@@ -1757,6 +1939,7 @@ true                         patrol
 3                            skill
 187                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:23]
                          [spawns:24]
 "officer"                      enemyName
@@ -1766,6 +1949,7 @@ false                        patrol
 1                            skill
 116                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:24]
                          [spawns:25]
 "officer"                      enemyName
@@ -1775,6 +1959,7 @@ false                        patrol
 1                            skill
 117                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:25]
                          [spawns:26]
 "officer"                      enemyName
@@ -1784,6 +1969,7 @@ false                        patrol
 1                            skill
 118                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:26]
                          [spawns:27]
 "officer"                      enemyName
@@ -1793,6 +1979,7 @@ false                        patrol
 1                            skill
 119                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:27]
                          [spawns:28]
 "officer"                      enemyName
@@ -1802,6 +1989,7 @@ true                         patrol
 1                            skill
 120                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:28]
                          [spawns:29]
 "officer"                      enemyName
@@ -1811,6 +1999,7 @@ true                         patrol
 1                            skill
 121                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:29]
                          [spawns:30]
 "officer"                      enemyName
@@ -1820,6 +2009,7 @@ true                         patrol
 1                            skill
 122                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:30]
                          [spawns:31]
 "officer"                      enemyName
@@ -1829,6 +2019,7 @@ true                         patrol
 1                            skill
 123                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:31]
                          [spawns:32]
 "officer"                      enemyName
@@ -1838,6 +2029,7 @@ false                        patrol
 2                            skill
 152                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:32]
                          [spawns:33]
 "officer"                      enemyName
@@ -1847,6 +2039,7 @@ false                        patrol
 2                            skill
 153                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:33]
                          [spawns:34]
 "officer"                      enemyName
@@ -1856,6 +2049,7 @@ false                        patrol
 2                            skill
 154                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:34]
                          [spawns:35]
 "officer"                      enemyName
@@ -1865,6 +2059,7 @@ false                        patrol
 2                            skill
 155                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:35]
                          [spawns:36]
 "officer"                      enemyName
@@ -1874,6 +2069,7 @@ true                         patrol
 2                            skill
 156                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:36]
                          [spawns:37]
 "officer"                      enemyName
@@ -1883,6 +2079,7 @@ true                         patrol
 2                            skill
 157                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:37]
                          [spawns:38]
 "officer"                      enemyName
@@ -1892,6 +2089,7 @@ true                         patrol
 2                            skill
 158                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:38]
                          [spawns:39]
 "officer"                      enemyName
@@ -1901,6 +2099,7 @@ true                         patrol
 2                            skill
 159                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:39]
                          [spawns:40]
 "officer"                      enemyName
@@ -1910,6 +2109,7 @@ false                        patrol
 3                            skill
 188                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:40]
                          [spawns:41]
 "officer"                      enemyName
@@ -1919,6 +2119,7 @@ false                        patrol
 3                            skill
 189                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:41]
                          [spawns:42]
 "officer"                      enemyName
@@ -1928,6 +2129,7 @@ false                        patrol
 3                            skill
 190                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:42]
                          [spawns:43]
 "officer"                      enemyName
@@ -1937,6 +2139,7 @@ false                        patrol
 3                            skill
 191                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:43]
                          [spawns:44]
 "officer"                      enemyName
@@ -1946,6 +2149,7 @@ true                         patrol
 3                            skill
 192                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:44]
                          [spawns:45]
 "officer"                      enemyName
@@ -1955,6 +2159,7 @@ true                         patrol
 3                            skill
 193                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:45]
                          [spawns:46]
 "officer"                      enemyName
@@ -1964,6 +2169,7 @@ true                         patrol
 3                            skill
 194                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:46]
                          [spawns:47]
 "officer"                      enemyName
@@ -1973,6 +2179,7 @@ true                         patrol
 3                            skill
 195                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:47]
                          [spawns:48]
 "ss"                      enemyName
@@ -1982,6 +2189,7 @@ false                        patrol
 1                            skill
 126                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:48]
                          [spawns:49]
 "ss"                      enemyName
@@ -1991,6 +2199,7 @@ false                        patrol
 1                            skill
 127                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:49]
                          [spawns:50]
 "ss"                      enemyName
@@ -2000,6 +2209,7 @@ false                        patrol
 1                            skill
 128                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:50]
                          [spawns:51]
 "ss"                      enemyName
@@ -2009,6 +2219,7 @@ false                        patrol
 1                            skill
 129                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:51]
                          [spawns:52]
 "ss"                      enemyName
@@ -2018,6 +2229,7 @@ true                         patrol
 1                            skill
 130                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:52]
                          [spawns:53]
 "ss"                      enemyName
@@ -2027,6 +2239,7 @@ true                         patrol
 1                            skill
 131                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:53]
                          [spawns:54]
 "ss"                      enemyName
@@ -2036,6 +2249,7 @@ true                         patrol
 1                            skill
 132                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:54]
                          [spawns:55]
 "ss"                      enemyName
@@ -2045,6 +2259,7 @@ true                         patrol
 1                            skill
 133                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:55]
                          [spawns:56]
 "ss"                      enemyName
@@ -2054,6 +2269,7 @@ false                        patrol
 2                            skill
 162                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:56]
                          [spawns:57]
 "ss"                      enemyName
@@ -2063,6 +2279,7 @@ false                        patrol
 2                            skill
 163                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:57]
                          [spawns:58]
 "ss"                      enemyName
@@ -2072,6 +2289,7 @@ false                        patrol
 2                            skill
 164                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:58]
                          [spawns:59]
 "ss"                      enemyName
@@ -2081,6 +2299,7 @@ false                        patrol
 2                            skill
 165                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:59]
                          [spawns:60]
 "ss"                      enemyName
@@ -2090,6 +2309,7 @@ true                         patrol
 2                            skill
 166                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:60]
                          [spawns:61]
 "ss"                      enemyName
@@ -2099,6 +2319,7 @@ true                         patrol
 2                            skill
 167                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:61]
                          [spawns:62]
 "ss"                      enemyName
@@ -2108,6 +2329,7 @@ true                         patrol
 2                            skill
 168                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:62]
                          [spawns:63]
 "ss"                      enemyName
@@ -2117,6 +2339,7 @@ true                         patrol
 2                            skill
 169                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:63]
                          [spawns:64]
 "ss"                      enemyName
@@ -2126,6 +2349,7 @@ false                        patrol
 3                            skill
 198                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:64]
                          [spawns:65]
 "ss"                      enemyName
@@ -2135,6 +2359,7 @@ false                        patrol
 3                            skill
 199                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:65]
                          [spawns:66]
 "ss"                      enemyName
@@ -2144,6 +2369,7 @@ false                        patrol
 3                            skill
 200                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:66]
                          [spawns:67]
 "ss"                      enemyName
@@ -2153,6 +2379,7 @@ false                        patrol
 3                            skill
 201                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:67]
                          [spawns:68]
 "ss"                      enemyName
@@ -2162,6 +2389,7 @@ true                         patrol
 3                            skill
 202                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:68]
                          [spawns:69]
 "ss"                      enemyName
@@ -2171,6 +2399,7 @@ true                         patrol
 3                            skill
 203                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:69]
                          [spawns:70]
 "ss"                      enemyName
@@ -2180,6 +2409,7 @@ true                         patrol
 3                            skill
 204                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:70]
                          [spawns:71]
 "ss"                      enemyName
@@ -2189,6 +2419,7 @@ true                         patrol
 3                            skill
 205                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:71]
                          [spawns:72]
 "dog"                      enemyName
@@ -2198,6 +2429,7 @@ false                        patrol
 1                            skill
 134                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:72]
                          [spawns:73]
 "dog"                      enemyName
@@ -2207,6 +2439,7 @@ false                        patrol
 1                            skill
 135                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:73]
                          [spawns:74]
 "dog"                      enemyName
@@ -2216,6 +2449,7 @@ false                        patrol
 1                            skill
 136                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:74]
                          [spawns:75]
 "dog"                      enemyName
@@ -2225,6 +2459,7 @@ false                        patrol
 1                            skill
 137                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:75]
                          [spawns:76]
 "dog"                      enemyName
@@ -2234,6 +2469,7 @@ true                         patrol
 1                            skill
 138                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:76]
                          [spawns:77]
 "dog"                      enemyName
@@ -2243,6 +2479,7 @@ true                         patrol
 1                            skill
 139                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:77]
                          [spawns:78]
 "dog"                      enemyName
@@ -2252,6 +2489,7 @@ true                         patrol
 1                            skill
 140                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:78]
                          [spawns:79]
 "dog"                      enemyName
@@ -2261,6 +2499,7 @@ true                         patrol
 1                            skill
 141                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:79]
                          [spawns:80]
 "dog"                      enemyName
@@ -2270,6 +2509,7 @@ false                        patrol
 2                            skill
 170                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:80]
                          [spawns:81]
 "dog"                      enemyName
@@ -2279,6 +2519,7 @@ false                        patrol
 2                            skill
 171                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:81]
                          [spawns:82]
 "dog"                      enemyName
@@ -2288,6 +2529,7 @@ false                        patrol
 2                            skill
 172                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:82]
                          [spawns:83]
 "dog"                      enemyName
@@ -2297,6 +2539,7 @@ false                        patrol
 2                            skill
 173                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:83]
                          [spawns:84]
 "dog"                      enemyName
@@ -2306,6 +2549,7 @@ true                         patrol
 2                            skill
 174                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:84]
                          [spawns:85]
 "dog"                      enemyName
@@ -2315,6 +2559,7 @@ true                         patrol
 2                            skill
 175                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:85]
                          [spawns:86]
 "dog"                      enemyName
@@ -2324,6 +2569,7 @@ true                         patrol
 2                            skill
 176                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:86]
                          [spawns:87]
 "dog"                      enemyName
@@ -2333,6 +2579,7 @@ true                         patrol
 2                            skill
 177                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:87]
                          [spawns:88]
 "dog"                      enemyName
@@ -2342,6 +2589,7 @@ false                        patrol
 3                            skill
 206                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:88]
                          [spawns:89]
 "dog"                      enemyName
@@ -2351,6 +2599,7 @@ false                        patrol
 3                            skill
 207                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:89]
                          [spawns:90]
 "dog"                      enemyName
@@ -2360,6 +2609,7 @@ false                        patrol
 3                            skill
 208                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:90]
                          [spawns:91]
 "dog"                      enemyName
@@ -2369,6 +2619,7 @@ false                        patrol
 3                            skill
 209                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:91]
                          [spawns:92]
 "dog"                      enemyName
@@ -2378,6 +2629,7 @@ true                         patrol
 3                            skill
 210                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:92]
                          [spawns:93]
 "dog"                      enemyName
@@ -2387,6 +2639,7 @@ true                         patrol
 3                            skill
 211                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:93]
                          [spawns:94]
 "dog"                      enemyName
@@ -2396,6 +2649,7 @@ true                         patrol
 3                            skill
 212                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:94]
                          [spawns:95]
 "dog"                      enemyName
@@ -2405,6 +2659,7 @@ true                         patrol
 3                            skill
 213                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:95]
                          [spawns:96]
 "spectre"                    enemyName
@@ -2414,6 +2669,7 @@ false                        patrol
 ""                           skill
 106                          actor
 0                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:96]
                          [spawns:97]
 "angel"                      enemyName
@@ -2423,6 +2679,7 @@ false                        patrol
 ""                           skill
 107                          actor
 0                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:97]
                          [spawns:98]
 "trans"                      enemyName
@@ -2432,6 +2689,7 @@ false                        patrol
 ""                           skill
 125                          actor
 0                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:98]
                          [spawns:99]
 "uber"                       enemyName
@@ -2441,6 +2699,7 @@ false                        patrol
 ""                           skill
 142                          actor
 0                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:99]
                          [spawns:100]
 "will"                       enemyName
@@ -2450,6 +2709,7 @@ false                        patrol
 ""                           skill
 143                          actor
 0                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:100]
                          [spawns:101]
 "death"                      enemyName
@@ -2459,6 +2719,7 @@ false                        patrol
 ""                           skill
 161                          actor
 0                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:101]
                          [spawns:107]
 "player"                     enemyName
@@ -2468,6 +2729,7 @@ false                        patrol
 ""                           skill
 19                           actor
 0                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:107]
                          [spawns:108]
 "player"                     enemyName
@@ -2477,6 +2739,7 @@ false                        patrol
 ""                           skill
 20                           actor
 0                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:108]
                          [spawns:109]
 "player"                     enemyName
@@ -2486,6 +2749,7 @@ false                        patrol
 ""                           skill
 21                           actor
 0                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:109]
                          [spawns:110]
 "player"                     enemyName
@@ -2495,6 +2759,7 @@ false                        patrol
 ""                           skill
 22                           actor
 0                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:110]
                          [spawns:111]
 "mutant"                      enemyName
@@ -2504,6 +2769,7 @@ false                        patrol
 1                            skill
 216                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:111]
                          [spawns:112]
 "mutant"                      enemyName
@@ -2513,6 +2779,7 @@ false                        patrol
 1                            skill
 217                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:112]
                          [spawns:113]
 "mutant"                      enemyName
@@ -2522,6 +2789,7 @@ false                        patrol
 1                            skill
 218                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:113]
                          [spawns:114]
 "mutant"                      enemyName
@@ -2531,6 +2799,7 @@ false                        patrol
 1                            skill
 219                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:114]
                          [spawns:115]
 "mutant"                      enemyName
@@ -2540,6 +2809,7 @@ true                         patrol
 1                            skill
 220                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:115]
                          [spawns:116]
 "mutant"                      enemyName
@@ -2549,6 +2819,7 @@ true                         patrol
 1                            skill
 221                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:116]
                          [spawns:117]
 "mutant"                      enemyName
@@ -2558,6 +2829,7 @@ true                         patrol
 1                            skill
 222                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:117]
                          [spawns:118]
 "mutant"                      enemyName
@@ -2567,6 +2839,7 @@ true                         patrol
 1                            skill
 223                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:118]
                          [spawns:119]
 "mutant"                      enemyName
@@ -2576,6 +2849,7 @@ false                        patrol
 2                            skill
 234                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:119]
                          [spawns:120]
 "mutant"                      enemyName
@@ -2585,6 +2859,7 @@ false                        patrol
 2                            skill
 235                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:120]
                          [spawns:121]
 "mutant"                      enemyName
@@ -2594,6 +2869,7 @@ false                        patrol
 2                            skill
 236                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:121]
                          [spawns:122]
 "mutant"                      enemyName
@@ -2603,6 +2879,7 @@ false                        patrol
 2                            skill
 237                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:122]
                          [spawns:123]
 "mutant"                      enemyName
@@ -2612,6 +2889,7 @@ true                         patrol
 2                            skill
 238                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:123]
                          [spawns:124]
 "mutant"                      enemyName
@@ -2621,6 +2899,7 @@ true                         patrol
 2                            skill
 239                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:124]
                          [spawns:125]
 "mutant"                      enemyName
@@ -2630,6 +2909,7 @@ true                         patrol
 2                            skill
 240                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:125]
                          [spawns:126]
 "mutant"                      enemyName
@@ -2639,6 +2919,7 @@ true                         patrol
 2                            skill
 241                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:126]
                          [spawns:127]
 "mutant"                      enemyName
@@ -2648,6 +2929,7 @@ false                        patrol
 3                            skill
 252                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:127]
                          [spawns:128]
 "mutant"                      enemyName
@@ -2657,6 +2939,7 @@ false                        patrol
 3                            skill
 253                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:128]
                          [spawns:129]
 "mutant"                      enemyName
@@ -2666,6 +2949,7 @@ false                        patrol
 3                            skill
 254                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:129]
                          [spawns:130]
 "mutant"                      enemyName
@@ -2675,6 +2959,7 @@ false                        patrol
 3                            skill
 255                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:130]
                          [spawns:131]
 "mutant"                      enemyName
@@ -2684,6 +2969,7 @@ true                         patrol
 3                            skill
 256                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:131]
                          [spawns:132]
 "mutant"                      enemyName
@@ -2693,6 +2979,7 @@ true                         patrol
 3                            skill
 257                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:132]
                          [spawns:133]
 "mutant"                      enemyName
@@ -2702,6 +2989,7 @@ true                         patrol
 3                            skill
 258                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:133]
                          [spawns:134]
 "mutant"                      enemyName
@@ -2711,6 +2999,7 @@ true                         patrol
 3                            skill
 259                          actor
 1                            rotate
+-1                           nbMrkId -1:NONE
                          [spawns:134]
                      [spawns]
 0                    activeTool 0:mapTool
@@ -2721,7 +3010,9 @@ true                         patrol
 0.020000                 tileMoveSensitivity
 32                       grid
 0.200000                 tileCursorSize
-false                    ceilingMode
+1                        ceilingMode
+0                        lightTileComponent 0:Ambient
+0                        lightTileControlMask
 0                        planeToManip
 false                    fillArea
 0                        areaCode
@@ -2742,6 +3033,38 @@ true                             mouseEnabled
 0                                mouseButton 0:Left
 0                                mouseEvent 0:Down
                              [pasteTile]
+                             [lockEditTile]
+"l"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [lockEditTile]
+                             [unlockEditTile]
+"shift-l"                        key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [unlockEditTile]
+                             [fillPasteTile]
+"ctrl-f"                         key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [fillPasteTile]
+                             [fixUpFloors]
+""                               key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [fixUpFloors]
                              [flipXyTileBox]
 "f"                              key
 false                            go
@@ -2750,6 +3073,22 @@ false                            mouseEnabled
 0                                mouseButton 0:Left
 0                                mouseEvent 0:Down
                              [flipXyTileBox]
+                             [flipXTileBox]
+"ctrl-x"                         key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [flipXTileBox]
+                             [flipYTileBox]
+"ctrl-y"                         key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [flipYTileBox]
                              [zoomIn]
 "="                              key
 false                            go
@@ -2774,6 +3113,14 @@ false                            mouseEnabled
 0                                mouseButton 0:Left
 0                                mouseEvent 0:Down
                              [toggleCeilingMode]
+                             [toggleShadedLightMode]
+"s"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [toggleShadedLightMode]
                              [pushWall]
 "p"                              key
 false                            go
@@ -2783,7 +3130,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [pushWall]
                              [ambush]
-"a"                              key
+"m"                              key
 false                            go
 1                                event 1:Pressed
 false                            mouseEnabled
@@ -2814,6 +3161,14 @@ false                            mouseEnabled
 0                                mouseButton 0:Left
 0                                mouseEvent 0:Down
                              [loadMaps]
+                             [exportConfig]
+"ctrl-o"                         key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [exportConfig]
                              [picker]
 "tab"                            key
 false                            go
@@ -2887,7 +3242,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [prevMap]
                              [moveTileLeft]
-""                               key
+"shift-left-arrow"               key
 false                            go
 3                                event 3:Repeat
 false                            mouseEnabled
@@ -2895,7 +3250,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [moveTileLeft]
                              [moveTileRight]
-""                               key
+"shift-right-arrow"              key
 false                            go
 3                                event 3:Repeat
 false                            mouseEnabled
@@ -2903,7 +3258,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [moveTileRight]
                              [moveTileUp]
-""                               key
+"shift-up-arrow"                 key
 false                            go
 3                                event 3:Repeat
 false                            mouseEnabled
@@ -2911,7 +3266,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [moveTileUp]
                              [moveTileDown]
-""                               key
+"shift-down-arrow"               key
 false                            go
 3                                event 3:Repeat
 false                            mouseEnabled
@@ -2951,7 +3306,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [moveViewDown]
                              [shiftTileLeft]
-"shift-left-arrow"               key
+""                               key
 false                            go
 3                                event 3:Repeat
 false                            mouseEnabled
@@ -2959,7 +3314,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [shiftTileLeft]
                              [shiftTileRight]
-"shift-right-arrow"              key
+""                               key
 false                            go
 3                                event 3:Repeat
 false                            mouseEnabled
@@ -2967,7 +3322,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [shiftTileRight]
                              [shiftTileUp]
-"shift-up-arrow"                 key
+""                               key
 false                            go
 3                                event 3:Repeat
 false                            mouseEnabled
@@ -2975,7 +3330,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [shiftTileUp]
                              [shiftTileDown]
-"shift-down-arrow"               key
+""                               key
 false                            go
 3                                event 3:Repeat
 false                            mouseEnabled
@@ -3047,7 +3402,7 @@ false                            mouseEnabled
 0                                mouseEvent 0:Down
                              [pfAddBlockActor]
                              [toggle3DView]
-"3"                              key
+"shift-d"                        key
 false                            go
 1                                event 1:Pressed
 false                            mouseEnabled
@@ -3062,6 +3417,94 @@ false                            mouseEnabled
 0                                mouseButton 0:Left
 0                                mouseEvent 0:Down
                              [toggle3DViewCaptureInput]
+                             [nbRaiseHeight]
+"a"                              key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [nbRaiseHeight]
+                             [nbLowerHeight]
+"z"                              key
+false                            go
+3                                event 3:Repeat
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [nbLowerHeight]
+                             [lightMode]
+"a"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [lightMode]
+                             [tilesetMode]
+"shift-t"                        key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [tilesetMode]
+                             [prepareTileset]
+"u"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [prepareTileset]
+                             [clearTileset]
+"r"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [clearTileset]
+                             [regenerateTilesets]
+"ctrl-u"                         key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [regenerateTilesets]
+                             [agentExecute]
+"ctrl-g"                         key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [agentExecute]
+                             [agentCommandEdit]
+"`"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [agentCommandEdit]
+                             [setMark]
+"ctrl-space"                     key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [setMark]
+                             [lightScenery]
+""                               key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [lightScenery]
                          [commandSet]
                          [tileReplace]
 0                            sourceTileFirst
@@ -3072,6 +3515,13 @@ false                            mouseEnabled
 false                        go
                          [tileReplace]
 false                    showGrid
+                         [saveLoad]
+4                            fileFormat 4:TileShooter
+""                           rawFileName
+""                           nbFileName
+""                           ceFileName
+""                           tsFileName
+                         [saveLoad]
 43                       seekActors[0]
 44                       seekActors[1]
 0                        seekActors[2]
@@ -3089,6 +3539,51 @@ false                        activeDisplay
 false                        captureInput
 0.000000                     scale
                          [view3D]
+                         [rawMapEntrySeq]
+6                            rawMapEntrySeq:vecsize
+                             [rawMapEntrySeq:0]
+3                                fileFormat 3:CE
+"repatriated.map"                rawFileName
+"maps/LinuxWolf/repatriated.map"             ceFileName
+"maps/LinuxWolf/repatriated_ts.map"             tsFileName
+true                             loadable
+                             [rawMapEntrySeq:0]
+                             [rawMapEntrySeq:1]
+3                                fileFormat 3:CE
+"tileset-3x3.map"                rawFileName
+""                               ceFileName
+""                               tsFileName
+true                             loadable
+                             [rawMapEntrySeq:1]
+                             [rawMapEntrySeq:2]
+3                                fileFormat 3:CE
+"tileset-4x4.map"                rawFileName
+""                               ceFileName
+""                               tsFileName
+true                             loadable
+                             [rawMapEntrySeq:2]
+                             [rawMapEntrySeq:3]
+3                                fileFormat 3:CE
+"fifty_fifty.map"                rawFileName
+"maps/LinuxWolf/fifty_fifty.map"             ceFileName
+"maps/LinuxWolf/fifty_fifty_ts.map"             tsFileName
+true                             loadable
+                             [rawMapEntrySeq:3]
+                             [rawMapEntrySeq:4]
+3                                fileFormat 3:CE
+"afinity.map"                    rawFileName
+"maps/LinuxWolf/afinity.map"             ceFileName
+"maps/LinuxWolf/afinity_ts.map"             tsFileName
+true                             loadable
+                             [rawMapEntrySeq:4]
+                             [rawMapEntrySeq:5]
+3                                fileFormat 3:CE
+"test.map"                       rawFileName
+"maps/LinuxWolf/test.map"             ceFileName
+"maps/LinuxWolf/test_ts.map"             tsFileName
+true                             loadable
+                             [rawMapEntrySeq:5]
+                         [rawMapEntrySeq]
                      [mapTool]
                      [tileViewer]
 2889                     tileSelector
@@ -3097,6 +3592,8 @@ false                        captureInput
 3                            tilesDown
 false                        toSpriteStart
 false                        toWallStart
+false                        toSoundStart
+false                        exportTile
                          [extraOptions]
                          [statInfoMaker]
 false                        doInsert
@@ -3191,6 +3688,14 @@ false                            mouseEnabled
 0                                mouseButton 0:Left
 0                                mouseEvent 0:Down
                              [colorIndex]
+                             [tileset]
+"t"                              key
+false                            go
+1                                event 1:Pressed
+false                            mouseEnabled
+0                                mouseButton 0:Left
+0                                mouseEvent 0:Down
+                             [tileset]
                              [nextPage]
 "pgdn"                           key
 false                            go
