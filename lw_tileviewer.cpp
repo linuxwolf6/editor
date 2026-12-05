@@ -118,7 +118,10 @@ void TileViewer::drawTileInfo()
 		lwlib_Snprintf(tmpStr, "%d", priv.tileSelector);
 	}
 
-	priv.font->printPosFit(vec2i(0, 0), tmpStr);
+	lwlib_Copy(priv.tileInfoBuffer, tmpStr);
+#ifndef USE_IMGUI
+	priv.font->printPosFit(vec2i(0, 0), priv.tileInfoBuffer);
+#endif
 }
 
 static void lwlib_TileViewer_StatInfoMaker_AddToEdit(
@@ -368,6 +371,10 @@ void TileViewer::draw(Gl *gl)
 	{
 		drawTileInfo();
 	}
+	else
+	{
+		priv.tileInfoBuffer[0] = '\0';
+	}
 }
 
 void TileViewer::drawImgui()
@@ -381,6 +388,7 @@ void TileViewer::drawImgui()
 		ImGuiWindowFlags_AlwaysAutoResize))
 	{
 		ImGui::End();
+		Imgui::drawStatusBar(priv.tileInfoBuffer);
 		return;
 	}
 
@@ -469,6 +477,7 @@ void TileViewer::drawImgui()
 	}
 	ImGui::EndDisabled();
 	ImGui::End();
+	Imgui::drawStatusBar(priv.tileInfoBuffer);
 #endif
 }
 

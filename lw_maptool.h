@@ -421,6 +421,7 @@ class MapTool : public Tool {
         char agentCommandBuffer[256];
         char agentModelBuffer[128];
         char agentStatusBuffer[128];
+        char tileInfoBuffer[1024];
         std::thread *agentThread;
         std::atomic<bool> agentThreadDone;
         std::atomic<int> agentExitCode;
@@ -531,6 +532,8 @@ class MapTool : public Tool {
     void drawTileInfo();
 
     void drawTileInfoLightMode();
+
+    void drawStatusAndMessages();
 
     void drawTileCursor();
 

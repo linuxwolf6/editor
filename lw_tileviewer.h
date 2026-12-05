@@ -66,6 +66,7 @@ namespace lwlib
 			lwlib_IntMap_t diagWallImgMap;
 			TileViewer_StatInfoMaker_t statInfoMaker;
 			TileViewer_StatInfoReport_t statInfoReport;
+			lwlib_String_t tileInfoBuffer;
 		} priv;
 
 		ED_Sprite_t *selectedSprite();

@@ -26,6 +26,7 @@
 
 #if LW_IMGUI_ACTIVE
 #include <imgui.h>
+#include <cstring>
 #ifdef USE_GLFW
 #include <imgui_impl_glfw.h>
 #else
@@ -49,6 +50,59 @@ void Imgui::commandTooltip(const Command &command)
 	{
 		ImGui::SetTooltip("%s", command.inputHint().c_str());
 	}
+}
+
+float Imgui::statusBarHeight(const char *text)
+{
+	if (text == nullptr)
+	{
+		text = "";
+	}
+
+	const float lineHeight = ImGui::GetTextLineHeightWithSpacing();
+	const float paddingY = 4.0f;
+	int lineCount = 0;
+	for (const char *p = text; *p != '\0'; ++p)
+	{
+		if (*p == '\n')
+		{
+			lineCount++;
+		}
+	}
+	if (text[0] != '\0' && text[strlen(text) - 1] != '\n')
+	{
+		lineCount++;
+	}
+
+	const int reservedLineCount = (lineCount > 3) ? lineCount : 3;
+	return reservedLineCount * lineHeight + 2.0f * paddingY + 2.0f;
+}
+
+void Imgui::drawStatusBar(const char *text)
+{
+	if (text == nullptr)
+	{
+		text = "";
+	}
+
+	const ImGuiIO &io = ImGui::GetIO();
+	const float paddingY = 4.0f;
+	const float height = statusBarHeight(text);
+
+	ImGui::SetNextWindowPos(ImVec2(0.0f, io.DisplaySize.y - height), ImGuiCond_Always);
+	ImGui::SetNextWindowSize(ImVec2(io.DisplaySize.x, height), ImGuiCond_Always);
+	ImGui::SetNextWindowBgAlpha(0.92f);
+	ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(10.0f, paddingY));
+	const ImGuiWindowFlags flags = ImGuiWindowFlags_NoDecoration |
+		ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoSavedSettings |
+		ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoNav |
+		ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar;
+	if (ImGui::Begin("##StatusBar", nullptr, flags) && text[0] != '\0')
+	{
+		ImGui::TextUnformatted(text);
+	}
+	ImGui::End();
+	ImGui::PopStyleVar();
 }
 
 bool Imgui::wantsCaptureMouse()
@@ -152,6 +206,15 @@ bool Imgui::isEnabled()
 void Imgui::commandTooltip(const Command &command)
 {
 	(void)command;
+}
+
+float Imgui::statusBarHeight(const char *)
+{
+	return 0.0f;
+}
+
+void Imgui::drawStatusBar(const char *)
+{
 }
 
 bool Imgui::wantsCaptureMouse()

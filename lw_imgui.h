@@ -41,6 +41,10 @@ namespace lwlib
 		// Show the current bindings when the preceding UI item is hovered.
 		void commandTooltip(const Command &command);
 
+		// Draw status text in the reserved strip at the bottom of the window.
+		float statusBarHeight(const char *text);
+		void drawStatusBar(const char *text);
+
 		// Query after newFrame() and before forwarding input to the editor.
 		bool wantsCaptureMouse();
 		bool wantsCaptureKeyboard();
