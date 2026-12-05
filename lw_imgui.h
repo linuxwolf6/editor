@@ -29,6 +29,10 @@ namespace lwlib
 	{
 		bool isEnabled();
 
+		// Query after newFrame() and before forwarding input to the editor.
+		bool wantsCaptureMouse();
+		bool wantsCaptureKeyboard();
+
 		// Requires a current GL context; installs imgui's GLFW callbacks
 		// which chain to any previously installed callbacks.
 		void init(GLFWwindow *window);

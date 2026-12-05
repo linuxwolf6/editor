@@ -38,14 +38,24 @@ bool Imgui::isEnabled()
 	return true;
 }
 
+bool Imgui::wantsCaptureMouse()
+{
+	return ImGui::GetIO().WantCaptureMouse;
+}
+
+bool Imgui::wantsCaptureKeyboard()
+{
+	return ImGui::GetIO().WantCaptureKeyboard;
+}
+
 void Imgui::init(GLFWwindow *window)
 {
 	IMGUI_CHECKVERSION();
 	ImGui::CreateContext();
 	ImGui::StyleColorsDark();
 
-	// install_callbacks=true: imgui chains to the callbacks already
-	// installed on the window, so the editor keeps receiving input.
+	// install_callbacks=true: ImGui chains to callbacks already installed on
+	// the window, keeping the editor's event queue populated as well.
 	ImGui_ImplGlfw_InitForOpenGL(window, true);
 	ImGui_ImplOpenGL3_Init(nullptr);
 }
@@ -91,6 +101,16 @@ void Imgui::render()
 #else
 
 bool Imgui::isEnabled()
+{
+	return false;
+}
+
+bool Imgui::wantsCaptureMouse()
+{
+	return false;
+}
+
+bool Imgui::wantsCaptureKeyboard()
 {
 	return false;
 }
