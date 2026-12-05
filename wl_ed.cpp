@@ -232,6 +232,7 @@ typedef struct ED_Priv_s
 	SDL_Color *palette;
 	lwlib::Edit_Persist_t persist;
 	bool quit;
+	bool imguiCaptureKeyboard;
 	ED_SpriteSeq_t sprites;
 	lwlib_StrMap_t spriteMap;
 	ED_ExtSprSeq_t extSprs;
@@ -1007,6 +1008,35 @@ ED_t ED_Free(ED_t ed)
 	return ed;
 }
 
+static void ED_PollEvents(void)
+{
+#ifdef USE_GLFW
+	// Queue events first; ED_SendKeyEvents forwards them after ImGui updates
+	// its capture flags for this frame.
+	lwlib::Glfw::pollEvents();
+#endif
+}
+
+static void ED_UpdateInputCapture(ED_t ed)
+{
+	bool captureMouse;
+	bool captureKeyboard;
+	lwlib_GetPrivAssert(ED_Priv_t, ed);
+
+	captureMouse = lwlib::Imgui::wantsCaptureMouse();
+	captureKeyboard = lwlib::Imgui::wantsCaptureKeyboard();
+
+	if (captureKeyboard != priv->imguiCaptureKeyboard)
+	{
+		lwlib_Keys_KeyboardFocusReturned(priv->keys);
+		IN_ClearKeysDown();
+		priv->imguiCaptureKeyboard = captureKeyboard;
+	}
+
+	lwlib_Keys_SetIgnore(priv->keys, captureKeyboard);
+	priv->mouse->setIgnore(captureMouse);
+}
+
 static void ED_SendKeyEvents(ED_t ed)
 {
 	SDL_Event event;
@@ -1015,7 +1045,6 @@ static void ED_SendKeyEvents(ED_t ed)
 	lwlib_Keys_ResetTransientEvents(priv->keys);
 
 #ifdef USE_GLFW
-	lwlib::Glfw::pollEvents();
 	while (lwlib::Glfw::nextEvent(event))
 	{
 #else
@@ -1026,9 +1055,13 @@ static void ED_SendKeyEvents(ED_t ed)
 		{
 		case SDL_KEYDOWN:
 		case SDL_KEYUP:
-			lwlib_Keys_ProcessEvent(priv->keys, 
-				event.key.keysym.sym, 
-				(event.key.state == SDL_PRESSED));
+			if (!priv->imguiCaptureKeyboard)
+			{
+				lwlib_Keys_ProcessEvent(priv->keys,
+					event.key.keysym.sym,
+					(event.key.state == SDL_PRESSED));
+				IN_ProcessEvent(&event);
+			}
 			break;
 		case SDL_ACTIVEEVENT:
 			if (event.active.state & SDL_APPACTIVE)
@@ -1072,7 +1105,10 @@ static void ED_SendKeyEvents(ED_t ed)
 			break;
 		}
 
-		IN_ProcessEvent (&event);
+		if (event.type != SDL_KEYDOWN && event.type != SDL_KEYUP)
+		{
+			IN_ProcessEvent(&event);
+		}
 	}
 
 	lwlib_Keys_ProcessEvent(priv->keys, SDLK_UNKNOWN, false);
@@ -1105,9 +1141,12 @@ static void ED_LoopMenu(ED_t ed)
 
 	while (!priv->quit)
 	{
-		ED_SendKeyEvents(ed);
+		ED_PollEvents();
 
 		lwlib::Imgui::newFrame();
+		ED_UpdateInputCapture(ed);
+
+		ED_SendKeyEvents(ed);
 
 		ED_UpdateFrame(ed);
 		lwlib::g_frameTimer = lwlib::Timer();
