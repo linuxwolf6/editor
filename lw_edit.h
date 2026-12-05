@@ -393,7 +393,7 @@ namespace lwlib
 		void draw();
 
 #ifdef USE_IMGUI
-		void drawImgui();
+		void drawImgui(int &fontSizePercent);
 #endif
 
 		void updateFrame();

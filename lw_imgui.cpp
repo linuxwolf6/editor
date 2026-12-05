@@ -83,6 +83,7 @@ void Imgui::init(SDL_Window *window, SDL_GLContext context)
 	IMGUI_CHECKVERSION();
 	ImGui::CreateContext();
 	ImGui::StyleColorsDark();
+	ImGui::GetIO().Fonts->AddFontDefaultVector();
 
 #ifdef USE_GLFW
 	// Chain to callbacks already installed on the window.
@@ -104,7 +105,7 @@ void Imgui::shutdown()
 	ImGui::DestroyContext();
 }
 
-void Imgui::newFrame()
+void Imgui::newFrame(int fontSizePercent)
 {
 	ImGui_ImplOpenGL3_NewFrame();
 #ifdef USE_GLFW
@@ -112,7 +113,14 @@ void Imgui::newFrame()
 #else
 	ImGui_ImplSDL2_NewFrame();
 #endif
+	ImGui::GetStyle().FontScaleMain = fontSizePercent / 100.0f;
 	ImGui::NewFrame();
+}
+
+void Imgui::drawFontSizeControl(int &fontSizePercent)
+{
+	ImGui::SliderInt("Font size", &fontSizePercent, FontSizeMinPercent, FontSizeMaxPercent, "%d%%",
+		ImGuiSliderFlags_AlwaysClamp);
 }
 
 void Imgui::processEvent(const SDL_Event *event)
@@ -178,7 +186,7 @@ void Imgui::shutdown()
 {
 }
 
-void Imgui::newFrame()
+void Imgui::newFrame(int)
 {
 }
 

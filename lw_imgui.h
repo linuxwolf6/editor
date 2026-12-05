@@ -32,6 +32,10 @@ namespace lwlib
 	class Command;
 	namespace Imgui
 	{
+		constexpr int FontSizeMinPercent = 75;
+		constexpr int FontSizeMaxPercent = 150;
+		constexpr int FontSizeDefaultPercent = 100;
+
 		bool isEnabled();
 
 		// Show the current bindings when the preceding UI item is hovered.
@@ -57,7 +61,11 @@ namespace lwlib
 		void shutdown();
 
 		// Begin a new imgui frame; call after event polling.
-		void newFrame();
+		void newFrame(int fontSizePercent);
+
+#ifdef USE_IMGUI
+		void drawFontSizeControl(int &fontSizePercent);
+#endif
 
 		// Build the editor's imgui UI; call between newFrame and render.
 		void drawUi();

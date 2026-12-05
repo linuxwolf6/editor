@@ -24,6 +24,7 @@
 #include <stdio.h>
 #include <string>
 #ifdef USE_IMGUI
+#include "lw_imgui.h"
 #include <imgui.h>
 #endif
 using namespace lwlib;
@@ -2738,7 +2739,7 @@ void Edit::drawImguiItem(Edit_Item_t *item, Edit_Item_t *&pendingVecChange, bool
 	ImGui::PopID();
 }
 
-void Edit::drawImgui()
+void Edit::drawImgui(int &fontSizePercent)
 {
 	const ImGuiIO &io = ImGui::GetIO();
 	if (!io.WantTextInput && !io.KeyMods &&
@@ -2757,6 +2758,7 @@ void Edit::drawImgui()
 		lwlib_MIN(560.0f, io.DisplaySize.y - 60.0f)), ImGuiCond_FirstUseEver);
 	if (ImGui::Begin("Edit", &priv.active))
 	{
+		Imgui::drawFontSizeControl(fontSizePercent);
 		for (int i = 0; (size_t)i < vec_size(priv.topItem->groupItems); i++)
 		{
 			drawImguiItem(vec_at(priv.topItem->groupItems, i), pendingVecChange);
