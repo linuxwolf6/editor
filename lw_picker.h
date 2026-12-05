@@ -108,6 +108,7 @@ namespace lwlib
 			double tileCursorSize;
 			Picker_CommandSet_t commandSet;
 			bool mapToolPending;
+			bool guiInteractionMode;
 			Img_t colorIndexImgs[256];
             const TilesetPreview* tilesetPreviewPtr;
 		} priv;

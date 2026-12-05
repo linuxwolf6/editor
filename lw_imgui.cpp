@@ -52,6 +52,19 @@ bool Imgui::wantsCaptureKeyboard()
 	return ImGui::GetIO().WantCaptureKeyboard;
 }
 
+void Imgui::setMouseCursorChanges(bool enabled)
+{
+	ImGuiIO &io = ImGui::GetIO();
+	if (enabled)
+	{
+		io.ConfigFlags &= ~ImGuiConfigFlags_NoMouseCursorChange;
+	}
+	else
+	{
+		io.ConfigFlags |= ImGuiConfigFlags_NoMouseCursorChange;
+	}
+}
+
 #ifdef USE_GLFW
 void Imgui::init(GLFWwindow *window)
 #else
@@ -127,6 +140,11 @@ bool Imgui::wantsCaptureMouse()
 bool Imgui::wantsCaptureKeyboard()
 {
 	return false;
+}
+
+void Imgui::setMouseCursorChanges(bool enabled)
+{
+	(void)enabled;
 }
 
 #ifdef USE_GLFW

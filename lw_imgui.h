@@ -37,6 +37,9 @@ namespace lwlib
 		bool wantsCaptureMouse();
 		bool wantsCaptureKeyboard();
 
+		// Let the platform backend manage cursor visibility and shape.
+		void setMouseCursorChanges(bool enabled);
+
 		// Requires a current GL context.
 #ifdef USE_GLFW
 		void init(GLFWwindow *window);
