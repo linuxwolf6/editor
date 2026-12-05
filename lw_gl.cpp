@@ -27,6 +27,7 @@
 #endif
 #include "lw_glfw.h"
 #include "lw_gl.h"
+#include "lw_imgui.h"
 #include "lw_img.h"
 using namespace lwlib;
 
@@ -156,6 +157,7 @@ void Gl::setVideoMode(Gl_Screen_t *screen)
 		exit(1);
 		return;
 	}
+	Imgui::init(sdlWindow, sdlGlContext);
 #endif
 
 	screen->screenSurf = SDL_CreateRGBSurfaceWithFormat(0, screen->width,

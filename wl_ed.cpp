@@ -1008,12 +1008,24 @@ ED_t ED_Free(ED_t ed)
 	return ed;
 }
 
+#ifndef USE_GLFW
+static std::vector<SDL_Event> ED_PendingEvents;
+#endif
+
 static void ED_PollEvents(void)
 {
 #ifdef USE_GLFW
 	// Queue events first; ED_SendKeyEvents forwards them after ImGui updates
 	// its capture flags for this frame.
 	lwlib::Glfw::pollEvents();
+#else
+	SDL_Event event;
+	ED_PendingEvents.clear();
+	while (SDL_PollEvent(&event))
+	{
+		lwlib::Imgui::processEvent(&event);
+		ED_PendingEvents.push_back(event);
+	}
 #endif
 }
 
@@ -1048,8 +1060,11 @@ static void ED_SendKeyEvents(ED_t ed)
 	while (lwlib::Glfw::nextEvent(event))
 	{
 #else
-	while (SDL_PollEvent(&event))
+	for (size_t eventIndex = 0; eventIndex < ED_PendingEvents.size(); eventIndex++)
 	{
+#endif
+#ifndef USE_GLFW
+		event = ED_PendingEvents[eventIndex];
 #endif
 		switch (event.type)
 		{
@@ -1102,6 +1117,9 @@ static void ED_SendKeyEvents(ED_t ed)
 		}
 	}
 
+#ifndef USE_GLFW
+	ED_PendingEvents.clear();
+#endif
 	lwlib_Keys_ProcessEvent(priv->keys, SDLK_UNKNOWN, false);
 }
 

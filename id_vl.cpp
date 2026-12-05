@@ -2,6 +2,7 @@
 
 #include <string.h>
 #include "wl_def.h"
+#include "lw_imgui.h"
 #pragma hdrstop
 
 // Uncomment the following line, if you get destination out of bounds
@@ -75,6 +76,9 @@ CASSERT(lengthof(gamepal) == 256)
 
 void	VL_Shutdown (void)
 {
+#ifndef USE_GLFW
+    lwlib::Imgui::shutdown();
+#endif
     if (screenBuffer)
         SDL_FreeSurface(screenBuffer);
     if (screenSurf)

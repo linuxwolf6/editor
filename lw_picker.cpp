@@ -23,12 +23,12 @@
 #include "lw_tileviewer.h"
 #include "lw_command.h"
 #include "wl_def.h"
-#if defined(USE_IMGUI) && defined(USE_GLFW)
+#ifdef USE_IMGUI
 #include <imgui.h>
 #endif
 using namespace lwlib;
 
-#if defined(USE_IMGUI) && defined(USE_GLFW)
+#ifdef USE_IMGUI
 static void Picker_ImguiCommandButton(const char *label, lwlib::Command *command)
 {
 	if (ImGui::Button(label, ImVec2(-1.0f, 0.0f)))
@@ -800,7 +800,7 @@ void Picker::draw(Gl *gl)
 
 void Picker::drawImgui()
 {
-#if defined(USE_IMGUI) && defined(USE_GLFW)
+#ifdef USE_IMGUI
 	ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x - 262.0f, 44.0f),
 							ImGuiCond_FirstUseEver);
 	ImGui::SetNextWindowSize(ImVec2(250.0f, 0.0f), ImGuiCond_FirstUseEver);

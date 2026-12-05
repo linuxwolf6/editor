@@ -70,6 +70,7 @@ set(SRCS
     lw_tileviewer.cpp
     lw_picviewer.cpp
     lw_gl.cpp
+    lw_imgui.cpp
     lw_mouse.cpp
     lw_picker.cpp
     lw_command.cpp
@@ -79,6 +80,13 @@ set(SRCS
     lw_pngwrite.cpp
     asmcomp.cpp
     vieasm.cpp
+    deps/imgui/imgui.cpp
+    deps/imgui/imgui_draw.cpp
+    deps/imgui/imgui_tables.cpp
+    deps/imgui/imgui_widgets.cpp
+    deps/imgui/imgui_demo.cpp
+    deps/imgui/backends/imgui_impl_sdl2.cpp
+    deps/imgui/backends/imgui_impl_opengl3.cpp
 )
 
 set(JSON_LIB_TARGET)
@@ -114,7 +122,8 @@ find_package(OpenGL REQUIRED)
 add_executable(LegacyEditor ${SRCS} deps/glad.c)
 
 # Include dependencies if necessary
-target_include_directories(LegacyEditor PRIVATE deps)
+target_include_directories(LegacyEditor PRIVATE deps deps/imgui deps/imgui/backends)
+target_compile_definitions(LegacyEditor PRIVATE USE_IMGUI)
 
 # Link libraries
 if(WIN32)
