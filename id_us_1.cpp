@@ -749,7 +749,7 @@ US_LineInput(int x,int y,char *buf,const char *def,boolean escok,
 					cursormoved = true;
 					break;
 
-				case SDLK_KP5: //0x4c:	// Keypad 5 // TODO: hmmm...
+				case SDL_SCANCODE_KP_5: //0x4c:	// Keypad 5 // TODO: hmmm...
 				case sc_UpArrow:
 				case sc_DownArrow:
 				case sc_PgUp:

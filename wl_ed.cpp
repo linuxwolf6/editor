@@ -1063,44 +1063,35 @@ static void ED_SendKeyEvents(ED_t ed)
 				IN_ProcessEvent(&event);
 			}
 			break;
-		case SDL_ACTIVEEVENT:
-			if (event.active.state & SDL_APPACTIVE)
+		case SDL_WINDOWEVENT:
+			switch (event.window.event)
 			{
-				if (event.active.gain)
-				{
-					priv->sdlApp.visible = true;
-				}
-				else
-				{
-					priv->sdlApp.visible = false;
-				}
-			}
-			if (event.active.state & SDL_APPMOUSEFOCUS)
-			{
-				if (event.active.gain)
-				{
-					priv->sdlApp.mouseFocus = true;
-					priv->mouse->setActiveFlagState(
-						lwlib::Mouse_ActiveFlag::AppFocus, true);
-				}
-				else
-				{
-					priv->sdlApp.mouseFocus = false;
-					priv->mouse->setActiveFlagState(
-						lwlib::Mouse_ActiveFlag::AppFocus, false);
-				}
-			}
-			if (event.active.state & SDL_APPINPUTFOCUS)
-			{
-				if (event.active.gain)
-				{
-					priv->sdlApp.keyboardFocus = true;
-					lwlib_Keys_KeyboardFocusReturned(priv->keys);
-				}
-				else
-				{
-					priv->sdlApp.keyboardFocus = false;
-				}
+			case SDL_WINDOWEVENT_SHOWN:
+			case SDL_WINDOWEVENT_EXPOSED:
+			case SDL_WINDOWEVENT_RESTORED:
+				priv->sdlApp.visible = true;
+				break;
+			case SDL_WINDOWEVENT_HIDDEN:
+			case SDL_WINDOWEVENT_MINIMIZED:
+				priv->sdlApp.visible = false;
+				break;
+			case SDL_WINDOWEVENT_ENTER:
+				priv->sdlApp.mouseFocus = true;
+				priv->mouse->setActiveFlagState(lwlib::Mouse_ActiveFlag::AppFocus, true);
+				break;
+			case SDL_WINDOWEVENT_LEAVE:
+				priv->sdlApp.mouseFocus = false;
+				priv->mouse->setActiveFlagState(lwlib::Mouse_ActiveFlag::AppFocus, false);
+				break;
+			case SDL_WINDOWEVENT_FOCUS_GAINED:
+				priv->sdlApp.keyboardFocus = true;
+				lwlib_Keys_KeyboardFocusReturned(priv->keys);
+				break;
+			case SDL_WINDOWEVENT_FOCUS_LOST:
+				priv->sdlApp.keyboardFocus = false;
+				break;
+			default:
+				break;
 			}
 			break;
 		}
@@ -1331,11 +1322,12 @@ void ED_SetVideoMode(ED_t ed)
 	glScreen.width = screenWidth;
 	glScreen.height = screenHeight;
 	glScreen.bits = screenBits;
+	glScreen.fullscreen = fullscreen;
 #ifndef SDL_TRUE_COLOR
 	glScreen.palette = gamepal;
 #endif
 	priv->gl->setVideoMode(&glScreen);
-	//screenSurf = glScreen.surf;
+	screenSurf = glScreen.screenSurf;
 	//usedoublebuffering = glScreen.isDoubleBuffered;
 }
 

@@ -30,6 +30,10 @@
 #include "lw_img.h"
 using namespace lwlib;
 
+SDL_Window *sdlWindow = NULL;
+SDL_GLContext sdlGlContext = NULL;
+extern SDL_Surface *screenSurf;
+
 namespace lwlib
 {
 	static int Gl_LoadTexture(uint8_t *texData, int texWidth, 
@@ -126,8 +130,6 @@ Gl::~Gl()
 void Gl::setVideoMode(Gl_Screen_t *screen)
 {
 #ifndef USE_GLFW
-	SDL_Surface *screenSurf;
-
 	SDL_GL_SetAttribute(SDL_GL_RED_SIZE, 8);
 	SDL_GL_SetAttribute(SDL_GL_GREEN_SIZE, 8);
 	SDL_GL_SetAttribute(SDL_GL_BLUE_SIZE, 8);
@@ -136,21 +138,34 @@ void Gl::setVideoMode(Gl_Screen_t *screen)
 	SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 8);
 	SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
 
-	screenSurf = SDL_SetVideoMode(screen->width, screen->height, screen->bits,
-		(screen->fullscreen ? SDL_FULLSCREEN : 0) | SDL_OPENGL);
-	if (!screenSurf)
+	Uint32 flags = SDL_WINDOW_OPENGL;
+	if (screen->fullscreen)
+		flags |= SDL_WINDOW_FULLSCREEN;
+	sdlWindow = SDL_CreateWindow("Eisen Edit", SDL_WINDOWPOS_UNDEFINED,
+		SDL_WINDOWPOS_UNDEFINED, screen->width, screen->height, flags);
+	if (!sdlWindow)
 	{
-		printf("Unable to set video mode: %u x %u x %u bpp %s\n", 
-			screen->width, screen->height, screen->bits, 
-			"(double buffered)");
+		printf("Unable to create window: %s\n", SDL_GetError());
 		exit(1);
 		return;
 	}
-
-	screen->screenSurf = screenSurf;
-	screen->isDoubleBuffered = true;
+	sdlGlContext = SDL_GL_CreateContext(sdlWindow);
+	if (!sdlGlContext || SDL_GL_MakeCurrent(sdlWindow, sdlGlContext) < 0)
+	{
+		printf("Unable to create OpenGL context: %s\n", SDL_GetError());
+		exit(1);
+		return;
+	}
 #endif
 
+	screen->screenSurf = SDL_CreateRGBSurfaceWithFormat(0, screen->width,
+		screen->height, 32, SDL_PIXELFORMAT_RGBA32);
+	if (!screen->screenSurf)
+	{
+		printf("Unable to create screen surface: %s\n", SDL_GetError());
+		exit(1);
+	}
+	screen->isDoubleBuffered = true;
 	priv.screenWidth = screen->width;
 	priv.screenHeight = screen->height;
 	priv.isDoubleBuffered = true;
@@ -206,7 +221,48 @@ void Gl::updateScreen()
 #ifdef USE_GLFW
 	Glfw::swapBuffers();
 #else
-	SDL_GL_SwapBuffers();
+	if (sdlWindow)
+		SDL_GL_SwapWindow(sdlWindow);
+#endif
+}
+
+void VL_UpdateScreen(void)
+{
+	if (!screenSurf || !screenSurf->pixels)
+		return;
+
+	glPushAttrib(GL_PIXEL_MODE_BIT | GL_VIEWPORT_BIT);
+	glMatrixMode(GL_PROJECTION);
+	glPushMatrix();
+	glLoadIdentity();
+	glOrtho(0, screenSurf->w, screenSurf->h, 0, -1, 1);
+	glMatrixMode(GL_MODELVIEW);
+	glPushMatrix();
+	glLoadIdentity();
+	glViewport(0, 0, screenSurf->w, screenSurf->h);
+	GLint oldUnpackAlignment, oldUnpackRowLength;
+	glGetIntegerv(GL_UNPACK_ALIGNMENT, &oldUnpackAlignment);
+	glGetIntegerv(GL_UNPACK_ROW_LENGTH, &oldUnpackRowLength);
+	glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+	glPixelStorei(GL_UNPACK_ROW_LENGTH, screenSurf->pitch / 4);
+	glPixelZoom(1.0f, -1.0f);
+	glRasterPos2i(0, 0);
+	glDrawPixels(screenSurf->w, screenSurf->h, GL_RGBA, GL_UNSIGNED_BYTE,
+		screenSurf->pixels);
+	glPixelZoom(1.0f, 1.0f);
+	glPixelStorei(GL_UNPACK_ALIGNMENT, oldUnpackAlignment);
+	glPixelStorei(GL_UNPACK_ROW_LENGTH, oldUnpackRowLength);
+	glMatrixMode(GL_MODELVIEW);
+	glPopMatrix();
+	glMatrixMode(GL_PROJECTION);
+	glPopMatrix();
+	glPopAttrib();
+
+#ifdef USE_GLFW
+	lwlib::Glfw::swapBuffers();
+#else
+	if (sdlWindow)
+		SDL_GL_SwapWindow(sdlWindow);
 #endif
 }
 

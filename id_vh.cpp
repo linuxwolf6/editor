@@ -118,7 +118,7 @@ void VW_MeasurePropString (const char *string, word *width, word *height)
 void VH_UpdateScreen()
 {
 	SDL_BlitSurface(screenBuffer, NULL, screenSurf, NULL);
-	SDL_UpdateRect(screenSurf, 0, 0, 0, 0);
+	VL_UpdateScreen();
 }
 
 
@@ -242,13 +242,13 @@ void LoadLatchMem (void)
 //
 // tile 8s
 //
-    surf = SDL_CreateRGBSurface(SDL_HWSURFACE, 8*8,
+    surf = SDL_CreateRGBSurface(0, 8*8,
         ((NUMTILE8 + 7) / 8) * 8, 8, 0, 0, 0, 0);
     if(surf == NULL)
     {
         Quit("Unable to create surface for tiles!");
     }
-    SDL_SetColors(surf, gamepal, 0, 256);
+    SDL_SetPaletteColors(surf->format->palette, gamepal, 0, 256);
 
 	latchpics[0] = surf;
 	CA_CacheGrChunk (STARTTILE8);
@@ -272,12 +272,12 @@ void LoadLatchMem (void)
 	{
 		width = pictable[i-STARTPICS].width;
 		height = pictable[i-STARTPICS].height;
-		surf = SDL_CreateRGBSurface(SDL_HWSURFACE, width, height, 8, 0, 0, 0, 0);
+		surf = SDL_CreateRGBSurface(0, width, height, 8, 0, 0, 0, 0);
         if(surf == NULL)
         {
             Quit("Unable to create surface for picture!");
         }
-        SDL_SetColors(surf, gamepal, 0, 256);
+        SDL_SetPaletteColors(surf->format->palette, gamepal, 0, 256);
 
 		latchpics[2+i-start] = surf;
 		CA_CacheGrChunk (i);
@@ -368,7 +368,7 @@ boolean FizzleFade (SDL_Surface *source, SDL_Surface *dest,	int x1, int y1,
 		{
 		    VL_UnlockSurface(source);
             SDL_BlitSurface(screenBuffer, NULL, screenSurf, NULL);
-            SDL_UpdateRect(screenSurf, 0, 0, 0, 0);
+            VL_UpdateScreen();
 			return true;
 		}
 
@@ -418,7 +418,8 @@ boolean FizzleFade (SDL_Surface *source, SDL_Surface *dest,	int x1, int y1,
                 goto finished;
 		}
         VL_UnlockSurface(dest);
-        SDL_UpdateRect(dest, 0, 0, 0, 0);
+        if (dest == screenSurf)
+            VL_UpdateScreen();
 		frame++;
         Delay(frame-GetTimeCount());        // don't go too fast
 	} while (1);
@@ -426,7 +427,8 @@ boolean FizzleFade (SDL_Surface *source, SDL_Surface *dest,	int x1, int y1,
 finished:
     VL_UnlockSurface(source);
     VL_UnlockSurface(dest);
-    SDL_UpdateRect(dest, 0, 0, 0, 0);
+    if (dest == screenSurf)
+            VL_UpdateScreen();
 	return false;
 }
 

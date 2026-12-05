@@ -2105,7 +2105,7 @@ void    ThreeDRefresh (void)
         }
 #endif
         SDL_BlitSurface(screenBuffer, NULL, screenSurf, NULL);
-        SDL_UpdateRect(screenSurf, 0, 0, 0, 0);
+        VL_UpdateScreen();
     }
 
 #ifndef REMDEBUG

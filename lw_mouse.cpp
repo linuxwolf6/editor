@@ -19,6 +19,7 @@
 #include <stdarg.h>
 #include "lw_glfw.h"
 #include "lw_mouse.h"
+#include "sdl_compat.h"
 #include "lw_timer.h"
 #include "lw_vec.h"
 using namespace lwlib;
@@ -107,7 +108,7 @@ void Mouse::pollState()
 #else
 		if (!priv.ignore)
 		  {
-			SDL_WarpMouse(lwlib_ExpandVector2(centerPos));
+			SDL_WarpMouseInWindow(sdlWindow, lwlib_ExpandVector2(centerPos));
 		  }
 		sdlButtons = SDL_GetMouseState(&lwlib_X(pos), &lwlib_Y(pos));
 		SDL_GetRelativeMouseState(&lwlib_X(pos), &lwlib_Y(pos));
@@ -143,7 +144,7 @@ void Mouse::pollState()
             mPos = vec2i_zero();
         if (priv.isCentred && !priv.ignore)
         {
-            SDL_WarpMouse(lwlib_ExpandVector2(centerPos));
+				SDL_WarpMouseInWindow(sdlWindow, lwlib_ExpandVector2(centerPos));
         }
 #endif
 	}
@@ -230,7 +231,7 @@ void Mouse::centreCursorMode()
     priv.isCentred = true;
     lwlib::Glfw::disableCursor();
 #else
-    SDL_WarpMouse(lwlib_ExpandVector2(centerPos));
+	SDL_WarpMouseInWindow(sdlWindow, lwlib_ExpandVector2(centerPos));
     if (priv.debugMove)
     {
         printf("centred mouse\n");
