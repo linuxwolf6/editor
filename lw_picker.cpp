@@ -277,6 +277,8 @@ void Picker::drawTileInfo()
 	ED_StatInfo_t *statInfo;
     short maptile;
 
+	priv.tileInfoBuffer[0] = '\0';
+
 	if (priv.edit->isActive())
 	{
 		return;
@@ -368,10 +370,14 @@ void Picker::drawTileInfo()
 		break;
 	}
 
-	if (infoStr[0] != '\0')
+	lwlib_Copy(priv.tileInfoBuffer, infoStr);
+
+#ifndef USE_IMGUI
+	if (priv.tileInfoBuffer[0] != '\0')
 	{
-		priv.font->printPosFit(vec2i(0, 0), infoStr);
+		priv.font->printPosFit(vec2i(0, 0), priv.tileInfoBuffer);
 	}
+#endif
 }
 
 void Picker::handleObjMove()
@@ -827,6 +833,7 @@ void Picker::drawImgui()
 	if (!ImGui::Begin("Picker controls##picker", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
 	{
 		ImGui::End();
+		Imgui::drawStatusBar(priv.tileInfoBuffer);
 		return;
 	}
 
@@ -892,6 +899,7 @@ void Picker::drawImgui()
 		priv.guiInteractionMode = false;
 	}
 	ImGui::End();
+	Imgui::drawStatusBar(priv.tileInfoBuffer);
 #endif
 }
 

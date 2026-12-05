@@ -22,6 +22,7 @@
 #include <functional>
 #include <fstream>
 #include <cstdio>
+#include <cstring>
 #include <ctime>
 #include <iomanip>
 #include <initializer_list>
@@ -2546,15 +2547,29 @@ void MapTool::tileManip()
     }
 }
 
+static void MapTool_AppendTileInfo(char *buffer, size_t bufferSize, const char *format, ...)
+{
+    const size_t used = strlen(buffer);
+    if (used >= bufferSize)
+    {
+        return;
+    }
+
+    va_list args;
+    va_start(args, format);
+    vsnprintf(buffer + used, bufferSize - used, format, args);
+    va_end(args);
+}
+
 void MapTool::drawTileInfo()
 {
     int tile;
     int type;
     word maptile;
-    lwlib_String_t tmpStr;
     MapTool_Map_t *map;
     ED_Spawn_t *spawn;
-    Point2i pos;
+
+    priv.tileInfoBuffer[0] = '\0';
 
     if (priv.edit->isActive())
     {
@@ -2563,28 +2578,26 @@ void MapTool::drawTileInfo()
 
     map = &priv.maps[priv.mapIndex];
 
-    pos = vec2i_zero();
-
     maptile = CURMAPSPOT(1);
 
     type = ED_ActorStatInfo(ed, maptile);
     if (type != -1)
     {
-        lwlib_Snprintf(tmpStr, "statInfo.name: \"%s\"\n", ED_STATINFO[type].name.v);
-        pos = priv.font->printPosFit(pos, tmpStr);
+        MapTool_AppendTileInfo(priv.tileInfoBuffer, sizeof(priv.tileInfoBuffer),
+                               "statInfo.name: \"%s\"\n", ED_STATINFO[type].name.v);
     }
 
     spawn = ED_ActorSpawn(ed, maptile);
     if (spawn != NULL)
     {
-        lwlib_Snprintf(tmpStr, "spawn.enemyName: \"%s\"\n", spawn->enemyName.v);
-        pos = priv.font->printPosFit(pos, tmpStr);
+        MapTool_AppendTileInfo(priv.tileInfoBuffer, sizeof(priv.tileInfoBuffer),
+                               "spawn.enemyName: \"%s\"\n", spawn->enemyName.v);
     }
     if (spawn != NULL && spawn->skill > 0 && spawn->skill < 4)
     {
         const char *skillNames[4] = {"baby", "easy", "medium", "hard"};
-        lwlib_Snprintf(tmpStr, "spawn.skill: \"%s\"\n", skillNames[spawn->skill]);
-        pos = priv.font->printPosFit(pos, tmpStr);
+        MapTool_AppendTileInfo(priv.tileInfoBuffer, sizeof(priv.tileInfoBuffer),
+                               "spawn.skill: \"%s\"\n", skillNames[spawn->skill]);
     }
 
     if (!CURMAPSPOT_ISSOLID())
@@ -2592,48 +2605,47 @@ void MapTool::drawTileInfo()
         maptile = CURMAPSPOT(0);
         if (maptile >= AREATILE && maptile < AREATILE + NUMAREAS)
         {
-            lwlib_Snprintf(tmpStr, "areaCode: %d\n", maptile - AREATILE);
-            pos = priv.font->printPosFit(pos, tmpStr);
+            MapTool_AppendTileInfo(priv.tileInfoBuffer, sizeof(priv.tileInfoBuffer),
+                                   "areaCode: %d\n", maptile - AREATILE);
         }
 #ifdef USE_DIAGWALLS
         if (maptile >= 256)
         {
-            lwlib_Snprintf(tmpStr, "walltile: %d\n", maptile & 0xff);
-            pos = priv.font->printPosFit(pos, tmpStr);
-            lwlib_Snprintf(tmpStr, "diagtile: %d\n", maptile >> 8);
-            pos = priv.font->printPosFit(pos, tmpStr);
+            MapTool_AppendTileInfo(priv.tileInfoBuffer, sizeof(priv.tileInfoBuffer),
+                                   "walltile: %d\n", maptile & 0xff);
+            MapTool_AppendTileInfo(priv.tileInfoBuffer, sizeof(priv.tileInfoBuffer),
+                                   "diagtile: %d\n", maptile >> 8);
         }
 #endif
     }
     else
     {
         maptile = CURMAPSPOT(0);
-        lwlib_Snprintf(tmpStr, "tile: %d\n", maptile);
-        pos = priv.font->printPosFit(pos, tmpStr);
+        MapTool_AppendTileInfo(priv.tileInfoBuffer, sizeof(priv.tileInfoBuffer),
+                               "tile: %d\n", maptile);
     }
 
     if (lwlib_X(priv.tilePos) == 0 && lwlib_Y(priv.tilePos) == 0)
     {
         tile = MAPSPOT(0, 0, 0);
-        lwlib_Snprintf(tmpStr,
-                       "fog color index: %d\n"
-                       "fog strength: %d\n",
-                       tile & 0xff, (tile & 0xff00) >> 8);
-        pos = priv.font->printPosFit(pos, tmpStr);
+        MapTool_AppendTileInfo(priv.tileInfoBuffer, sizeof(priv.tileInfoBuffer),
+                               "fog color index: %d\n"
+                               "fog strength: %d\n",
+                               tile & 0xff, (tile & 0xff00) >> 8);
     }
 
     if (priv.agentStatusBuffer[0] != '\0')
     {
-        lwlib_Snprintf(tmpStr, "agent: %s\n", priv.agentStatusBuffer);
-        pos = priv.font->printPosFit(pos, tmpStr);
+        MapTool_AppendTileInfo(priv.tileInfoBuffer, sizeof(priv.tileInfoBuffer),
+                               "agent: %s\n", priv.agentStatusBuffer);
     }
 }
 
 void MapTool::drawTileInfoLightMode()
 {
-    lwlib_String_t tmpStr;
-    Point2i pos;
     MapTool_Map_t *map;
+
+    priv.tileInfoBuffer[0] = '\0';
 
     if (priv.edit->isActive())
     {
@@ -2642,19 +2654,17 @@ void MapTool::drawTileInfoLightMode()
 
     map = &priv.maps[priv.mapIndex];
 
-    pos = vec2i_zero();
+    MapTool_AppendTileInfo(priv.tileInfoBuffer, sizeof(priv.tileInfoBuffer),
+                           "shaded(s): %s\n", priv.isShadedLightMode ? "Yes" : "No");
 
-    lwlib_Snprintf(tmpStr, "shaded(s): %s\n", priv.isShadedLightMode ? "Yes" : "No");
-    pos = priv.font->printPosFit(pos, tmpStr);
-
-    lwlib_Snprintf(tmpStr, "component(t): %s\n",
-                   MapTool_LightTileComponent_Str[priv.lightTileComponent]);
-    pos = priv.font->printPosFit(pos, tmpStr);
+    MapTool_AppendTileInfo(priv.tileInfoBuffer, sizeof(priv.tileInfoBuffer),
+                           "component(t): %s\n",
+                           MapTool_LightTileComponent_Str[priv.lightTileComponent]);
 
     const int ind = priv.lightTileComponent;
     const MapTool_LightLevel_t level = CURLIGHTSPOT();
-    lwlib_Snprintf(tmpStr, "(%d,%d)\n", level.at(ind).first, level.at(ind).second);
-    pos = priv.font->printPosFit(pos, tmpStr);
+    MapTool_AppendTileInfo(priv.tileInfoBuffer, sizeof(priv.tileInfoBuffer), "(%d,%d)\n",
+                           level.at(ind).first, level.at(ind).second);
 }
 
 void MapTool::drawTileCursor()
@@ -3853,6 +3863,7 @@ void MapTool::pruneMessageQueue()
 void MapTool::drawMessageQueue()
 {
     pruneMessageQueue();
+#ifndef USE_IMGUI
     const int queueSize = (int)vec_size(priv.messageQueue);
     if (queueSize <= 0)
     {
@@ -3865,6 +3876,63 @@ void MapTool::drawMessageQueue()
     {
         priv.font->printPos(0, startY + i, vec_at(priv.messageQueue, i).text);
     }
+#endif
+}
+
+void MapTool::drawStatusAndMessages()
+{
+#ifdef USE_IMGUI
+    const ImGuiIO &io = ImGui::GetIO();
+    const ImGuiStyle &style = ImGui::GetStyle();
+    const float statusHeight = Imgui::statusBarHeight(priv.tileInfoBuffer);
+    const int queueSize = (int)vec_size(priv.messageQueue);
+    if (queueSize > 0)
+    {
+        const float maxMessageWidth = lwlib_MAX(120.0f, io.DisplaySize.x - 24.0f);
+        float messageWidth = 0.0f;
+        for (int i = 0; i < queueSize; ++i)
+        {
+            const char *message = vec_at(priv.messageQueue, i).text.v;
+            messageWidth = lwlib_MAX(messageWidth, ImGui::CalcTextSize(message).x);
+        }
+        messageWidth = lwlib_MIN(messageWidth, lwlib_MIN(640.0f, maxMessageWidth));
+        const float messageContentWidth = lwlib_MAX(1.0f, messageWidth);
+        float messageContentHeight = 0.0f;
+        for (int i = 0; i < queueSize; ++i)
+        {
+            const char *message = vec_at(priv.messageQueue, i).text.v;
+            messageContentHeight += ImGui::CalcTextSize(message, nullptr, false,
+                                                        messageContentWidth).y;
+        }
+        messageContentHeight += style.ItemSpacing.y * lwlib_MAX(0, queueSize - 1);
+
+        const ImVec2 messagePadding(10.0f, 6.0f);
+        const float messageWindowWidth = messageContentWidth + 2.0f * messagePadding.x;
+        const float messageWindowHeight = messageContentHeight + 2.0f * messagePadding.y;
+        ImGui::SetNextWindowPos(ImVec2(12.0f,
+            io.DisplaySize.y - statusHeight - messageWindowHeight - 8.0f), ImGuiCond_Always);
+        ImGui::SetNextWindowSize(ImVec2(messageWindowWidth, messageWindowHeight), ImGuiCond_Always);
+        ImGui::SetNextWindowBgAlpha(0.48f);
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, messagePadding);
+        const ImGuiWindowFlags messageFlags = ImGuiWindowFlags_NoDecoration |
+            ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoSavedSettings |
+            ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoNav |
+            ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar;
+        if (ImGui::Begin("##MapToolMessages", nullptr, messageFlags))
+        {
+            for (int i = 0; i < queueSize; ++i)
+            {
+                ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + messageContentWidth);
+                ImGui::TextUnformatted(vec_at(priv.messageQueue, i).text.v);
+                ImGui::PopTextWrapPos();
+            }
+        }
+        ImGui::End();
+        ImGui::PopStyleVar();
+    }
+
+    Imgui::drawStatusBar(priv.tileInfoBuffer);
+#endif
 }
 
 Point2i MapTool::resolveRoomOutlineSourcePos() const
@@ -5543,6 +5611,12 @@ void MapTool::draw(Gl *gl)
     if (activeView3DWindow.activeDisplay) drawView3D(gl);
 
     priv.nonPodData->drawTileInfoCb();
+#ifndef USE_IMGUI
+    if (priv.tileInfoBuffer[0] != '\0')
+    {
+        priv.font->printPosFit(vec2i_zero(), priv.tileInfoBuffer);
+    }
+#endif
     drawMessageQueue();
 }
 
@@ -5556,6 +5630,7 @@ void MapTool::drawImgui()
     if (!ImGui::Begin("Map tools##maptool", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
     {
         ImGui::End();
+        drawStatusAndMessages();
         return;
     }
 
@@ -5649,6 +5724,7 @@ void MapTool::drawImgui()
         priv.guiInteractionMode = false;
     }
     ImGui::End();
+    drawStatusAndMessages();
 #endif
 }
 
