@@ -284,7 +284,7 @@ namespace lwlib
 
 		void item_HandleGroupEditKeys(Edit_Item_t *item);
 
-		void vecChangeNotify();
+		void vecChangeNotify(Edit_Item_t *vecItem);
 
 		int navItemDepth();
 
@@ -316,6 +316,12 @@ namespace lwlib
 		static lwlib_String_t buildHighlightedHistoryEntry(const char *entry, Edit_IntSeq_t *matches);
 
 		void drawStringHistory(Edit_Item_t *selectedItem);
+
+#ifdef USE_IMGUI
+		void drawImguiItem(Edit_Item_t *item, Edit_Item_t *&pendingVecChange, bool inTable = false);
+		void drawImguiVector(Edit_Item_t *vecItem, Edit_Item_t *&pendingVecChange);
+		void drawImguiStringHistory(Edit_Item_t *item);
+#endif
 
 	public:
 		Edit();
@@ -385,6 +391,10 @@ namespace lwlib
 			bool enabled);
 
 		void draw();
+
+#ifdef USE_IMGUI
+		void drawImgui();
+#endif
 
 		void updateFrame();
 
