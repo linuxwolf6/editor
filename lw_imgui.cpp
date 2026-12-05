@@ -17,7 +17,7 @@
 
 #include "lw_imgui.h"
 
-#if defined(USE_IMGUI) && defined(USE_GLFW)
+#ifdef USE_IMGUI
 #define LW_IMGUI_ACTIVE 1
 #else
 #define LW_IMGUI_ACTIVE 0
@@ -25,7 +25,11 @@
 
 #if LW_IMGUI_ACTIVE
 #include <imgui.h>
+#ifdef USE_GLFW
 #include <imgui_impl_glfw.h>
+#else
+#include <imgui_impl_sdl2.h>
+#endif
 #include <imgui_impl_opengl3.h>
 #endif
 
@@ -48,30 +52,54 @@ bool Imgui::wantsCaptureKeyboard()
 	return ImGui::GetIO().WantCaptureKeyboard;
 }
 
+#ifdef USE_GLFW
 void Imgui::init(GLFWwindow *window)
+#else
+void Imgui::init(SDL_Window *window, SDL_GLContext context)
+#endif
 {
 	IMGUI_CHECKVERSION();
 	ImGui::CreateContext();
 	ImGui::StyleColorsDark();
 
-	// install_callbacks=true: ImGui chains to callbacks already installed on
-	// the window, keeping the editor's event queue populated as well.
+#ifdef USE_GLFW
+	// Chain to callbacks already installed on the window.
 	ImGui_ImplGlfw_InitForOpenGL(window, true);
+#else
+	ImGui_ImplSDL2_InitForOpenGL(window, context);
+#endif
 	ImGui_ImplOpenGL3_Init(nullptr);
 }
 
 void Imgui::shutdown()
 {
 	ImGui_ImplOpenGL3_Shutdown();
+#ifdef USE_GLFW
 	ImGui_ImplGlfw_Shutdown();
+#else
+	ImGui_ImplSDL2_Shutdown();
+#endif
 	ImGui::DestroyContext();
 }
 
 void Imgui::newFrame()
 {
 	ImGui_ImplOpenGL3_NewFrame();
+#ifdef USE_GLFW
 	ImGui_ImplGlfw_NewFrame();
+#else
+	ImGui_ImplSDL2_NewFrame();
+#endif
 	ImGui::NewFrame();
+}
+
+void Imgui::processEvent(const SDL_Event *event)
+{
+#ifndef USE_GLFW
+	ImGui_ImplSDL2_ProcessEvent(event);
+#else
+	(void)event;
+#endif
 }
 
 void Imgui::drawUi()
@@ -101,8 +129,17 @@ bool Imgui::wantsCaptureKeyboard()
 	return false;
 }
 
+#ifdef USE_GLFW
 void Imgui::init(GLFWwindow *window)
+#else
+void Imgui::init(SDL_Window *window, SDL_GLContext context)
+#endif
 {
+}
+
+void Imgui::processEvent(const SDL_Event *event)
+{
+	(void)event;
 }
 
 void Imgui::shutdown()

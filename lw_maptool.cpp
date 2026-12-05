@@ -57,12 +57,12 @@
 #include "lw_timer.h"
 #include "wl_walltileconfig.h"
 #include "wl_def.h"
-#if defined(USE_IMGUI) && defined(USE_GLFW)
+#ifdef USE_IMGUI
 #include <imgui.h>
 #endif
 using namespace lwlib;
 
-#if defined(USE_IMGUI) && defined(USE_GLFW)
+#ifdef USE_IMGUI
 static void MapTool_ImguiCommandGroup(
     const char *label,
     std::initializer_list<std::pair<const char *, lwlib::Command *>> commands,
@@ -5546,7 +5546,7 @@ void MapTool::draw(Gl *gl)
 
 void MapTool::drawImgui()
 {
-#if defined(USE_IMGUI) && defined(USE_GLFW)
+#ifdef USE_IMGUI
     ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x - 272.0f, 44.0f),
                             ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowSize(ImVec2(260.0f, 0.0f), ImGuiCond_FirstUseEver);

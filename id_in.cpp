@@ -419,7 +419,11 @@ IN_Startup(void)
     }
 #endif
 
+#if defined(USE_IMGUI) && !defined(USE_GLFW)
+    SDL_EventState(SDL_MOUSEMOTION, SDL_ENABLE);
+#else
     SDL_EventState(SDL_MOUSEMOTION, SDL_IGNORE);
+#endif
 
     if(fullscreen || forcegrabmouse)
     {

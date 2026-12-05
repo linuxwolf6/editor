@@ -14,14 +14,18 @@
 **************************************************************************
 ** LinuxWolf Library for Wolf3D Legacy
 **
-** Dear ImGui integration. Only active when both USE_IMGUI and USE_GLFW
-** are defined; otherwise all functions are no-op stubs.
+** Dear ImGui integration. Uses SDL2/OpenGL by default, or GLFW/OpenGL
+** when USE_GLFW is defined.
 *************************************************************************/
 
 #ifndef LW_IMGUI_H
 #define LW_IMGUI_H
 
+#include <SDL.h>
+
+#ifdef USE_GLFW
 typedef struct GLFWwindow GLFWwindow;
+#endif
 
 namespace lwlib
 {
@@ -33,9 +37,15 @@ namespace lwlib
 		bool wantsCaptureMouse();
 		bool wantsCaptureKeyboard();
 
-		// Requires a current GL context; installs imgui's GLFW callbacks
-		// which chain to any previously installed callbacks.
+		// Requires a current GL context.
+#ifdef USE_GLFW
 		void init(GLFWwindow *window);
+#else
+		void init(SDL_Window *window, SDL_GLContext context);
+#endif
+
+		// Forward SDL events to the SDL2 platform backend before newFrame().
+		void processEvent(const SDL_Event *event);
 
 		void shutdown();
 

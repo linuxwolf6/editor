@@ -37,8 +37,7 @@ JSON_CFLAGS   ?= $(shell pkg-config --cflags nlohmann_json 2>/dev/null)
 JSON_LIBS     ?= $(shell pkg-config --libs nlohmann_json 2>/dev/null)
 GTEST_FLAGS   ?= $(shell pkg-config --cflags --libs gtest 2>/dev/null)
 
-# Dear ImGui (deps/imgui submodule). Core is platform/renderer-agnostic;
-# The SDL2 video path uses OpenGL; GLFW remains an optional window backend.
+# Dear ImGui (deps/imgui submodule), with SDL2/OpenGL as the default backend.
 USE_IMGUI     ?= y
 IMGUI_DIR     := deps/imgui
 ifeq ($(USE_IMGUI),y)
@@ -49,10 +48,12 @@ IMGUI_SRCS += $(IMGUI_DIR)/imgui_draw.cpp
 IMGUI_SRCS += $(IMGUI_DIR)/imgui_tables.cpp
 IMGUI_SRCS += $(IMGUI_DIR)/imgui_widgets.cpp
 IMGUI_SRCS += $(IMGUI_DIR)/imgui_demo.cpp
-ifneq ($(USE_GLFW),)
+ifeq ($(USE_GLFW),y)
 IMGUI_SRCS += $(IMGUI_DIR)/backends/imgui_impl_glfw.cpp
-IMGUI_SRCS += $(IMGUI_DIR)/backends/imgui_impl_opengl3.cpp
+else
+IMGUI_SRCS += $(IMGUI_DIR)/backends/imgui_impl_sdl2.cpp
 endif
+IMGUI_SRCS += $(IMGUI_DIR)/backends/imgui_impl_opengl3.cpp
 endif
 
 ifeq ($(USE_GLFW),y)
@@ -196,7 +197,7 @@ LDFLAGS += $(LDFLAGS_SDL)
 LDFLAGS += $(JSON_LIBS)
 
 LDFLAGS += -lSDL2_mixer -lpng
-ifeq ($(USE_GLFW),)
+ifneq ($(USE_GLFW),y)
 LDFLAGS += -lGL -lGLU
 endif
 ifeq ($(LEGACYENGINE_CROSSCOMPILE),y)
@@ -257,7 +258,7 @@ SRCS += lw_nbmap.cpp
 SRCS += lw_pngwrite.cpp
 SRCS += asmcomp.cpp
 SRCS += vieasm.cpp
-ifneq ($(USE_GLFW),)
+ifeq ($(USE_GLFW),y)
 SRCS += lw_glfw.cpp
 endif
 ifeq ($(USE_IMGUI),y)
