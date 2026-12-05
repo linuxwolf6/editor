@@ -29,9 +29,13 @@ typedef struct GLFWwindow GLFWwindow;
 
 namespace lwlib
 {
+	class Command;
 	namespace Imgui
 	{
 		bool isEnabled();
+
+		// Show the current bindings when the preceding UI item is hovered.
+		void commandTooltip(const Command &command);
 
 		// Query after newFrame() and before forwarding input to the editor.
 		bool wantsCaptureMouse();

@@ -80,10 +80,12 @@ static void MapTool_ImguiCommandGroup(
         for (const auto &entry : commands)
         {
             ImGui::TableNextColumn();
-            if (ImGui::Button(entry.first, ImVec2(-1.0f, 0.0f)))
+            const std::string buttonLabel = entry.second->labelWithHotkey(entry.first);
+            if (ImGui::Button(buttonLabel.c_str(), ImVec2(-1.0f, 0.0f)))
             {
                 entry.second->trigger();
             }
+            Imgui::commandTooltip(*entry.second);
         }
         ImGui::EndTable();
     }
@@ -5634,6 +5636,7 @@ void MapTool::drawImgui()
                 {
                     priv.numberDownCommands[level]->trigger();
                 }
+                Imgui::commandTooltip(*priv.numberDownCommands[level]);
             }
             ImGui::EndTable();
         }
