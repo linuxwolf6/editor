@@ -23,6 +23,9 @@
 #include <ctype.h>
 #include <stdio.h>
 #include <string>
+#ifdef USE_IMGUI
+#include <imgui.h>
+#endif
 using namespace lwlib;
 
 #define lwlib_Edit_DoubleChangeSlow 0.01
@@ -1301,20 +1304,18 @@ void Edit::item_HandleGroupEditKeys(Edit_Item_t *item)
 	}
 }
 
-void Edit::vecChangeNotify()
+void Edit::vecChangeNotify(Edit_Item_t *vecItem)
 {
 	int selector;
 	int elemSize;
-	Edit_Item_t *vecItem;
 	Edit_Vec_t tmpGroupVec;
 	lwlib_VoidVec_t *core;
 	lwlib_VoidVec_t newCore;
 	lwlib_String_t navItemName;
 	bool doInsert, doDelete;
 
-	vecItem = findItem("elem");
 	LWLIB_EDIT_CHECKGROUPVEC(vecItem);
-	
+
 	tmpGroupVec = *(vecItem->groupVec);
 	core = tmpGroupVec.core;
 	elemSize = tmpGroupVec.elemSize;
@@ -1351,27 +1352,29 @@ void Edit::vecChangeNotify()
 	newCore.data = vecI_reserve(elemSize, newCore.sz, 
 		&newCore.alloc, newCore.data);
 	
+	if (selector > 0)
+	{
+		memcpy(newCore.data, core->data, selector * elemSize);
+	}
+
 	if (doDelete)
 	{
-		memcpy(newCore.data, core->data, 
-			selector * elemSize);
-
 		if (tmpGroupVec.elemCleanup != NULL)
 		{
 			tmpGroupVec.elemCleanup((byte *)core->data + 
 				selector * elemSize);
 		}
 
-		memcpy((byte *)newCore.data + selector * elemSize,
-			(byte *)core->data + (selector + 1) * elemSize,
-			(core->sz - selector - 1) * elemSize);
+		if ((size_t)(selector + 1) < core->sz)
+		{
+			memcpy((byte *)newCore.data + selector * elemSize,
+				(byte *)core->data + (selector + 1) * elemSize,
+				(core->sz - selector - 1) * elemSize);
+		}
 	}
 	else // doInsert
 	{
 		assert(doInsert);
-
-		memcpy(newCore.data, core->data, 
-			selector * elemSize);
 
 		memset((byte *)newCore.data + 
 			selector * elemSize, 0,
@@ -1382,9 +1385,12 @@ void Edit::vecChangeNotify()
 				(byte *)newCore.data + selector * elemSize);
 		}
 
-		memcpy((byte *)newCore.data + (selector + 1) * elemSize, 
-			(byte *)core->data + selector * elemSize, 
-			(core->sz - selector) * elemSize);
+		if ((size_t)selector < core->sz)
+		{
+			memcpy((byte *)newCore.data + (selector + 1) * elemSize,
+				(byte *)core->data + selector * elemSize,
+				(core->sz - selector) * elemSize);
+		}
 	}
 
 	core->data = vecI_reserve(elemSize, 0, 
@@ -1393,6 +1399,7 @@ void Edit::vecChangeNotify()
 	*core = newCore;
 	lwlib_Zero(newCore);
 
+	priv.nav = vecItem->parentItem;
 	lwlib_StrCopy(navItemName, priv.nav->name);
 	navigateBack();
 	addItem_vec(navItemName, core, elemSize, 
@@ -2450,6 +2457,322 @@ void Edit::draw()
 	scrollToSelected();
 }
 
+#ifdef USE_IMGUI
+void Edit::drawImguiStringHistory(Edit_Item_t *item)
+{
+	std::string fieldKey = item->name;
+	for (Edit_Item_t *group = item->parentItem; group != priv.topItem;
+		group = group->parentItem)
+	{
+		fieldKey = std::string(group->name) + "/" + fieldKey;
+	}
+	lwlib_String_t key;
+	lwlib_StrCopy(key, fieldKey.c_str());
+	Edit_StringHistoryField_t *field = findStringHistoryField(key.v);
+	if (field == NULL || vec_size(field->entries) == 0)
+	{
+		return;
+	}
+
+	if (ImGui::BeginCombo("##history", "History", ImGuiComboFlags_WidthFitPreview))
+	{
+		for (int i = (int)vec_size(field->entries) - 1; i >= 0; i--)
+		{
+			const char *entry = vec_at(field->entries, i).text;
+			ImGui::PushID(i);
+			if (ImGui::Selectable(entry))
+			{
+				snprintf(item->stringValue, item->stringSize, "%s", entry);
+			}
+			ImGui::PopID();
+		}
+		ImGui::EndCombo();
+	}
+}
+
+static bool Edit_HasFlatVectorRows(Edit_Item_t *vecItem)
+{
+	Edit_Item_t *first = vec_at(vecItem->groupItems, 0);
+	const size_t columns = vec_size(first->groupItems);
+	if (columns == 0 || columns > 32)
+	{
+		return false;
+	}
+
+	for (size_t i = 0; i < vec_size(vecItem->groupItems); i++)
+	{
+		Edit_Item_t *row = vec_at(vecItem->groupItems, i);
+		if (vec_size(row->groupItems) != columns)
+		{
+			return false;
+		}
+
+		for (size_t j = 0; j < columns; j++)
+		{
+			Edit_Item_t *field = vec_at(row->groupItems, j);
+			Edit_Item_t *column = vec_at(first->groupItems, j);
+			if (field->type == Edit_ItemType::Group || field->type != column->type ||
+				strcmp(field->name, column->name) != 0)
+			{
+				return false;
+			}
+		}
+	}
+	return true;
+}
+
+void Edit::drawImguiVector(Edit_Item_t *vecItem, Edit_Item_t *&pendingVecChange)
+{
+	Edit_Vec_t *vec = vecItem->groupVec;
+	const int count = (int)vec_size(*vec->core);
+
+	ImGui::Text("%d elements", count);
+	ImGui::BeginDisabled(count == 0);
+	const bool indexChanged = ImGui::InputInt("Selected index", &vec->selector);
+	vec->selector = lwlib_CLIP(vec->selector, 0, lwlib_MAX(0, count - 1));
+	if (ImGui::Button("Insert before"))
+	{
+		vec->doInsert = true;
+		pendingVecChange = vecItem;
+	}
+	ImGui::SameLine();
+	if (ImGui::Button("Delete"))
+	{
+		vec->doDelete = true;
+		pendingVecChange = vecItem;
+	}
+	ImGui::EndDisabled();
+
+	ImGui::SameLine();
+	if (ImGui::Button("Append"))
+	{
+		vec->selector = count;
+		vec->doInsert = true;
+		pendingVecChange = vecItem;
+	}
+
+	if (count == 0 || pendingVecChange == vecItem)
+	{
+		return;
+	}
+
+	if (!Edit_HasFlatVectorRows(vecItem))
+	{
+		for (int i = 0; i < count; i++)
+		{
+			drawImguiItem(vec_at(vecItem->groupItems, i), pendingVecChange);
+		}
+		return;
+	}
+
+	Edit_Item_t *first = vec_at(vecItem->groupItems, 0);
+	const int columns = (int)vec_size(first->groupItems);
+	const ImGuiStyle &style = ImGui::GetStyle();
+	const float rowHeight = ImGui::GetFrameHeight() + 2.0f * style.CellPadding.y;
+	const float height = (lwlib_MIN(count, 12) + 1) * rowHeight;
+	const float indexWidth = ImGui::CalcTextSize("Index").x + 2.0f * style.CellPadding.x;
+	const float fieldWidth = ImGui::GetFontSize() * 9.0f;
+	const float innerWidth = lwlib_MAX(ImGui::GetContentRegionAvail().x - style.ScrollbarSize,
+		indexWidth + columns * fieldWidth);
+	const ImGuiTableFlags flags = ImGuiTableFlags_ScrollX | ImGuiTableFlags_ScrollY |
+		ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_Resizable |
+		ImGuiTableFlags_SizingStretchSame;
+	if (!ImGui::BeginTable("Elements", columns + 1, flags, ImVec2(0.0f, height), innerWidth))
+	{
+		return;
+	}
+
+	ImGui::TableSetupColumn("Index", ImGuiTableColumnFlags_WidthFixed, indexWidth);
+	for (int j = 0; j < columns; j++)
+	{
+		ImGui::TableSetupColumn(vec_at(first->groupItems, j)->name);
+	}
+	ImGui::TableSetupScrollFreeze(1, 1);
+	ImGui::TableHeadersRow();
+	if (indexChanged)
+	{
+		ImGui::SetScrollY(vec->selector * rowHeight);
+	}
+
+	ImGuiListClipper clipper;
+	clipper.Begin(count, rowHeight);
+	while (clipper.Step())
+	{
+		for (int i = clipper.DisplayStart; i < clipper.DisplayEnd; i++)
+		{
+			Edit_Item_t *row = vec_at(vecItem->groupItems, i);
+			ImGui::PushID(row->name);
+			ImGui::TableNextRow(ImGuiTableRowFlags_None, rowHeight);
+			ImGui::TableSetColumnIndex(0);
+			char index[16];
+			snprintf(index, sizeof(index), "%d", i);
+			ImGui::PushItemFlag(ImGuiItemFlags_NoTabStop, true);
+			if (ImGui::Selectable(index, i == vec->selector, 0,
+				ImVec2(0.0f, ImGui::GetFrameHeight())))
+			{
+				vec->selector = i;
+			}
+			ImGui::PopItemFlag();
+			for (int j = 0; j < columns; j++)
+			{
+				if (ImGui::TableSetColumnIndex(j + 1))
+				{
+					drawImguiItem(vec_at(row->groupItems, j), pendingVecChange, true);
+				}
+			}
+			ImGui::PopID();
+		}
+	}
+	ImGui::EndTable();
+}
+
+void Edit::drawImguiItem(Edit_Item_t *item, Edit_Item_t *&pendingVecChange, bool inTable)
+{
+	if (lwlib_BitOn(item->flags, Edit_ItemFlag::Disabled))
+	{
+		return;
+	}
+
+	const bool readOnly = lwlib_BitOn(item->flags, Edit_ItemFlag::ReadOnly);
+	const char *label = inTable ? "##value" : item->name;
+	ImGui::PushID(item->name);
+	ImGui::BeginDisabled(readOnly && item->type != Edit_ItemType::String);
+	if (inTable)
+	{
+		ImGui::SetNextItemWidth(-1.0f);
+	}
+	switch (item->type)
+	{
+	case Edit_ItemType::Int:
+		ImGui::InputInt(label, item->intValue, inTable ? 0 : lwlib_Edit_IntChangeSlow);
+		break;
+	case Edit_ItemType::Short:
+	{
+		const short step = lwlib_Edit_IntChangeSlow;
+		const short fastStep = lwlib_Edit_IntChangeFast;
+		ImGui::InputScalar(label, ImGuiDataType_S16, item->shortValue,
+			inTable ? NULL : &step, inTable ? NULL : &fastStep);
+		break;
+	}
+	case Edit_ItemType::UShort:
+	{
+		const unsigned short step = lwlib_Edit_IntChangeSlow;
+		const unsigned short fastStep = lwlib_Edit_IntChangeFast;
+		ImGui::InputScalar(label, ImGuiDataType_U16, item->ushortValue,
+			inTable ? NULL : &step, inTable ? NULL : &fastStep);
+		break;
+	}
+	case Edit_ItemType::UChar:
+	{
+		const unsigned char step = lwlib_Edit_IntChangeSlow;
+		const unsigned char fastStep = lwlib_Edit_IntChangeFast;
+		ImGui::InputScalar(label, ImGuiDataType_U8, item->ucharValue,
+			inTable ? NULL : &step, inTable ? NULL : &fastStep);
+		break;
+	}
+	case Edit_ItemType::Double:
+		ImGui::InputDouble(label, item->doubleValue, inTable ? 0.0 : lwlib_Edit_DoubleChangeSlow,
+			lwlib_Edit_DoubleChangeFast, "%.12g");
+		break;
+	case Edit_ItemType::String:
+		ImGui::InputText(label, item->stringValue, item->stringSize,
+			readOnly ? ImGuiInputTextFlags_ReadOnly : 0);
+		if (!readOnly && !inTable)
+		{
+			drawImguiStringHistory(item);
+		}
+		break;
+	case Edit_ItemType::Bool:
+		ImGui::Checkbox(label, item->boolValue);
+		break;
+	case Edit_ItemType::Enum:
+	{
+		const int value = *item->enumValue;
+		const int index = item->enumValues != NULL ?
+			lwlib_IndexOf(value, item->enumValues, item->enumNumValues) : value;
+		const char *preview = index >= 0 && index < item->enumNumValues ?
+			item->enumValueNames[index] : "NONE";
+		if (ImGui::BeginCombo(label, preview))
+		{
+			const int first = item->enumValues != NULL ? 0 : -1;
+			for (int i = first; i < item->enumNumValues; i++)
+			{
+				const int option = item->enumValues != NULL ? item->enumValues[i] : i;
+				const char *label = i < 0 ? "NONE" : item->enumValueNames[i];
+				ImGui::PushID(i);
+				if (ImGui::Selectable(label, option == value))
+				{
+					*item->enumValue = option;
+				}
+				if (option == value)
+				{
+					ImGui::SetItemDefaultFocus();
+				}
+				ImGui::PopID();
+			}
+			ImGui::EndCombo();
+		}
+		break;
+	}
+	case Edit_ItemType::Group:
+		if (ImGui::TreeNode(item->name))
+		{
+			const int elemIndex = lwlib_Edit_Item_Index(item, "elem");
+			if (elemIndex >= 0 &&
+				vec_at(item->groupItems, elemIndex)->groupType == Edit_ItemGroupType::Vec)
+			{
+				drawImguiVector(vec_at(item->groupItems, elemIndex), pendingVecChange);
+			}
+			else
+			{
+				for (int i = 0; (size_t)i < vec_size(item->groupItems); i++)
+				{
+					drawImguiItem(vec_at(item->groupItems, i), pendingVecChange);
+				}
+			}
+			ImGui::TreePop();
+		}
+		break;
+	}
+	ImGui::EndDisabled();
+	ImGui::PopID();
+}
+
+void Edit::drawImgui()
+{
+	const ImGuiIO &io = ImGui::GetIO();
+	if (!io.WantTextInput && !io.KeyMods &&
+		ImGui::IsKeyPressed(ImGuiKey_Semicolon, false))
+	{
+		priv.active = !priv.active;
+	}
+	if (!priv.active)
+	{
+		return;
+	}
+
+	Edit_Item_t *pendingVecChange = NULL;
+	ImGui::SetNextWindowPos(ImVec2(20.0f, 40.0f), ImGuiCond_FirstUseEver);
+	ImGui::SetNextWindowSize(ImVec2(lwlib_MIN(520.0f, io.DisplaySize.x - 40.0f),
+		lwlib_MIN(560.0f, io.DisplaySize.y - 60.0f)), ImGuiCond_FirstUseEver);
+	if (ImGui::Begin("Edit", &priv.active))
+	{
+		for (int i = 0; (size_t)i < vec_size(priv.topItem->groupItems); i++)
+		{
+			drawImguiItem(vec_at(priv.topItem->groupItems, i), pendingVecChange);
+		}
+	}
+	ImGui::End();
+
+	// Rebuilding a vector invalidates its item tree and element value pointers.
+	if (pendingVecChange != NULL)
+	{
+		vecChangeNotify(pendingVecChange);
+		navigateTop();
+	}
+}
+#endif
+
 void Edit::updateFrame()
 {
 	int i, c;
@@ -2541,7 +2864,7 @@ void Edit::updateFrame()
 				if (lwlib_BitOn(selectedItem->flags, 
 					Edit_ItemFlag::VecChange))
 				{
-					vecChangeNotify();
+					vecChangeNotify(findItem("elem"));
 				}
 			}
 			break;

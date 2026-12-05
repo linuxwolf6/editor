@@ -639,7 +639,11 @@ static void ED_UpdateEdit(ED_t ed, lwlib::Edit *edit)
 		edit->setItemFlags(toolName, flg);
 	}
 
+#ifdef USE_IMGUI
+	edit->drawImgui();
+#else
 	edit->updateFrame();
+#endif
 
 	lwlib_Edit_CheckPersist(priv->persist, 
 		ED_AddToEdit(ed, fsEdit));
@@ -684,7 +688,15 @@ static void ED_UpdateFrame(ED_t ed)
 		priv->mapTool->pickerReturned();
 	}
 
-	lwlib::Imgui::setMouseCursorChanges(priv->activeTool != ED_ToolId_Picker);
+#ifdef USE_IMGUI
+	if (priv->edit->isActive() && priv->activeTool == ED_ToolId_Picker &&
+		priv->mouse->isCursorCentred())
+	{
+		priv->mouse->freeCursorMode();
+	}
+#endif
+	lwlib::Imgui::setMouseCursorChanges(priv->activeTool != ED_ToolId_Picker ||
+		priv->edit->isActive());
 }
 
 static int ED_PickerDelegateGetDoorTile(void *obj, int lock)
@@ -1141,7 +1153,9 @@ static void ED_Draw(ED_t ed)
 		tool = vec_at(priv->toolPtrs, priv->activeTool);
 		tool->draw(priv->gl);
 	}
+#ifndef USE_IMGUI
 	priv->edit->draw();
+#endif
 
 	priv->gl->unlockScreen();
 }
