@@ -231,6 +231,7 @@ typedef struct ED_Priv_s
 	lwlib::ColorRemap *colorRemap;
 	SDL_Color *palette;
 	lwlib::Edit_Persist_t persist;
+	int fontSizePercent;
 	bool quit;
 	bool imguiCaptureKeyboard;
 	ED_SpriteSeq_t sprites;
@@ -592,6 +593,14 @@ static void ED_AddToEdit(ED_t ed, lwlib::Edit *edit)
 	edit->addItem_int("lrPack", &priv->lrPack);
 	edit->addItem_string("gameExt", priv->gameExt, sizeof(priv->gameExt));
 	edit->addItem_int("mapPlanes", &priv->mapPlanes);
+	lwlib_Edit_AddGroup(edit, "imgui",
+		edit->addItem_int("fontSizePercent", &priv->fontSizePercent));
+	edit->setItemEnabled("imgui", false);
+	if (priv->fontSizePercent < lwlib::Imgui::FontSizeMinPercent ||
+		priv->fontSizePercent > lwlib::Imgui::FontSizeMaxPercent)
+	{
+		priv->fontSizePercent = lwlib::Imgui::FontSizeDefaultPercent;
+	}
 }
 
 static void ED_RefreshEditItems(ED_t ed)
@@ -640,7 +649,7 @@ static void ED_UpdateEdit(ED_t ed, lwlib::Edit *edit)
 	}
 
 #ifdef USE_IMGUI
-	edit->drawImgui();
+	edit->drawImgui(priv->fontSizePercent);
 #else
 	edit->updateFrame();
 #endif
@@ -1168,7 +1177,7 @@ static void ED_LoopMenu(ED_t ed)
 	{
 		ED_PollEvents();
 
-		lwlib::Imgui::newFrame();
+		lwlib::Imgui::newFrame(priv->fontSizePercent);
 		ED_UpdateInputCapture(ed);
 
 		ED_SendKeyEvents(ed);
