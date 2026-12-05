@@ -87,6 +87,8 @@ namespace lwlib
 
 		void draw(Gl *gl);
 
+		void drawImgui() override;
+
 		void setGl(Gl *gl);
 
 		void setKeys(lwlib_Keys_t keys);

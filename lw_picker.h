@@ -146,7 +146,7 @@ namespace lwlib
 
 		virtual void draw(Gl *gl);
 
-		void drawImgui();
+		void drawImgui() override;
 
 		bool mapToolPending();
 

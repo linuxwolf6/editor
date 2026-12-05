@@ -18,7 +18,11 @@
 #include "lw_tileviewer.h"
 #include "lw_img.h"
 #include "lw_intmap.h"
+#include "lw_imgui.h"
 #include "wl_def.h"
+#ifdef USE_IMGUI
+#include <imgui.h>
+#endif
 #include <filesystem>
 using namespace lwlib;
 
@@ -364,6 +368,108 @@ void TileViewer::draw(Gl *gl)
 	{
 		drawTileInfo();
 	}
+}
+
+void TileViewer::drawImgui()
+{
+#ifdef USE_IMGUI
+	ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x - 262.0f, 44.0f),
+		ImGuiCond_FirstUseEver);
+	ImGui::SetNextWindowSize(ImVec2(250.0f, 0.0f), ImGuiCond_FirstUseEver);
+	ImGui::SetNextWindowSizeConstraints(ImVec2(220.0f, 0.0f), ImVec2(320.0f, 480.0f));
+	if (!ImGui::Begin("Tile viewer controls##tileviewer", nullptr,
+		ImGuiWindowFlags_AlwaysAutoResize))
+	{
+		ImGui::End();
+		return;
+	}
+
+	if (ED_Sprite_t *sprite = selectedSprite())
+	{
+		ImGui::Text("Tile %d: %s", priv.tileSelector, sprite->name.v);
+	}
+	else
+	{
+		ImGui::Text("Tile %d", priv.tileSelector);
+	}
+
+	ImGui::SetNextItemWidth(-1.0f);
+	ImGui::InputInt("Selected tile", &priv.tileSelector);
+
+	const int tilesAcross = lwlib_CLIP(priv.tilesAcross, 1, LWLIB_TILEVIEWER_MAXACROSS - 1);
+	const int tilesDown = lwlib_CLIP(priv.tilesDown, 1, LWLIB_TILEVIEWER_MAXDOWN - 1);
+	const int tilesPerPage = tilesAcross * tilesDown;
+	if (ImGui::BeginTable("navigation", 2, ImGuiTableFlags_SizingStretchSame))
+	{
+		ImGui::TableNextColumn();
+		if (ImGui::Button("Previous page", ImVec2(-1.0f, 0.0f)))
+		{
+			priv.tileSelector -= tilesPerPage;
+		}
+		ImGui::TableNextColumn();
+		if (ImGui::Button("Next page", ImVec2(-1.0f, 0.0f)))
+		{
+			priv.tileSelector += tilesPerPage;
+		}
+		ImGui::TableNextColumn();
+		if (ImGui::Button("Move left", ImVec2(-1.0f, 0.0f)))
+		{
+			const int page = priv.tileSelector / tilesPerPage;
+			const int cell = priv.tileSelector % tilesPerPage;
+			priv.tileSelector = (cell % tilesAcross == 0)
+				? (page - 1) * tilesPerPage + (cell / tilesAcross) * tilesAcross + tilesAcross - 1
+				: priv.tileSelector - 1;
+		}
+		ImGui::TableNextColumn();
+		if (ImGui::Button("Move right", ImVec2(-1.0f, 0.0f)))
+		{
+			const int page = priv.tileSelector / tilesPerPage;
+			const int cell = priv.tileSelector % tilesPerPage;
+			priv.tileSelector = (cell % tilesAcross == tilesAcross - 1)
+				? (page + 1) * tilesPerPage + (cell / tilesAcross) * tilesAcross
+				: priv.tileSelector + 1;
+		}
+		ImGui::TableNextColumn();
+		if (ImGui::Button("Move up", ImVec2(-1.0f, 0.0f)))
+		{
+			priv.tileSelector -= tilesAcross;
+		}
+		ImGui::TableNextColumn();
+		if (ImGui::Button("Move down", ImVec2(-1.0f, 0.0f)))
+		{
+			priv.tileSelector += tilesAcross;
+		}
+		ImGui::EndTable();
+	}
+
+	if (ImGui::BeginTable("sections", 3, ImGuiTableFlags_SizingStretchSame))
+	{
+		ImGui::TableNextColumn();
+		if (ImGui::Button("Walls", ImVec2(-1.0f, 0.0f)))
+		{
+			priv.tileSelector = 0;
+		}
+		ImGui::TableNextColumn();
+		if (ImGui::Button("Sprites", ImVec2(-1.0f, 0.0f)))
+		{
+			priv.tileSelector = PMSpriteStart;
+		}
+		ImGui::TableNextColumn();
+		if (ImGui::Button("Sounds", ImVec2(-1.0f, 0.0f)))
+		{
+			priv.tileSelector = PMSoundStart;
+		}
+		ImGui::EndTable();
+	}
+
+	ImGui::BeginDisabled(priv.tileSelector < 0 || priv.tileSelector >= PMSoundStart);
+	if (ImGui::Button("Export tile", ImVec2(-1.0f, 0.0f)))
+	{
+		priv.exportTile = true;
+	}
+	ImGui::EndDisabled();
+	ImGui::End();
+#endif
 }
 
 void TileViewer::setGl(Gl *gl)
