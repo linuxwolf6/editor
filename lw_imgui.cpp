@@ -76,20 +76,6 @@ void Imgui::newFrame()
 
 void Imgui::drawUi()
 {
-	static bool showDemoWindow = false;
-
-	ImGui::SetNextWindowPos(ImVec2(10, 10), ImGuiCond_FirstUseEver);
-	ImGui::Begin("Editor##imgui");
-	ImGui::Text("Dear ImGui is active");
-	ImGui::Text("%.1f FPS (%.2f ms)", ImGui::GetIO().Framerate,
-		1000.0f / ImGui::GetIO().Framerate);
-	ImGui::Checkbox("Show imgui demo window", &showDemoWindow);
-	ImGui::End();
-
-	if (showDemoWindow)
-	{
-		ImGui::ShowDemoWindow(&showDemoWindow);
-	}
 }
 
 void Imgui::render()

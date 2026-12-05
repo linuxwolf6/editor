@@ -23,7 +23,20 @@
 #include "lw_tileviewer.h"
 #include "lw_command.h"
 #include "wl_def.h"
+#if defined(USE_IMGUI) && defined(USE_GLFW)
+#include <imgui.h>
+#endif
 using namespace lwlib;
+
+#if defined(USE_IMGUI) && defined(USE_GLFW)
+static void Picker_ImguiCommandButton(const char *label, lwlib::Command *command)
+{
+	if (ImGui::Button(label, ImVec2(-1.0f, 0.0f)))
+	{
+		command->trigger();
+	}
+}
+#endif
 
 #define LWLIB_PICKER_BORDER 0.015
 #define LWLIB_PICKER_MAXACROSS 20
@@ -783,6 +796,66 @@ void Picker::draw(Gl *gl)
 	if (!priv.edit->isActive())
 	{
 	}
+}
+
+void Picker::drawImgui()
+{
+#if defined(USE_IMGUI) && defined(USE_GLFW)
+	ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x - 262.0f, 44.0f),
+							ImGuiCond_FirstUseEver);
+	ImGui::SetNextWindowSize(ImVec2(250.0f, 0.0f), ImGuiCond_FirstUseEver);
+	ImGui::SetNextWindowSizeConstraints(ImVec2(220.0f, 0.0f), ImVec2(320.0f, 480.0f));
+	if (!ImGui::Begin("Picker controls##picker", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+	{
+		ImGui::End();
+		return;
+	}
+
+	ImGui::Text("%s  |  Tile %d", Picker_ObjType_Str[priv.objType], priv.tileSelector);
+	if (ImGui::BeginTable("types", 2, ImGuiTableFlags_SizingStretchSame))
+	{
+		const struct
+		{
+			const char *label;
+			Command *command;
+		} types[] = {
+			{"Wall", priv.commandSet.wall}, {"Floor", priv.commandSet.floor},
+			{"Ceiling", priv.commandSet.ceiling}, {"Wall patch", priv.commandSet.wallPatch},
+			{"Static actor", priv.commandSet.statActor}, {"Enemy actor", priv.commandSet.enemyActor},
+			{"Door", priv.commandSet.door}, {"Area", priv.commandSet.area},
+			{"Color index", priv.commandSet.colorIndex}, {"Tileset", priv.commandSet.tileset},
+		};
+		for (const auto &type : types)
+		{
+			ImGui::TableNextColumn();
+			Picker_ImguiCommandButton(type.label, type.command);
+		}
+		ImGui::EndTable();
+	}
+
+	if (ImGui::BeginTable("navigation", 2, ImGuiTableFlags_SizingStretchSame))
+	{
+		ImGui::TableNextColumn();
+		Picker_ImguiCommandButton("Previous page", priv.commandSet.prevPage);
+		ImGui::TableNextColumn();
+		Picker_ImguiCommandButton("Next page", priv.commandSet.nextPage);
+		ImGui::TableNextColumn();
+		Picker_ImguiCommandButton("Previous tile", priv.commandSet.moveLeft);
+		ImGui::TableNextColumn();
+		Picker_ImguiCommandButton("Next tile", priv.commandSet.moveRight);
+		ImGui::TableNextColumn();
+		Picker_ImguiCommandButton("Move up", priv.commandSet.moveUp);
+		ImGui::TableNextColumn();
+		Picker_ImguiCommandButton("Move down", priv.commandSet.moveDown);
+		ImGui::EndTable();
+	}
+
+	if (ImGui::Button("Return to map", ImVec2(-1.0f, 0.0f)))
+	{
+		priv.commandSet.mapToolPending->trigger();
+	}
+	ImGui::End();
+#endif
 }
 
 bool Picker::mapToolPending()

@@ -35,6 +35,11 @@ bool Command::pending()
 	return go;
 }
 
+void Command::trigger()
+{
+	priv.go = true;
+}
+
 void Command::processEvents(lwlib_Keys_t keys, Mouse_t mouse)
 {
 	if (lwlib_Keys_CheckEvent(keys, priv.key, priv.event))
