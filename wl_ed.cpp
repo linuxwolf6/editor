@@ -683,6 +683,8 @@ static void ED_UpdateFrame(ED_t ed)
         priv->mouse->freeCursorMode();
 		priv->mapTool->pickerReturned();
 	}
+
+	lwlib::Imgui::setMouseCursorChanges(priv->activeTool != ED_ToolId_Picker);
 }
 
 static int ED_PickerDelegateGetDoorTile(void *obj, int lock)
