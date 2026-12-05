@@ -112,60 +112,60 @@ void GP2X_ButtonDown( int button )
     if( intButtonL & intButtonR )
     {
         // Status Bar
-        SetKeyboard( SDLK_TAB, KEY_DOWN );
+        SetKeyboard( SDL_SCANCODE_TAB, KEY_DOWN );
 
         // Music Player (doesnt work, it appears the event's arnt happening soon enough)
         SetKeyboard( sc_M, KEY_DOWN );
 
-        SetKeyboard( SDLK_LALT, KEY_UP );
-        SetKeyboard( SDLK_LEFT, KEY_UP );
-        SetKeyboard( SDLK_RIGHT, KEY_UP );
+        SetKeyboard( SDL_SCANCODE_LALT, KEY_UP );
+        SetKeyboard( SDL_SCANCODE_LEFT, KEY_UP );
+        SetKeyboard( SDL_SCANCODE_RIGHT, KEY_UP );
     }
     else if( intButtonL & !intButtonR )
     {
         // Strafe Left
-        SetKeyboard( SDLK_LALT, KEY_DOWN );
-        SetKeyboard( SDLK_LEFT, KEY_DOWN );
+        SetKeyboard( SDL_SCANCODE_LALT, KEY_DOWN );
+        SetKeyboard( SDL_SCANCODE_LEFT, KEY_DOWN );
     }
     else if( intButtonR & !intButtonL )
     {
         // Strafe Right
-        SetKeyboard( SDLK_LALT,  KEY_DOWN );
-        SetKeyboard( SDLK_RIGHT, KEY_DOWN );
+        SetKeyboard( SDL_SCANCODE_LALT,  KEY_DOWN );
+        SetKeyboard( SDL_SCANCODE_RIGHT, KEY_DOWN );
     }
 
     // Left Direction
     if( intLeft  | intDownLeft  | intUpLeft   )
     {
         // UNstrafe
-        SetKeyboard( SDLK_LALT,  KEY_UP );
-        SetKeyboard( SDLK_RIGHT, KEY_UP );
+        SetKeyboard( SDL_SCANCODE_LALT,  KEY_UP );
+        SetKeyboard( SDL_SCANCODE_RIGHT, KEY_UP );
         // Turn
-        SetKeyboard( SDLK_LEFT, KEY_DOWN );
+        SetKeyboard( SDL_SCANCODE_LEFT, KEY_DOWN );
     }
 
     // Right Direction
     if( intRight | intDownRight | intUpRight  )
     {
         // UNstrafe
-        SetKeyboard( SDLK_LALT, KEY_UP );
-        SetKeyboard( SDLK_LEFT, KEY_UP );
+        SetKeyboard( SDL_SCANCODE_LALT, KEY_UP );
+        SetKeyboard( SDL_SCANCODE_LEFT, KEY_UP );
         // Turn
-        SetKeyboard( SDLK_RIGHT, KEY_DOWN );
+        SetKeyboard( SDL_SCANCODE_RIGHT, KEY_DOWN );
     }
 
     // Up Direction
     if( intUp    | intUpRight   | intUpLeft   ) {
-         SetKeyboard( SDLK_UP, KEY_DOWN );
+         SetKeyboard( SDL_SCANCODE_UP, KEY_DOWN );
     }
     // Down Direction
     if( intDown  | intDownRight | intDownLeft ) {
-         SetKeyboard( SDLK_DOWN, KEY_DOWN );
+         SetKeyboard( SDL_SCANCODE_DOWN, KEY_DOWN );
     }
 
     if( intButtonSel & intButtonSrt ) {
         // Pause
-        SetKeyboard( SDLK_PAUSE, KEY_DOWN );
+        SetKeyboard( SDL_SCANCODE_PAUSE, KEY_DOWN );
     }
     else if( intButtonStick & intButtonSel ) {
         fpscounter ^= 1;    // Turn On FPS Counter
@@ -175,39 +175,39 @@ void GP2X_ButtonDown( int button )
     }
     else if( intButtonSel & !intButtonSrt ) {
         // Escape
-        SetKeyboard( SDLK_ESCAPE, KEY_DOWN );
+        SetKeyboard( SDL_SCANCODE_ESCAPE, KEY_DOWN );
     }
     else if( !intButtonSel & intButtonSrt ) {
         // Enter
-        SetKeyboard( SDLK_RETURN, KEY_DOWN );
+        SetKeyboard( SDL_SCANCODE_RETURN, KEY_DOWN );
     }
 
     if( intButtonX   ) {
         // Shoot
-        SetKeyboard( SDLK_LCTRL,  KEY_DOWN );
+        SetKeyboard( SDL_SCANCODE_LCTRL,  KEY_DOWN );
     }
     if( intButtonY   ) {
         // Yes
-        SetKeyboard( SDLK_y,      KEY_DOWN );
+        SetKeyboard( SDL_SCANCODE_Y,      KEY_DOWN );
 
         if( gamestate.chosenweapon == gamestate.bestweapon )
         {
-            SetKeyboard( SDLK_1, KEY_DOWN );
+            SetKeyboard( SDL_SCANCODE_1, KEY_DOWN );
         }
         else
         {
-            SetKeyboard( SDLK_1 + gamestate.chosenweapon + 1, KEY_DOWN );
+            SetKeyboard( SDL_SCANCODE_1 + gamestate.chosenweapon + 1, KEY_DOWN );
         }
     }
     if( intButtonA   ) {
         // Open
-        SetKeyboard( SDLK_SPACE,  KEY_DOWN );
+        SetKeyboard( SDL_SCANCODE_SPACE,  KEY_DOWN );
     }
     if( intButtonB   ) {
         // No
-        SetKeyboard( SDLK_n,      KEY_DOWN );
+        SetKeyboard( SDL_SCANCODE_N,      KEY_DOWN );
         // Run
-        SetKeyboard( SDLK_LSHIFT, KEY_DOWN );
+        SetKeyboard( SDL_SCANCODE_LSHIFT, KEY_DOWN );
     }
 }
 
@@ -236,22 +236,22 @@ void GP2X_ButtonUp( int button )
 
     if( !intButtonL | !intButtonR )
     {
-        SetKeyboard( SDLK_TAB,  KEY_UP );
+        SetKeyboard( SDL_SCANCODE_TAB,  KEY_UP );
         SetKeyboard( sc_M,      KEY_UP );
-        SetKeyboard( SDLK_LALT, KEY_UP );
+        SetKeyboard( SDL_SCANCODE_LALT, KEY_UP );
     }
 
     if( !intLeft & !intDownLeft & !intUpLeft )
     {
         if( !intButtonL )
         {
-            SetKeyboard( SDLK_LALT,  KEY_UP );
-            SetKeyboard( SDLK_LEFT,  KEY_UP );
+            SetKeyboard( SDL_SCANCODE_LALT,  KEY_UP );
+            SetKeyboard( SDL_SCANCODE_LEFT,  KEY_UP );
         }
         if( intButtonR )
         {
-            SetKeyboard( SDLK_LALT,  KEY_DOWN );
-            SetKeyboard( SDLK_RIGHT, KEY_DOWN );
+            SetKeyboard( SDL_SCANCODE_LALT,  KEY_DOWN );
+            SetKeyboard( SDL_SCANCODE_RIGHT, KEY_DOWN );
         }
     }
 
@@ -259,49 +259,49 @@ void GP2X_ButtonUp( int button )
     {
         if( !intButtonR )
         {
-            SetKeyboard( SDLK_LALT,   KEY_UP );
-            SetKeyboard( SDLK_RIGHT,  KEY_UP );
+            SetKeyboard( SDL_SCANCODE_LALT,   KEY_UP );
+            SetKeyboard( SDL_SCANCODE_RIGHT,  KEY_UP );
         }
         if( intButtonL )
         {
-            SetKeyboard( SDLK_LALT, KEY_DOWN );
-            SetKeyboard( SDLK_LEFT, KEY_DOWN );
+            SetKeyboard( SDL_SCANCODE_LALT, KEY_DOWN );
+            SetKeyboard( SDL_SCANCODE_LEFT, KEY_DOWN );
         }
     }
 
     if( !intUp    & !intUpRight   & !intUpLeft   ) {
-        SetKeyboard( SDLK_UP,    KEY_UP );
+        SetKeyboard( SDL_SCANCODE_UP,    KEY_UP );
     }
     if( !intDown  & !intDownRight & !intDownLeft ) {
-        SetKeyboard( SDLK_DOWN,  KEY_UP );
+        SetKeyboard( SDL_SCANCODE_DOWN,  KEY_UP );
     }
 
     if( !intButtonSel & !intButtonSrt ) {
-        SetKeyboard( SDLK_PAUSE, KEY_UP );
+        SetKeyboard( SDL_SCANCODE_PAUSE, KEY_UP );
     }
     if( !intButtonSel ) {
-        SetKeyboard( SDLK_ESCAPE, KEY_UP );
+        SetKeyboard( SDL_SCANCODE_ESCAPE, KEY_UP );
     }
     if( !intButtonSrt ) {
-        SetKeyboard( SDLK_RETURN, KEY_UP );
+        SetKeyboard( SDL_SCANCODE_RETURN, KEY_UP );
     }
 
     if( !intButtonX   ) {
-        SetKeyboard( SDLK_LCTRL,  KEY_UP );
+        SetKeyboard( SDL_SCANCODE_LCTRL,  KEY_UP );
     }
     if( !intButtonY   ) {
-        SetKeyboard( SDLK_y, KEY_UP );
-        SetKeyboard( SDLK_1, KEY_UP );
-        SetKeyboard( SDLK_2, KEY_UP );
-        SetKeyboard( SDLK_3, KEY_UP );
-        SetKeyboard( SDLK_4, KEY_UP );
+        SetKeyboard( SDL_SCANCODE_Y, KEY_UP );
+        SetKeyboard( SDL_SCANCODE_1, KEY_UP );
+        SetKeyboard( SDL_SCANCODE_2, KEY_UP );
+        SetKeyboard( SDL_SCANCODE_3, KEY_UP );
+        SetKeyboard( SDL_SCANCODE_4, KEY_UP );
     }
     if( !intButtonA   ) {
-        SetKeyboard( SDLK_SPACE,  KEY_UP );
+        SetKeyboard( SDL_SCANCODE_SPACE,  KEY_UP );
     }
     if( !intButtonB   ) {
-        SetKeyboard( SDLK_n,      KEY_UP );
-        SetKeyboard( SDLK_LSHIFT, KEY_UP );
+        SetKeyboard( SDL_SCANCODE_N,      KEY_UP );
+        SetKeyboard( SDL_SCANCODE_LSHIFT, KEY_UP );
     }
 }
 

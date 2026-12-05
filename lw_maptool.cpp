@@ -4290,13 +4290,13 @@ void MapTool::prepare3DView()
 
     activeView3DWindow.renderSurf = VL_CreateScreenSurfaceRGBA(viewwidth, viewheight);
 
-    screenBuffer = SDL_CreateRGBSurface(SDL_SWSURFACE, viewwidth, viewheight, 8, 0, 0, 0, 0);
+    screenBuffer = SDL_CreateRGBSurface(0, viewwidth, viewheight, 8, 0, 0, 0, 0);
     if (!screenBuffer)
     {
         printf("Unable to create screen buffer surface: %s\n", SDL_GetError());
         exit(1);
     }
-    SDL_SetColors(screenBuffer, gamepal, 0, 256);
+    SDL_SetPaletteColors(screenBuffer->format->palette, gamepal, 0, 256);
 
     bufferPitch = screenBuffer->pitch;
 
@@ -4332,8 +4332,8 @@ void MapTool::ignoreScansView3D(std::vector<SDLKey> &v) const
     int i;
     for (i = 0; i < NUMBUTTONS; i++)
     {
-        if (buttonscan[i][0] != sc_None) v.push_back((SDLKey)buttonscan[i][0]);
-        if (buttonscan[i][1] != sc_None) v.push_back((SDLKey)buttonscan[i][1]);
+        if (buttonscan[i][0] != sc_None) v.push_back(SDL_GetKeyFromScancode((SDL_Scancode)buttonscan[i][0]));
+        if (buttonscan[i][1] != sc_None) v.push_back(SDL_GetKeyFromScancode((SDL_Scancode)buttonscan[i][1]));
     }
 }
 
@@ -4840,7 +4840,6 @@ void MapTool::drawView3D(Gl *gl)
     ThreeDRefresh();
 
     SDL_BlitSurface(screenBuffer, NULL, activeView3DWindow.renderSurf, NULL);
-    // SDL_UpdateRect(activeView3DWindow.renderSurf, 0, 0, 0, 0);
 
     gl->transferSurfPixels(activeView3DWindow.renderSurf, screenWidth - viewwidth,
                            (screenHeight - viewheight) / 2);

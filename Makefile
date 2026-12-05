@@ -30,22 +30,15 @@ CC             = i686-w64-mingw32-gcc-win32
 #CC             = x86_64-w64-mingw32-gcc
 endif
 
-ifeq ($(LEGACYENGINE_CROSSCOMPILE),y)
-SDL_CONFIG    ?= /opt/SDL-1.2.13/bin/i586-mingw32msvc-sdl-config
-else
-SDL_CONFIG    ?= sdl-config
-endif
+SDL_CONFIG    ?= sdl2-config
 CFLAGS_SDL    ?= $(shell $(SDL_CONFIG) --cflags)
-ifeq ($(LEGACYENGINE_CROSSCOMPILE),y)
-CFLAGS_SDL    += -I/opt/SDL-1.2.13/include
-endif
 LDFLAGS_SDL   ?= $(shell $(SDL_CONFIG) --libs)
 JSON_CFLAGS   ?= $(shell pkg-config --cflags nlohmann_json 2>/dev/null)
 JSON_LIBS     ?= $(shell pkg-config --libs nlohmann_json 2>/dev/null)
 GTEST_FLAGS   ?= $(shell pkg-config --cflags --libs gtest 2>/dev/null)
 
 # Dear ImGui (deps/imgui submodule). Core is platform/renderer-agnostic;
-# backends require GLFW + OpenGL (USE_GLFW), there is no SDL 1.2 backend.
+# The SDL2 video path uses OpenGL; GLFW remains an optional window backend.
 USE_IMGUI     ?= y
 IMGUI_DIR     := deps/imgui
 ifeq ($(USE_IMGUI),y)
@@ -196,10 +189,13 @@ CCFLAGS += -Wsequence-point
 
 CXXFLAGS += $(CFLAGS)
 
+ifeq ($(LEGACYENGINE_CROSSCOMPILE),y)
+LDFLAGS += -lSDL2main
+endif
 LDFLAGS += $(LDFLAGS_SDL)
 LDFLAGS += $(JSON_LIBS)
 
-LDFLAGS += -lSDL_mixer -lpng
+LDFLAGS += -lSDL2_mixer -lpng
 ifeq ($(USE_GLFW),)
 LDFLAGS += -lGL -lGLU
 endif

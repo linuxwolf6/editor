@@ -13,47 +13,13 @@ set(CMAKE_SYSTEM_PROCESSOR x86_64)
 # ------------------------------------------------------------
 # Install prefixes
 # ------------------------------------------------------------
-set(SDL12_PREFIX
-    "$ENV{HOME}/tasks/tr/sdl_1_2_cross_build/SDL-1.2.15-inst"
-)
-
-set(SDL_MIXER_PREFIX
-    "$ENV{HOME}/tasks/tr/sdl_1_2_cross_build/SDL_mixer-1.2.12-inst"
-)
-
-# ------------------------------------------------------------
-# Locate sdl-config (CRITICAL for SDL 1.2 on Windows)
-# ------------------------------------------------------------
-find_program(SDL12_CONFIG sdl-config
-    PATHS ${SDL12_PREFIX}/bin
-    NO_DEFAULT_PATH
-)
-
-if (NOT SDL12_CONFIG)
-    message(FATAL_ERROR "sdl-config not found in ${SDL12_PREFIX}/bin")
-endif()
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(SDL2 REQUIRED IMPORTED_TARGET sdl2)
+pkg_check_modules(SDL2_MIXER REQUIRED IMPORTED_TARGET SDL2_mixer)
 
 # ------------------------------------------------------------
 # Query SDL compile + link flags
 # ------------------------------------------------------------
-execute_process(
-    COMMAND ${SDL12_CONFIG} --cflags
-    OUTPUT_VARIABLE SDL12_CFLAGS
-    OUTPUT_STRIP_TRAILING_WHITESPACE
-)
-
-execute_process(
-    COMMAND ${SDL12_CONFIG} --libs
-    OUTPUT_VARIABLE SDL12_LIBS
-    OUTPUT_STRIP_TRAILING_WHITESPACE
-)
-
-message("SDL12_LIBS ${SDL12_LIBS}")
-
-# Convert strings to proper CMake lists
-separate_arguments(SDL12_CFLAGS)
-separate_arguments(SDL12_LIBS)
-
 # Compiler flags
 #set(CMAKE_C_FLAGS "-g -O0 -Wall -Werror -Wpointer-arith -Wreturn-type -Wwrite-strings -Wcast-align")
 set(CMAKE_C_FLAGS "-g -O0 -DVERSION_DISPLAY='\"V1.00\"' -DEXENAME='\"Editor\"' -DSDL_TRUE_COLOR")
@@ -117,7 +83,7 @@ set(SRCS
 
 set(JSON_LIB_TARGET)
 
-## Include SDL 1.2 paths depending on the platform
+## Include platform-specific image and JSON dependencies
 if(WIN32)
     # Get the home directory for portability (optional)
     get_filename_component(HOME_DIR "$ENV{HOME}" ABSOLUTE)
@@ -148,21 +114,14 @@ find_package(OpenGL REQUIRED)
 add_executable(LegacyEditor ${SRCS} deps/glad.c)
 
 # Include dependencies if necessary
-target_include_directories(LegacyEditor PRIVATE 
-    deps
-    ${SDL_MIXER_PREFIX}/include
-)
-
-# ------------------------------------------------------------
-# Library search paths
-# ------------------------------------------------------------
-target_link_directories(LegacyEditor PRIVATE
-    ${SDL_MIXER_PREFIX}/lib
-)
+target_include_directories(LegacyEditor PRIVATE deps)
 
 # Link libraries
-target_link_libraries(LegacyEditor ${PNG_LIBRARIES} ${OPENGL_LIBRARIES} SDL_mixer ${SDL12_LIBS} ${JSON_LIB_TARGET})
+if(WIN32)
+    set(SDL2_MAIN_LIB SDL2main)
+endif()
+target_link_libraries(LegacyEditor ${SDL2_MAIN_LIB} ${PNG_LIBRARIES} ${OPENGL_LIBRARIES} PkgConfig::SDL2 PkgConfig::SDL2_MIXER ${JSON_LIB_TARGET})
 
 # --- Apply flags ---
-target_compile_options(LegacyEditor PRIVATE ${SDL12_CFLAGS})
+target_compile_options(LegacyEditor PRIVATE ${SDL2_CFLAGS_OTHER} ${SDL2_MIXER_CFLAGS_OTHER})
 target_link_options(LegacyEditor PRIVATE -mwindows)

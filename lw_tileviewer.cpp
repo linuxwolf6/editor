@@ -415,14 +415,14 @@ void TileViewer::exportTile()
 			source);
 	}
 
-	surf = SDL_CreateRGBSurface(SDL_SWSURFACE, TEXTURESIZE, TEXTURESIZE,
+	surf = SDL_CreateRGBSurface(0, TEXTURESIZE, TEXTURESIZE,
 		8, 0, 0, 0, 0);
 	if (surf != NULL)
 	{
 		auto path = (std::filesystem::path(priv.dataPath.v) /
 			(std::to_string(priv.tileSelector) + ".bmp")).string();
 
-		SDL_SetColors(surf, priv.palette, 0, 256);
+		SDL_SetPaletteColors(surf->format->palette, priv.palette, 0, 256);
 
 		// source is column major; transpose to row major
 		for (y = 0; y < TEXTURESIZE; y++)

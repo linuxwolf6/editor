@@ -38,7 +38,7 @@ boolean forcegrabmouse;
 
 
 // 	Global variables
-volatile boolean    Keyboard[SDLK_LAST];
+volatile boolean    Keyboard[SDL_NUM_SCANCODES];
 volatile boolean	Paused;
 volatile char		LastASCII;
 volatile ScanCode	LastScan;
@@ -258,93 +258,54 @@ boolean IN_JoyPresent()
 }
 #endif
 
+static ScanCode IN_MapKey(SDL_Scancode key)
+{
+    switch (key)
+    {
+        case SDL_SCANCODE_KP_ENTER: return sc_Return;
+        case SDL_SCANCODE_RSHIFT: return sc_LShift;
+        case SDL_SCANCODE_RALT: return sc_Alt;
+        case SDL_SCANCODE_RCTRL: return sc_Control;
+        case SDL_SCANCODE_KP_2:
+        case SDL_SCANCODE_KP_4:
+        case SDL_SCANCODE_KP_6:
+        case SDL_SCANCODE_KP_8:
+            if ((SDL_GetModState() & KMOD_NUM) == 0)
+            {
+                switch (key)
+                {
+                    case SDL_SCANCODE_KP_2: return sc_DownArrow;
+                    case SDL_SCANCODE_KP_4: return sc_LeftArrow;
+                    case SDL_SCANCODE_KP_6: return sc_RightArrow;
+                    case SDL_SCANCODE_KP_8: return sc_UpArrow;
+                    default: break;
+                }
+            }
+            break;
+        default:
+            break;
+    }
+    return (ScanCode)key;
+}
+
 void IN_ProcessEvent(SDL_Event *event)
 {
     switch (event->type)
     {
-        // exit if the window is closed
-        //case SDL_QUIT:
-        //    Quit(NULL);
-
-        // check for keypresses
-        case SDL_KEYDOWN:
-        {
-            //if(event->key.keysym.sym==SDLK_SCROLLOCK || event->key.keysym.sym==SDLK_F12)
-            //{
-            //    GrabInput = !GrabInput;
-            //    SDL_WM_GrabInput(GrabInput ? SDL_GRAB_ON : SDL_GRAB_OFF);
-            //    return;
-            //}
-
-            LastScan = event->key.keysym.sym;
-            SDLMod mod = SDL_GetModState();
-            //if(Keyboard[sc_Alt])
-            //{
-            //    if(LastScan==SDLK_F4)
-            //        Quit(NULL);
-            //}
-
-            if(LastScan == SDLK_KP_ENTER) LastScan = SDLK_RETURN;
-            else if(LastScan == SDLK_RSHIFT) LastScan = SDLK_LSHIFT;
-            else if(LastScan == SDLK_RALT) LastScan = SDLK_LALT;
-            else if(LastScan == SDLK_RCTRL) LastScan = SDLK_LCTRL;
-            else
-            {
-                if((mod & KMOD_NUM) == 0)
-                {
-                    switch(LastScan)
-                    {
-                        case SDLK_KP2: LastScan = SDLK_DOWN; break;
-                        case SDLK_KP4: LastScan = SDLK_LEFT; break;
-                        case SDLK_KP6: LastScan = SDLK_RIGHT; break;
-                        case SDLK_KP8: LastScan = SDLK_UP; break;
-                    }
-                }
-            }
-
-            int sym = LastScan;
-            if(sym >= 'a' && sym <= 'z')
-                sym -= 32;  // convert to uppercase
-
-            //if(mod & (KMOD_SHIFT | KMOD_CAPS))
-            //{
-            //    if((size_t)sym < lengthof(ShiftNames) && ShiftNames[sym])
-            //        LastASCII = ShiftNames[sym];
-            //}
-            //else
-            //{
-            //    if((size_t)sym < lengthof(ASCIINames) && ASCIINames[sym])
-            //        LastASCII = ASCIINames[sym];
-            //}
-            if(LastScan<SDLK_LAST)
-                Keyboard[LastScan] = 1;
-            //if(LastScan == SDLK_PAUSE)
-            //    Paused = true;
+        case SDL_QUIT:
+            Quit(NULL);
             break;
-		}
+
+        case SDL_KEYDOWN:
+            LastScan = IN_MapKey(event->key.keysym.scancode);
+            if (LastScan > sc_None && LastScan < sc_Last)
+                Keyboard[LastScan] = 1;
+            break;
 
         case SDL_KEYUP:
         {
-            int key = event->key.keysym.sym;
-            if(key == SDLK_KP_ENTER) key = SDLK_RETURN;
-            else if(key == SDLK_RSHIFT) key = SDLK_LSHIFT;
-            else if(key == SDLK_RALT) key = SDLK_LALT;
-            else if(key == SDLK_RCTRL) key = SDLK_LCTRL;
-            else
-            {
-                if((SDL_GetModState() & KMOD_NUM) == 0)
-                {
-                    switch(key)
-                    {
-                        case SDLK_KP2: key = SDLK_DOWN; break;
-                        case SDLK_KP4: key = SDLK_LEFT; break;
-                        case SDLK_KP6: key = SDLK_RIGHT; break;
-                        case SDLK_KP8: key = SDLK_UP; break;
-                    }
-                }
-            }
-
-            if(key<SDLK_LAST)
+            ScanCode key = IN_MapKey(event->key.keysym.scancode);
+            if (key > sc_None && key < sc_Last)
                 Keyboard[key] = 0;
             break;
         }
@@ -358,17 +319,13 @@ void IN_ProcessEvent(SDL_Event *event)
             GP2X_ButtonUp(event->jbutton.button);
             break;
 #endif
-        //case SDL_MOUSEBUTTONDOWN:
-        //    switch (event->button.button)
-        //    {
-        //    case SDL_BUTTON_WHEELUP:
-        //        MouseWheel[0] = true;
-        //        break;
-        //    case SDL_BUTTON_WHEELDOWN:
-        //        MouseWheel[1] = true;
-        //        break;
-        //    }
-        //    break;
+
+        case SDL_MOUSEWHEEL:
+            if (event->wheel.y > 0)
+                MouseWheel[0] = true;
+            else if (event->wheel.y < 0)
+                MouseWheel[1] = true;
+            break;
     }
 }
 
@@ -467,7 +424,10 @@ IN_Startup(void)
     if(fullscreen || forcegrabmouse)
     {
         GrabInput = true;
-        SDL_WM_GrabInput(SDL_GRAB_ON);
+#ifndef USE_GLFW
+        SDL_SetWindowGrab(sdlWindow, SDL_TRUE);
+        SDL_SetRelativeMouseMode(SDL_TRUE);
+#endif
     }
 
     // I didn't find a way to ask libSDL whether a mouse is present, yet...
@@ -744,7 +704,7 @@ ScanCode IN_DebugUserInput(uint32_t ms)
         if (SDL_PollEvent(&event))
         {
             processEvent(&event);
-            if (LastScan > sc_None && LastScan < SDLK_LAST && 
+            if (LastScan > sc_None && LastScan < sc_Last && 
                 Keyboard[LastScan] == 1)
             {
                 if (pressedKey != sc_None && 
@@ -764,7 +724,7 @@ ScanCode IN_DebugUserInput(uint32_t ms)
         }
 
         if (retCode == sc_None && LastScan > sc_None && 
-            LastScan < SDLK_LAST && Keyboard[LastScan] == 1 && 
+            LastScan < sc_Last && Keyboard[LastScan] == 1 && 
             LastScan == pressedKey && 
             SDL_GetTicks() >= pressedTimer + 100)
         {
@@ -791,7 +751,7 @@ ScanCode IN_WaitUserKey()
         if (SDL_PollEvent(&event))
         {
             processEvent(&event);
-            if (LastScan > sc_None && LastScan < SDLK_LAST && 
+            if (LastScan > sc_None && LastScan < sc_Last && 
                 Keyboard[LastScan] == 1)
             {
                 retCode = LastScan;
@@ -852,6 +812,6 @@ void IN_CenterMouse()
 #ifdef USE_GLFW
     lwlib::Glfw::setCursorPos(screenWidth / 2, screenHeight / 2);
 #else
-    SDL_WarpMouse(screenWidth / 2, screenHeight / 2);
+    SDL_WarpMouseInWindow(sdlWindow, screenWidth / 2, screenHeight / 2);
 #endif
 }

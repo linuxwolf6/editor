@@ -28,7 +28,7 @@ unsigned screenBits = 8;
 #else
 unsigned screenWidth = 640;
 unsigned screenHeight = 400;
-unsigned screenBits = (unsigned)-1;      // use "best" color depth according to libSDL
+unsigned screenBits = 32;      // use "best" color depth according to libSDL
 #endif
 
 SDL_Surface *screenSurf = NULL;
@@ -50,7 +50,7 @@ SDL_Color curpal[256];
 
 
 #define CASSERT(x) extern int ASSERT_COMPILE[((x) != 0) * 2 - 1];
-#define RGB(r, g, b) {(r)*255/63, (g)*255/63, (b)*255/63, 0}
+#define RGB(r, g, b) {(r)*255/63, (g)*255/63, (b)*255/63, SDL_ALPHA_OPAQUE}
 
 SDL_Color gamepal[]={
 #if defined(SPEAR) || defined(USE_SPEARPAL)
@@ -75,7 +75,22 @@ CASSERT(lengthof(gamepal) == 256)
 
 void	VL_Shutdown (void)
 {
-	//VL_SetTextMode ();
+    if (screenBuffer)
+        SDL_FreeSurface(screenBuffer);
+    if (screenSurf)
+        SDL_FreeSurface(screenSurf);
+    screenBuffer = NULL;
+    screenSurf = NULL;
+    if (sdlGlContext)
+    {
+        SDL_GL_DeleteContext(sdlGlContext);
+        sdlGlContext = NULL;
+    }
+    if (sdlWindow)
+    {
+        SDL_DestroyWindow(sdlWindow);
+        sdlWindow = NULL;
+    }
 }
 
 /*
@@ -108,33 +123,13 @@ void   VL_LoadPalette (void)
 
 SDL_Surface *VL_CreateScreenSurfaceRGBA (int width, int height)
 {
-    /* Create a 32-bit surface with the bytes of each pixel in R,G,B,A order,
-       as expected by OpenGL for textures */
-    SDL_Surface *surface;
-    Uint32 rmask, gmask, bmask, amask;
-
-    /* SDL interprets each pixel as a 32-bit number, so our masks must depend
-       on the endianness (byte order) of the machine */
-#if SDL_BYTEORDER == SDL_BIG_ENDIAN
-    rmask = 0xff000000;
-    gmask = 0x00ff0000;
-    bmask = 0x0000ff00;
-    amask = 0x000000ff;
-#else
-    rmask = 0x000000ff;
-    gmask = 0x0000ff00;
-    bmask = 0x00ff0000;
-    amask = 0xff000000;
-#endif
-
-    surface = SDL_CreateRGBSurface(SDL_SWSURFACE, width, height, 32,
-                                   rmask, gmask, bmask, amask);
-    if(surface == NULL)
+    SDL_Surface *surface = SDL_CreateRGBSurfaceWithFormat(0, width, height,
+        32, SDL_PIXELFORMAT_RGBA32);
+    if (surface == NULL)
     {
         printf("CreateRGBSurface failed: %s\n", SDL_GetError());
         exit(1);
     }
-
     return surface;
 }
 
@@ -151,18 +146,12 @@ void	VL_SetVGAPlaneMode (void)
 {
     VL_LoadPalette();
 
-#ifndef USE_GLFW
-    SDL_WM_SetCaption("Eisen Edit", NULL);
 
-    if(screenBits == (unsigned)-1)
-    {
-        const SDL_VideoInfo *vidInfo = SDL_GetVideoInfo();
-        screenBits = vidInfo->vfmt->BitsPerPixel;
-    }
-#endif
 
     ED_SetVideoMode(ed);
+    screenBits = 32;
     ED_InitGl(ed);
+    screenPitch = screenSurf->pitch;
 
 #ifndef USE_GLFW
     SDL_ShowCursor(SDL_DISABLE);
@@ -170,14 +159,14 @@ void	VL_SetVGAPlaneMode (void)
 
     memcpy(curpal, gamepal, sizeof(SDL_Color) * 256);
 
-    screenBuffer = SDL_CreateRGBSurface(SDL_SWSURFACE, screenWidth,
+    screenBuffer = SDL_CreateRGBSurface(0, screenWidth,
         screenHeight, 8, 0, 0, 0, 0);
     if(!screenBuffer)
     {
         printf("Unable to create screen buffer surface: %s\n", SDL_GetError());
         exit(1);
     }
-    SDL_SetColors(screenBuffer, gamepal, 0, 256);
+    SDL_SetPaletteColors(screenBuffer->format->palette, gamepal, 0, 256);
 
     bufferPitch = screenBuffer->pitch;
 
@@ -218,6 +207,7 @@ void VL_ConvertPalette(byte *srcpal, SDL_Color *destpal, int numColors)
         destpal[i].r = *srcpal++ * 255 / 63;
         destpal[i].g = *srcpal++ * 255 / 63;
         destpal[i].b = *srcpal++ * 255 / 63;
+        destpal[i].a = SDL_ALPHA_OPAQUE;
     }
 }
 
@@ -239,6 +229,7 @@ void VL_FillPalette (int red, int green, int blue)
 	    pal[i].r = red;
 	    pal[i].g = green;
 	    pal[i].b = blue;
+        pal[i].a = SDL_ALPHA_OPAQUE;
 	}
 
 	VL_SetPalette(pal);
@@ -256,17 +247,13 @@ void VL_FillPalette (int red, int green, int blue)
 
 void VL_SetColor	(int color, int red, int green, int blue)
 {
-    SDL_Color col = { (Uint8)red, (Uint8)green, (Uint8)blue };
+    SDL_Color col = { (Uint8)red, (Uint8)green, (Uint8)blue, SDL_ALPHA_OPAQUE };
     curpal[color] = col;
 
-    if(screenBits == 8)
-        SDL_SetPalette(screenSurf, SDL_PHYSPAL, &col, color, 1);
-    else
-    {
-        SDL_SetPalette(curSurface, SDL_LOGPAL, &col, color, 1);
-        SDL_BlitSurface(curSurface, NULL, screenSurf, NULL);
-        SDL_UpdateRect(screenSurf, 0, 0, 0, 0);
-    }
+    if (curSurface && curSurface->format->palette)
+        SDL_SetPaletteColors(curSurface->format->palette, &col, color, 1);
+    SDL_BlitSurface(curSurface, NULL, screenSurf, NULL);
+    VL_UpdateScreen();
 }
 
 //===========================================================================
@@ -301,14 +288,10 @@ void VL_SetPalette (SDL_Color *palette)
 {
     memcpy(curpal, palette, sizeof(SDL_Color) * 256);
 
-    if(screenBits == 8)
-        SDL_SetPalette(screenSurf, SDL_PHYSPAL, palette, 0, 256);
-    else
-    {
-        SDL_SetPalette(curSurface, SDL_LOGPAL, palette, 0, 256);
-        SDL_BlitSurface(curSurface, NULL, screenSurf, NULL);
-        SDL_UpdateRect(screenSurf, 0, 0, 0, 0);
-    }
+    if (curSurface && curSurface->format->palette)
+        SDL_SetPaletteColors(curSurface->format->palette, palette, 0, 256);
+    SDL_BlitSurface(curSurface, NULL, screenSurf, NULL);
+    VL_UpdateScreen();
 }
 
 

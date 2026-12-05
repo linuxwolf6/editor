@@ -21,6 +21,7 @@
 #	include <stdarg.h>
 #endif
 #include <SDL.h>
+#include "sdl_compat.h"
 
 #if !defined O_BINARY
 #	define O_BINARY 0

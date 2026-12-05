@@ -20,7 +20,7 @@
 #include <queue>
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
-#include <SDL_keysym.h>
+#include "sdl_compat.h"
 #include "lw_glfw.h"
 #include "lw_imgui.h"
 
@@ -39,6 +39,8 @@ namespace lwlib
 		static void key_callback(GLFWwindow* window, int key, int scancode, int action, int mods);
 
 		static void cursor_enter_callback(GLFWwindow* window, int entered);
+
+		static void window_focus_callback(GLFWwindow* window, int focused);
 
 		//static void mousebutton_callback(GLFWwindow* window, int button, int action, int mods);
 
@@ -184,12 +186,10 @@ static void Glfw::key_callback(GLFWwindow* window, int key, int scancode, int ac
 		SDL_Event sdlEvent;
 		memset(&sdlEvent, 0, sizeof(sdlEvent));
 		sdlEvent.key.type = (action == GLFW_PRESS ? SDL_KEYDOWN : SDL_KEYUP);
-		sdlEvent.key.which = 0;
 		sdlEvent.key.state = (action == GLFW_PRESS ? SDL_PRESSED : SDL_RELEASED);
-		sdlEvent.key.keysym.scancode = 0;
+		sdlEvent.key.keysym.scancode = SDL_GetScancodeFromKey(sdlSym);
 		sdlEvent.key.keysym.sym = sdlSym;
 		sdlEvent.key.keysym.mod = KMOD_NONE;
-		sdlEvent.key.keysym.unicode = 0;
 
 		sdlEventFifo.push(sdlEvent);
 	}
@@ -213,10 +213,18 @@ static void Glfw::cursor_enter_callback(GLFWwindow* window, int entered)
 {
 	SDL_Event sdlEvent;
 	memset(&sdlEvent, 0, sizeof(sdlEvent));
-	sdlEvent.active.type = SDL_ACTIVEEVENT;
-	sdlEvent.active.gain = entered;
-	sdlEvent.active.state = SDL_APPMOUSEFOCUS;
+	sdlEvent.type = SDL_WINDOWEVENT;
+	sdlEvent.window.event = entered ? SDL_WINDOWEVENT_ENTER : SDL_WINDOWEVENT_LEAVE;
 
+	sdlEventFifo.push(sdlEvent);
+}
+
+static void Glfw::window_focus_callback(GLFWwindow* window, int focused)
+{
+	SDL_Event sdlEvent;
+	memset(&sdlEvent, 0, sizeof(sdlEvent));
+	sdlEvent.type = SDL_WINDOWEVENT;
+	sdlEvent.window.event = focused ? SDL_WINDOWEVENT_FOCUS_GAINED : SDL_WINDOWEVENT_FOCUS_LOST;
 	sdlEventFifo.push(sdlEvent);
 }
 
@@ -239,6 +247,7 @@ void Glfw::createWindow(int w, int h)
 
 	glfwSetKeyCallback(window, key_callback);
 	glfwSetCursorEnterCallback(window, cursor_enter_callback);
+	glfwSetWindowFocusCallback(window, window_focus_callback);
 	//glfwSetMouseButtonCallback(window, mousebutton_callback);
 
 	glfwMakeContextCurrent(window);
