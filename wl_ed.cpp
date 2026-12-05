@@ -1190,13 +1190,10 @@ static void ED_LoopMenu(ED_t ed)
 		ED_Draw(ed);
 
 		lwlib::Imgui::drawUi();
-		if (priv->activeTool == ED_ToolId_MapTool)
+		if (priv->activeTool >= 0 && (size_t)priv->activeTool <
+			vec_size(priv->toolPtrs))
 		{
-			priv->mapTool->drawImgui();
-		}
-		else if (priv->activeTool == ED_ToolId_Picker)
-		{
-			priv->picker->drawImgui();
+			vec_at(priv->toolPtrs, priv->activeTool)->drawImgui();
 		}
 		lwlib::Imgui::render();
 

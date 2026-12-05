@@ -32,6 +32,9 @@ namespace lwlib
 		}
 
 		virtual void draw(Gl *gl) = 0;
+		virtual void drawImgui()
+		{
+		}
 		virtual void addToEdit(Edit *edit) = 0;
 		virtual void updateEdit(Edit *edit) = 0;
 		virtual void updateFrame() = 0;
