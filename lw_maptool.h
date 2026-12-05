@@ -407,6 +407,7 @@ class MapTool : public Tool {
         lwlib_MapTool_TileReplace_t tileReplace;
         lwlib_MapTool_InsertActorBlock_t insertActorBlock;
         bool showGrid;
+        bool guiInteractionMode;
         MapTool_FileFormat::e initialLoadFormat;
         int seekActors[3];
         Point2i pfStart;
@@ -651,6 +652,8 @@ public:
     virtual void updateFrame();
 
     virtual void draw(Gl *gl);
+
+    void drawImgui();
 
     bool pickerPending();
 

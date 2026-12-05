@@ -24,6 +24,7 @@
 #include <cstdio>
 #include <ctime>
 #include <iomanip>
+#include <initializer_list>
 #include <iostream>
 #include <map>
 #include <optional>
@@ -49,13 +50,46 @@
 #endif
 #include "lw_agent.h"
 #include "lw_command.h"
+#include "lw_imgui.h"
 #include "lw_maptool.h"
 #include "lw_pngwrite.h"
 #include "lw_nbmap.h"
 #include "lw_timer.h"
 #include "wl_walltileconfig.h"
 #include "wl_def.h"
+#if defined(USE_IMGUI) && defined(USE_GLFW)
+#include <imgui.h>
+#endif
 using namespace lwlib;
+
+#if defined(USE_IMGUI) && defined(USE_GLFW)
+static void MapTool_ImguiCommandGroup(
+    const char *label,
+    std::initializer_list<std::pair<const char *, lwlib::Command *>> commands,
+    bool defaultOpen = false)
+{
+    const ImGuiTreeNodeFlags flags = defaultOpen ? ImGuiTreeNodeFlags_DefaultOpen : 0;
+    if (!ImGui::CollapsingHeader(label, flags))
+    {
+        return;
+    }
+
+    ImGui::PushID(label);
+    if (ImGui::BeginTable("commands", 2, ImGuiTableFlags_SizingStretchSame))
+    {
+        for (const auto &entry : commands)
+        {
+            ImGui::TableNextColumn();
+            if (ImGui::Button(entry.first, ImVec2(-1.0f, 0.0f)))
+            {
+                entry.second->trigger();
+            }
+        }
+        ImGui::EndTable();
+    }
+    ImGui::PopID();
+}
+#endif
 
 // #define LWLIB_MAPTOOL_EDITORID "LWMTv1.0"
 #define LWLIB_MAPTOOL_EDITORID \
@@ -1588,6 +1622,15 @@ void MapTool::tilePosMotion()
     int i;
     bool panning;
     Point2i mouseMove, mousePos;
+
+    if (priv.guiInteractionMode || Imgui::wantsCaptureMouse())
+    {
+        if (priv.mouse->isCursorCentred())
+        {
+            priv.mouse->freeCursorMode();
+        }
+        return;
+    }
 
     panning = priv.commandSet.panView->pending();
     if (panning && !priv.mouse->isCursorCentred())
@@ -4360,6 +4403,11 @@ void MapTool::updateFrame()
 
     if (!priv.edit->isActive())
     {
+        if (lwlib_Keys_CheckEvent(priv.keys, "`", lwlib_Keys_Event(Pressed)))
+        {
+            priv.guiInteractionMode = !priv.guiInteractionMode;
+        }
+
         std::vector<SDLKey> ignoreScans;
         std::vector<Mouse_Button::e> ignoreMButtons;
         if (view3DHasFocus())
@@ -5495,6 +5543,111 @@ void MapTool::draw(Gl *gl)
 
     priv.nonPodData->drawTileInfoCb();
     drawMessageQueue();
+}
+
+void MapTool::drawImgui()
+{
+#if defined(USE_IMGUI) && defined(USE_GLFW)
+    ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x - 272.0f, 44.0f),
+                            ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(260.0f, 0.0f), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSizeConstraints(ImVec2(230.0f, 0.0f), ImVec2(340.0f, 620.0f));
+    if (!ImGui::Begin("Map tools##maptool", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+    {
+        ImGui::End();
+        return;
+    }
+
+    ImGui::Text("Map %d   Cursor %d, %d", priv.mapIndex + 1, priv.tilePos.v[0],
+                priv.tilePos.v[1]);
+    ImGui::Text("GUI interaction: %s (` toggles)",
+                priv.guiInteractionMode ? "on" : "off");
+    MapTool_ImguiCommandGroup("Common", {
+        {"Picker", priv.commandSet.picker}, {"Cut tile", priv.commandSet.cutTile},
+        {"Tile box", priv.commandSet.tileBox}, {"Remove tile", priv.commandSet.removeTile},
+        {"Yank", priv.commandSet.yankTile}, {"Paste", priv.commandSet.pasteTile},
+        {"Save maps", priv.commandSet.saveMaps}, {"Load maps", priv.commandSet.loadMaps},
+    }, true);
+    MapTool_ImguiCommandGroup("Map", {
+        {"Previous map", priv.commandSet.prevMap}, {"Next map", priv.commandSet.nextMap},
+        {"Clear map", priv.commandSet.clearMap}, {"Export config", priv.commandSet.exportConfig},
+        {"Next direction", priv.commandSet.nextDir}, {"Next skill", priv.commandSet.nextSkill},
+        {"Set fog color", priv.commandSet.setFogColor}, {"Set mark", priv.commandSet.setMark},
+        {"Toggle grid", priv.commandSet.toggleGrid},
+        {"Ceiling mode", priv.commandSet.toggleCeilingMode},
+        {"Shaded light", priv.commandSet.toggleShadedLightMode},
+    });
+    MapTool_ImguiCommandGroup("Tile editing", {
+        {"Lock tile", priv.commandSet.lockEditTile}, {"Unlock tile", priv.commandSet.unlockEditTile},
+        {"Fill paste", priv.commandSet.fillPasteTile}, {"Fix floors", priv.commandSet.fixUpFloors},
+        {"Flip X", priv.commandSet.flipXTileBox}, {"Flip Y", priv.commandSet.flipYTileBox},
+        {"Flip X and Y", priv.commandSet.flipXyTileBox},
+        {"Shift left", priv.commandSet.shiftTileLeft}, {"Shift right", priv.commandSet.shiftTileRight},
+        {"Shift up", priv.commandSet.shiftTileUp}, {"Shift down", priv.commandSet.shiftTileDown},
+        {"Push wall", priv.commandSet.pushWall}, {"Toggle ambush", priv.commandSet.ambush},
+    });
+    MapTool_ImguiCommandGroup("Navigation", {
+        {"Move cursor left", priv.commandSet.moveTileLeft},
+        {"Move cursor right", priv.commandSet.moveTileRight},
+        {"Move cursor up", priv.commandSet.moveTileUp},
+        {"Move cursor down", priv.commandSet.moveTileDown},
+        {"Move view left", priv.commandSet.moveViewLeft},
+        {"Move view right", priv.commandSet.moveViewRight},
+        {"Move view up", priv.commandSet.moveViewUp},
+        {"Move view down", priv.commandSet.moveViewDown},
+        {"Zoom in", priv.commandSet.zoomIn}, {"Zoom out", priv.commandSet.zoomOut},
+        {"Pan view", priv.commandSet.panView},
+    });
+    MapTool_ImguiCommandGroup("Actors and pathfinding", {
+        {"Seek actor 1", priv.commandSet.seekActor1},
+        {"Seek actor 2", priv.commandSet.seekActor2},
+        {"Seek actor 3", priv.commandSet.seekActor3},
+        {"Path start", priv.commandSet.pfStart}, {"Path end", priv.commandSet.pfEnd},
+        {"Block actor", priv.commandSet.pfAddBlockActor},
+    });
+    MapTool_ImguiCommandGroup("Views and tools", {
+        {"Toggle 3D view", priv.commandSet.toggle3DView},
+        {"3D view captures input", priv.commandSet.toggle3DViewCaptureInput},
+        {"Light mode", priv.commandSet.lightMode}, {"Tileset mode", priv.commandSet.tilesetMode},
+        {"Prepare tilesets", priv.commandSet.prepareTileset},
+        {"Clear tilesets", priv.commandSet.clearTileset},
+        {"Regenerate tilesets", priv.commandSet.regenerateTilesets},
+        {"Light scenery", priv.commandSet.lightScenery},
+#ifdef USE_NBHEIGHTS
+        {"Raise height", priv.commandSet.nbRaiseHeight},
+        {"Lower height", priv.commandSet.nbLowerHeight},
+#endif
+    });
+    MapTool_ImguiCommandGroup("Agent", {
+        {"Edit instruction", priv.commandSet.agentCommandEdit},
+        {"Run instruction", priv.commandSet.agentExecute},
+    });
+    if (priv.planeEditMode == MapTool_PlaneEditMode::Light &&
+        ImGui::CollapsingHeader("Light levels", ImGuiTreeNodeFlags_DefaultOpen))
+    {
+        if (ImGui::BeginTable("lightLevels", 5, ImGuiTableFlags_SizingStretchSame))
+        {
+            for (int level = 0; level < 10; ++level)
+            {
+                char label[2] = {(char)('0' + level), '\0'};
+                ImGui::TableNextColumn();
+                if (ImGui::Button(label, ImVec2(-1.0f, 0.0f)))
+                {
+                    priv.numberDownCommands[level]->trigger();
+                }
+            }
+            ImGui::EndTable();
+        }
+    }
+    if (priv.guiInteractionMode && ImGui::IsAnyItemHovered() &&
+        (ImGui::IsMouseClicked(ImGuiMouseButton_Left) ||
+         ImGui::IsMouseClicked(ImGuiMouseButton_Right) ||
+         ImGui::IsMouseClicked(ImGuiMouseButton_Middle)))
+    {
+        priv.guiInteractionMode = false;
+    }
+    ImGui::End();
+#endif
 }
 
 bool MapTool::pickerPending()

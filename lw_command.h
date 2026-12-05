@@ -33,6 +33,8 @@ public:
 
     bool pending();
 
+    void trigger();
+
     void reset();
 
     void processEvents(lwlib_Keys_t keys, Mouse_t mouse);

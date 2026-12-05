@@ -145,6 +145,8 @@ namespace lwlib
 
 		virtual void draw(Gl *gl);
 
+		void drawImgui();
+
 		bool mapToolPending();
 
 		int tileSelector();

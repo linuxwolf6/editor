@@ -1156,6 +1156,14 @@ static void ED_LoopMenu(ED_t ed)
 		ED_Draw(ed);
 
 		lwlib::Imgui::drawUi();
+		if (priv->activeTool == ED_ToolId_MapTool)
+		{
+			priv->mapTool->drawImgui();
+		}
+		else if (priv->activeTool == ED_ToolId_Picker)
+		{
+			priv->picker->drawImgui();
+		}
 		lwlib::Imgui::render();
 
 		priv->gl->updateScreen();
