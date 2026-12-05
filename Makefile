@@ -44,6 +44,24 @@ JSON_CFLAGS   ?= $(shell pkg-config --cflags nlohmann_json 2>/dev/null)
 JSON_LIBS     ?= $(shell pkg-config --libs nlohmann_json 2>/dev/null)
 GTEST_FLAGS   ?= $(shell pkg-config --cflags --libs gtest 2>/dev/null)
 
+# Dear ImGui (deps/imgui submodule). Core is platform/renderer-agnostic;
+# backends require GLFW + OpenGL (USE_GLFW), there is no SDL 1.2 backend.
+USE_IMGUI     ?= y
+IMGUI_DIR     := deps/imgui
+ifeq ($(USE_IMGUI),y)
+CFLAGS += -DUSE_IMGUI
+CFLAGS += -I$(IMGUI_DIR) -I$(IMGUI_DIR)/backends
+IMGUI_SRCS := $(IMGUI_DIR)/imgui.cpp
+IMGUI_SRCS += $(IMGUI_DIR)/imgui_draw.cpp
+IMGUI_SRCS += $(IMGUI_DIR)/imgui_tables.cpp
+IMGUI_SRCS += $(IMGUI_DIR)/imgui_widgets.cpp
+IMGUI_SRCS += $(IMGUI_DIR)/imgui_demo.cpp
+ifneq ($(USE_GLFW),)
+IMGUI_SRCS += $(IMGUI_DIR)/backends/imgui_impl_glfw.cpp
+IMGUI_SRCS += $(IMGUI_DIR)/backends/imgui_impl_opengl3.cpp
+endif
+endif
+
 ifeq ($(USE_GLFW),y)
 ifeq ($(LEGACYENGINE_CROSSCOMPILE),y)
 GLFW_PKG_PATH=/opt/glfw-3.2.1-i686/lib/pkgconfig
@@ -245,6 +263,10 @@ SRCS += asmcomp.cpp
 SRCS += vieasm.cpp
 ifneq ($(USE_GLFW),)
 SRCS += lw_glfw.cpp
+endif
+ifeq ($(USE_IMGUI),y)
+SRCS += lw_imgui.cpp
+SRCS += $(IMGUI_SRCS)
 endif
 
 DEPS = $(filter %.d, $(SRCS:.c=.d) $(SRCS:.cpp=.d))

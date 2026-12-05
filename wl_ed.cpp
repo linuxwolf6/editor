@@ -13,6 +13,7 @@
 #include <fstream>
 #include <vector>
 #include "lw_glfw.h"
+#include "lw_imgui.h"
 #include "lw.h"
 #include "lw_agent.h"
 #include "lw_nbmap.h"
@@ -1106,12 +1107,17 @@ static void ED_LoopMenu(ED_t ed)
 	{
 		ED_SendKeyEvents(ed);
 
+		lwlib::Imgui::newFrame();
+
 		ED_UpdateFrame(ed);
 		lwlib::g_frameTimer = lwlib::Timer();
 
 		priv->gl->clearScreen();
 
 		ED_Draw(ed);
+
+		lwlib::Imgui::drawUi();
+		lwlib::Imgui::render();
 
 		priv->gl->updateScreen();
 		SDL_Delay(8);

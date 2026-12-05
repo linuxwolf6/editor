@@ -22,6 +22,7 @@
 #include <GLFW/glfw3.h>
 #include <SDL_keysym.h>
 #include "lw_glfw.h"
+#include "lw_imgui.h"
 
 using namespace lwlib;
 
@@ -242,10 +243,14 @@ void Glfw::createWindow(int w, int h)
 	glfwMakeContextCurrent(window);
 	gladLoadGLLoader((GLADloadproc) glfwGetProcAddress);
 	glfwSwapInterval(1);
+
+	Imgui::init(window);
 }
 
 void Glfw::destroyWindow(void)
 {
+	Imgui::shutdown();
+
 	glfwDestroyWindow(window);
 
 	glfwTerminate();
