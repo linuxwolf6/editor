@@ -1,0 +1,7 @@
+# Local build configuration overrides (included by Makefile).
+# Note: this file is not committed; keep machine-specific settings here.
+
+# Enable Dear ImGui in the editor, using SDL2/OpenGL by default.
+USE_IMGUI=y
+# Set to y to use the optional GLFW window and ImGui backends.
+USE_GLFW=n
