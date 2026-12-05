@@ -1,6 +1,8 @@
 #ifndef LW_COMMAND_H
 #define LW_COMMAND_H
 
+#include <string>
+
 #include "lw_edit.h"
 #include "lw_keys.h"
 #include "lw_mouse.h"
@@ -34,6 +36,12 @@ public:
     bool pending();
 
     void trigger();
+
+    // Describe the current configurable keyboard and mouse bindings.
+    std::string inputHint() const;
+
+    // Append an unmodified single-letter or Tab hotkey to a UI label.
+    std::string labelWithHotkey(const char *label) const;
 
     void reset();
 

@@ -40,6 +40,44 @@ void Command::trigger()
 	priv.go = true;
 }
 
+std::string Command::labelWithHotkey(const char *label) const
+{
+	const char key = priv.key.v[0];
+	if ((((key >= 'a' && key <= 'z') || (key >= 'A' && key <= 'Z')) &&
+		priv.key.v[1] == '\0') || std::string(priv.key.v) == "tab")
+	{
+		return std::string(label) + " (" + priv.key.v + ")";
+	}
+	return label;
+}
+
+std::string Command::inputHint() const
+{
+	std::string hint;
+	if (priv.key.v[0])
+	{
+		hint = std::string("Key: ") + priv.key.v;
+		if (priv.event == lwlib_Keys_Event(Down))
+			hint += " (hold)";
+		else if (priv.event == lwlib_Keys_Event(Released))
+			hint += " (release)";
+	}
+	if (priv.mouseEnabled && priv.mouseButton >= Mouse_Button::Left &&
+		priv.mouseButton < Mouse_Button::Max)
+	{
+		if (!hint.empty())
+			hint += "\n";
+		hint += std::string("Mouse: ") + Mouse_Button_Str[priv.mouseButton];
+		if (priv.mouseEvent == Mouse_Event::Down)
+			hint += " (hold)";
+		else if (priv.mouseEvent == Mouse_Event::Released)
+			hint += " (release)";
+		else
+			hint += " (click)";
+	}
+	return hint.empty() ? "No hotkey assigned" : hint;
+}
+
 void Command::processEvents(lwlib_Keys_t keys, Mouse_t mouse)
 {
 	if (lwlib_Keys_CheckEvent(keys, priv.key, priv.event))

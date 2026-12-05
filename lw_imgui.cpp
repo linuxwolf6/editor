@@ -16,6 +16,7 @@
 *************************************************************************/
 
 #include "lw_imgui.h"
+#include "lw_command.h"
 
 #ifdef USE_IMGUI
 #define LW_IMGUI_ACTIVE 1
@@ -40,6 +41,14 @@ using namespace lwlib;
 bool Imgui::isEnabled()
 {
 	return true;
+}
+
+void Imgui::commandTooltip(const Command &command)
+{
+	if (ImGui::IsItemHovered(ImGuiHoveredFlags_ForTooltip))
+	{
+		ImGui::SetTooltip("%s", command.inputHint().c_str());
+	}
 }
 
 bool Imgui::wantsCaptureMouse()
@@ -130,6 +139,11 @@ void Imgui::render()
 bool Imgui::isEnabled()
 {
 	return false;
+}
+
+void Imgui::commandTooltip(const Command &command)
+{
+	(void)command;
 }
 
 bool Imgui::wantsCaptureMouse()

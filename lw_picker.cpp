@@ -32,10 +32,12 @@ using namespace lwlib;
 #ifdef USE_IMGUI
 static void Picker_ImguiCommandButton(const char *label, lwlib::Command *command)
 {
-	if (ImGui::Button(label, ImVec2(-1.0f, 0.0f)))
+	const std::string buttonLabel = command->labelWithHotkey(label);
+	if (ImGui::Button(buttonLabel.c_str(), ImVec2(-1.0f, 0.0f)))
 	{
 		command->trigger();
 	}
+	Imgui::commandTooltip(*command);
 }
 #endif
 
@@ -880,10 +882,7 @@ void Picker::drawImgui()
 		ImGui::EndTable();
 	}
 
-	if (ImGui::Button("Return to map", ImVec2(-1.0f, 0.0f)))
-	{
-		priv.commandSet.mapToolPending->trigger();
-	}
+	Picker_ImguiCommandButton("Return to map", priv.commandSet.mapToolPending);
 	if (priv.guiInteractionMode && !guiInteractionModeNavButtonHovered &&
 		ImGui::IsAnyItemHovered() &&
 		(ImGui::IsMouseReleased(ImGuiMouseButton_Left) ||
