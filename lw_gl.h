@@ -18,9 +18,13 @@
 #ifndef LWLIB_GL_H
 #define LWLIB_GL_H
 
+#ifdef USE_GLFW
+#include <glad/glad.h>
+#else
 #include <GL/gl.h>
 #include <GL/glu.h>
 #include <GL/glext.h>
+#endif
 #include <SDL.h>
 #include "lw_misc.h"
 #include "lw_vec.h"
