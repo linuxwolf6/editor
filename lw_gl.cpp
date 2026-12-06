@@ -228,46 +228,6 @@ void Gl::updateScreen()
 #endif
 }
 
-void VL_UpdateScreen(void)
-{
-	if (!screenSurf || !screenSurf->pixels)
-		return;
-
-	glPushAttrib(GL_PIXEL_MODE_BIT | GL_VIEWPORT_BIT);
-	glMatrixMode(GL_PROJECTION);
-	glPushMatrix();
-	glLoadIdentity();
-	glOrtho(0, screenSurf->w, screenSurf->h, 0, -1, 1);
-	glMatrixMode(GL_MODELVIEW);
-	glPushMatrix();
-	glLoadIdentity();
-	glViewport(0, 0, screenSurf->w, screenSurf->h);
-	GLint oldUnpackAlignment, oldUnpackRowLength;
-	glGetIntegerv(GL_UNPACK_ALIGNMENT, &oldUnpackAlignment);
-	glGetIntegerv(GL_UNPACK_ROW_LENGTH, &oldUnpackRowLength);
-	glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
-	glPixelStorei(GL_UNPACK_ROW_LENGTH, screenSurf->pitch / 4);
-	glPixelZoom(1.0f, -1.0f);
-	glRasterPos2i(0, 0);
-	glDrawPixels(screenSurf->w, screenSurf->h, GL_RGBA, GL_UNSIGNED_BYTE,
-		screenSurf->pixels);
-	glPixelZoom(1.0f, 1.0f);
-	glPixelStorei(GL_UNPACK_ALIGNMENT, oldUnpackAlignment);
-	glPixelStorei(GL_UNPACK_ROW_LENGTH, oldUnpackRowLength);
-	glMatrixMode(GL_MODELVIEW);
-	glPopMatrix();
-	glMatrixMode(GL_PROJECTION);
-	glPopMatrix();
-	glPopAttrib();
-
-#ifdef USE_GLFW
-	lwlib::Glfw::swapBuffers();
-#else
-	if (sdlWindow)
-		SDL_GL_SwapWindow(sdlWindow);
-#endif
-}
-
 int Gl::uploadTex(lwlib_Byte_t *data, int w, int h, int bpp,
 	SDL_Color *palette)
 {

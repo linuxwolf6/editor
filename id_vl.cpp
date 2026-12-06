@@ -257,7 +257,6 @@ void VL_SetColor	(int color, int red, int green, int blue)
     if (curSurface && curSurface->format->palette)
         SDL_SetPaletteColors(curSurface->format->palette, &col, color, 1);
     SDL_BlitSurface(curSurface, NULL, screenSurf, NULL);
-    VL_UpdateScreen();
 }
 
 //===========================================================================
@@ -295,7 +294,6 @@ void VL_SetPalette (SDL_Color *palette)
     if (curSurface && curSurface->format->palette)
         SDL_SetPaletteColors(curSurface->format->palette, palette, 0, 256);
     SDL_BlitSurface(curSurface, NULL, screenSurf, NULL);
-    VL_UpdateScreen();
 }
 
 
