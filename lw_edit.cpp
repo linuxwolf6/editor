@@ -2753,9 +2753,8 @@ void Edit::drawImgui(int &fontSizePercent)
 	}
 
 	Edit_Item_t *pendingVecChange = NULL;
-	ImGui::SetNextWindowPos(ImVec2(20.0f, 40.0f), ImGuiCond_FirstUseEver);
-	ImGui::SetNextWindowSize(ImVec2(lwlib_MIN(520.0f, io.DisplaySize.x - 40.0f),
-		lwlib_MIN(560.0f, io.DisplaySize.y - 60.0f)), ImGuiCond_FirstUseEver);
+	Imgui::setNextToolWindowGeometry(ImVec2(20.0f, 40.0f), ImVec2(520.0f, 560.0f),
+		ImVec2(360.0f, 300.0f), ImVec2(560.0f, 620.0f));
 	if (ImGui::Begin("Edit", &priv.active))
 	{
 		Imgui::drawFontSizeControl(fontSizePercent);

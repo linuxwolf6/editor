@@ -27,6 +27,8 @@
 typedef struct GLFWwindow GLFWwindow;
 #endif
 
+struct ImVec2;
+
 namespace lwlib
 {
 	class Command;
@@ -44,6 +46,13 @@ namespace lwlib
 		// Draw status text in the reserved strip at the bottom of the window.
 		float statusBarHeight(const char *text);
 		void drawStatusBar(const char *text);
+
+		// Set first-use geometry and resilient size limits for a resizable tool panel.
+		void setNextToolWindowGeometry(const ImVec2 &position, const ImVec2 &initialSize,
+			const ImVec2 &minimumSize, const ImVec2 &minimumMaxSize);
+		void setNextToolWindowGeometryFromRight(float rightMargin, float y,
+			const ImVec2 &initialSize, const ImVec2 &minimumSize,
+			const ImVec2 &minimumMaxSize);
 
 		// Query after newFrame() and before forwarding input to the editor.
 		bool wantsCaptureMouse();

@@ -105,6 +105,26 @@ void Imgui::drawStatusBar(const char *text)
 	ImGui::PopStyleVar();
 }
 
+void Imgui::setNextToolWindowGeometry(const ImVec2 &position, const ImVec2 &initialSize,
+	const ImVec2 &minimumSize, const ImVec2 &minimumMaxSize)
+{
+	const ImVec2 displaySize = ImGui::GetIO().DisplaySize;
+	const ImVec2 maxSize(lwlib_MAX(minimumMaxSize.x, displaySize.x),
+		lwlib_MAX(minimumMaxSize.y, displaySize.y));
+	ImGui::SetNextWindowPos(position, ImGuiCond_FirstUseEver);
+	ImGui::SetNextWindowSize(initialSize, ImGuiCond_FirstUseEver);
+	ImGui::SetNextWindowSizeConstraints(minimumSize, maxSize);
+}
+
+void Imgui::setNextToolWindowGeometryFromRight(float rightMargin, float y,
+	const ImVec2 &initialSize, const ImVec2 &minimumSize, const ImVec2 &minimumMaxSize)
+{
+	const ImVec2 displaySize = ImGui::GetIO().DisplaySize;
+	const float safeDisplayWidth = lwlib_MAX(minimumMaxSize.x, displaySize.x);
+	setNextToolWindowGeometry(ImVec2(safeDisplayWidth - rightMargin, y), initialSize,
+		minimumSize, minimumMaxSize);
+}
+
 bool Imgui::wantsCaptureMouse()
 {
 	return ImGui::GetIO().WantCaptureMouse;
@@ -214,6 +234,16 @@ float Imgui::statusBarHeight(const char *)
 }
 
 void Imgui::drawStatusBar(const char *)
+{
+}
+
+void Imgui::setNextToolWindowGeometry(const ImVec2 &, const ImVec2 &, const ImVec2 &,
+	const ImVec2 &)
+{
+}
+
+void Imgui::setNextToolWindowGeometryFromRight(float, float, const ImVec2 &, const ImVec2 &,
+	const ImVec2 &)
 {
 }
 
