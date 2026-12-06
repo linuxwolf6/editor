@@ -826,11 +826,9 @@ void Picker::drawImgui()
 {
 #ifdef USE_IMGUI
 	bool guiInteractionModeNavButtonHovered = false;
-	ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x - 262.0f, 44.0f),
-							ImGuiCond_FirstUseEver);
-	ImGui::SetNextWindowSize(ImVec2(250.0f, 0.0f), ImGuiCond_FirstUseEver);
-	ImGui::SetNextWindowSizeConstraints(ImVec2(220.0f, 0.0f), ImVec2(320.0f, 480.0f));
-	if (!ImGui::Begin("Picker controls##picker", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+	Imgui::setNextToolWindowGeometryFromRight(262.0f, 44.0f, ImVec2(250.0f, 0.0f),
+		ImVec2(220.0f, 240.0f), ImVec2(320.0f, 480.0f));
+	if (!ImGui::Begin("Picker controls##picker"))
 	{
 		ImGui::End();
 		Imgui::drawStatusBar(priv.tileInfoBuffer);

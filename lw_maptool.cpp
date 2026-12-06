@@ -25,7 +25,6 @@
 #include <cstring>
 #include <ctime>
 #include <iomanip>
-#include <initializer_list>
 #include <iostream>
 #include <map>
 #include <optional>
@@ -64,9 +63,19 @@
 using namespace lwlib;
 
 #ifdef USE_IMGUI
+static void MapTool_ImguiCommandButton(const char *label, lwlib::Command *command)
+{
+    const std::string buttonLabel = command->labelWithHotkey(label);
+    if (ImGui::Button(buttonLabel.c_str(), ImVec2(-1.0f, 0.0f)))
+    {
+        command->trigger();
+    }
+    Imgui::commandTooltip(*command);
+}
+
 static void MapTool_ImguiCommandGroup(
     const char *label,
-    std::initializer_list<std::pair<const char *, lwlib::Command *>> commands,
+    const std::vector<std::pair<const char *, lwlib::Command *>> &commands,
     bool defaultOpen = false)
 {
     const ImGuiTreeNodeFlags flags = defaultOpen ? ImGuiTreeNodeFlags_DefaultOpen : 0;
@@ -81,12 +90,7 @@ static void MapTool_ImguiCommandGroup(
         for (const auto &entry : commands)
         {
             ImGui::TableNextColumn();
-            const std::string buttonLabel = entry.second->labelWithHotkey(entry.first);
-            if (ImGui::Button(buttonLabel.c_str(), ImVec2(-1.0f, 0.0f)))
-            {
-                entry.second->trigger();
-            }
-            Imgui::commandTooltip(*entry.second);
+            MapTool_ImguiCommandButton(entry.first, entry.second);
         }
         ImGui::EndTable();
     }
@@ -5623,11 +5627,10 @@ void MapTool::draw(Gl *gl)
 void MapTool::drawImgui()
 {
 #ifdef USE_IMGUI
-    ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x - 272.0f, 44.0f),
-                            ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(260.0f, 0.0f), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSizeConstraints(ImVec2(230.0f, 0.0f), ImVec2(340.0f, 620.0f));
-    if (!ImGui::Begin("Map tools##maptool", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+    Imgui::setNextToolWindowGeometryFromRight(272.0f, 44.0f, ImVec2(260.0f, 0.0f),
+                                               ImVec2(230.0f, 240.0f),
+                                               ImVec2(340.0f, 620.0f));
+    if (!ImGui::Begin("Map tools##maptool"))
     {
         ImGui::End();
         drawStatusAndMessages();
@@ -5638,21 +5641,57 @@ void MapTool::drawImgui()
                 priv.tilePos.v[1]);
     ImGui::Text("GUI interaction: %s (` toggles)",
                 priv.guiInteractionMode ? "on" : "off");
+    const bool inLightMode = priv.planeEditMode == MapTool_PlaneEditMode::Light;
     MapTool_ImguiCommandGroup("Common", {
-        {"Picker", priv.commandSet.picker}, {"Cut tile", priv.commandSet.cutTile},
-        {"Tile box", priv.commandSet.tileBox}, {"Remove tile", priv.commandSet.removeTile},
-        {"Yank", priv.commandSet.yankTile}, {"Paste", priv.commandSet.pasteTile},
+        {"Picker", priv.commandSet.picker},
         {"Save maps", priv.commandSet.saveMaps}, {"Load maps", priv.commandSet.loadMaps},
     }, true);
-    MapTool_ImguiCommandGroup("Map", {
+    if (ImGui::CollapsingHeader("Lighting", ImGuiTreeNodeFlags_DefaultOpen))
+    {
+        MapTool_ImguiCommandButton(
+            inLightMode ? "Exit light mode" : "Enter light mode", priv.commandSet.lightMode);
+        if (inLightMode)
+        {
+            MapTool_ImguiCommandButton("Change light component",
+                                       priv.commandSet.toggleCeilingMode);
+        }
+        MapTool_ImguiCommandButton("Light scenery", priv.commandSet.lightScenery);
+        if (inLightMode)
+        {
+            MapTool_ImguiCommandButton("Toggle shaded light",
+                                       priv.commandSet.toggleShadedLightMode);
+            ImGui::TextUnformatted("Light levels");
+            if (ImGui::BeginTable("lightLevels", 5, ImGuiTableFlags_SizingStretchSame))
+            {
+                for (int level = 0; level < 10; ++level)
+                {
+                    char label[2] = {(char)('0' + level), '\0'};
+                    ImGui::TableNextColumn();
+                    if (ImGui::Button(label, ImVec2(-1.0f, 0.0f)))
+                    {
+                        priv.numberDownCommands[level]->trigger();
+                    }
+                    Imgui::commandTooltip(*priv.numberDownCommands[level]);
+                }
+                ImGui::EndTable();
+            }
+        }
+    }
+    std::vector<std::pair<const char *, Command *>> mapCommands = {
         {"Previous map", priv.commandSet.prevMap}, {"Next map", priv.commandSet.nextMap},
         {"Clear map", priv.commandSet.clearMap}, {"Export config", priv.commandSet.exportConfig},
         {"Next direction", priv.commandSet.nextDir}, {"Next skill", priv.commandSet.nextSkill},
         {"Set fog color", priv.commandSet.setFogColor}, {"Set mark", priv.commandSet.setMark},
         {"Toggle grid", priv.commandSet.toggleGrid},
-        {"Ceiling mode", priv.commandSet.toggleCeilingMode},
-        {"Shaded light", priv.commandSet.toggleShadedLightMode},
-    });
+        {"Cut tile", priv.commandSet.cutTile}, {"Tile box", priv.commandSet.tileBox},
+        {"Remove tile", priv.commandSet.removeTile}, {"Yank", priv.commandSet.yankTile},
+        {"Paste (spc)", priv.commandSet.pasteTile},
+    };
+    if (!inLightMode)
+    {
+        mapCommands.emplace_back("Ceiling mode", priv.commandSet.toggleCeilingMode);
+    }
+    MapTool_ImguiCommandGroup("Map", mapCommands, true);
     MapTool_ImguiCommandGroup("Tile editing", {
         {"Lock tile", priv.commandSet.lockEditTile}, {"Unlock tile", priv.commandSet.unlockEditTile},
         {"Fill paste", priv.commandSet.fillPasteTile}, {"Fix floors", priv.commandSet.fixUpFloors},
@@ -5684,38 +5723,15 @@ void MapTool::drawImgui()
     MapTool_ImguiCommandGroup("Views and tools", {
         {"Toggle 3D view", priv.commandSet.toggle3DView},
         {"3D view captures input", priv.commandSet.toggle3DViewCaptureInput},
-        {"Light mode", priv.commandSet.lightMode}, {"Tileset mode", priv.commandSet.tilesetMode},
+        {"Tileset mode", priv.commandSet.tilesetMode},
         {"Prepare tilesets", priv.commandSet.prepareTileset},
         {"Clear tilesets", priv.commandSet.clearTileset},
         {"Regenerate tilesets", priv.commandSet.regenerateTilesets},
-        {"Light scenery", priv.commandSet.lightScenery},
 #ifdef USE_NBHEIGHTS
         {"Raise height", priv.commandSet.nbRaiseHeight},
         {"Lower height", priv.commandSet.nbLowerHeight},
 #endif
     });
-    MapTool_ImguiCommandGroup("Agent", {
-        {"Edit instruction", priv.commandSet.agentCommandEdit},
-        {"Run instruction", priv.commandSet.agentExecute},
-    });
-    if (priv.planeEditMode == MapTool_PlaneEditMode::Light &&
-        ImGui::CollapsingHeader("Light levels", ImGuiTreeNodeFlags_DefaultOpen))
-    {
-        if (ImGui::BeginTable("lightLevels", 5, ImGuiTableFlags_SizingStretchSame))
-        {
-            for (int level = 0; level < 10; ++level)
-            {
-                char label[2] = {(char)('0' + level), '\0'};
-                ImGui::TableNextColumn();
-                if (ImGui::Button(label, ImVec2(-1.0f, 0.0f)))
-                {
-                    priv.numberDownCommands[level]->trigger();
-                }
-                Imgui::commandTooltip(*priv.numberDownCommands[level]);
-            }
-            ImGui::EndTable();
-        }
-    }
     if (priv.guiInteractionMode && ImGui::IsAnyItemHovered() &&
         (ImGui::IsMouseClicked(ImGuiMouseButton_Left) ||
          ImGui::IsMouseClicked(ImGuiMouseButton_Right) ||
