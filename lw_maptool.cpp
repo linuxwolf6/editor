@@ -73,6 +73,42 @@ static void MapTool_ImguiCommandButton(const char *label, lwlib::Command *comman
     Imgui::commandTooltip(*command);
 }
 
+static void MapTool_ImguiCommandBindingButton(
+    const char *label, lwlib::Command *command,
+    lwlib::Command *&leftClickCommand, const char *&leftClickCommandName,
+    lwlib::Command *&rightClickCommand, const char *&rightClickCommandName)
+{
+    const std::string buttonLabel = command->labelWithHotkey(label);
+    const bool isBound = leftClickCommand == command || rightClickCommand == command;
+    if (isBound)
+    {
+        const ImVec4 boundColor = ImGui::GetStyleColorVec4(ImGuiCol_ButtonActive);
+        ImGui::PushStyleColor(ImGuiCol_Button, boundColor);
+        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, boundColor);
+        ImGui::PushStyleColor(ImGuiCol_ButtonActive, boundColor);
+    }
+    ImGui::Button(buttonLabel.c_str(), ImVec2(-1.0f, 0.0f));
+    if (ImGui::IsItemClicked(ImGuiMouseButton_Left))
+    {
+        leftClickCommand = command;
+        leftClickCommandName = label;
+    }
+    if (ImGui::IsItemClicked(ImGuiMouseButton_Right))
+    {
+        rightClickCommand = command;
+        rightClickCommandName = label;
+    }
+    if (isBound)
+    {
+        ImGui::PopStyleColor(3);
+    }
+    if (ImGui::IsItemHovered())
+    {
+        ImGui::SetTooltip("Left click binds map left clicks; right click binds map right clicks.\n%s",
+                           command->inputHint().c_str());
+    }
+}
+
 static void MapTool_ImguiCommandGroup(
     const char *label,
     const std::vector<std::pair<const char *, lwlib::Command *>> &commands,
@@ -1630,7 +1666,7 @@ void MapTool::tilePosMotion()
     bool panning;
     Point2i mouseMove, mousePos;
 
-    if (priv.guiInteractionMode || Imgui::wantsCaptureMouse())
+    if (Imgui::wantsCaptureMouse())
     {
         if (priv.mouse->isCursorCentred())
         {
@@ -4477,19 +4513,25 @@ void MapTool::updateFrame()
 
     if (!priv.edit->isActive())
     {
-        if (lwlib_Keys_CheckEvent(priv.keys, "`", lwlib_Keys_Event(Pressed)))
-        {
-            priv.guiInteractionMode = !priv.guiInteractionMode;
-        }
-
         std::vector<SDLKey> ignoreScans;
         std::vector<Mouse_Button::e> ignoreMButtons;
         if (view3DHasFocus())
         {
             ignoreScansView3D(ignoreScans);
             lwlib_Keys_SetIgnoreScans(priv.keys, &ignoreScans);
-
-            ignoreMButtonsView3D(ignoreMButtons);
+        }
+        if (Imgui::wantsCaptureMouse())
+        {
+            ignoreMButtons = {Mouse_Button::Left, Mouse_Button::Middle, Mouse_Button::Right};
+        }
+        else
+        {
+            if (view3DHasFocus()) ignoreMButtonsView3D(ignoreMButtons);
+            if (priv.leftMapClickCommand != NULL) ignoreMButtons.push_back(Mouse_Button::Left);
+            if (priv.rightMapClickCommand != NULL) ignoreMButtons.push_back(Mouse_Button::Right);
+        }
+        if (!ignoreMButtons.empty())
+        {
             priv.mouse->setIgnoreMButtons(&ignoreMButtons);
         }
 
@@ -4504,6 +4546,27 @@ void MapTool::updateFrame()
 
     if (!view3DHasFocus()) tilePosMotion();
     panMotion();
+
+    if (!view3DHasFocus() && !Imgui::wantsCaptureMouse())
+    {
+        const Mouse_Event::e leftClickEvent =
+            priv.leftMapClickCommand == priv.commandSet.cutTile ? Mouse_Event::Pressed :
+                                                                   Mouse_Event::Down;
+        const Mouse_Event::e rightClickEvent =
+            priv.rightMapClickCommand == priv.commandSet.cutTile ? Mouse_Event::Pressed :
+                                                                    Mouse_Event::Down;
+        if (priv.leftMapClickCommand != NULL &&
+            priv.mouse->checkButtonStatus(Mouse_Button::Left, leftClickEvent))
+        {
+            priv.leftMapClickCommand->trigger();
+        }
+        if (priv.rightMapClickCommand != NULL &&
+            priv.mouse->checkButtonStatus(Mouse_Button::Right, rightClickEvent))
+        {
+            priv.rightMapClickCommand->trigger();
+        }
+    }
+
     tileManip();
 
     if (priv.commandSet.toggleCeilingMode->pending())
@@ -4610,7 +4673,6 @@ void MapTool::updateFrame()
     {
         priv.nonPodData->cutTileCb();
     }
-
     if (priv.commandSet.tileBox->pending())
     {
         setYankMode(MapTool_YankMode::TileBox);
@@ -5639,8 +5701,9 @@ void MapTool::drawImgui()
 
     ImGui::Text("Map %d   Cursor %d, %d", priv.mapIndex + 1, priv.tilePos.v[0],
                 priv.tilePos.v[1]);
-    ImGui::Text("GUI interaction: %s (` toggles)",
-                priv.guiInteractionMode ? "on" : "off");
+    ImGui::Text("Map clicks: Left: %s   Right: %s",
+                priv.leftMapClickCommandName != NULL ? priv.leftMapClickCommandName : "Unbound",
+                priv.rightMapClickCommandName != NULL ? priv.rightMapClickCommandName : "Unbound");
     const bool inLightMode = priv.planeEditMode == MapTool_PlaneEditMode::Light;
     MapTool_ImguiCommandGroup("Common", {
         {"Picker", priv.commandSet.picker},
@@ -5691,7 +5754,33 @@ void MapTool::drawImgui()
     {
         mapCommands.emplace_back("Ceiling mode", priv.commandSet.toggleCeilingMode);
     }
-    MapTool_ImguiCommandGroup("Map", mapCommands, true);
+    if (ImGui::CollapsingHeader("Map", ImGuiTreeNodeFlags_DefaultOpen))
+    {
+        ImGui::PushID("Map");
+        if (ImGui::BeginTable("commands", 2, ImGuiTableFlags_SizingStretchSame))
+        {
+            for (const auto &entry : mapCommands)
+            {
+                ImGui::TableNextColumn();
+                if (entry.second == priv.commandSet.cutTile ||
+                    entry.second == priv.commandSet.removeTile ||
+                    entry.second == priv.commandSet.yankTile ||
+                    entry.second == priv.commandSet.pasteTile)
+                {
+                    MapTool_ImguiCommandBindingButton(
+                        entry.first, entry.second, priv.leftMapClickCommand,
+                        priv.leftMapClickCommandName, priv.rightMapClickCommand,
+                        priv.rightMapClickCommandName);
+                }
+                else
+                {
+                    MapTool_ImguiCommandButton(entry.first, entry.second);
+                }
+            }
+            ImGui::EndTable();
+        }
+        ImGui::PopID();
+    }
     MapTool_ImguiCommandGroup("Tile editing", {
         {"Lock tile", priv.commandSet.lockEditTile}, {"Unlock tile", priv.commandSet.unlockEditTile},
         {"Fill paste", priv.commandSet.fillPasteTile}, {"Fix floors", priv.commandSet.fixUpFloors},
@@ -5732,13 +5821,6 @@ void MapTool::drawImgui()
         {"Lower height", priv.commandSet.nbLowerHeight},
 #endif
     });
-    if (priv.guiInteractionMode && ImGui::IsAnyItemHovered() &&
-        (ImGui::IsMouseClicked(ImGuiMouseButton_Left) ||
-         ImGui::IsMouseClicked(ImGuiMouseButton_Right) ||
-         ImGui::IsMouseClicked(ImGuiMouseButton_Middle)))
-    {
-        priv.guiInteractionMode = false;
-    }
     ImGui::End();
     drawStatusAndMessages();
 #endif
