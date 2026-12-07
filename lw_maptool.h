@@ -403,11 +403,14 @@ class MapTool : public Tool {
         MapTool_CommandSet_t commandSet;
         Command *numberDownCommands[10];
         bool pickerPending;
+        Command *leftMapClickCommand;
+        const char *leftMapClickCommandName;
+        Command *rightMapClickCommand;
+        const char *rightMapClickCommandName;
         lwlib_MapTool_DrawCache_t drawCache;
         lwlib_MapTool_TileReplace_t tileReplace;
         lwlib_MapTool_InsertActorBlock_t insertActorBlock;
         bool showGrid;
-        bool guiInteractionMode;
         MapTool_FileFormat::e initialLoadFormat;
         int seekActors[3];
         Point2i pfStart;

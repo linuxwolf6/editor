@@ -606,16 +606,12 @@ void Picker::updateFrame()
 
 	if (!priv.edit->isActive())
 	{
-		if (lwlib_Keys_CheckEvent(priv.keys, "`", lwlib_Keys_Event(Pressed)))
-		{
-			priv.guiInteractionMode = !priv.guiInteractionMode;
-		}
-
-		if (priv.guiInteractionMode && priv.mouse->isCursorCentred())
+		const bool imguiCapturesMouse = Imgui::wantsCaptureMouse();
+		if (imguiCapturesMouse && priv.mouse->isCursorCentred())
 		{
 			priv.mouse->freeCursorMode();
 		}
-		else if (!priv.guiInteractionMode && !priv.mouse->isCursorCentred())
+		else if (!imguiCapturesMouse && !priv.mouse->isCursorCentred())
 		{
 			priv.mouse->centreCursorMode();
 		}
@@ -623,8 +619,7 @@ void Picker::updateFrame()
 		vec_repeat(priv.commandSet.all, CommandPtr_t,
 			x->processEvents(priv.keys, priv.mouse));
 
-		mouseMove = (priv.guiInteractionMode || Imgui::wantsCaptureMouse()) ?
-			vec2i_zero() : priv.mouse->getMove();
+		mouseMove = imguiCapturesMouse ? vec2i_zero() : priv.mouse->getMove();
 	}
 	else
 	{
@@ -825,7 +820,6 @@ void Picker::draw(Gl *gl)
 void Picker::drawImgui()
 {
 #ifdef USE_IMGUI
-	bool guiInteractionModeNavButtonHovered = false;
 	Imgui::setNextToolWindowGeometryFromRight(262.0f, 44.0f, ImVec2(250.0f, 0.0f),
 		ImVec2(220.0f, 240.0f), ImVec2(320.0f, 480.0f));
 	if (!ImGui::Begin("Picker controls##picker"))
@@ -836,8 +830,6 @@ void Picker::drawImgui()
 	}
 
 	ImGui::Text("%s  |  Tile %d", Picker_ObjType_Str[priv.objType], priv.tileSelector);
-	ImGui::Text("GUI interaction: %s (` toggles)",
-				priv.guiInteractionMode ? "on" : "off");
 	if (ImGui::BeginTable("types", 2, ImGuiTableFlags_SizingStretchSame))
 	{
 		const struct
@@ -863,39 +855,20 @@ void Picker::drawImgui()
 	{
 		ImGui::TableNextColumn();
 		Picker_ImguiCommandButton("Previous page", priv.commandSet.prevPage);
-		guiInteractionModeNavButtonHovered = ImGui::IsItemHovered();
 		ImGui::TableNextColumn();
 		Picker_ImguiCommandButton("Next page", priv.commandSet.nextPage);
-		guiInteractionModeNavButtonHovered = guiInteractionModeNavButtonHovered ||
-			ImGui::IsItemHovered();
 		ImGui::TableNextColumn();
 		Picker_ImguiCommandButton("Move left", priv.commandSet.moveLeft);
-		guiInteractionModeNavButtonHovered = guiInteractionModeNavButtonHovered ||
-			ImGui::IsItemHovered();
 		ImGui::TableNextColumn();
 		Picker_ImguiCommandButton("Move right", priv.commandSet.moveRight);
-		guiInteractionModeNavButtonHovered = guiInteractionModeNavButtonHovered ||
-			ImGui::IsItemHovered();
 		ImGui::TableNextColumn();
 		Picker_ImguiCommandButton("Move up", priv.commandSet.moveUp);
-		guiInteractionModeNavButtonHovered = guiInteractionModeNavButtonHovered ||
-			ImGui::IsItemHovered();
 		ImGui::TableNextColumn();
 		Picker_ImguiCommandButton("Move down", priv.commandSet.moveDown);
-		guiInteractionModeNavButtonHovered = guiInteractionModeNavButtonHovered ||
-			ImGui::IsItemHovered();
 		ImGui::EndTable();
 	}
 
 	Picker_ImguiCommandButton("Return to map", priv.commandSet.mapToolPending);
-	if (priv.guiInteractionMode && !guiInteractionModeNavButtonHovered &&
-		ImGui::IsAnyItemHovered() &&
-		(ImGui::IsMouseReleased(ImGuiMouseButton_Left) ||
-		 ImGui::IsMouseReleased(ImGuiMouseButton_Right) ||
-		 ImGui::IsMouseReleased(ImGuiMouseButton_Middle)))
-	{
-		priv.guiInteractionMode = false;
-	}
 	ImGui::End();
 	Imgui::drawStatusBar(priv.tileInfoBuffer);
 #endif
