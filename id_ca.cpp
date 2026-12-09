@@ -658,9 +658,9 @@ void CAL_SetupMapFile (void)
     free(tinf);
 
 //
-// allocate space for 3 64*64 planes
+// allocate space for the maximum number of 64*64 planes
 //
-    for (i=0;i<mapplanes;i++)
+    for (i=0;i<MAXPLANES;i++)
     {
         mapsegs[i]=(word *) malloc(maparea*2);
         CHECKMALLOCRESULT(mapsegs[i]);
