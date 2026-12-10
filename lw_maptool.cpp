@@ -18,6 +18,7 @@
 #include <sys/types.h>
 
 #include <atomic>
+#include <algorithm>
 #include <filesystem>
 #include <functional>
 #include <fstream>
@@ -177,6 +178,93 @@ static void MapTool_ImguiCommandGroup(
 
 static constexpr int MapTool_MessageQueueMaxItems = 5;
 static constexpr int MapTool_MessageQueueDurationMs = 3000;
+
+enum class MapTool_SingleMapReadResult
+{
+    Success,
+    OpenFailed,
+    Unsupported,
+    Invalid,
+};
+
+static MapTool_SingleMapReadResult MapTool_ReadSingleMapFile(
+    const std::filesystem::path &path, MapTool_Map_t &loadedMap,
+    MapTool_FileFormat::e *loadedFileFormat = nullptr)
+{
+    std::ifstream file(path, std::ios::binary);
+    if (!file)
+    {
+        return MapTool_SingleMapReadResult::OpenFailed;
+    }
+
+    loadedMap = {};
+    char signature[32] = {};
+    file.read(signature, sizeof(signature));
+    const std::streamsize bytesRead = file.gcount();
+    file.clear();
+    file.seekg(0);
+
+    MapTool_FileFormat::e fileFormat;
+    if (bytesRead >= 3 && std::memcmp(signature, "CEv", 3) == 0)
+    {
+        char fileHeader[5];
+        uint16_t width;
+        uint16_t height;
+        char reserved;
+        file.seekg(8);
+        file.read(fileHeader, sizeof(fileHeader));
+        file.read(reinterpret_cast<char *>(&width), sizeof(width));
+        file.read(reinterpret_cast<char *>(&height), sizeof(height));
+        file.read(&reserved, sizeof(reserved));
+        file.read(loadedMap.name, sizeof(loadedMap.name));
+        file.read(reinterpret_cast<char *>(loadedMap.planes), sizeof(loadedMap.planes));
+        file.read(reinterpret_cast<char *>(loadedMap.floorplane), sizeof(loadedMap.floorplane));
+
+        uint8_t packedLight[MapTool_Const::MapArea * 2];
+        file.read(reinterpret_cast<char *>(packedLight), sizeof(packedLight));
+        if (!file || width == 0 || height == 0 || width > MapTool_Const::MapSize ||
+            height > MapTool_Const::MapSize)
+        {
+            return MapTool_SingleMapReadResult::Invalid;
+        }
+
+        loadedMap.width = width;
+        loadedMap.height = height;
+        loadedMap.skyTexture = MapTool_SkyboxId::NONE;
+        for (int tile = 0; tile < MapTool_Const::MapArea; ++tile)
+        {
+            for (int component = 0; component < MapTool_LightTileComponent::Max; ++component)
+            {
+                const uint8_t packed = packedLight[tile * 2 + component];
+                loadedMap.lightplane[tile][component].first = packed & 0x0f;
+                loadedMap.lightplane[tile][component].second = (packed >> 4) & 0x0f;
+            }
+        }
+        fileFormat = MapTool_FileFormat::CE;
+    }
+    else if (bytesRead == sizeof(signature) && std::memcmp(signature, "MAP", 3) == 0)
+    {
+        file.seekg(sizeof(signature));
+        file.read(reinterpret_cast<char *>(&loadedMap), sizeof(loadedMap));
+        if (!file || loadedMap.width == 0 || loadedMap.height == 0 ||
+            loadedMap.width > MapTool_Const::MapSize ||
+            loadedMap.height > MapTool_Const::MapSize)
+        {
+            return MapTool_SingleMapReadResult::Invalid;
+        }
+        fileFormat = MapTool_FileFormat::Raw;
+    }
+    else
+    {
+        return MapTool_SingleMapReadResult::Unsupported;
+    }
+
+    if (loadedFileFormat != nullptr)
+    {
+        *loadedFileFormat = fileFormat;
+    }
+    return MapTool_SingleMapReadResult::Success;
+}
 
 namespace
 {
@@ -853,6 +941,13 @@ lwlib_EnumStr(MapTool_LightTileComponent, "Ambient", "Lit", );
 
 struct MapTool::NonPodData
 {
+    struct SingleMapSource
+    {
+        std::filesystem::path path;
+        MapTool_FileFormat::e fileFormat = MapTool_FileFormat::Raw;
+        bool loaded = false;
+    };
+
     std::filesystem::path programDataPath;
     std::filesystem::path promptTargetPath;
     std::filesystem::path rawmapsPath;
@@ -880,6 +975,14 @@ struct MapTool::NonPodData
     AgentOpEnginePrompt enginePrompt;
     std::map<std::size_t, MapTool_LayeredTileset> tilesets;
     std::map<std::pair<std::size_t, std::size_t>, Point2i> tilesetDimsByIdRange;
+    std::filesystem::path singleMapDialogDirectory;
+    std::filesystem::path selectedSingleMapPath;
+    std::filesystem::path singleMapPreviewPath;
+    MapTool_Map_t singleMapPreview{};
+    bool singleMapPreviewValid = false;
+    char singleMapSaveFilename[256] = "map.map";
+    int singleMapSaveFormat = 0;
+    std::array<SingleMapSource, MapTool_Const::NumMaps> singleMapSources;
 };
 
 void MapTool::map_UpdateEdit(Edit *edit)
@@ -1052,6 +1155,40 @@ void MapTool::loadMaps_FileFormatRaw()
             fclose(fp);
         }
     }
+}
+
+bool MapTool::loadSingleMapFile(const std::filesystem::path &path)
+{
+    MapTool_Map_t loadedMap{};
+    MapTool_FileFormat::e loadedFileFormat;
+    const MapTool_SingleMapReadResult result =
+        MapTool_ReadSingleMapFile(path, loadedMap, &loadedFileFormat);
+    if (result != MapTool_SingleMapReadResult::Success)
+    {
+        const char *message = "Unsupported map format: %s";
+        if (result == MapTool_SingleMapReadResult::OpenFailed)
+        {
+            message = "Could not open map file: %s";
+        }
+        else if (result == MapTool_SingleMapReadResult::Invalid)
+        {
+            message = "Invalid map file: %s";
+        }
+        enqueueMessage(message, path.filename().string().c_str());
+        return false;
+    }
+
+    priv.maps[priv.mapIndex] = loadedMap;
+    auto &source = priv.nonPodData->singleMapSources[priv.mapIndex];
+    source.path = path;
+    source.fileFormat = loadedFileFormat;
+    source.loaded = true;
+    if (loadedMap.secretLevelIndex == 0)
+    {
+        priv.maps[priv.mapIndex].secretLevelIndex = map_ComputeSecretLevel(&priv.maps[priv.mapIndex]);
+    }
+    enqueueMessage("Loaded map from %s", path.filename().string().c_str());
+    return true;
 }
 
 void MapTool::loadMaps(MapTool_FileFormat::e fileFormat)
@@ -1264,7 +1401,7 @@ void MapTool::saveMaps_FileFormatGame()
     close(handle);
 }
 
-void MapTool::saveMaps_FileFormatRaw(const char *rawFileName)
+bool MapTool::saveMaps_FileFormatRaw(const char *rawFileName)
 {
     FILE *fp;
     MapTool_Map_t *map;
@@ -1284,16 +1421,20 @@ void MapTool::saveMaps_FileFormatRaw(const char *rawFileName)
     fp = fopen(rawpath.c_str(), "wb");
     if (fp == NULL)
     {
-        return;
+        return false;
     }
 
     map = &priv.maps[priv.mapIndex];
 
     lwlib_Zero(tmpStr);
-    fwrite(lwlib_VaString(tmpStr, "MAP"), 32, 1, fp);
-    fwrite(map, sizeof(*map), 1, fp);
+    bool success = fwrite(lwlib_VaString(tmpStr, "MAP"), 32, 1, fp) == 1 &&
+                   fwrite(map, sizeof(*map), 1, fp) == 1;
 
-    fclose(fp);
+    if (fclose(fp) != 0)
+    {
+        success = false;
+    }
+    return success;
 }
 
 void MapTool::exportTileShooterConfig()
@@ -1522,7 +1663,7 @@ void MapTool::saveMaps_FileFormatNb(const char *nbFileName)
     nbmap.WriteMapFile(rawpath.c_str());
 }
 
-void MapTool::saveMaps_FileFormatCE(const char *ceFileName)
+bool MapTool::saveMaps_FileFormatCE(const char *ceFileName)
 {
     FILE *fp;
     MapTool_Map_t *map;
@@ -1543,22 +1684,22 @@ void MapTool::saveMaps_FileFormatCE(const char *ceFileName)
     fp = fopen(rawpath.c_str(), "wb");
     if (fp == NULL)
     {
-        return;
+        return false;
     }
 
     map = &priv.maps[priv.mapIndex];
     lwlib_Zero(tmpStr);
-    fwrite(lwlib_VaString(tmpStr, "CEv1.23"), 8, 1, fp);
+    bool success = fwrite(lwlib_VaString(tmpStr, "CEv1.23"), 8, 1, fp) == 1;
     // i assume the first byte is numplanes, the rest were copied from a valid map file.
-    fwrite("\x03\x01\x00\x00\x00", 5, 1, fp);
-    fwrite(&map->width, sizeof(map->width), 1, fp);
-    fwrite(&map->height, sizeof(map->height), 1, fp);
+    success = fwrite("\x03\x01\x00\x00\x00", 5, 1, fp) == 1 && success;
+    success = fwrite(&map->width, sizeof(map->width), 1, fp) == 1 && success;
+    success = fwrite(&map->height, sizeof(map->height), 1, fp) == 1 && success;
     lwlib_Zero(tmpStr);
     tmpStr[0] = 0x10;  // i don't know what this byte represents
-    fwrite(tmpStr, 1, 1, fp);
-    fwrite(map->name, sizeof(map->name), 1, fp);
-    fwrite(map->planes, sizeof(map->planes), 1, fp);
-    fwrite(map->floorplane, sizeof(map->floorplane), 1, fp);
+    success = fwrite(tmpStr, 1, 1, fp) == 1 && success;
+    success = fwrite(map->name, sizeof(map->name), 1, fp) == 1 && success;
+    success = fwrite(map->planes, sizeof(map->planes), 1, fp) == 1 && success;
+    success = fwrite(map->floorplane, sizeof(map->floorplane), 1, fp) == 1 && success;
 
     using LightTileValue = uint8_t;
     using LightLevel = std::array<LightTileValue, MapTool_LightTileComponent::Max>;
@@ -1574,9 +1715,13 @@ void MapTool::saveMaps_FileFormatCE(const char *ceFileName)
         ++i;
     }
 
-    fwrite(&lightplane, sizeof(lightplane), 1, fp);
+    success = fwrite(&lightplane, sizeof(lightplane), 1, fp) == 1 && success;
 
-    fclose(fp);
+    if (fclose(fp) != 0)
+    {
+        success = false;
+    }
+    return success;
 }
 
 void MapTool::saveMaps_FileFormatTileShooter(const char *tsFileName)
@@ -1633,6 +1778,28 @@ void MapTool::saveMaps_FileFormatTileShooter(const char *tsFileName)
 
 void MapTool::saveMaps()
 {
+    if (priv.mapIndex >= 0 && priv.mapIndex < MapTool_Const::NumMaps)
+    {
+        auto &source = priv.nonPodData->singleMapSources[priv.mapIndex];
+        if (source.loaded)
+        {
+            const std::string savePath = source.path.string();
+            const bool saved = source.fileFormat == MapTool_FileFormat::CE
+                                   ? saveMaps_FileFormatCE(savePath.c_str())
+                                   : saveMaps_FileFormatRaw(savePath.c_str());
+            if (saved)
+            {
+                enqueueMessage("Saved map to %s", source.path.filename().string().c_str());
+            }
+            else
+            {
+                enqueueMessage("Could not save map to %s",
+                               source.path.filename().string().c_str());
+            }
+            return;
+        }
+    }
+
     switch (priv.fileFormat)
     {
         case MapTool_FileFormat::Game:
@@ -4029,6 +4196,7 @@ MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t key
                        yankTileCb,      pasteTileCb,         numberDownCb,
                        drawTileInfoCb, tilesetModeCb, prepareTilesetCb, clearTilesetCb, updateFrameTilesetCb,
                        cutTileCb, flipXTileBoxCb, flipYTileBoxCb, flipXyTileBoxCb};
+    priv.nonPodData->singleMapDialogDirectory = std::filesystem::current_path();
 
     priv.commandSet.yankTile = new Command();
     vec_push(priv.commandSet.all, CommandPtr_t, priv.commandSet.yankTile);
@@ -4481,6 +4649,11 @@ void MapTool::updateFrame()
             priv.loadMaps = true;  // do it again for single Raw map in next iteration!
         }
 
+        for (auto &source : priv.nonPodData->singleMapSources)
+        {
+            source.path.clear();
+            source.loaded = false;
+        }
         loadMaps(loadFormat);
         updatePfMap();
     }
@@ -5712,6 +5885,310 @@ void MapTool::drawImgui()
     MapTool_ImguiCommandGroup("Common", {
         {"Save maps", priv.commandSet.saveMaps}, {"Load maps", priv.commandSet.loadMaps},
     }, true);
+    if (ImGui::Button("Load single map", ImVec2(-1.0f, 0.0f)))
+    {
+        priv.nonPodData->selectedSingleMapPath.clear();
+        ImGui::OpenPopup("Load single map##fileDialog");
+    }
+    ImGui::SetNextWindowSize(ImVec2(760.0f, 500.0f), ImGuiCond_Appearing);
+    bool fileDialogOpen = true;
+    if (ImGui::BeginPopupModal("Load single map##fileDialog", &fileDialogOpen,
+                               ImGuiWindowFlags_NoSavedSettings))
+    {
+        auto &directory = priv.nonPodData->singleMapDialogDirectory;
+        auto &selectedPath = priv.nonPodData->selectedSingleMapPath;
+        if (ImGui::Button("Parent folder"))
+        {
+            const auto parent = directory.parent_path();
+            if (!parent.empty())
+            {
+                directory = parent;
+                selectedPath.clear();
+            }
+        }
+        ImGui::SameLine();
+        ImGui::TextWrapped("%s", directory.string().c_str());
+
+        std::vector<std::pair<std::filesystem::path, bool>> entries;
+        std::error_code error;
+        for (std::filesystem::directory_iterator it(
+                 directory, std::filesystem::directory_options::skip_permission_denied, error),
+             end;
+             !error && it != end; it.increment(error))
+        {
+            std::error_code typeError;
+            const bool isDirectory = it->is_directory(typeError);
+            entries.emplace_back(it->path(), !typeError && isDirectory);
+        }
+        std::sort(entries.begin(), entries.end(), [](const auto &left, const auto &right) {
+            if (left.second != right.second)
+            {
+                return left.second;
+            }
+            return left.first.filename().string() < right.first.filename().string();
+        });
+
+        auto &previewPath = priv.nonPodData->singleMapPreviewPath;
+        auto &previewMap = priv.nonPodData->singleMapPreview;
+        bool &previewValid = priv.nonPodData->singleMapPreviewValid;
+        if (selectedPath.empty())
+        {
+            previewPath.clear();
+            previewValid = false;
+        }
+        else if (selectedPath != previewPath)
+        {
+            previewPath = selectedPath;
+            previewValid = MapTool_ReadSingleMapFile(selectedPath, previewMap) ==
+                           MapTool_SingleMapReadResult::Success;
+        }
+
+        if (ImGui::BeginTable("singleMapBrowser", 2, ImGuiTableFlags_SizingStretchProp))
+        {
+            ImGui::TableSetupColumn("Files", ImGuiTableColumnFlags_WidthStretch, 1.6f);
+            ImGui::TableSetupColumn("Preview", ImGuiTableColumnFlags_WidthStretch, 1.0f);
+            ImGui::TableNextColumn();
+            if (ImGui::BeginChild("singleMapFiles", ImVec2(0.0f, 320.0f), true))
+            {
+                if (entries.empty())
+                {
+                    ImGui::TextDisabled(error ? "Could not read this folder" : "Folder is empty");
+                }
+                for (const auto &entry : entries)
+                {
+                    const std::string name = entry.first.filename().string() +
+                                             (entry.second ? "/" : "");
+                    const bool isSelected = !entry.second && entry.first == selectedPath;
+                    if (ImGui::Selectable(name.c_str(), isSelected))
+                    {
+                        if (entry.second)
+                        {
+                            directory = entry.first;
+                            selectedPath.clear();
+                            break;
+                        }
+                        selectedPath = entry.first;
+                    }
+                }
+            }
+            ImGui::EndChild();
+
+            ImGui::TableNextColumn();
+            ImGui::TextUnformatted("Map preview");
+            if (previewValid)
+            {
+                ImGui::Text("%d x %d", previewMap.width, previewMap.height);
+                char *nameEnd = std::find(
+                    previewMap.name, previewMap.name + sizeof(previewMap.name), '\0');
+                std::string previewName(previewMap.name, nameEnd);
+                for (char &character : previewName)
+                {
+                    const unsigned char value = static_cast<unsigned char>(character);
+                    if (value < 32 || value > 126)
+                    {
+                        character = '?';
+                    }
+                }
+                ImGui::TextUnformatted(previewName.empty() ? "(unnamed)" : previewName.c_str());
+                const ImVec2 available = ImGui::GetContentRegionAvail();
+                const float previewSide = std::min(available.x, available.y);
+                ImGui::Dummy(ImVec2(available.x, previewSide));
+
+                const float mapAspect = static_cast<float>(previewMap.width) /
+                                        static_cast<float>(previewMap.height);
+                float imageWidth = previewSide;
+                float imageHeight = previewSide;
+                if (mapAspect > 1.0f)
+                {
+                    imageHeight /= mapAspect;
+                }
+                else
+                {
+                    imageWidth *= mapAspect;
+                }
+                const ImVec2 squareStart = ImGui::GetItemRectMin();
+                const ImVec2 imageStart(squareStart.x + (available.x - imageWidth) * 0.5f,
+                                        squareStart.y + (previewSide - imageHeight) * 0.5f);
+                const ImVec2 imageEnd(imageStart.x + imageWidth, imageStart.y + imageHeight);
+                ImDrawList *drawList = ImGui::GetWindowDrawList();
+                drawList->AddRectFilled(imageStart, imageEnd, IM_COL32(224, 222, 208, 255));
+
+                const float tileWidth = imageWidth / previewMap.width;
+                const float tileHeight = imageHeight / previewMap.height;
+                const auto colorForTile = [&previewMap](int tileX, int tileY) {
+                    const auto tile = previewMap.planes[0][tileY * MapTool_Const::MapSize + tileX];
+                    if (tile >= DOORTILE_FIRST && tile <= DOORTILE_LAST)
+                    {
+                        return IM_COL32(187, 132, 62, 255);
+                    }
+                    if (tile > 0 && tile < AMBUSHTILE)
+                    {
+                        return IM_COL32(48, 55, 66, 255);
+                    }
+                    return ImU32{};
+                };
+                for (int y = 0; y < previewMap.height; ++y)
+                {
+                    int x = 0;
+                    while (x < previewMap.width)
+                    {
+                        const ImU32 color = colorForTile(x, y);
+                        if (color == 0)
+                        {
+                            ++x;
+                            continue;
+                        }
+                        const int runStart = x++;
+                        while (x < previewMap.width && colorForTile(x, y) == color)
+                        {
+                            ++x;
+                        }
+                        drawList->AddRectFilled(
+                            ImVec2(imageStart.x + runStart * tileWidth, imageStart.y + y * tileHeight),
+                            ImVec2(imageStart.x + x * tileWidth, imageStart.y + (y + 1) * tileHeight),
+                            color);
+                    }
+                }
+                drawList->AddRect(imageStart, imageEnd, IM_COL32(40, 40, 40, 255));
+            }
+            else
+            {
+                ImGui::TextDisabled("Select a loadable map file to preview it.");
+            }
+            ImGui::EndTable();
+        }
+
+        ImGui::TextWrapped("Selected: %s", selectedPath.empty()
+                                                ? "None"
+                                                : selectedPath.filename().string().c_str());
+        ImGui::BeginDisabled(selectedPath.empty());
+        if (ImGui::Button("Load selected map"))
+        {
+            if (loadSingleMapFile(selectedPath))
+            {
+                updatePfMap();
+            }
+            selectedPath.clear();
+            ImGui::CloseCurrentPopup();
+        }
+        ImGui::EndDisabled();
+        ImGui::SameLine();
+        if (ImGui::Button("Cancel") || !fileDialogOpen)
+        {
+            ImGui::CloseCurrentPopup();
+        }
+        ImGui::EndPopup();
+    }
+    if (ImGui::Button("Save single map", ImVec2(-1.0f, 0.0f)))
+    {
+        priv.nonPodData->selectedSingleMapPath.clear();
+        ImGui::OpenPopup("Save single map##fileDialog");
+    }
+    ImGui::SetNextWindowSize(ImVec2(600.0f, 470.0f), ImGuiCond_Appearing);
+    bool saveDialogOpen = true;
+    if (ImGui::BeginPopupModal("Save single map##fileDialog", &saveDialogOpen,
+                               ImGuiWindowFlags_NoSavedSettings))
+    {
+        auto &directory = priv.nonPodData->singleMapDialogDirectory;
+        auto &selectedPath = priv.nonPodData->selectedSingleMapPath;
+        if (ImGui::Button("Parent folder"))
+        {
+            const auto parent = directory.parent_path();
+            if (!parent.empty())
+            {
+                directory = parent;
+                selectedPath.clear();
+            }
+        }
+        ImGui::SameLine();
+        ImGui::TextWrapped("%s", directory.string().c_str());
+
+        std::vector<std::pair<std::filesystem::path, bool>> entries;
+        std::error_code error;
+        for (std::filesystem::directory_iterator it(
+                 directory, std::filesystem::directory_options::skip_permission_denied, error),
+             end;
+             !error && it != end; it.increment(error))
+        {
+            std::error_code typeError;
+            const bool isDirectory = it->is_directory(typeError);
+            entries.emplace_back(it->path(), !typeError && isDirectory);
+        }
+        std::sort(entries.begin(), entries.end(), [](const auto &left, const auto &right) {
+            if (left.second != right.second)
+            {
+                return left.second;
+            }
+            return left.first.filename().string() < right.first.filename().string();
+        });
+
+        if (ImGui::BeginChild("singleMapSaveFiles", ImVec2(0.0f, 270.0f), true))
+        {
+            if (entries.empty())
+            {
+                ImGui::TextDisabled(error ? "Could not read this folder" : "Folder is empty");
+            }
+            for (const auto &entry : entries)
+            {
+                const std::string name = entry.first.filename().string() +
+                                         (entry.second ? "/" : "");
+                const bool isSelected = !entry.second && entry.first == selectedPath;
+                if (ImGui::Selectable(name.c_str(), isSelected))
+                {
+                    if (entry.second)
+                    {
+                        directory = entry.first;
+                        selectedPath.clear();
+                        break;
+                    }
+                    selectedPath = entry.first;
+                    snprintf(priv.nonPodData->singleMapSaveFilename,
+                             sizeof(priv.nonPodData->singleMapSaveFilename), "%s",
+                             entry.first.filename().string().c_str());
+                }
+            }
+        }
+        ImGui::EndChild();
+
+        ImGui::InputText("File name", priv.nonPodData->singleMapSaveFilename,
+                         sizeof(priv.nonPodData->singleMapSaveFilename));
+        const char *saveFormats[] = {"Raw map", "ChaosEdit"};
+        ImGui::Combo("Format", &priv.nonPodData->singleMapSaveFormat, saveFormats,
+                     lwlib_CountArray(saveFormats));
+
+        ImGui::BeginDisabled(priv.nonPodData->singleMapSaveFilename[0] == '\0');
+        if (ImGui::Button("Save map"))
+        {
+            const auto savePath = directory / priv.nonPodData->singleMapSaveFilename;
+            const std::string savePathString = savePath.string();
+            const bool saved = priv.nonPodData->singleMapSaveFormat == 0
+                                   ? saveMaps_FileFormatRaw(savePathString.c_str())
+                                   : saveMaps_FileFormatCE(savePathString.c_str());
+            if (saved)
+            {
+                auto &source = priv.nonPodData->singleMapSources[priv.mapIndex];
+                source.path = savePath;
+                source.fileFormat = priv.nonPodData->singleMapSaveFormat == 0
+                                        ? MapTool_FileFormat::Raw
+                                        : MapTool_FileFormat::CE;
+                source.loaded = true;
+                enqueueMessage("Saved map to %s", savePath.filename().string().c_str());
+            }
+            else
+            {
+                enqueueMessage("Could not save map to %s", savePath.filename().string().c_str());
+            }
+            selectedPath.clear();
+            ImGui::CloseCurrentPopup();
+        }
+        ImGui::EndDisabled();
+        ImGui::SameLine();
+        if (ImGui::Button("Cancel") || !saveDialogOpen)
+        {
+            ImGui::CloseCurrentPopup();
+        }
+        ImGui::EndPopup();
+    }
     if (ImGui::CollapsingHeader("Lighting", ImGuiTreeNodeFlags_DefaultOpen))
     {
         MapTool_ImguiCommandButton(
