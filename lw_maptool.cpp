@@ -4726,7 +4726,7 @@ void MapTool::updateFrame()
 #ifdef USE_IMGUI
         if (inLightMode)
 #else
-        if (inLightMode || (!priv.picker->mapToolImguiOpen() &&
+        if (inLightMode || (!priv.picker->imguiOpen() &&
                             !Imgui::wantsCaptureKeyboard()))
 #endif
         {
@@ -4789,7 +4789,7 @@ void MapTool::updateFrame()
         const ImGuiIO &io = ImGui::GetIO();
         if (!io.WantTextInput && !io.KeyMods)
         {
-            priv.picker->toggleMapToolImgui();
+            priv.picker->toggleImgui();
         }
 #else
         priv.pickerPending = true;
@@ -5906,13 +5906,13 @@ void MapTool::draw(Gl *gl)
 void MapTool::drawImgui()
 {
 #ifdef USE_IMGUI
-    if (priv.picker->drawMapToolImgui())
+    if (priv.picker->imgui())
     {
         pickerReturned();
     }
     const ImGuiIO &io = ImGui::GetIO();
     if (priv.planeEditMode != MapTool_PlaneEditMode::Light && !view3DHasFocus() &&
-        !priv.picker->mapToolImguiHovered() && !io.WantTextInput && !io.KeyMods)
+        !priv.picker->imguiHovered() && !io.WantTextInput && !io.KeyMods)
     {
         for (int slot = 0; slot < 9; ++slot)
         {
@@ -5941,7 +5941,7 @@ void MapTool::drawImgui()
                                    ImGui::GetStyle().ItemSpacing.x) * 0.5f;
     if (ImGui::Button(pickerButtonLabel.c_str(), ImVec2(paneButtonWidth, 0.0f)))
     {
-        priv.picker->toggleMapToolImgui();
+        priv.picker->toggleImgui();
     }
     Imgui::commandTooltip(*priv.commandSet.picker);
     ImGui::SameLine();

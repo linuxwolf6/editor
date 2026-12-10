@@ -113,8 +113,8 @@ namespace lwlib
 			double tileCursorSize;
 			Picker_CommandSet_t commandSet;
 			bool mapToolPending;
-			bool mapToolImguiOpen;
-			bool mapToolImguiHovered;
+			bool imguiOpen;
+			bool imguiHovered;
 			lwlib_String_t tileInfoBuffer;
 			Img_t colorIndexImgs[256];
 			Img_t categoryIcons[10];
@@ -157,10 +157,10 @@ namespace lwlib
 
 		void drawImgui() override;
 
-		bool drawMapToolImgui();
-		void toggleMapToolImgui();
-		bool mapToolImguiOpen() const;
-		bool mapToolImguiHovered() const;
+		bool imgui();
+		void toggleImgui();
+		bool imguiOpen() const;
+		bool imguiHovered() const;
 		void bindItem(int slot, Picker_ObjType::e type, int tile);
 		bool getBoundItem(int slot, Picker_ObjType::e &type, int &tile) const;
 

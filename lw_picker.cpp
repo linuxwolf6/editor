@@ -32,18 +32,6 @@
 #endif
 using namespace lwlib;
 
-#ifdef USE_IMGUI
-static void Picker_ImguiCommandButton(const char *label, lwlib::Command *command)
-{
-	const std::string buttonLabel = command->labelWithHotkey(label);
-	if (ImGui::Button(buttonLabel.c_str(), ImVec2(-1.0f, 0.0f)))
-	{
-		command->trigger();
-	}
-	Imgui::commandTooltip(*command);
-}
-
-#endif
 
 #define LWLIB_PICKER_BORDER 0.015
 #define LWLIB_PICKER_MAXACROSS 20
@@ -475,7 +463,7 @@ Picker::Picker(
 	priv.mouse = mouse;
 	priv.palette = palette;
 	priv.delegateAPI = delegateAPI;
-	priv.mapToolImguiOpen = true;
+	priv.imguiOpen = true;
 	priv.tilesAcross = 4;
 	priv.tilesDown = 1;
 	priv.tileMoveSensitivity = 0.005;
@@ -857,66 +845,18 @@ void Picker::draw(Gl *gl)
 void Picker::drawImgui()
 {
 #ifdef USE_IMGUI
-	Imgui::setNextToolWindowGeometryFromRight(262.0f, 44.0f, ImVec2(250.0f, 0.0f),
-		ImVec2(220.0f, 240.0f), ImVec2(320.0f, 480.0f));
-	if (!ImGui::Begin("Picker controls##picker"))
-	{
-		ImGui::End();
-		Imgui::drawStatusBar(priv.tileInfoBuffer);
-		return;
-	}
-
-	ImGui::Text("%s  |  Tile %d", Picker_ObjType_Str[priv.objType], priv.tileSelector);
-	if (ImGui::BeginTable("types", 2, ImGuiTableFlags_SizingStretchSame))
-	{
-		const struct
-		{
-			const char *label;
-			Command *command;
-		} types[] = {
-			{"Wall", priv.commandSet.wall}, {"Floor", priv.commandSet.floor},
-			{"Ceiling", priv.commandSet.ceiling}, {"Wall patch", priv.commandSet.wallPatch},
-			{"Static actor", priv.commandSet.statActor}, {"Enemy actor", priv.commandSet.enemyActor},
-			{"Door", priv.commandSet.door}, {"Area", priv.commandSet.area},
-			{"Color index", priv.commandSet.colorIndex}, {"Tileset", priv.commandSet.tileset},
-		};
-		for (const auto &type : types)
-		{
-			ImGui::TableNextColumn();
-			Picker_ImguiCommandButton(type.label, type.command);
-		}
-		ImGui::EndTable();
-	}
-
-	if (ImGui::BeginTable("navigation", 2, ImGuiTableFlags_SizingStretchSame))
-	{
-		ImGui::TableNextColumn();
-		Picker_ImguiCommandButton("Previous page", priv.commandSet.prevPage);
-		ImGui::TableNextColumn();
-		Picker_ImguiCommandButton("Next page", priv.commandSet.nextPage);
-		ImGui::TableNextColumn();
-		Picker_ImguiCommandButton("Move left", priv.commandSet.moveLeft);
-		ImGui::TableNextColumn();
-		Picker_ImguiCommandButton("Move right", priv.commandSet.moveRight);
-		ImGui::TableNextColumn();
-		Picker_ImguiCommandButton("Move up", priv.commandSet.moveUp);
-		ImGui::TableNextColumn();
-		Picker_ImguiCommandButton("Move down", priv.commandSet.moveDown);
-		ImGui::EndTable();
-	}
-
-	Picker_ImguiCommandButton("Return to map", priv.commandSet.mapToolPending);
-	ImGui::End();
+	if (imgui() || !priv.imguiOpen)
+		priv.mapToolPending = true;
 	Imgui::drawStatusBar(priv.tileInfoBuffer);
 #endif
 }
 
-bool Picker::drawMapToolImgui()
+bool Picker::imgui()
 {
 	bool selectionChanged = false;
 #ifdef USE_IMGUI
-	priv.mapToolImguiHovered = false;
-	if (!priv.mapToolImguiOpen)
+	priv.imguiHovered = false;
+	if (!priv.imguiOpen)
 	{
 		return false;
 	}
@@ -948,8 +888,8 @@ bool Picker::drawMapToolImgui()
 
 	Imgui::setNextToolWindowGeometry(ImVec2(10.0f, 44.0f), ImVec2(390.0f, 520.0f),
 		ImVec2(280.0f, 240.0f), ImVec2(520.0f, 760.0f));
-	const bool pickerWindowVisible = ImGui::Begin("Picker##maptool", &priv.mapToolImguiOpen);
-	priv.mapToolImguiHovered = ImGui::IsWindowHovered(ImGuiHoveredFlags_RootAndChildWindows);
+	const bool pickerWindowVisible = ImGui::Begin("Picker", &priv.imguiOpen);
+	priv.imguiHovered = ImGui::IsWindowHovered(ImGuiHoveredFlags_RootAndChildWindows);
 	if (!pickerWindowVisible)
 	{
 		ImGui::End();
@@ -1180,7 +1120,7 @@ bool Picker::drawMapToolImgui()
 		}
 	}
 	ImGui::EndChild();
-	if (priv.mapToolImguiHovered &&
+	if (priv.imguiHovered &&
 		!ImGui::GetIO().WantTextInput)
 	{
 		const Picker_ObjType::e bindType = hasHoveredItem ? hoveredItemType : priv.curObjType;
@@ -1196,24 +1136,24 @@ bool Picker::drawMapToolImgui()
 	return selectionChanged;
 }
 
-void Picker::toggleMapToolImgui()
+void Picker::toggleImgui()
 {
-	priv.mapToolImguiOpen = !priv.mapToolImguiOpen;
+	priv.imguiOpen = !priv.imguiOpen;
 }
 
-bool Picker::mapToolImguiOpen() const
+bool Picker::imguiOpen() const
 {
 #ifdef USE_IMGUI
-	return priv.mapToolImguiOpen;
+	return priv.imguiOpen;
 #else
 	return false;
 #endif
 }
 
-bool Picker::mapToolImguiHovered() const
+bool Picker::imguiHovered() const
 {
 #ifdef USE_IMGUI
-	return priv.mapToolImguiHovered;
+	return priv.imguiHovered;
 #else
 	return false;
 #endif
