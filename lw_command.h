@@ -40,7 +40,7 @@ public:
     // Describe the current configurable keyboard and mouse bindings.
     std::string inputHint() const;
 
-    // Append an unmodified single-letter or Tab hotkey to a UI label.
+    // Append an unmodified single-character or Tab hotkey to a UI label.
     std::string labelWithHotkey(const char *label) const;
 
     void reset();

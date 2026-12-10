@@ -504,7 +504,7 @@ class MapTool : public Tool {
 
     void unlockEditTile();
 
-    bool insertPicked();
+    bool insertPicked(Picker_ObjType::e pickerObjType, int tile);
 
     void pasteTileBox();
 
@@ -620,6 +620,8 @@ class MapTool : public Tool {
 
     void setTileLightLevel(int numberDown);
 
+    void insertBoundPickerItem(int numberDown);
+
     lwlib::Point4b getLightTileDrawColor(MapTool_LightLevel_t tile, MapTool_LightTileComponent::e component);
 
     lwlib::Point2i getActiveViewDims();
@@ -632,7 +634,7 @@ class MapTool : public Tool {
 
     void clearTilesets();
 
-    void matchTilesetDims();
+    void matchTilesetDims(Picker_ObjType::e pickerObjType, int pickerTile);
 
     void updateFrameTileset();
 
@@ -666,6 +668,7 @@ public:
     bool pickerPending();
 
     void pickerReturned();
+    void pickerReturned(Picker_ObjType::e pickerObjType, int pickerTile);
 
     int getPickerDoorThemeTile();
 

@@ -43,7 +43,8 @@ void Command::trigger()
 std::string Command::labelWithHotkey(const char *label) const
 {
 	const char key = priv.key.v[0];
-	if ((((key >= 'a' && key <= 'z') || (key >= 'A' && key <= 'Z')) &&
+	if ((((key >= 'a' && key <= 'z') || (key >= 'A' && key <= 'Z') ||
+		(key >= '0' && key <= '9')) &&
 		priv.key.v[1] == '\0') || std::string(priv.key.v) == "tab")
 	{
 		return std::string(label) + " (" + priv.key.v + ")";
