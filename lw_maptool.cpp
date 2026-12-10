@@ -6319,20 +6319,6 @@ void MapTool::drawImgui()
         }
         ImGui::PopID();
     }
-    if (!inLightMode && ImGui::CollapsingHeader("Picker item bindings"))
-    {
-        if (ImGui::BeginTable("pickerItemCommands", 3, ImGuiTableFlags_SizingStretchSame))
-        {
-            for (int slot = 0; slot < 9; ++slot)
-            {
-                char label[32];
-                snprintf(label, sizeof(label), "Insert item %d", slot + 1);
-                ImGui::TableNextColumn();
-                MapTool_ImguiCommandButton(label, priv.numberDownCommands[slot + 1]);
-            }
-            ImGui::EndTable();
-        }
-    }
     MapTool_ImguiCommandGroup("Tile editing", {
         {"Lock tile", priv.commandSet.lockEditTile}, {"Unlock tile", priv.commandSet.unlockEditTile},
         {"Fill paste", priv.commandSet.fillPasteTile}, {"Fix floors", priv.commandSet.fixUpFloors},
