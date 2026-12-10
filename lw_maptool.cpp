@@ -5689,6 +5689,10 @@ void MapTool::draw(Gl *gl)
 void MapTool::drawImgui()
 {
 #ifdef USE_IMGUI
+    if (priv.picker->drawMapToolImgui())
+    {
+        pickerReturned();
+    }
     Imgui::setNextToolWindowGeometryFromRight(272.0f, 44.0f, ImVec2(260.0f, 0.0f),
                                                ImVec2(230.0f, 240.0f),
                                                ImVec2(340.0f, 620.0f));
@@ -5706,7 +5710,6 @@ void MapTool::drawImgui()
                 priv.rightMapClickCommandName != NULL ? priv.rightMapClickCommandName : "Unbound");
     const bool inLightMode = priv.planeEditMode == MapTool_PlaneEditMode::Light;
     MapTool_ImguiCommandGroup("Common", {
-        {"Picker", priv.commandSet.picker},
         {"Save maps", priv.commandSet.saveMaps}, {"Load maps", priv.commandSet.loadMaps},
     }, true);
     if (ImGui::CollapsingHeader("Lighting", ImGuiTreeNodeFlags_DefaultOpen))
@@ -5841,6 +5844,7 @@ bool MapTool::pickerPending()
 
 void MapTool::pickerReturned()
 {
+    setYankMode(MapTool_YankMode::Picker);
     Picker_ObjType::e pickerObjType = priv.picker->getObjType();
     const auto pickerTile = priv.picker->tileSelector();
 
@@ -5882,19 +5886,9 @@ void MapTool::pickerReturned()
     }
 }
 
-int MapTool::getPickerDoorTile(int lock)
+int MapTool::getPickerDoorThemeTile()
 {
-    MapTool_Map_t *map;
-
-    map = &priv.maps[priv.mapIndex];
-
-    if (lock >= (DOORTILE_LAST - DOORTILE_FIRST + 1) / 2)
-    {
-        return -1;
-    }
-
-    return MAPSPOT(MAPSIZE - 1, MAPSIZE - 1, 0) + (((lock * 2) + dr_face_front) * 2) +
-           dr_orient_horz;
+    return priv.maps[priv.mapIndex].planes[0][MapTool_Const::MapArea - 1];
 }
 
 void MapTool::enterLightMode()

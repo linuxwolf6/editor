@@ -665,7 +665,7 @@ public:
 
     void pickerReturned();
 
-    int getPickerDoorTile(int lock);
+    int getPickerDoorThemeTile();
 
     Point2i tilesetCorner() const;
 

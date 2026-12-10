@@ -49,16 +49,16 @@ namespace lwlib
 		};
 	}
 
-	lwlib_DefineDelegate(Picker_DelegateGetDoorTile_t,
+	lwlib_DefineDelegate(Picker_DelegateGetDoorThemeTile_t,
 		// ret
 		int,
 		// params
-		void *obj, int lock
+		void *obj
 		);
 
 	typedef struct Picker_DelegateAPI_s
 	{
-		Picker_DelegateGetDoorTile_t getDoorTile;
+		Picker_DelegateGetDoorThemeTile_t getDoorThemeTile;
 	} Picker_DelegateAPI_t;
 
 	typedef struct Picker_CommandSet_s
@@ -147,6 +147,8 @@ namespace lwlib
 		virtual void draw(Gl *gl);
 
 		void drawImgui() override;
+
+		bool drawMapToolImgui();
 
 		bool mapToolPending();
 
