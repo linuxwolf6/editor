@@ -110,6 +110,7 @@ namespace lwlib
 			double tileCursorSize;
 			Picker_CommandSet_t commandSet;
 			bool mapToolPending;
+			bool mapToolImguiOpen;
 			lwlib_String_t tileInfoBuffer;
 			Img_t colorIndexImgs[256];
 			Img_t categoryIcons[10];
@@ -153,6 +154,7 @@ namespace lwlib
 		void drawImgui() override;
 
 		bool drawMapToolImgui();
+		void toggleMapToolImgui();
 
 		bool mapToolPending();
 

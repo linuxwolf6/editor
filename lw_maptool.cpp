@@ -4764,8 +4764,16 @@ void MapTool::updateFrame()
     }
     if (priv.commandSet.picker->pending())
     {
+#ifdef USE_IMGUI
+        const ImGuiIO &io = ImGui::GetIO();
+        if (!io.WantTextInput && !io.KeyMods)
+        {
+            priv.picker->toggleMapToolImgui();
+        }
+#else
         priv.pickerPending = true;
         setYankMode(MapTool_YankMode::Picker);
+#endif
     }
 
     if (priv.commandSet.removeTile->pending())
@@ -5881,6 +5889,12 @@ void MapTool::drawImgui()
     ImGui::Text("Map clicks: Left: %s   Right: %s",
                 priv.leftMapClickCommandName != NULL ? priv.leftMapClickCommandName : "Unbound",
                 priv.rightMapClickCommandName != NULL ? priv.rightMapClickCommandName : "Unbound");
+    const std::string pickerButtonLabel = priv.commandSet.picker->labelWithHotkey("Picker");
+    if (ImGui::Button(pickerButtonLabel.c_str(), ImVec2(-1.0f, 0.0f)))
+    {
+        priv.picker->toggleMapToolImgui();
+    }
+    Imgui::commandTooltip(*priv.commandSet.picker);
     const bool inLightMode = priv.planeEditMode == MapTool_PlaneEditMode::Light;
     MapTool_ImguiCommandGroup("Common", {
         {"Save maps", priv.commandSet.saveMaps}, {"Load maps", priv.commandSet.loadMaps},
