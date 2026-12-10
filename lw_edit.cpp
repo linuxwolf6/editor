@@ -2747,11 +2747,6 @@ void Edit::drawImgui(int &fontSizePercent)
 	{
 		priv.active = !priv.active;
 	}
-	if (priv.active && io.WantCaptureKeyboard && !io.KeyMods &&
-		ImGui::IsKeyPressed(ImGuiKey_GraveAccent, false))
-	{
-		priv.active = false;
-	}
 	if (!priv.active)
 	{
 		return;

@@ -5058,19 +5058,9 @@ void MapTool::updateFrame()
 
     if (priv.commandSet.agentCommandEdit->pending())
     {
-#ifdef USE_IMGUI
-        if (priv.edit->isActive() &&
-            ImGui::IsKeyPressed(ImGuiKey_GraveAccent, false))
-        {
-            priv.edit->setActive(false);
-        }
-        else
-#endif
-        {
-            const char *groupPath[] = {"mapTool", "agent"};
-            priv.edit->setActive(true);
-            priv.edit->beginStringEdit(groupPath, 2, "agentCommand");
-        }
+        const char *groupPath[] = {"mapTool", "agent"};
+        priv.edit->setActive(true);
+        priv.edit->beginStringEdit(groupPath, 2, "agentCommand");
     }
 
     if (priv.commandSet.setMark->pending())
@@ -5945,9 +5935,9 @@ void MapTool::drawImgui()
     }
     Imgui::commandTooltip(*priv.commandSet.picker);
     ImGui::SameLine();
-    if (ImGui::Button("Edit pane (`)", ImVec2(paneButtonWidth, 0.0f)))
+    if (ImGui::Button("Edit pane (;)", ImVec2(paneButtonWidth, 0.0f)))
     {
-        priv.edit->setActive(true);
+        priv.edit->setActive(!priv.edit->isActive());
     }
     const bool inLightMode = priv.planeEditMode == MapTool_PlaneEditMode::Light;
     MapTool_ImguiCommandGroup("Common", {
