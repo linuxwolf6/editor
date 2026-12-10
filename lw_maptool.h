@@ -451,6 +451,8 @@ class MapTool : public Tool {
 
     void loadMaps_FileFormatRaw();
 
+    bool loadSingleMapFile(const std::filesystem::path &path);
+
     void loadMaps(MapTool_FileFormat::e fileFormat);
 
     void updateMapChecksums();
@@ -467,11 +469,11 @@ class MapTool : public Tool {
 
     void saveMaps_FileFormatGame();
 
-    void saveMaps_FileFormatRaw(const char *rawFileName = nullptr);
+    bool saveMaps_FileFormatRaw(const char *rawFileName = nullptr);
 
     void saveMaps_FileFormatNb(const char *nbFileName = nullptr);
 
-    void saveMaps_FileFormatCE(const char *ceFileName = nullptr);
+    bool saveMaps_FileFormatCE(const char *ceFileName = nullptr);
 
     void saveMaps_FileFormatTileShooter(const char *tsFileName = nullptr);
 
