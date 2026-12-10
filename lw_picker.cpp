@@ -466,6 +466,7 @@ Picker::Picker(
 	priv.mouse = mouse;
 	priv.palette = palette;
 	priv.delegateAPI = delegateAPI;
+	priv.mapToolImguiOpen = true;
 	priv.tilesAcross = 4;
 	priv.tilesDown = 1;
 	priv.tileMoveSensitivity = 0.005;
@@ -905,6 +906,10 @@ bool Picker::drawMapToolImgui()
 {
 	bool selectionChanged = false;
 #ifdef USE_IMGUI
+	if (!priv.mapToolImguiOpen)
+	{
+		return false;
+	}
 	static char filter[128] = {};
 	const struct
 	{
@@ -935,7 +940,7 @@ bool Picker::drawMapToolImgui()
 
 	Imgui::setNextToolWindowGeometry(ImVec2(10.0f, 44.0f), ImVec2(390.0f, 520.0f),
 		ImVec2(280.0f, 240.0f), ImVec2(520.0f, 760.0f));
-	if (!ImGui::Begin("Picker##maptool"))
+	if (!ImGui::Begin("Picker##maptool", &priv.mapToolImguiOpen))
 	{
 		ImGui::End();
 		return false;
@@ -1107,6 +1112,11 @@ bool Picker::drawMapToolImgui()
 	ImGui::End();
 #endif
 	return selectionChanged;
+}
+
+void Picker::toggleMapToolImgui()
+{
+	priv.mapToolImguiOpen = !priv.mapToolImguiOpen;
 }
 
 bool Picker::mapToolPending()
