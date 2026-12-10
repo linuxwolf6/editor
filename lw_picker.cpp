@@ -68,6 +68,7 @@ lwlib_EnumStr(
 	"Area",
 	"ColorIndex",
 	"Tileset",
+	"BoundItems",
 );
 
 Img_t Picker::captionImg(const std::string &str)
@@ -101,7 +102,7 @@ Img_t Picker::captionImg(const std::string &str)
 	return img;
 }
 
-Img_t Picker::getTileImg(int tile)
+Img_t Picker::getTileImg(int tile, Picker_ObjType::e type)
 {
 	byte *source;
 	Img_t img;
@@ -116,7 +117,7 @@ Img_t Picker::getTileImg(int tile)
 		return img;
 	}
 
-	switch (priv.curObjType)
+	switch (type)
 	{
 	case Picker_ObjType::Wall:
 		if (tile >= DOORTILE_FIRST)
@@ -253,6 +254,9 @@ Img_t Picker::getTileImg(int tile)
             tile = -1;
         }
         break;
+    case Picker_ObjType::BoundItems:
+        tile = -1;
+        break;
         }
 
 	if (tile != -1)
@@ -273,7 +277,7 @@ void Picker::drawTile(int tile, int cx, int cy, int sw, int sh)
 	const bool transparent = (priv.curObjType == Picker_ObjType::Tileset ||
 		priv.curObjType == Picker_ObjType::Door);
 
-	img = getTileImg(tile);
+	img = getTileImg(tile, priv.curObjType);
 	if (img != NULL)
 	{
 		img->drawScaled(gl, cx, cy, sw, sh, transparent, 0);
@@ -379,6 +383,9 @@ void Picker::drawTileInfo()
 	case Picker_ObjType::Tileset:
 		lwlib_Snprintf(infoStr, "tileset: %d", tile);
 		break;
+	case Picker_ObjType::BoundItems:
+		lwlib_Snprintf(infoStr, "bound items");
+		break;
 	}
 
 	lwlib_Copy(priv.tileInfoBuffer, infoStr);
@@ -457,6 +464,8 @@ Picker::Picker(
 	)
 {
 	lwlib_Zero(priv);
+	for (int i = 0; i < 9; ++i)
+		priv.boundItemTypes[i] = -1;
 
 	priv.keys = keys;
 	priv.gl = gl;
@@ -585,7 +594,7 @@ void Picker::updateFrame()
 
 	handleObjMove();
 
-	if (priv.curObjType != priv.objType)
+	if (priv.objType != Picker_ObjType::BoundItems && priv.curObjType != priv.objType)
 	{
 		priv.curObjType = priv.objType;
 		priv.tileSelector = 0;
@@ -906,11 +915,18 @@ bool Picker::drawMapToolImgui()
 {
 	bool selectionChanged = false;
 #ifdef USE_IMGUI
+	priv.mapToolImguiHovered = false;
 	if (!priv.mapToolImguiOpen)
 	{
 		return false;
 	}
 	static char filter[128] = {};
+	struct PickerItem
+	{
+		Picker_ObjType::e type;
+		int tile;
+		int bindingSlot;
+	};
 	const struct
 	{
 		Picker_ObjType::e type;
@@ -926,21 +942,15 @@ bool Picker::drawMapToolImgui()
 		{Picker_ObjType::Area, "Areas"},
 		{Picker_ObjType::ColorIndex, "Color indices"},
 		{Picker_ObjType::Tileset, "Tilesets"},
+		{Picker_ObjType::BoundItems, "Bound items"},
 	};
-	const char *selectedTypeLabel = Picker_ObjType_Str[priv.objType];
 	const bool supportsFloorCeilingPlanes = ED_MapPlanes(ed) >= 3;
-	for (const auto &type : types)
-	{
-		if (type.type == priv.objType)
-		{
-			selectedTypeLabel = type.label;
-			break;
-		}
-	}
 
 	Imgui::setNextToolWindowGeometry(ImVec2(10.0f, 44.0f), ImVec2(390.0f, 520.0f),
 		ImVec2(280.0f, 240.0f), ImVec2(520.0f, 760.0f));
-	if (!ImGui::Begin("Picker##maptool", &priv.mapToolImguiOpen))
+	const bool pickerWindowVisible = ImGui::Begin("Picker##maptool", &priv.mapToolImguiOpen);
+	priv.mapToolImguiHovered = ImGui::IsWindowHovered(ImGuiHoveredFlags_RootAndChildWindows);
+	if (!pickerWindowVisible)
 	{
 		ImGui::End();
 		return false;
@@ -966,13 +976,18 @@ bool Picker::drawMapToolImgui()
 				ImGui::PushStyleColor(ImGuiCol_ButtonHovered, activeColor);
 				ImGui::PushStyleColor(ImGuiCol_ButtonActive, activeColor);
 			}
-			Img_t icon = priv.categoryIcons[type.type];
+			Img_t icon = type.type == Picker_ObjType::BoundItems ? nullptr :
+				priv.categoryIcons[type.type];
 			bool activated = false;
 			if (icon != nullptr)
 			{
 				icon->refreshTex(priv.gl);
 				const ImTextureRef texture((ImTextureID)(uintptr_t)icon->texId());
 				activated = ImGui::ImageButton("##category", texture, ImVec2(40.0f, 40.0f));
+			}
+			else if (type.type == Picker_ObjType::BoundItems)
+			{
+				activated = ImGui::Button("1-9", ImVec2(48.0f, 48.0f));
 			}
 			else
 			{
@@ -983,10 +998,12 @@ bool Picker::drawMapToolImgui()
 			if (activated && !selected)
 			{
 				priv.objType = type.type;
-				priv.curObjType = type.type;
-				priv.tileSelector = 0;
-				selectedTypeLabel = type.label;
-				selectionChanged = true;
+				if (type.type != Picker_ObjType::BoundItems)
+				{
+					priv.curObjType = type.type;
+					priv.tileSelector = 0;
+					selectionChanged = true;
+				}
 			}
 			if (selected)
 				ImGui::PopStyleColor(3);
@@ -997,118 +1014,183 @@ bool Picker::drawMapToolImgui()
 
 	ImGui::SetNextItemWidth(-1.0f);
 	ImGui::InputTextWithHint("##pickerFilter", "Filter items", filter, sizeof(filter));
-	ImGui::Text("Selected: %s %d", selectedTypeLabel, priv.tileSelector);
+	ImGui::Text("Selected: %s %d", Picker_ObjType_Str[priv.curObjType], priv.tileSelector);
+	ImGui::TextDisabled("Hover or select an item, then press 1-9 to bind it.");
 	ImGui::Separator();
 
-	std::vector<int> items;
+	std::vector<PickerItem> items;
+	auto appendItems = [&](Picker_ObjType::e type, int tile) {
+		items.push_back({type, tile, -1});
+	};
 	switch (priv.objType)
 	{
 	case Picker_ObjType::Wall:
 		for (int tile = 0; tile < DOORTILE_FIRST; ++tile)
-			items.push_back(tile);
+			appendItems(Picker_ObjType::Wall, tile);
 		break;
 	case Picker_ObjType::Floor:
 	case Picker_ObjType::Ceiling:
 		for (int tile = 0; tile < PMSpriteStart; ++tile)
-			items.push_back(tile);
+			appendItems(priv.objType, tile);
 		break;
 	case Picker_ObjType::WallPatch:
 		for (int tile = 0; tile <= ED_GetTileInfo(ed)->lastWallPatchActor -
 			ED_GetTileInfo(ed)->firstWallPatchActor; ++tile)
-			items.push_back(tile);
+			appendItems(Picker_ObjType::WallPatch, tile);
 		break;
 	case Picker_ObjType::StatActor:
 		for (int tile = 0; ED_StatInfo(ed, tile) != nullptr; ++tile)
-			items.push_back(tile);
+			appendItems(Picker_ObjType::StatActor, tile);
 		break;
 	case Picker_ObjType::EnemyActor:
 		for (int tile = 0; (size_t)tile < vec_size(ED_Spawns(ed)); ++tile)
-			items.push_back(tile);
+			appendItems(Picker_ObjType::EnemyActor, tile);
 		break;
 	case Picker_ObjType::Door:
 		for (int tile = 0; tile < (DOORTILE_LAST - DOORTILE_FIRST + 1) / 2; ++tile)
-			items.push_back(tile);
+			appendItems(Picker_ObjType::Door, tile);
 		break;
 	case Picker_ObjType::Area:
 		for (int tile = 0; tile < NUMAREAS; ++tile)
-			items.push_back(tile);
+			appendItems(Picker_ObjType::Area, tile);
 		break;
 	case Picker_ObjType::ColorIndex:
 		for (int tile = 0; tile < 256; ++tile)
-			items.push_back(tile);
+			appendItems(Picker_ObjType::ColorIndex, tile);
 		break;
 	case Picker_ObjType::Tileset:
 		for (const auto &entry : *priv.tilesetPreviewPtr)
-			items.push_back((int)entry.first);
+			appendItems(Picker_ObjType::Tileset, (int)entry.first);
+		break;
+	case Picker_ObjType::BoundItems:
+		for (int slot = 0; slot < 9; ++slot)
+		{
+			Picker_ObjType::e type;
+			int tile;
+			if (getBoundItem(slot, type, tile))
+				items.push_back({type, tile, slot});
+		}
 		break;
 	}
 
 	const float itemWidth = 84.0f;
 	const float imageSide = 64.0f;
 	const int columns = lwlib_MAX(1, (int)(ImGui::GetContentRegionAvail().x / itemWidth));
+	bool hasHoveredItem = false;
+	Picker_ObjType::e hoveredItemType = priv.curObjType;
+	int hoveredItemTile = priv.tileSelector;
 	if (ImGui::BeginChild("pickerItems", ImVec2(0.0f, 0.0f), ImGuiChildFlags_Borders))
 	{
 		if (ImGui::BeginTable("pickerGrid", columns, ImGuiTableFlags_SizingStretchSame))
 		{
-			for (const int item : items)
+			for (const PickerItem &item : items)
 			{
-				Img_t img = getTileImg(item);
+				Img_t img = getTileImg(item.tile, item.type);
 				if (img == nullptr)
 					continue;
 
 				std::string label;
-				switch (priv.objType)
+				switch (item.type)
 				{
-				case Picker_ObjType::Wall: label = "Wall " + std::to_string(item); break;
-				case Picker_ObjType::Floor: label = "Floor " + std::to_string(item); break;
-				case Picker_ObjType::Ceiling: label = "Ceiling " + std::to_string(item); break;
-				case Picker_ObjType::WallPatch: label = "Patch " + std::to_string(item); break;
+				case Picker_ObjType::Wall: label = "Wall " + std::to_string(item.tile); break;
+				case Picker_ObjType::Floor: label = "Floor " + std::to_string(item.tile); break;
+				case Picker_ObjType::Ceiling: label = "Ceiling " + std::to_string(item.tile); break;
+				case Picker_ObjType::WallPatch: label = "Patch " + std::to_string(item.tile); break;
 				case Picker_ObjType::StatActor:
-					if (ED_StatInfo_t *info = ED_StatInfo(ed, item))
-						label = std::string(info->name.v) + " (" + std::to_string(item) + ")";
+					if (ED_StatInfo_t *info = ED_StatInfo(ed, item.tile))
+						label = std::string(info->name.v) + " (" + std::to_string(item.tile) + ")";
 					break;
 				case Picker_ObjType::EnemyActor:
-					if (ED_Spawn_t *spawn = ED_Spawn(ed, item))
-						label = std::string(spawn->enemyName.v) + " (" + std::to_string(item) + ")";
+					if (ED_Spawn_t *spawn = ED_Spawn(ed, item.tile))
+						label = std::string(spawn->enemyName.v) + " (" + std::to_string(item.tile) + ")";
 					break;
-				case Picker_ObjType::Door: label = "Door " + std::to_string(item); break;
-				case Picker_ObjType::Area: label = "Area " + std::to_string(item); break;
-				case Picker_ObjType::ColorIndex: label = "Color " + std::to_string(item); break;
-				case Picker_ObjType::Tileset: label = "Tileset " + std::to_string(item); break;
+				case Picker_ObjType::Door: label = "Door " + std::to_string(item.tile); break;
+				case Picker_ObjType::Area: label = "Area " + std::to_string(item.tile); break;
+				case Picker_ObjType::ColorIndex: label = "Color " + std::to_string(item.tile); break;
+				case Picker_ObjType::Tileset: label = "Tileset " + std::to_string(item.tile); break;
+				case Picker_ObjType::BoundItems: break;
 				}
 				if (label.empty())
-					label = std::to_string(item);
+					label = std::to_string(item.tile);
+				if (item.bindingSlot >= 0)
+					label = std::to_string(item.bindingSlot + 1) + ": " + label;
 				if (filter[0] != '\0' && label.find(filter) == std::string::npos &&
-					std::to_string(item).find(filter) == std::string::npos)
+					std::to_string(item.tile).find(filter) == std::string::npos)
 					continue;
 
 				ImGui::TableNextColumn();
-				ImGui::PushID(item);
+				ImGui::PushID((int)item.type);
+				ImGui::PushID(item.tile);
+				ImGui::PushID(item.bindingSlot);
 				img->refreshTex(priv.gl);
 				const float scale = lwlib_MIN(imageSide / (float)img->getWidth(),
 					imageSide / (float)img->getHeight());
 				const ImVec2 imageSize(img->getWidth() * scale, img->getHeight() * scale);
 				const ImTextureRef texture((ImTextureID)(uintptr_t)img->texId());
-				const bool selected = item == priv.tileSelector;
+				const bool selected = item.type == priv.curObjType && item.tile == priv.tileSelector;
 				if (selected)
 					ImGui::PushStyleColor(ImGuiCol_Button,
 						ImGui::GetStyleColorVec4(ImGuiCol_ButtonActive));
+				const ImVec2 imageMin = ImGui::GetCursorScreenPos();
 				if (ImGui::ImageButton("##preview", texture, imageSize))
 				{
 					selectionChanged = selectionChanged ||
-						priv.curObjType != priv.objType || priv.tileSelector != item;
-					priv.curObjType = priv.objType;
-					priv.tileSelector = item;
+						priv.curObjType != item.type || priv.tileSelector != item.tile;
+					priv.curObjType = item.type;
+					priv.tileSelector = item.tile;
+				}
+				if (ImGui::IsItemHovered())
+				{
+					hasHoveredItem = true;
+					hoveredItemType = item.type;
+					hoveredItemTile = item.tile;
+				}
+				std::string boundNumbers;
+				for (int slot = 0; slot < 9; ++slot)
+				{
+					Picker_ObjType::e boundType;
+					int boundTile;
+					if (getBoundItem(slot, boundType, boundTile) &&
+						boundType == item.type && boundTile == item.tile)
+					{
+						if (!boundNumbers.empty())
+							boundNumbers += ",";
+						boundNumbers += (char)('1' + slot);
+					}
+				}
+				if (!boundNumbers.empty())
+				{
+					ImDrawList *drawList = ImGui::GetWindowDrawList();
+					const ImVec2 badgeMin(imageMin.x + 3.0f, imageMin.y + 3.0f);
+					const ImVec2 badgeTextSize = ImGui::CalcTextSize(boundNumbers.c_str());
+					const ImVec2 badgeMax(badgeMin.x + badgeTextSize.x + 8.0f,
+						badgeMin.y + badgeTextSize.y + 4.0f);
+					drawList->AddRectFilled(badgeMin, badgeMax, IM_COL32(0, 0, 0, 210), 3.0f);
+					drawList->AddText(ImVec2(badgeMin.x + 4.0f, badgeMin.y + 2.0f),
+						IM_COL32(255, 255, 255, 255), boundNumbers.c_str());
 				}
 				if (selected)
 					ImGui::PopStyleColor();
 				ImGui::TextWrapped("%s", label.c_str());
+				ImGui::PopID();
+				ImGui::PopID();
 				ImGui::PopID();
 			}
 			ImGui::EndTable();
 		}
 	}
 	ImGui::EndChild();
+	if (priv.mapToolImguiHovered &&
+		!ImGui::GetIO().WantTextInput)
+	{
+		const Picker_ObjType::e bindType = hasHoveredItem ? hoveredItemType : priv.curObjType;
+		const int bindTile = hasHoveredItem ? hoveredItemTile : priv.tileSelector;
+		for (int slot = 0; slot < 9; ++slot)
+		{
+			if (ImGui::IsKeyPressed((ImGuiKey)(ImGuiKey_1 + slot)))
+				bindItem(slot, bindType, bindTile);
+		}
+	}
 	ImGui::End();
 #endif
 	return selectionChanged;
@@ -1117,6 +1199,50 @@ bool Picker::drawMapToolImgui()
 void Picker::toggleMapToolImgui()
 {
 	priv.mapToolImguiOpen = !priv.mapToolImguiOpen;
+}
+
+bool Picker::mapToolImguiOpen() const
+{
+#ifdef USE_IMGUI
+	return priv.mapToolImguiOpen;
+#else
+	return false;
+#endif
+}
+
+bool Picker::mapToolImguiHovered() const
+{
+#ifdef USE_IMGUI
+	return priv.mapToolImguiHovered;
+#else
+	return false;
+#endif
+}
+
+void Picker::bindItem(int slot, Picker_ObjType::e type, int tile)
+{
+	if (slot < 0 || slot >= 9 || tile < 0 || type < Picker_ObjType::Wall ||
+		type >= Picker_ObjType::BoundItems)
+		return;
+	for (int i = 0; i < 9; ++i)
+	{
+		if (i != slot && priv.boundItemTypes[i] == (int)type &&
+			priv.boundItemTiles[i] == tile)
+			priv.boundItemTypes[i] = -1;
+	}
+	priv.boundItemTypes[slot] = (int)type;
+	priv.boundItemTiles[slot] = tile;
+}
+
+bool Picker::getBoundItem(int slot, Picker_ObjType::e &type, int &tile) const
+{
+	if (slot < 0 || slot >= 9 || priv.boundItemTypes[slot] < Picker_ObjType::Wall ||
+		priv.boundItemTypes[slot] >= Picker_ObjType::BoundItems ||
+		priv.boundItemTiles[slot] < 0)
+		return false;
+	type = (Picker_ObjType::e)priv.boundItemTypes[slot];
+	tile = priv.boundItemTiles[slot];
+	return true;
 }
 
 bool Picker::mapToolPending()

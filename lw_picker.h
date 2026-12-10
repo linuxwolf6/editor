@@ -48,6 +48,7 @@ namespace lwlib
 			Area,
 			ColorIndex,
 			Tileset,
+			BoundItems,
 		};
 	}
 
@@ -98,6 +99,8 @@ namespace lwlib
 			SDL_Color *palette;
 			Picker_DelegateAPI_t delegateAPI;
 			int tileSelector;
+			int boundItemTypes[9];
+			int boundItemTiles[9];
 			int tilesAcross;
 			int tilesDown;
 			Picker_ObjType::e objType;
@@ -111,6 +114,7 @@ namespace lwlib
 			Picker_CommandSet_t commandSet;
 			bool mapToolPending;
 			bool mapToolImguiOpen;
+			bool mapToolImguiHovered;
 			lwlib_String_t tileInfoBuffer;
 			Img_t colorIndexImgs[256];
 			Img_t categoryIcons[10];
@@ -119,7 +123,7 @@ namespace lwlib
 
 		Img_t captionImg(const std::string &str);
 
-		Img_t getTileImg(int tile);
+		Img_t getTileImg(int tile, Picker_ObjType::e type);
 
 		void drawTile(int tile, int cx, int cy, int sw, int sh);
 
@@ -155,6 +159,10 @@ namespace lwlib
 
 		bool drawMapToolImgui();
 		void toggleMapToolImgui();
+		bool mapToolImguiOpen() const;
+		bool mapToolImguiHovered() const;
+		void bindItem(int slot, Picker_ObjType::e type, int tile);
+		bool getBoundItem(int slot, Picker_ObjType::e &type, int &tile) const;
 
 		bool mapToolPending();
 

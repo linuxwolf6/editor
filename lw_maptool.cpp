@@ -2291,20 +2291,15 @@ void MapTool::lockEditTile()
 
 void MapTool::unlockEditTile() { priv.lockEdit = lwlib::lwlib_MapTool_LockEdit_t{}; }
 
-bool MapTool::insertPicked()
+bool MapTool::insertPicked(Picker_ObjType::e pickerObjType, int tile)
 {
     int x, y;
-    int tile;
     int vertical;
     MapTool_Map_t *map;
-    Picker_ObjType::e pickerObjType;
     int currentFloorceil;
     bool allowRecurse = false;
 
     map = &priv.maps[priv.mapIndex];
-
-    tile = priv.picker->tileSelector();
-    pickerObjType = priv.picker->getObjType();
 
     switch (pickerObjType)
     {
@@ -2542,7 +2537,8 @@ bool MapTool::pasteTile()
             }
             break;
         case MapTool_YankMode::Picker:
-            allowRecurse = insertPicked();
+            allowRecurse = insertPicked(priv.picker->getObjType(),
+                                        priv.picker->tileSelector());
             break;
         case MapTool_YankMode::TileBox:
             pasteTileBox();
@@ -4176,7 +4172,8 @@ MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t key
     auto toggleShadedLightModeCb = [] {};
     auto yankTileCb = std::bind(&MapTool::yankTile, this);
     auto pasteTileCb = std::bind(&MapTool::pasteTile, this);
-    auto numberDownCb = [](int){};
+    auto numberDownCb = std::bind(&MapTool::insertBoundPickerItem, this,
+                                 std::placeholders::_1);
     auto drawTileInfoCb = std::bind(&MapTool::drawTileInfo, this);
     auto tilesetModeCb = std::bind(&MapTool::enterTilesetMode, this);
     auto prepareTilesetCb = []{};
@@ -4354,7 +4351,6 @@ MapTool::~MapTool()
     {
         delete priv.numberDownCommands[i];
     }
-
     vec_free(priv.messageQueue, MapTool_MessageQueueEntry_t);
     delete priv.nonPodData;
 }
@@ -4691,8 +4687,16 @@ void MapTool::updateFrame()
         if (view3DHasFocus())
         {
             ignoreScansView3D(ignoreScans);
-            lwlib_Keys_SetIgnoreScans(priv.keys, &ignoreScans);
         }
+#ifdef USE_IMGUI
+        if (!inLightMode)
+        {
+            for (int digit = 0; digit < 9; ++digit)
+                ignoreScans.push_back((SDLKey)(SDLK_1 + digit));
+        }
+#endif
+        if (!ignoreScans.empty())
+            lwlib_Keys_SetIgnoreScans(priv.keys, &ignoreScans);
         if (Imgui::wantsCaptureMouse())
         {
             ignoreMButtons = {Mouse_Button::Left, Mouse_Button::Middle, Mouse_Button::Right};
@@ -4710,8 +4714,16 @@ void MapTool::updateFrame()
 
         vec_repeat(priv.commandSet.all, CommandPtr_t, x->processEvents(priv.keys, priv.mouse));
 
-        std::for_each(&priv.numberDownCommands[0], &priv.numberDownCommands[10],
-                      [&](auto p_cmd) { p_cmd->processEvents(priv.keys, priv.mouse); });
+#ifdef USE_IMGUI
+        if (inLightMode)
+#else
+        if (inLightMode || (!priv.picker->mapToolImguiOpen() &&
+                            !Imgui::wantsCaptureKeyboard()))
+#endif
+        {
+            std::for_each(&priv.numberDownCommands[0], &priv.numberDownCommands[10],
+                          [&](auto p_cmd) { p_cmd->processEvents(priv.keys, priv.mouse); });
+        }
 
         lwlib_Keys_SetIgnoreScans(priv.keys, NULL);
         priv.mouse->setIgnoreMButtons(NULL);
@@ -5874,6 +5886,17 @@ void MapTool::drawImgui()
     {
         pickerReturned();
     }
+    const ImGuiIO &io = ImGui::GetIO();
+    if (priv.planeEditMode != MapTool_PlaneEditMode::Light && !view3DHasFocus() &&
+        !priv.picker->mapToolImguiHovered() && !io.WantTextInput && !io.KeyMods)
+    {
+        for (int slot = 0; slot < 9; ++slot)
+        {
+            if (ImGui::IsKeyPressed((ImGuiKey)(ImGuiKey_1 + slot)))
+                priv.numberDownCommands[slot + 1]->trigger();
+        }
+    }
+
     Imgui::setNextToolWindowGeometryFromRight(272.0f, 44.0f, ImVec2(260.0f, 0.0f),
                                                ImVec2(230.0f, 240.0f),
                                                ImVec2(340.0f, 620.0f));
@@ -6275,6 +6298,20 @@ void MapTool::drawImgui()
         }
         ImGui::PopID();
     }
+    if (!inLightMode && ImGui::CollapsingHeader("Picker item bindings"))
+    {
+        if (ImGui::BeginTable("pickerItemCommands", 3, ImGuiTableFlags_SizingStretchSame))
+        {
+            for (int slot = 0; slot < 9; ++slot)
+            {
+                char label[32];
+                snprintf(label, sizeof(label), "Insert item %d", slot + 1);
+                ImGui::TableNextColumn();
+                MapTool_ImguiCommandButton(label, priv.numberDownCommands[slot + 1]);
+            }
+            ImGui::EndTable();
+        }
+    }
     MapTool_ImguiCommandGroup("Tile editing", {
         {"Lock tile", priv.commandSet.lockEditTile}, {"Unlock tile", priv.commandSet.unlockEditTile},
         {"Fill paste", priv.commandSet.fillPasteTile}, {"Fix floors", priv.commandSet.fixUpFloors},
@@ -6335,13 +6372,16 @@ bool MapTool::pickerPending()
 
 void MapTool::pickerReturned()
 {
+    pickerReturned(priv.picker->getObjType(), priv.picker->tileSelector());
+}
+
+void MapTool::pickerReturned(Picker_ObjType::e pickerObjType, int pickerTile)
+{
     setYankMode(MapTool_YankMode::Picker);
-    Picker_ObjType::e pickerObjType = priv.picker->getObjType();
-    const auto pickerTile = priv.picker->tileSelector();
 
     if (pickerObjType == Picker_ObjType::Tileset)
     {
-        matchTilesetDims();
+        matchTilesetDims(pickerObjType, pickerTile);
         enterTilesetMode();
     }
     else if (priv.tilesetMode)
@@ -6415,10 +6455,27 @@ void MapTool::leaveLightMode()
     data->toggleShadedLightModeCb = []{};
     data->yankTileCb = std::bind(&MapTool::yankTile, this);
     data->pasteTileCb = std::bind(&MapTool::pasteTile, this);
-    data->numberDownCb = [](int){};
+    data->numberDownCb = std::bind(&MapTool::insertBoundPickerItem, this,
+                                   std::placeholders::_1);
     data->drawTileInfoCb = std::bind(&MapTool::drawTileInfo, this);
     priv.planeEditMode = MapTool_PlaneEditMode::Normal;
     priv.mouse->setHalfVidWidthMode(false);
+}
+
+void MapTool::insertBoundPickerItem(int numberDown)
+{
+    Picker_ObjType::e type;
+    int tile;
+    if (numberDown < 1 || numberDown > 9 ||
+        !TILEINMAP(lwlib_X(priv.tilePos), lwlib_Y(priv.tilePos)) ||
+        !priv.picker->getBoundItem(numberDown - 1, type, tile))
+    {
+        return;
+    }
+
+    pickerReturned(type, tile);
+    if (type != Picker_ObjType::Tileset)
+        insertPicked(type, tile);
 }
 
 void MapTool::toggleCeilingMode()
@@ -6694,11 +6751,8 @@ void MapTool::clearTilesets()
     enqueueMessage("Cleared tilesets");
 }
 
-void MapTool::matchTilesetDims()
+void MapTool::matchTilesetDims(Picker_ObjType::e pickerObjType, int pickerTile)
 {
-    Picker_ObjType::e pickerObjType;
-    pickerObjType = priv.picker->getObjType();
-    const auto pickerTile = priv.picker->tileSelector();
     if (pickerObjType == Picker_ObjType::Tileset)
     {
         const auto &dims = priv.nonPodData->tilesetDimsByIdRange;
