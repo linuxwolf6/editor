@@ -254,6 +254,9 @@ void Mouse::freeCursorMode()
 
 void Mouse::updateFrame()
 {
+#ifdef USE_IMGUI
+	setActiveFlagState(Mouse_ActiveFlag::EditMode, true);
+	#else
 	if (priv.edit->isActive())
 	{
 		setActiveFlagState(Mouse_ActiveFlag::EditMode, false);
@@ -262,6 +265,7 @@ void Mouse::updateFrame()
 	{
 		setActiveFlagState(Mouse_ActiveFlag::EditMode, true);
 	}
+#endif
 }
 
 void Mouse::setEdit(Edit *edit)
