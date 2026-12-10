@@ -16,6 +16,9 @@
 
 #include <map>
 #include <optional>
+#include <cstdint>
+#include <string>
+#include <vector>
 #include "lw_picker.h"
 #include "lw_img.h"
 #include "lw_intmap.h"
@@ -38,6 +41,105 @@ static void Picker_ImguiCommandButton(const char *label, lwlib::Command *command
 		command->trigger();
 	}
 	Imgui::commandTooltip(*command);
+}
+
+static void Picker_DrawPlaceholderIcon(ImDrawList *drawList, Picker_ObjType::e type,
+	const ImVec2 &origin)
+{
+	const ImU32 outline = IM_COL32(220, 220, 205, 255);
+	const ImU32 shadow = IM_COL32(85, 96, 108, 255);
+	const ImU32 stone = IM_COL32(142, 153, 161, 255);
+	const ImU32 accent = IM_COL32(207, 151, 65, 255);
+	const auto p = [&origin](float x, float y) {
+		return ImVec2(origin.x + x, origin.y + y);
+	};
+
+	switch (type)
+	{
+	case Picker_ObjType::Wall:
+		drawList->AddRectFilled(p(1, 1), p(33, 33), shadow);
+		for (int row = 0; row < 4; ++row)
+		{
+			const float y = 1.0f + row * 8.0f;
+			drawList->AddLine(p(1, y), p(33, y), outline);
+			const float offset = (row % 2) ? 0.0f : 8.0f;
+			for (float x = offset; x <= 32.0f; x += 16.0f)
+				drawList->AddLine(p(x, y), p(x, y + 8.0f), outline);
+		}
+		drawList->AddLine(p(1, 33), p(33, 33), outline);
+		break;
+	case Picker_ObjType::Floor:
+		drawList->AddRectFilled(p(1, 1), p(33, 33), shadow);
+		for (int i = 1; i < 4; ++i)
+		{
+			const float offset = i * 8.0f;
+			drawList->AddLine(p(offset, 1), p(offset, 33), outline);
+			drawList->AddLine(p(1, offset), p(33, offset), outline);
+		}
+		drawList->AddRect(p(1, 1), p(33, 33), outline);
+		break;
+	case Picker_ObjType::Ceiling:
+		drawList->AddRect(p(1, 1), p(33, 33), outline);
+		drawList->AddLine(p(1, 1), p(33, 33), stone, 2.0f);
+		drawList->AddLine(p(33, 1), p(1, 33), stone, 2.0f);
+		drawList->AddCircleFilled(p(17, 17), 4.0f, accent);
+		break;
+	case Picker_ObjType::WallPatch:
+		drawList->AddRectFilled(p(2, 2), p(32, 32), shadow);
+		drawList->AddRect(p(2, 2), p(32, 32), outline);
+		drawList->AddRectFilled(p(8, 8), p(26, 26), stone);
+		drawList->AddLine(p(8, 23), p(23, 8), outline, 2.0f);
+		drawList->AddLine(p(12, 26), p(26, 12), outline, 2.0f);
+		break;
+	case Picker_ObjType::StatActor:
+		drawList->AddCircleFilled(p(17, 8), 5.0f, stone);
+		drawList->AddRectFilled(p(11, 14), p(23, 27), accent);
+		drawList->AddLine(p(12, 27), p(8, 33), outline, 3.0f);
+		drawList->AddLine(p(22, 27), p(26, 33), outline, 3.0f);
+		drawList->AddLine(p(11, 18), p(5, 24), outline, 3.0f);
+		drawList->AddLine(p(23, 18), p(29, 24), outline, 3.0f);
+		break;
+	case Picker_ObjType::EnemyActor:
+		drawList->AddTriangleFilled(p(5, 13), p(10, 2), p(15, 14), stone);
+		drawList->AddTriangleFilled(p(19, 14), p(24, 2), p(29, 13), stone);
+		drawList->AddCircleFilled(p(17, 18), 13.0f, stone);
+		drawList->AddCircleFilled(p(12, 16), 2.5f, IM_COL32(194, 48, 42, 255));
+		drawList->AddCircleFilled(p(22, 16), 2.5f, IM_COL32(194, 48, 42, 255));
+		drawList->AddLine(p(11, 25), p(23, 25), outline, 2.0f);
+		break;
+	case Picker_ObjType::Door:
+		drawList->AddRectFilled(p(5, 2), p(29, 33), shadow);
+		drawList->AddRect(p(5, 2), p(29, 33), outline, 2.0f);
+		drawList->AddLine(p(10, 5), p(10, 30), stone);
+		drawList->AddCircleFilled(p(24, 19), 2.0f, accent);
+		break;
+	case Picker_ObjType::Area:
+		drawList->AddRectFilled(p(2, 2), p(32, 32), IM_COL32(54, 109, 75, 255));
+		drawList->AddRect(p(2, 2), p(32, 32), outline);
+		drawList->AddLine(p(12, 2), p(12, 13), outline, 2.0f);
+		drawList->AddLine(p(12, 13), p(22, 13), outline, 2.0f);
+		drawList->AddLine(p(22, 13), p(22, 32), outline, 2.0f);
+		break;
+	case Picker_ObjType::ColorIndex:
+		drawList->AddRectFilled(p(2, 2), p(15, 15), IM_COL32(220, 66, 54, 255));
+		drawList->AddRectFilled(p(19, 2), p(32, 15), IM_COL32(75, 150, 92, 255));
+		drawList->AddRectFilled(p(2, 19), p(15, 32), IM_COL32(67, 112, 205, 255));
+		drawList->AddRectFilled(p(19, 19), p(32, 32), IM_COL32(224, 190, 71, 255));
+		drawList->AddRect(p(2, 2), p(32, 32), outline);
+		break;
+	case Picker_ObjType::Tileset:
+		for (int y = 0; y < 3; ++y)
+		{
+			for (int x = 0; x < 3; ++x)
+			{
+				const ImU32 color = ((x + y) % 2) ? stone : shadow;
+				drawList->AddRectFilled(p(2 + x * 10, 2 + y * 10),
+					p(10 + x * 10, 10 + y * 10), color);
+			}
+		}
+		drawList->AddRect(p(2, 2), p(32, 32), outline);
+		break;
+	}
 }
 #endif
 
@@ -193,7 +295,13 @@ Img_t Picker::getTileImg(int tile)
 		tile = ED_SpawnPickerTile(ed, tile);
 		break;
 	case Picker_ObjType::Door:
-		tile = del(getDoorTile, tile);
+		{
+			bool transparent = false;
+			const int doorMapTile = DOORTILE_FIRST + tile * 2 + 1;
+			img = priv.tileViewer->getDoorImg(doorMapTile,
+				deln(getDoorThemeTile), transparent);
+			tile = -1;
+		}
 		break;
 	case Picker_ObjType::Area:
 		if (tile >= NUMAREAS)
@@ -260,7 +368,8 @@ void Picker::drawTile(int tile, int cx, int cy, int sw, int sh)
 
 	gl = priv.gl;
 
-	const bool transparent = (priv.curObjType == Picker_ObjType::Tileset);
+	const bool transparent = (priv.curObjType == Picker_ObjType::Tileset ||
+		priv.curObjType == Picker_ObjType::Door);
 
 	img = getTileImg(tile);
 	if (img != NULL)
@@ -872,6 +981,206 @@ void Picker::drawImgui()
 	ImGui::End();
 	Imgui::drawStatusBar(priv.tileInfoBuffer);
 #endif
+}
+
+bool Picker::drawMapToolImgui()
+{
+	bool selectionChanged = false;
+#ifdef USE_IMGUI
+	static char filter[128] = {};
+	const struct
+	{
+		Picker_ObjType::e type;
+		const char *label;
+	} types[] = {
+		{Picker_ObjType::Wall, "Walls"},
+		{Picker_ObjType::Floor, "Floors"},
+		{Picker_ObjType::Ceiling, "Ceilings"},
+		{Picker_ObjType::WallPatch, "Wall patches"},
+		{Picker_ObjType::StatActor, "Static actors"},
+		{Picker_ObjType::EnemyActor, "Enemies"},
+		{Picker_ObjType::Door, "Doors"},
+		{Picker_ObjType::Area, "Areas"},
+		{Picker_ObjType::ColorIndex, "Color indices"},
+		{Picker_ObjType::Tileset, "Tilesets"},
+	};
+	const char *selectedTypeLabel = Picker_ObjType_Str[priv.objType];
+	const bool supportsFloorCeilingPlanes = ED_MapPlanes(ed) >= 3;
+	for (const auto &type : types)
+	{
+		if (type.type == priv.objType)
+		{
+			selectedTypeLabel = type.label;
+			break;
+		}
+	}
+
+	Imgui::setNextToolWindowGeometry(ImVec2(10.0f, 44.0f), ImVec2(390.0f, 520.0f),
+		ImVec2(280.0f, 240.0f), ImVec2(520.0f, 760.0f));
+	if (!ImGui::Begin("Picker##maptool"))
+	{
+		ImGui::End();
+		return false;
+	}
+
+	const int categoryColumns = lwlib_CLIP(
+		(int)(ImGui::GetContentRegionAvail().x / 54.0f), 1, 6);
+	if (ImGui::BeginTable("pickerCategories", categoryColumns,
+		ImGuiTableFlags_SizingStretchSame))
+	{
+		for (const auto &type : types)
+		{
+			if (!supportsFloorCeilingPlanes &&
+				(type.type == Picker_ObjType::Floor || type.type == Picker_ObjType::Ceiling))
+				continue;
+			const bool selected = type.type == priv.objType;
+			ImGui::TableNextColumn();
+			ImGui::PushID((int)type.type);
+			if (selected)
+			{
+				const ImVec4 activeColor = ImGui::GetStyleColorVec4(ImGuiCol_ButtonActive);
+				ImGui::PushStyleColor(ImGuiCol_Button, activeColor);
+				ImGui::PushStyleColor(ImGuiCol_ButtonHovered, activeColor);
+				ImGui::PushStyleColor(ImGuiCol_ButtonActive, activeColor);
+			}
+			const bool activated = ImGui::Button("##category", ImVec2(48.0f, 48.0f));
+			const ImVec2 buttonMin = ImGui::GetItemRectMin();
+			Picker_DrawPlaceholderIcon(ImGui::GetWindowDrawList(), type.type,
+				ImVec2(buttonMin.x + 7.0f, buttonMin.y + 7.0f));
+			if (ImGui::IsItemHovered())
+				ImGui::SetTooltip("%s", type.label);
+			if (activated && !selected)
+			{
+				priv.objType = type.type;
+				priv.curObjType = type.type;
+				priv.tileSelector = 0;
+				selectedTypeLabel = type.label;
+				selectionChanged = true;
+			}
+			if (selected)
+				ImGui::PopStyleColor(3);
+			ImGui::PopID();
+		}
+		ImGui::EndTable();
+	}
+
+	ImGui::SetNextItemWidth(-1.0f);
+	ImGui::InputTextWithHint("##pickerFilter", "Filter items", filter, sizeof(filter));
+	ImGui::Text("Selected: %s %d", selectedTypeLabel, priv.tileSelector);
+	ImGui::Separator();
+
+	std::vector<int> items;
+	switch (priv.objType)
+	{
+	case Picker_ObjType::Wall:
+		for (int tile = 0; tile < DOORTILE_FIRST; ++tile)
+			items.push_back(tile);
+		break;
+	case Picker_ObjType::Floor:
+	case Picker_ObjType::Ceiling:
+		for (int tile = 0; tile < PMSpriteStart; ++tile)
+			items.push_back(tile);
+		break;
+	case Picker_ObjType::WallPatch:
+		for (int tile = 0; tile <= ED_GetTileInfo(ed)->lastWallPatchActor -
+			ED_GetTileInfo(ed)->firstWallPatchActor; ++tile)
+			items.push_back(tile);
+		break;
+	case Picker_ObjType::StatActor:
+		for (int tile = 0; ED_StatInfo(ed, tile) != nullptr; ++tile)
+			items.push_back(tile);
+		break;
+	case Picker_ObjType::EnemyActor:
+		for (int tile = 0; (size_t)tile < vec_size(ED_Spawns(ed)); ++tile)
+			items.push_back(tile);
+		break;
+	case Picker_ObjType::Door:
+		for (int tile = 0; tile < (DOORTILE_LAST - DOORTILE_FIRST + 1) / 2; ++tile)
+			items.push_back(tile);
+		break;
+	case Picker_ObjType::Area:
+		for (int tile = 0; tile < NUMAREAS; ++tile)
+			items.push_back(tile);
+		break;
+	case Picker_ObjType::ColorIndex:
+		for (int tile = 0; tile < 256; ++tile)
+			items.push_back(tile);
+		break;
+	case Picker_ObjType::Tileset:
+		for (const auto &entry : *priv.tilesetPreviewPtr)
+			items.push_back((int)entry.first);
+		break;
+	}
+
+	const float itemWidth = 84.0f;
+	const float imageSide = 64.0f;
+	const int columns = lwlib_MAX(1, (int)(ImGui::GetContentRegionAvail().x / itemWidth));
+	if (ImGui::BeginChild("pickerItems", ImVec2(0.0f, 0.0f), ImGuiChildFlags_Borders))
+	{
+		if (ImGui::BeginTable("pickerGrid", columns, ImGuiTableFlags_SizingStretchSame))
+		{
+			for (const int item : items)
+			{
+				Img_t img = getTileImg(item);
+				if (img == nullptr)
+					continue;
+
+				std::string label;
+				switch (priv.objType)
+				{
+				case Picker_ObjType::Wall: label = "Wall " + std::to_string(item); break;
+				case Picker_ObjType::Floor: label = "Floor " + std::to_string(item); break;
+				case Picker_ObjType::Ceiling: label = "Ceiling " + std::to_string(item); break;
+				case Picker_ObjType::WallPatch: label = "Patch " + std::to_string(item); break;
+				case Picker_ObjType::StatActor:
+					if (ED_StatInfo_t *info = ED_StatInfo(ed, item))
+						label = std::string(info->name.v) + " (" + std::to_string(item) + ")";
+					break;
+				case Picker_ObjType::EnemyActor:
+					if (ED_Spawn_t *spawn = ED_Spawn(ed, item))
+						label = std::string(spawn->enemyName.v) + " (" + std::to_string(item) + ")";
+					break;
+				case Picker_ObjType::Door: label = "Door " + std::to_string(item); break;
+				case Picker_ObjType::Area: label = "Area " + std::to_string(item); break;
+				case Picker_ObjType::ColorIndex: label = "Color " + std::to_string(item); break;
+				case Picker_ObjType::Tileset: label = "Tileset " + std::to_string(item); break;
+				}
+				if (label.empty())
+					label = std::to_string(item);
+				if (filter[0] != '\0' && label.find(filter) == std::string::npos &&
+					std::to_string(item).find(filter) == std::string::npos)
+					continue;
+
+				ImGui::TableNextColumn();
+				ImGui::PushID(item);
+				img->refreshTex(priv.gl);
+				const float scale = lwlib_MIN(imageSide / (float)img->getWidth(),
+					imageSide / (float)img->getHeight());
+				const ImVec2 imageSize(img->getWidth() * scale, img->getHeight() * scale);
+				const ImTextureRef texture((ImTextureID)(uintptr_t)img->texId());
+				const bool selected = item == priv.tileSelector;
+				if (selected)
+					ImGui::PushStyleColor(ImGuiCol_Button,
+						ImGui::GetStyleColorVec4(ImGuiCol_ButtonActive));
+				if (ImGui::ImageButton("##preview", texture, imageSize))
+				{
+					selectionChanged = selectionChanged ||
+						priv.curObjType != priv.objType || priv.tileSelector != item;
+					priv.curObjType = priv.objType;
+					priv.tileSelector = item;
+				}
+				if (selected)
+					ImGui::PopStyleColor();
+				ImGui::TextWrapped("%s", label.c_str());
+				ImGui::PopID();
+			}
+			ImGui::EndTable();
+		}
+	}
+	ImGui::EndChild();
+	ImGui::End();
+#endif
+	return selectionChanged;
 }
 
 bool Picker::mapToolPending()

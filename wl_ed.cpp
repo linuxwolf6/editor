@@ -708,10 +708,10 @@ static void ED_UpdateFrame(ED_t ed)
 		priv->edit->isActive());
 }
 
-static int ED_PickerDelegateGetDoorTile(void *obj, int lock)
+static int ED_PickerDelegateGetDoorThemeTile(void *obj)
 {
 	ED_Priv_t *priv = (ED_Priv_t *)obj;
-	return priv->mapTool->getPickerDoorTile(lock);
+	return priv->mapTool->getPickerDoorThemeTile();
 }
 
 ED_t ED_New(const std::filesystem::path &programDataPath, const std::filesystem::path &gameSpecificDataPath)
@@ -787,8 +787,8 @@ ED_t ED_New(const std::filesystem::path &programDataPath, const std::filesystem:
 
 	{
 		lwlib::Picker_DelegateAPI_t *delegateAPI = &pickerDelegateAPI;
-		lwlib_InitDelegate(getDoorTile, priv, 
-			ED_PickerDelegateGetDoorTile);
+		lwlib_InitDelegate(getDoorThemeTile, priv,
+			ED_PickerDelegateGetDoorThemeTile);
 	}
 
 	priv->picker = new lwlib::Picker(
