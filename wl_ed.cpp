@@ -800,7 +800,8 @@ ED_t ED_New(const std::filesystem::path &programDataPath, const std::filesystem:
 		priv->mouse,
 		priv->palette,
 		pickerDelegateAPI,
-        priv->nonPODDataPtr->tilesetPreview
+        priv->nonPODDataPtr->tilesetPreview,
+        programDataPath
 		);
 
         priv->mapTool =

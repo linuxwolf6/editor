@@ -18,6 +18,8 @@
 #ifndef LWLIB_PICKER_H
 #define LWLIB_PICKER_H
 
+#include <filesystem>
+
 #include "lw_img.h"
 #include "lw_font.h"
 #include "lw_keys.h"
@@ -110,6 +112,7 @@ namespace lwlib
 			bool mapToolPending;
 			lwlib_String_t tileInfoBuffer;
 			Img_t colorIndexImgs[256];
+			Img_t categoryIcons[10];
             const TilesetPreview* tilesetPreviewPtr;
 		} priv;
 
@@ -133,7 +136,8 @@ namespace lwlib
 			Mouse_t mouse,
 			SDL_Color *palette,
 			Picker_DelegateAPI_t delegateAPI,
-			const TilesetPreview& tilesetPreview
+			const TilesetPreview& tilesetPreview,
+			const std::filesystem::path &programDataPath
 			);
 
 		virtual ~Picker();
