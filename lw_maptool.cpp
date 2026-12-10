@@ -63,6 +63,17 @@
 #endif
 using namespace lwlib;
 
+static bool MapTool_AltKeyDown(lwlib_Keys_t keys)
+{
+#ifdef USE_IMGUI
+    return (ImGui::GetIO().KeyMods & ImGuiMod_Alt) != 0 ||
+           ImGui::IsKeyDown(ImGuiKey_LeftAlt) || ImGui::IsKeyDown(ImGuiKey_RightAlt) ||
+           (SDL_GetModState() & KMOD_ALT) != 0;
+#else
+    return lwlib_Keys_CheckDown(keys, "alt");
+#endif
+}
+
 #ifdef USE_IMGUI
 static void MapTool_ImguiCommandButton(const char *label, lwlib::Command *command)
 {
@@ -1839,6 +1850,11 @@ void MapTool::tilePosMotion()
         {
             priv.mouse->freeCursorMode();
         }
+        return;
+    }
+
+    if (MapTool_AltKeyDown(priv.keys))
+    {
         return;
     }
 
@@ -4627,6 +4643,7 @@ void MapTool::updateFrame()
     MapTool_FileFormat::e loadFormat;
 
     const bool inLightMode = (priv.planeEditMode == MapTool_PlaneEditMode::Light);
+    const bool altKeyDown = MapTool_AltKeyDown(priv.keys);
 
     map = &priv.maps[priv.mapIndex];
     yank = &priv.yank;
@@ -4680,7 +4697,6 @@ void MapTool::updateFrame()
 
     pruneMessageQueue();
 
-    if (!priv.edit->isActive())
     {
         std::vector<SDLKey> ignoreScans;
         std::vector<Mouse_Button::e> ignoreMButtons;
@@ -4688,16 +4704,9 @@ void MapTool::updateFrame()
         {
             ignoreScansView3D(ignoreScans);
         }
-#ifdef USE_IMGUI
-        if (!inLightMode)
-        {
-            for (int digit = 0; digit < 9; ++digit)
-                ignoreScans.push_back((SDLKey)(SDLK_1 + digit));
-        }
-#endif
         if (!ignoreScans.empty())
             lwlib_Keys_SetIgnoreScans(priv.keys, &ignoreScans);
-        if (Imgui::wantsCaptureMouse())
+        if (Imgui::wantsCaptureMouse() || altKeyDown)
         {
             ignoreMButtons = {Mouse_Button::Left, Mouse_Button::Middle, Mouse_Button::Right};
         }
@@ -4732,7 +4741,7 @@ void MapTool::updateFrame()
     if (!view3DHasFocus()) tilePosMotion();
     panMotion();
 
-    if (!view3DHasFocus() && !Imgui::wantsCaptureMouse())
+    if (!view3DHasFocus() && !Imgui::wantsCaptureMouse() && !altKeyDown)
     {
         const Mouse_Event::e leftClickEvent =
             priv.leftMapClickCommand == priv.commandSet.cutTile ? Mouse_Event::Pressed :
@@ -4988,7 +4997,8 @@ void MapTool::updateFrame()
         priv.view3D.captureInput = false;
     }
 
-    if (priv.commandSet.toggle3DViewCaptureInput->pending())
+    bool toggle3DViewCaptureInput = priv.commandSet.toggle3DViewCaptureInput->pending();
+    if (toggle3DViewCaptureInput)
     {
         priv.view3D.activeDisplay = !priv.view3D.activeDisplay;
         priv.view3D.captureInput = (priv.view3D.activeDisplay ? true : false);
@@ -5048,9 +5058,19 @@ void MapTool::updateFrame()
 
     if (priv.commandSet.agentCommandEdit->pending())
     {
-        const char *groupPath[] = {"mapTool", "agent"};
-        priv.edit->setActive(true);
-        priv.edit->beginStringEdit(groupPath, 2, "agentCommand");
+#ifdef USE_IMGUI
+        if (priv.edit->isActive() &&
+            ImGui::IsKeyPressed(ImGuiKey_GraveAccent, false))
+        {
+            priv.edit->setActive(false);
+        }
+        else
+#endif
+        {
+            const char *groupPath[] = {"mapTool", "agent"};
+            priv.edit->setActive(true);
+            priv.edit->beginStringEdit(groupPath, 2, "agentCommand");
+        }
     }
 
     if (priv.commandSet.setMark->pending())
@@ -5112,7 +5132,11 @@ void MapTool::updateFrame()
     checkTileReplace();
     checkInsertActorBlock();
 
+#ifdef USE_IMGUI
+    if (view3DHasFocus() && !Imgui::wantsCaptureKeyboard()) updateView3D();
+#else
     if (view3DHasFocus() && !priv.edit->isActive()) updateView3D();
+#endif
 
     if (priv.view3D.activeDisplay != activeView3DWindow.activeDisplay ||
         priv.view3D.scale != activeView3DWindow.scale)
@@ -5913,11 +5937,18 @@ void MapTool::drawImgui()
                 priv.leftMapClickCommandName != NULL ? priv.leftMapClickCommandName : "Unbound",
                 priv.rightMapClickCommandName != NULL ? priv.rightMapClickCommandName : "Unbound");
     const std::string pickerButtonLabel = priv.commandSet.picker->labelWithHotkey("Picker");
-    if (ImGui::Button(pickerButtonLabel.c_str(), ImVec2(-1.0f, 0.0f)))
+    const float paneButtonWidth = (ImGui::GetContentRegionAvail().x -
+                                   ImGui::GetStyle().ItemSpacing.x) * 0.5f;
+    if (ImGui::Button(pickerButtonLabel.c_str(), ImVec2(paneButtonWidth, 0.0f)))
     {
         priv.picker->toggleMapToolImgui();
     }
     Imgui::commandTooltip(*priv.commandSet.picker);
+    ImGui::SameLine();
+    if (ImGui::Button("Edit pane (`)", ImVec2(paneButtonWidth, 0.0f)))
+    {
+        priv.edit->setActive(true);
+    }
     const bool inLightMode = priv.planeEditMode == MapTool_PlaneEditMode::Light;
     MapTool_ImguiCommandGroup("Common", {
         {"Save maps", priv.commandSet.saveMaps}, {"Load maps", priv.commandSet.loadMaps},
