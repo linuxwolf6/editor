@@ -983,8 +983,13 @@ bool Picker::imgui()
 	switch (priv.objType)
 	{
 	case Picker_ObjType::Wall:
-		for (int tile = 0; tile < DOORTILE_FIRST; ++tile)
+		for (int tile = 1; tile < DOORTILE_FIRST; ++tile)
+		{
+			if (horizwall[tile] >= DOORWALL &&
+				ED_ExtTextureImg(ed, tile, std::nullopt) == nullptr)
+				continue;
 			appendItems(Picker_ObjType::Wall, tile);
+		}
 		break;
 	case Picker_ObjType::Floor:
 	case Picker_ObjType::Ceiling:
