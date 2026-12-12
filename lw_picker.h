@@ -78,7 +78,6 @@ namespace lwlib
 		Command *tileset;
 		Command *nextPage;
 		Command *prevPage;
-		Command *mapToolPending;
 		Command *moveLeft;
 		Command *moveRight;
 		Command *moveDown;
@@ -112,7 +111,6 @@ namespace lwlib
 			double tileMoveSensitivity;
 			double tileCursorSize;
 			Picker_CommandSet_t commandSet;
-			bool mapToolPending;
 			bool imguiOpen;
 			bool imguiHovered;
 			lwlib_String_t tileInfoBuffer;
@@ -163,8 +161,6 @@ namespace lwlib
 		bool imguiHovered() const;
 		void bindItem(int slot, Picker_ObjType::e type, int tile);
 		bool getBoundItem(int slot, Picker_ObjType::e &type, int &tile) const;
-
-		bool mapToolPending();
 
 		int tileSelector();
 
