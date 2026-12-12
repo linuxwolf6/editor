@@ -788,7 +788,8 @@ ED_t ED_New(const std::filesystem::path &programDataPath, const std::filesystem:
 		priv->palette,
 		pickerDelegateAPI,
         priv->nonPODDataPtr->tilesetPreview,
-        programDataPath
+        programDataPath,
+        gameSpecificDataPath
 		);
 
         priv->mapTool =
@@ -806,6 +807,7 @@ ED_t ED_New(const std::filesystem::path &programDataPath, const std::filesystem:
 	vec_push(priv->toolPtrs, lwlib::ToolPtr_t, priv->picker);
 
 	ED_Load(ed, gameSpecificDataPath);
+	priv->picker->loadPersistedSettings();
 	ED_RefreshEditItems(ed);
 
 	for (i = 0; (size_t)i < vec_size(priv->sprites); i++)

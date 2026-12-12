@@ -118,6 +118,8 @@ namespace lwlib
 			Img_t categoryIcons[10];
             const TilesetPreview* tilesetPreviewPtr;
 		} priv;
+		std::filesystem::path boundItemsPath;
+		Picker_ObjType::e persistedObjType;
 
 		Img_t captionImg(const std::string &str);
 
@@ -128,6 +130,8 @@ namespace lwlib
 		void drawTileInfo();
 
 		void handleObjMove();
+		void loadBoundItems();
+		void saveBoundItems();
 
 	public:
 		Picker(
@@ -140,7 +144,8 @@ namespace lwlib
 			SDL_Color *palette,
 			Picker_DelegateAPI_t delegateAPI,
 			const TilesetPreview& tilesetPreview,
-			const std::filesystem::path &programDataPath
+			const std::filesystem::path &programDataPath,
+			const std::filesystem::path &gameSpecificDataPath
 			);
 
 		virtual ~Picker();
@@ -159,6 +164,7 @@ namespace lwlib
 		void toggleImgui();
 		bool imguiOpen() const;
 		bool imguiHovered() const;
+		void loadPersistedSettings();
 		void bindItem(int slot, Picker_ObjType::e type, int tile);
 		bool getBoundItem(int slot, Picker_ObjType::e &type, int &tile) const;
 
