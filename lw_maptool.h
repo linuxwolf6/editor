@@ -648,6 +648,8 @@ class MapTool : public Tool {
 
     bool pasteTileset();
 
+    void drawImguiMapTools();
+
 public:
     MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t keys, Edit *edit,
             Font *font, Picker *picker, const std::filesystem::path &programDataPath,

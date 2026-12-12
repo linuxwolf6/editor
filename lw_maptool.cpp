@@ -5895,6 +5895,18 @@ void MapTool::draw(Gl *gl)
 
 void MapTool::drawImgui()
 {
+    Imgui::setNextToolWindowGeometryFromRight(272.0f, 44.0f, ImVec2(260.0f, 0.0f),
+                                              ImVec2(230.0f, 240.0f), ImVec2(340.0f, 620.0f));
+    if (ImGui::Begin("Map tools##maptool"))
+    {
+        drawImguiMapTools();
+    }
+    ImGui::End();
+    drawStatusAndMessages();
+}
+
+void MapTool::drawImguiMapTools()
+{
 #ifdef USE_IMGUI
     if (priv.picker->imgui())
     {
@@ -5909,16 +5921,6 @@ void MapTool::drawImgui()
             if (ImGui::IsKeyPressed((ImGuiKey)(ImGuiKey_1 + slot)))
                 priv.numberDownCommands[slot + 1]->trigger();
         }
-    }
-
-    Imgui::setNextToolWindowGeometryFromRight(272.0f, 44.0f, ImVec2(260.0f, 0.0f),
-                                               ImVec2(230.0f, 240.0f),
-                                               ImVec2(340.0f, 620.0f));
-    if (!ImGui::Begin("Map tools##maptool"))
-    {
-        ImGui::End();
-        drawStatusAndMessages();
-        return;
     }
 
     ImGui::Text("Map %d   Cursor %d, %d", priv.mapIndex + 1, priv.tilePos.v[0],
@@ -6359,8 +6361,6 @@ void MapTool::drawImgui()
         {"Lower height", priv.commandSet.nbLowerHeight},
 #endif
     });
-    ImGui::End();
-    drawStatusAndMessages();
 #endif
 }
 
