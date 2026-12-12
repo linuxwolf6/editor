@@ -17,6 +17,8 @@
 #include <map>
 #include <optional>
 #include <cstdint>
+#include <fstream>
+#include <sstream>
 #include <string>
 #include <vector>
 #include "lw_picker.h"
@@ -446,12 +448,15 @@ Picker::Picker(
 	SDL_Color *palette,
 	Picker_DelegateAPI_t delegateAPI,
 	const TilesetPreview& tilesetPreview,
-	const std::filesystem::path &programDataPath
+	const std::filesystem::path &programDataPath,
+	const std::filesystem::path &gameSpecificDataPath
 	)
 {
 	lwlib_Zero(priv);
+	persistedObjType = priv.objType;
 	for (int i = 0; i < 9; ++i)
 		priv.boundItemTypes[i] = -1;
+	boundItemsPath = gameSpecificDataPath / "picker-bindings.txt";
 
 	priv.keys = keys;
 	priv.gl = gl;
@@ -623,6 +628,8 @@ void Picker::updateFrame()
 	{
 		priv.objType = Picker_ObjType::Tileset;
 	}
+	if (priv.objType != persistedObjType)
+		saveBoundItems();
 
 	if (!priv.edit->isActive())
 	{
@@ -927,6 +934,7 @@ bool Picker::imgui()
 			if (activated && !selected)
 			{
 				priv.objType = type.type;
+				saveBoundItems();
 				if (type.type != Picker_ObjType::BoundItems)
 				{
 					priv.curObjType = type.type;
@@ -1148,6 +1156,11 @@ bool Picker::imguiHovered() const
 #endif
 }
 
+void Picker::loadPersistedSettings()
+{
+	loadBoundItems();
+}
+
 void Picker::bindItem(int slot, Picker_ObjType::e type, int tile)
 {
 	if (slot < 0 || slot >= 9 || tile < 0 || type < Picker_ObjType::Wall ||
@@ -1161,6 +1174,69 @@ void Picker::bindItem(int slot, Picker_ObjType::e type, int tile)
 	}
 	priv.boundItemTypes[slot] = (int)type;
 	priv.boundItemTiles[slot] = tile;
+	saveBoundItems();
+}
+
+void Picker::loadBoundItems()
+{
+	std::ifstream file(boundItemsPath);
+	std::string line;
+	while (std::getline(file, line))
+	{
+		std::istringstream row(line);
+		std::string entryType;
+		if (!(row >> entryType))
+			continue;
+
+		if (entryType == "category")
+		{
+			int type;
+			if (row >> type && type >= Picker_ObjType::Wall &&
+				type <= Picker_ObjType::BoundItems)
+			{
+				priv.objType = (Picker_ObjType::e)type;
+				if (priv.objType != Picker_ObjType::BoundItems)
+					priv.curObjType = priv.objType;
+			}
+			continue;
+		}
+
+		int slot;
+		int type;
+		int tile;
+		std::istringstream bindingRow(line);
+		if (entryType == "binding")
+			bindingRow >> entryType;
+		if (bindingRow >> slot >> type >> tile && slot >= 0 && slot < 9 &&
+			tile >= 0 && type >= Picker_ObjType::Wall &&
+			type < Picker_ObjType::BoundItems)
+		{
+			priv.boundItemTypes[slot] = type;
+			priv.boundItemTiles[slot] = tile;
+		}
+	}
+	persistedObjType = priv.objType;
+}
+
+void Picker::saveBoundItems()
+{
+	std::error_code error;
+	std::filesystem::create_directories(boundItemsPath.parent_path(), error);
+	if (error)
+		return;
+
+	std::ofstream file(boundItemsPath, std::ios::trunc);
+	if (!file)
+		return;
+	file << "category " << (int)priv.objType << '\n';
+	for (int slot = 0; slot < 9; ++slot)
+	{
+		Picker_ObjType::e type;
+		int tile;
+		if (getBoundItem(slot, type, tile))
+			file << "binding " << slot << ' ' << (int)type << ' ' << tile << '\n';
+	}
+	persistedObjType = priv.objType;
 }
 
 bool Picker::getBoundItem(int slot, Picker_ObjType::e &type, int &tile) const
