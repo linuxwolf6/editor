@@ -684,19 +684,6 @@ static void ED_UpdateFrame(ED_t ed)
 	priv->mouse->pollState();
 	priv->mouse->updateFrame();
 
-	if (priv->mapTool->pickerPending())
-	{
-		priv->activeTool = ED_ToolId_Picker;
-        priv->mouse->centreCursorMode();
-	}
-
-	if (priv->picker->mapToolPending())
-	{
-		priv->activeTool = ED_ToolId_MapTool;
-        priv->mouse->freeCursorMode();
-		priv->mapTool->pickerReturned();
-	}
-
 #ifdef USE_IMGUI
 	if (priv->edit->isActive() && priv->activeTool == ED_ToolId_Picker &&
 		priv->mouse->isCursorCentred())
