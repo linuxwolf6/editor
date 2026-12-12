@@ -453,6 +453,8 @@ Picker::Picker(
 	)
 {
 	lwlib_Zero(priv);
+	priv.enemySkillFilter = -1;
+	priv.enemyDirectionFilter = -1;
 	persistedObjType = priv.objType;
 	for (int i = 0; i < 9; ++i)
 		priv.boundItemTypes[i] = -1;
@@ -951,6 +953,25 @@ bool Picker::imgui()
 
 	ImGui::SetNextItemWidth(-1.0f);
 	ImGui::InputTextWithHint("##pickerFilter", "Filter items", filter, sizeof(filter));
+	if (priv.objType == Picker_ObjType::EnemyActor)
+	{
+		int skillFilterIndex = priv.enemySkillFilter < 0 ? 0 : priv.enemySkillFilter;
+		if (ImGui::Combo("Skill", &skillFilterIndex,
+			"All\0Easy\0Medium\0Hard\0"))
+		{
+			priv.enemySkillFilter = skillFilterIndex == 0 ? -1 : skillFilterIndex;
+			saveBoundItems();
+		}
+		int directionFilterIndex = priv.enemyDirectionFilter < 0 ? 0 :
+			priv.enemyDirectionFilter == 8 ? 5 : priv.enemyDirectionFilter + 1;
+		if (ImGui::Combo("Direction", &directionFilterIndex,
+			"All\0East\0North\0West\0South\0No direction\0"))
+		{
+			priv.enemyDirectionFilter = directionFilterIndex == 0 ? -1 :
+				directionFilterIndex == 5 ? 8 : directionFilterIndex - 1;
+			saveBoundItems();
+		}
+	}
 	ImGui::Text("Selected: %s %d", Picker_ObjType_Str[priv.curObjType], priv.tileSelector);
 	ImGui::TextDisabled("Hover or select an item, then press 1-9 to bind it.");
 	ImGui::Separator();
@@ -981,7 +1002,14 @@ bool Picker::imgui()
 		break;
 	case Picker_ObjType::EnemyActor:
 		for (int tile = 0; (size_t)tile < vec_size(ED_Spawns(ed)); ++tile)
-			appendItems(Picker_ObjType::EnemyActor, tile);
+		{
+			ED_Spawn_t *spawn = ED_Spawn(ed, tile);
+			if (spawn != nullptr && (priv.enemySkillFilter < 0 ||
+				spawn->skill == priv.enemySkillFilter) &&
+				(priv.enemyDirectionFilter < 0 ||
+				spawn->dir == priv.enemyDirectionFilter))
+				appendItems(Picker_ObjType::EnemyActor, tile);
+		}
 		break;
 	case Picker_ObjType::Door:
 		for (int tile = 0; tile < (DOORTILE_LAST - DOORTILE_FIRST + 1) / 2; ++tile)
@@ -1188,6 +1216,21 @@ void Picker::loadBoundItems()
 		if (!(row >> entryType))
 			continue;
 
+		if (entryType == "enemySkillFilter")
+		{
+			int filter;
+			if (row >> filter && (filter == -1 || (filter >= 1 && filter <= 3)))
+				priv.enemySkillFilter = filter;
+			continue;
+		}
+		if (entryType == "enemyDirectionFilter")
+		{
+			int filter;
+			if (row >> filter && (filter == -1 || (filter >= 0 && filter <= 3) ||
+				filter == 8))
+				priv.enemyDirectionFilter = filter;
+			continue;
+		}
 		if (entryType == "category")
 		{
 			int type;
@@ -1229,6 +1272,8 @@ void Picker::saveBoundItems()
 	if (!file)
 		return;
 	file << "category " << (int)priv.objType << '\n';
+	file << "enemySkillFilter " << priv.enemySkillFilter << '\n';
+	file << "enemyDirectionFilter " << priv.enemyDirectionFilter << '\n';
 	for (int slot = 0; slot < 9; ++slot)
 	{
 		Picker_ObjType::e type;

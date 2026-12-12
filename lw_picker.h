@@ -104,6 +104,8 @@ namespace lwlib
 			int tilesDown;
 			Picker_ObjType::e objType;
 			Picker_ObjType::e curObjType;
+			int enemySkillFilter;
+			int enemyDirectionFilter;
             bool useExternalLoader;
 			int objMove;
 			Point2i tilePos;
