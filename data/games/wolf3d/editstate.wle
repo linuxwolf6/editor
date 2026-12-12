@@ -3693,14 +3693,6 @@ false                            mouseEnabled
 0                                mouseButton 0:Left
 0                                mouseEvent 0:Down
                              [prevPage]
-                             [mapToolPending]
-"tab"                            key
-false                            go
-1                                event 1:Pressed
-true                             mouseEnabled
-0                                mouseButton 0:Left
-1                                mouseEvent 1:Pressed
-                             [mapToolPending]
                              [moveLeft]
 "left-arrow"                     key
 false                            go

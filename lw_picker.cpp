@@ -426,8 +426,6 @@ static void lwlib_Picker_CommandSet_AddToEdit(
 		commandSet->nextPage->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "prevPage",
 		commandSet->prevPage->addToEdit(edit));
-	lwlib_Edit_AddGroup(edit, "mapToolPending",
-		commandSet->mapToolPending->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "moveLeft",
 		commandSet->moveLeft->addToEdit(edit));
 	lwlib_Edit_AddGroup(edit, "moveRight",
@@ -517,9 +515,6 @@ Picker::Picker(
 	priv.commandSet.prevPage = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.prevPage);
-	priv.commandSet.mapToolPending = new Command();
-	vec_push(priv.commandSet.all, CommandPtr_t,
-		priv.commandSet.mapToolPending);
 	priv.commandSet.moveLeft = new Command();
 	vec_push(priv.commandSet.all, CommandPtr_t,
 		priv.commandSet.moveLeft);
@@ -765,11 +760,6 @@ void Picker::updateFrame()
 		tileSelector -= tilesPerPage;
 	}
 
-	if (priv.commandSet.mapToolPending->pending())
-	{
-		priv.mapToolPending = true;
-	}
-
 	//Img_t img = getTileImg(tileSelector);
 	//if (img != NULL)
 	if (tileSelector >= 0)
@@ -845,8 +835,7 @@ void Picker::draw(Gl *gl)
 void Picker::drawImgui()
 {
 #ifdef USE_IMGUI
-	if (imgui() || !priv.imguiOpen)
-		priv.mapToolPending = true;
+	imgui();
 	Imgui::drawStatusBar(priv.tileInfoBuffer);
 #endif
 }
@@ -1183,19 +1172,6 @@ bool Picker::getBoundItem(int slot, Picker_ObjType::e &type, int &tile) const
 	type = (Picker_ObjType::e)priv.boundItemTypes[slot];
 	tile = priv.boundItemTiles[slot];
 	return true;
-}
-
-bool Picker::mapToolPending()
-{
-	bool pending;
-
-	pending = priv.mapToolPending;
-	if (pending)
-	{
-		priv.mapToolPending = false;
-	}
-
-	return pending;
 }
 
 int Picker::tileSelector()
