@@ -63,6 +63,7 @@ namespace lwlib
 	typedef void (*VecInit_t)(void *elem);
 	typedef void (*VecCleanup_t)(void *elem);
 	typedef void (*VecAddToEdit_t)(void *elem, Edit *edit);
+	typedef void (*VecPreview_t)(void *elem, int index, float side, void *userData);
 
 	namespace Edit_ItemFlag
 	{
@@ -132,6 +133,8 @@ namespace lwlib
 		VecInit_t elemInit;
 		VecCleanup_t elemCleanup;
 		VecAddToEdit_t elemAddToEdit;
+		VecPreview_t elemPreview;
+		void *elemPreviewUserData;
 		int selector;
 		bool doInsert;
 		bool doDelete;
@@ -240,6 +243,7 @@ namespace lwlib
 			Edit_StringHistoryFieldSeq_t stringHistoryFields;
 			char stringHistoryFileName[512];
 			bool stringHistoryVisible;
+			bool showVectorPreviews;
 			int stringHistoryPage;
 			char stringHistoryFieldKey[256];
 		} priv;
@@ -416,6 +420,9 @@ namespace lwlib
 
 		void setVecAddToEdit(const char *itemName,
 			VecAddToEdit_t elemAddToEdit);
+
+		void setVecPreview(const char *itemName, VecPreview_t elemPreview,
+			void *userData);
 
 		void setItemEnabled(const char *itemName, bool enabled);
 

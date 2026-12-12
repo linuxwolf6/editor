@@ -1913,6 +1913,7 @@ void Edit::scrollToSelected()
 Edit::Edit()
 {
 	lwlib_Zero(priv);
+	priv.showVectorPreviews = true;
 
 	priv.topItem = lwlib_CallocSingle(Edit_Item_t);
 	lwlib_StrCopy(priv.topItem->name, "top");
@@ -2561,6 +2562,12 @@ void Edit::drawImguiVector(Edit_Item_t *vecItem, Edit_Item_t *&pendingVecChange)
 	{
 		for (int i = 0; i < count; i++)
 		{
+			if (priv.showVectorPreviews && vec->elemPreview != NULL)
+			{
+				vec->elemPreview((byte *)vec->core->data + i * vec->elemSize, i,
+					32.0f, vec->elemPreviewUserData);
+				ImGui::SameLine();
+			}
 			drawImguiItem(vec_at(vecItem->groupItems, i), pendingVecChange);
 		}
 		return;
@@ -2568,22 +2575,32 @@ void Edit::drawImguiVector(Edit_Item_t *vecItem, Edit_Item_t *&pendingVecChange)
 
 	Edit_Item_t *first = vec_at(vecItem->groupItems, 0);
 	const int columns = (int)vec_size(first->groupItems);
+	const bool showPreviews = priv.showVectorPreviews && vec->elemPreview != NULL;
 	const ImGuiStyle &style = ImGui::GetStyle();
-	const float rowHeight = ImGui::GetFrameHeight() + 2.0f * style.CellPadding.y;
+	const float previewSide = 32.0f;
+	const float rowHeight = lwlib_MAX(ImGui::GetFrameHeight(),
+		showPreviews ? previewSide : 0.0f) + 2.0f * style.CellPadding.y;
 	const float height = (lwlib_MIN(count, 12) + 1) * rowHeight;
 	const float indexWidth = ImGui::CalcTextSize("Index").x + 2.0f * style.CellPadding.x;
 	const float fieldWidth = ImGui::GetFontSize() * 9.0f;
+	const float previewWidth = previewSide + style.CellPadding.x * 2.0f;
 	const float innerWidth = lwlib_MAX(ImGui::GetContentRegionAvail().x - style.ScrollbarSize,
-		indexWidth + columns * fieldWidth);
+		indexWidth + columns * fieldWidth + (showPreviews ? previewWidth : 0.0f));
 	const ImGuiTableFlags flags = ImGuiTableFlags_ScrollX | ImGuiTableFlags_ScrollY |
 		ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_Resizable |
 		ImGuiTableFlags_SizingStretchSame;
-	if (!ImGui::BeginTable("Elements", columns + 1, flags, ImVec2(0.0f, height), innerWidth))
+	if (!ImGui::BeginTable("Elements", columns + 1 + (showPreviews ? 1 : 0), flags,
+		ImVec2(0.0f, height), innerWidth))
 	{
 		return;
 	}
 
 	ImGui::TableSetupColumn("Index", ImGuiTableColumnFlags_WidthFixed, indexWidth);
+	if (showPreviews)
+	{
+		ImGui::TableSetupColumn("Preview", ImGuiTableColumnFlags_WidthFixed,
+			previewWidth);
+	}
 	for (int j = 0; j < columns; j++)
 	{
 		ImGui::TableSetupColumn(vec_at(first->groupItems, j)->name);
@@ -2614,9 +2631,14 @@ void Edit::drawImguiVector(Edit_Item_t *vecItem, Edit_Item_t *&pendingVecChange)
 				vec->selector = i;
 			}
 			ImGui::PopItemFlag();
+			if (showPreviews && ImGui::TableSetColumnIndex(1))
+			{
+				vec->elemPreview((byte *)vec->core->data + i * vec->elemSize, i,
+					previewSide, vec->elemPreviewUserData);
+			}
 			for (int j = 0; j < columns; j++)
 			{
-				if (ImGui::TableSetColumnIndex(j + 1))
+				if (ImGui::TableSetColumnIndex(j + 1 + (showPreviews ? 1 : 0)))
 				{
 					drawImguiItem(vec_at(row->groupItems, j), pendingVecChange, true);
 				}
@@ -2758,6 +2780,7 @@ void Edit::drawImgui(int &fontSizePercent)
 	if (ImGui::Begin("Edit", &priv.active))
 	{
 		Imgui::drawFontSizeControl(fontSizePercent);
+		ImGui::Checkbox("Show previews", &priv.showVectorPreviews);
 		for (int i = 0; (size_t)i < vec_size(priv.topItem->groupItems); i++)
 		{
 			drawImguiItem(vec_at(priv.topItem->groupItems, i), pendingVecChange);
@@ -3019,6 +3042,32 @@ void Edit::setVecAddToEdit(const char *itemName,
 	if (item != NULL)
 	{
 		item->groupVec->elemAddToEdit = elemAddToEdit;
+	}
+}
+
+void Edit::setVecPreview(const char *itemName, VecPreview_t elemPreview,
+	void *userData)
+{
+	Edit_Item_t *item;
+
+	item = findItem(itemName);
+	if (item != NULL && item->groupVec == NULL &&
+		item->type == Edit_ItemType::Group)
+	{
+		const int elemIndex = lwlib_Edit_Item_Index(item, "elem");
+		if (elemIndex != -1)
+		{
+			Edit_Item_t *elemItem = vec_at(item->groupItems, elemIndex);
+			if (elemItem->groupVec != NULL)
+			{
+				item = elemItem;
+			}
+		}
+	}
+	if (item != NULL && item->groupVec != NULL)
+	{
+		item->groupVec->elemPreview = elemPreview;
+		item->groupVec->elemPreviewUserData = userData;
 	}
 }
 

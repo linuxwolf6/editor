@@ -20,6 +20,9 @@
 #include "lw_tilesetpreview.h"
 #include "wl_def.h"
 #include "wl_shade.h"
+#ifdef USE_IMGUI
+#include <imgui.h>
+#endif
 
 #define ED_FONTPATH "editor/textures/ui/font.tga"
 #define ED_FONTPATH_LARGE "editor/textures/ui/font_big.tga"
@@ -501,6 +504,57 @@ static void ED_Spawn_AddToEdit(void *elem, lwlib::Edit *edit)
                        NULL, lwlib::NbInfoEnums_MarkerInfoId_StrCount);
 }
 
+#ifdef USE_IMGUI
+static void ED_EditPreview_DrawImage(lwlib::Img_t img, float side)
+{
+	lwlib_GetPrivAssert(ED_Priv_t, ed);
+	if (img == nullptr || img->getWidth() <= 0 || img->getHeight() <= 0)
+	{
+		ImGui::Dummy(ImVec2(side, side));
+		return;
+	}
+
+	img->refreshTex(priv->gl);
+	const float scale = lwlib_MIN(side / (float)img->getWidth(),
+		side / (float)img->getHeight());
+	const ImVec2 imageSize(img->getWidth() * scale, img->getHeight() * scale);
+	const ImTextureRef texture((ImTextureID)(uintptr_t)img->texId());
+	ImGui::Image(texture, imageSize);
+}
+
+static void ED_Sprite_EditPreview(void *, int index, float side, void *userData)
+{
+	lwlib::TileViewer *tileViewer = static_cast<lwlib::TileViewer *>(userData);
+	ED_EditPreview_DrawImage(tileViewer->getTileImg(index + PMSpriteStart), side);
+}
+
+static void ED_StatInfo_EditPreview(void *elem, int, float side, void *userData)
+{
+	ED_StatInfo_t *statInfo = static_cast<ED_StatInfo_t *>(elem);
+	lwlib::TileViewer *tileViewer = static_cast<lwlib::TileViewer *>(userData);
+	lwlib::Img_t img = ED_ExtSprImg(ed, statInfo->picnum.v, statInfo->nbMrkId);
+	const int sprite = ED_SpriteNum(ed, statInfo->picnum.v);
+	if (img == nullptr && sprite >= 0)
+	{
+		img = tileViewer->getTileImg(sprite + PMSpriteStart);
+	}
+	ED_EditPreview_DrawImage(img, side);
+}
+
+static void ED_Spawn_EditPreview(void *elem, int, float side, void *userData)
+{
+	ED_Spawn_t *spawn = static_cast<ED_Spawn_t *>(elem);
+	lwlib::TileViewer *tileViewer = static_cast<lwlib::TileViewer *>(userData);
+	lwlib::Img_t img = ED_ExtSprImg(ed, spawn->startState.v, spawn->nbMrkId);
+	int sprite = ED_SpriteNum(ed, spawn->startState.v);
+	if (img == nullptr)
+	{
+		img = tileViewer->getTileImg((sprite < 0 ? 0 : sprite) + PMSpriteStart);
+	}
+	ED_EditPreview_DrawImage(img, side);
+}
+#endif
+
 static void ED_Inject_AddToEdit(ED_Inject_t *inject, lwlib::Edit *edit)
 {
 	edit->addItem_string("actorName", 
@@ -572,6 +626,13 @@ static void ED_AddToEdit(ED_t ed, lwlib::Edit *edit)
 		initLightInfoElem, NULL, ED_LightInfo_AddToEdit);
 	lwlib_Edit_AddVec(edit, "spawns", priv->spawns,
 		initSpawnElem, NULL, ED_Spawn_AddToEdit);
+#ifdef USE_IMGUI
+	lwlib::TileViewer *tileViewer = static_cast<lwlib::TileViewer *>(
+		vec_at(priv->toolPtrs, ED_ToolId_TileViewer));
+	edit->setVecPreview("sprites", ED_Sprite_EditPreview, tileViewer);
+	edit->setVecPreview("statInfos", ED_StatInfo_EditPreview, tileViewer);
+	edit->setVecPreview("spawns", ED_Spawn_EditPreview, tileViewer);
+#endif
 	edit->addItem_enum("activeTool", (int *)&priv->activeTool,
 		ED_ToolId_Str, NULL, lwlib_CountArray(ED_ToolId_Str));
 	for (i = 0; (size_t)i < vec_size(priv->toolPtrs); i++)
