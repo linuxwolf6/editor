@@ -237,6 +237,7 @@ void Glfw::createWindow(int w, int h)
 
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 2);
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 0);
+	glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
 
 	window = glfwCreateWindow(w, h, "Eisen Edit", NULL, NULL);
 	if (!window)
@@ -294,6 +295,11 @@ void Glfw::getCursorPos(int &x, int &y)
 	glfwGetCursorPos(window, &xpos, &ypos);
 	x = (int)xpos;
 	y = (int)ypos;
+}
+
+void Glfw::getWindowSize(int &width, int &height)
+{
+	glfwGetWindowSize(window, &width, &height);
 }
 
 void Glfw::setCursorPos(int x, int y)

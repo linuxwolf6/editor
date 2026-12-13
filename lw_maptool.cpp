@@ -4575,13 +4575,17 @@ void MapTool::prepare3DView()
         screenBuffer = 0;
     }
 
-    const int mapViewWidth = screenWidth - (int)Imgui::reservedToolPanelWidth();
+    // The software 3D renderer uses buffers allocated at the startup resolution.
+    const int mapViewWidth = std::max(32, std::min((int)screenWidth,
+        priv.gl->getWidth() - (int)Imgui::reservedToolPanelWidth()));
+    const int mapViewHeight = std::max(2, std::min((int)screenHeight,
+        priv.gl->getHeight()));
     if (priv.view3D.scale > 0.1 && (int)(priv.view3D.scale * mapViewWidth) >= 320 &&
         priv.view3D.scale < 0.75)
         SetViewSize((int)(mapViewWidth * priv.view3D.scale),
-                    (int)(screenHeight * priv.view3D.scale));
+                    (int)(mapViewHeight * priv.view3D.scale));
     else
-        SetViewSize(mapViewWidth / 2, screenHeight);
+        SetViewSize(mapViewWidth / 2, mapViewHeight);
     viewscreenx = viewscreeny = screenofs = 0;
 
     activeView3DWindow.renderSurf = VL_CreateScreenSurfaceRGBA(viewwidth, viewheight);
@@ -5190,11 +5194,13 @@ void MapTool::drawView3D(Gl *gl)
 
     SDL_BlitSurface(screenBuffer, NULL, activeView3DWindow.renderSurf, NULL);
 
-    const int mapViewRight = screenWidth -
+    const int windowWidth = gl->getWidth();
+    const int windowHeight = gl->getHeight();
+    const int mapViewRight = windowWidth -
         (Imgui::toolLayout() == Imgui::ToolLayout::RightSidebar ?
          (int)Imgui::reservedToolPanelWidth() : 0);
     gl->transferSurfPixels(activeView3DWindow.renderSurf, mapViewRight - viewwidth,
-                           (screenHeight - viewheight) / 2);
+                           (windowHeight - viewheight) / 2);
     // glRasterPos2i(screenWidth-viewwidth,(screenHeight-viewheight)/2);
     // glPixelZoom(1.0,-1.0);
     // glDrawPixels(activeView3DWindow.renderSurf->w, activeView3DWindow.renderSurf->h,
@@ -5908,10 +5914,18 @@ void MapTool::draw(Gl *gl)
 void MapTool::drawImgui()
 {
     static int previousToolPanelWidth = 0;
+    static int previousWindowWidth = 0;
+    static int previousWindowHeight = 0;
     const int toolPanelWidth = (int)Imgui::reservedToolPanelWidth();
-    if (toolPanelWidth != previousToolPanelWidth && activeView3DWindow.activeDisplay)
+    const int windowWidth = priv.gl->getWidth();
+    const int windowHeight = priv.gl->getHeight();
+    if ((toolPanelWidth != previousToolPanelWidth ||
+         windowWidth != previousWindowWidth ||
+         windowHeight != previousWindowHeight) && activeView3DWindow.activeDisplay)
         prepare3DView();
     previousToolPanelWidth = toolPanelWidth;
+    previousWindowWidth = windowWidth;
+    previousWindowHeight = windowHeight;
 
     if (priv.picker->imgui())
     {
