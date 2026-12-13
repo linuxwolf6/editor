@@ -45,6 +45,7 @@ using namespace lwlib;
 
 static Imgui::ToolLayout g_toolLayout = Imgui::ToolLayout::Floating;
 static float g_toolPanelWidth = 360.0f;
+static float g_toolPanelHeightWeights[] = {0.34f, 0.38f, 0.28f};
 static bool g_pickerPanelVisible = true;
 static bool g_editPanelVisible = false;
 static int g_toolPanelSettingsEntry;
@@ -70,6 +71,7 @@ static void ToolPanelSettingsReadLine(ImGuiContext *, ImGuiSettingsHandler *, vo
 	float width;
 	int fontSizePercent;
 	int panelVisible;
+	float panelHeight;
 	if (entry == &g_fontSizeSettingsEntry &&
 		sscanf(line, "Percent=%d", &fontSizePercent) == 1 &&
 		fontSizePercent >= Imgui::FontSizeMinPercent &&
@@ -86,6 +88,18 @@ static void ToolPanelSettingsReadLine(ImGuiContext *, ImGuiSettingsHandler *, vo
 		sscanf(line, "EditVisible=%d", &panelVisible) == 1 &&
 		(panelVisible == 0 || panelVisible == 1))
 		g_editPanelVisible = panelVisible != 0;
+	else if (entry == &g_toolPanelSettingsEntry &&
+		sscanf(line, "MapToolsHeight=%f", &panelHeight) == 1 &&
+		panelHeight >= 0.01f && panelHeight <= 0.98f)
+		g_toolPanelHeightWeights[0] = panelHeight;
+	else if (entry == &g_toolPanelSettingsEntry &&
+		sscanf(line, "PickerHeight=%f", &panelHeight) == 1 &&
+		panelHeight >= 0.01f && panelHeight <= 0.98f)
+		g_toolPanelHeightWeights[1] = panelHeight;
+	else if (entry == &g_toolPanelSettingsEntry &&
+		sscanf(line, "EditHeight=%f", &panelHeight) == 1 &&
+		panelHeight >= 0.01f && panelHeight <= 0.98f)
+		g_toolPanelHeightWeights[2] = panelHeight;
 	else if (sscanf(line, "Layout=%d", &layout) == 1)
 		g_toolLayout = static_cast<Imgui::ToolLayout>(lwlib_CLIP(layout, 0,
 			static_cast<int>(Imgui::ToolLayout::Max) - 1));
@@ -97,6 +111,9 @@ static void ToolPanelSettingsClearAll(ImGuiContext *, ImGuiSettingsHandler *)
 {
 	g_toolLayout = Imgui::ToolLayout::Floating;
 	g_toolPanelWidth = 360.0f;
+	g_toolPanelHeightWeights[0] = 0.34f;
+	g_toolPanelHeightWeights[1] = 0.38f;
+	g_toolPanelHeightWeights[2] = 0.28f;
 	g_pickerPanelVisible = true;
 	g_editPanelVisible = false;
 	g_fontSizePercent = Imgui::FontSizeDefaultPercent;
@@ -107,8 +124,11 @@ static void ToolPanelSettingsClearAll(ImGuiContext *, ImGuiSettingsHandler *)
 static void ToolPanelSettingsWriteAll(ImGuiContext *, ImGuiSettingsHandler *, ImGuiTextBuffer *out)
 {
 	out->appendf("[Wolf3DEditor][ToolPanels]\nLayout=%d\nWidth=%.1f\n"
+		"MapToolsHeight=%.4f\nPickerHeight=%.4f\nEditHeight=%.4f\n"
 		"PickerVisible=%d\nEditVisible=%d\n\n",
 		static_cast<int>(g_toolLayout), g_toolPanelWidth,
+		g_toolPanelHeightWeights[0], g_toolPanelHeightWeights[1],
+		g_toolPanelHeightWeights[2],
 		g_pickerPanelVisible ? 1 : 0, g_editPanelVisible ? 1 : 0);
 	out->appendf("[Wolf3DEditor][FontSize]\nPercent=%d\n\n", g_fontSizePercent);
 }
@@ -242,7 +262,8 @@ int Imgui::toolPanelWindowFlags()
 	if (!toolPanelsDocked())
 		return 0;
 	return ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize |
-		ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings;
+		ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings |
+		ImGuiWindowFlags_NoBringToFrontOnFocus;
 }
 
 void Imgui::setEditToolPanelVisible(bool visible)
@@ -283,12 +304,11 @@ void Imgui::setNextToolPanelGeometry(ToolPanel panel)
 	const float statusHeight = statusBarHeight("");
 	const float availableHeight = lwlib_MAX(120.0f, displaySize.y - statusHeight);
 	const bool visible[] = {true, g_pickerPanelVisible, g_editPanelVisible};
-	const float weights[] = {0.34f, 0.38f, 0.28f};
 	float totalWeight = 0.0f;
 	for (int i = 0; i < 3; ++i)
 	{
 		if (visible[i])
-			totalWeight += weights[i];
+			totalWeight += g_toolPanelHeightWeights[i];
 	}
 
 	float y = 0.0f;
@@ -297,10 +317,10 @@ void Imgui::setNextToolPanelGeometry(ToolPanel panel)
 	for (int i = 0; i < panelIndex; ++i)
 	{
 		if (visible[i])
-			y += availableHeight * weights[i] / totalWeight;
+			y += availableHeight * g_toolPanelHeightWeights[i] / totalWeight;
 	}
 	if (visible[panelIndex])
-		panelHeight = availableHeight * weights[panelIndex] / totalWeight;
+		panelHeight = availableHeight * g_toolPanelHeightWeights[panelIndex] / totalWeight;
 	else
 		panelHeight = 1.0f;
 	if (panelIndex == 2 && visible[panelIndex])
@@ -332,7 +352,7 @@ void Imgui::drawToolPanelDivider()
 	const ImVec2 displaySize = ImGui::GetIO().DisplaySize;
 	const float panelWidth = reservedToolPanelWidth();
 	const float height = lwlib_MAX(120.0f, displaySize.y - statusBarHeight(""));
-	constexpr float dividerWidth = 8.0f;
+	constexpr float dividerWidth = 12.0f;
 	const float dividerX = g_toolLayout == ToolLayout::LeftSidebar ?
 		panelWidth - dividerWidth * 0.5f :
 		displaySize.x - panelWidth - dividerWidth * 0.5f;
@@ -344,8 +364,10 @@ void Imgui::drawToolPanelDivider()
 		ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize |
 		ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoBackground |
 		ImGuiWindowFlags_NoBringToFrontOnFocus;
+	ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
 	if (ImGui::Begin("##ToolPanelDivider", nullptr, flags))
 	{
+		ImGui::BringWindowToDisplayFront(ImGui::GetCurrentWindow());
 		ImGui::InvisibleButton("##drag", ImVec2(dividerWidth, height));
 		if (ImGui::IsItemHovered() || ImGui::IsItemActive())
 			ImGui::SetMouseCursor(ImGuiMouseCursor_ResizeEW);
@@ -361,6 +383,69 @@ void Imgui::drawToolPanelDivider()
 			ImGui::GetColorU32(ImGuiCol_SeparatorHovered), 2.0f);
 	}
 	ImGui::End();
+	ImGui::PopStyleVar();
+
+	const bool visible[] = {true, g_pickerPanelVisible, g_editPanelVisible};
+	float totalWeight = 0.0f;
+	for (int i = 0; i < 3; ++i)
+	{
+		if (visible[i])
+			totalWeight += g_toolPanelHeightWeights[i];
+	}
+	const float panelX = g_toolLayout == ToolLayout::LeftSidebar ? 0.0f :
+		displaySize.x - panelWidth;
+	const float dividerHeight = 18.0f;
+	float y = 0.0f;
+	int previousPanel = -1;
+	for (int i = 0; i < 3; ++i)
+	{
+		if (!visible[i])
+			continue;
+
+		if (previousPanel >= 0)
+		{
+			const float upperWeight = g_toolPanelHeightWeights[previousPanel];
+			const float lowerWeight = g_toolPanelHeightWeights[i];
+			const float combinedWeight = upperWeight + lowerWeight;
+			const float combinedHeight = height * combinedWeight / totalWeight;
+			const float upperHeight = height * upperWeight / totalWeight;
+			const float dividerY = y - dividerHeight * 0.5f;
+			ImGui::SetNextWindowPos(ImVec2(panelX, dividerY), ImGuiCond_Always);
+			ImGui::SetNextWindowSize(ImVec2(panelWidth, dividerHeight), ImGuiCond_Always);
+			char windowName[48];
+			snprintf(windowName, sizeof(windowName), "##ToolPanelHorizontalDivider%d", i);
+			ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+			if (ImGui::Begin(windowName, nullptr, flags))
+			{
+				ImGui::BringWindowToDisplayFront(ImGui::GetCurrentWindow());
+				ImGui::InvisibleButton("##drag", ImVec2(panelWidth, dividerHeight));
+				if (ImGui::IsItemHovered() || ImGui::IsItemActive())
+					ImGui::SetMouseCursor(ImGuiMouseCursor_ResizeNS);
+				if (ImGui::IsItemActive() && ImGui::GetIO().MouseDelta.y != 0.0f)
+				{
+					const float minimumPanelHeight = lwlib_MIN(100.0f, combinedHeight * 0.5f);
+					const float newUpperHeight = lwlib_CLIP(upperHeight +
+						ImGui::GetIO().MouseDelta.y, minimumPanelHeight,
+						combinedHeight - minimumPanelHeight);
+					g_toolPanelHeightWeights[previousPanel] = combinedWeight *
+						newUpperHeight / combinedHeight;
+					g_toolPanelHeightWeights[i] = combinedWeight -
+						g_toolPanelHeightWeights[previousPanel];
+					ImGui::MarkIniSettingsDirty();
+				}
+				const ImVec2 windowPos = ImGui::GetWindowPos();
+				const float lineY = windowPos.y + dividerHeight * 0.5f;
+				ImGui::GetWindowDrawList()->AddLine(ImVec2(panelX, lineY),
+					ImVec2(panelX + panelWidth, lineY),
+					ImGui::GetColorU32(ImGuiCol_SeparatorHovered), 2.0f);
+			}
+			ImGui::End();
+			ImGui::PopStyleVar();
+		}
+
+		y += height * g_toolPanelHeightWeights[i] / totalWeight;
+		previousPanel = i;
+	}
 }
 
 bool Imgui::wantsCaptureMouse()
