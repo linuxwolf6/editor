@@ -339,6 +339,14 @@ void Mouse::setIgnoreMButtons(std::vector<Mouse_Button::e> *ignoreMButtons)
 lwlib::Point2i Mouse::getActiveVidDims() const
 {
     auto vidDims = priv.vidDims;
+#ifdef USE_GLFW
+    lwlib::Glfw::getWindowSize(vidDims.v[0], vidDims.v[1]);
+#else
+    if (sdlWindow)
+        SDL_GetWindowSize(sdlWindow, &vidDims.v[0], &vidDims.v[1]);
+#endif
+    if (vidDims.v[0] <= 0 || vidDims.v[1] <= 0)
+        vidDims = priv.vidDims;
     if (priv.halfVidWidthMode)
     {
         vidDims.v[0] /= 2;

@@ -140,6 +140,8 @@ void Gl::setVideoMode(Gl_Screen_t *screen)
 	SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
 
 	Uint32 flags = SDL_WINDOW_OPENGL;
+	if (!screen->fullscreen)
+		flags |= SDL_WINDOW_RESIZABLE;
 	if (screen->fullscreen)
 		flags |= SDL_WINDOW_FULLSCREEN;
 	sdlWindow = SDL_CreateWindow("Eisen Edit", SDL_WINDOWPOS_UNDEFINED,
@@ -215,6 +217,26 @@ void Gl::init()
 
 void Gl::clearScreen()
 {
+	int width, height;
+#ifdef USE_GLFW
+	Glfw::getWindowSize(width, height);
+#else
+	SDL_GetWindowSize(sdlWindow, &width, &height);
+#endif
+	if (width <= 0 || height <= 0)
+	{
+		width = priv.screenWidth;
+		height = priv.screenHeight;
+	}
+	priv.screenWidth = width;
+	priv.screenHeight = height;
+	glViewport(0, 0, width, height);
+	glScissor(0, 0, width, height);
+	glMatrixMode(GL_PROJECTION);
+	glLoadIdentity();
+	glOrtho(0, width, height, 0, -1, 1);
+	glMatrixMode(GL_MODELVIEW);
+	glLoadIdentity();
 	glClear(GL_COLOR_BUFFER_BIT);
 }
 

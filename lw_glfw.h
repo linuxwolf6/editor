@@ -36,6 +36,8 @@ namespace lwlib
 
 		void getCursorPos(int &xpos, int &ypos);
 
+		void getWindowSize(int &width, int &height);
+
 		void setCursorPos(int xpos, int ypos);
 
 		void disableCursor(void);
