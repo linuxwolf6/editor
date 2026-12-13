@@ -1872,6 +1872,11 @@ void MapTool::tilePosMotion()
 
     mouseMove = priv.mouse->getMove();
     mousePos = priv.mouse->getPos();
+    const int mapViewOrigin = (int)Imgui::mapViewOriginX();
+    if (!panning && (mousePos.v[0] < mapViewOrigin ||
+                     mousePos.v[0] >= mapViewOrigin + getActiveViewDims().v[0]))
+        return;
+    mousePos.v[0] -= mapViewOrigin;
 
     for (i = 0; i < 2; i++)
     {
@@ -4570,12 +4575,13 @@ void MapTool::prepare3DView()
         screenBuffer = 0;
     }
 
-    if (priv.view3D.scale > 0.1 && (int)(priv.view3D.scale * screenWidth) >= 320 &&
+    const int mapViewWidth = screenWidth - (int)Imgui::reservedToolPanelWidth();
+    if (priv.view3D.scale > 0.1 && (int)(priv.view3D.scale * mapViewWidth) >= 320 &&
         priv.view3D.scale < 0.75)
-        SetViewSize((int)(screenWidth * priv.view3D.scale),
+        SetViewSize((int)(mapViewWidth * priv.view3D.scale),
                     (int)(screenHeight * priv.view3D.scale));
     else
-        SetViewSize(screenWidth / 2, screenHeight);
+        SetViewSize(mapViewWidth / 2, screenHeight);
     viewscreenx = viewscreeny = screenofs = 0;
 
     activeView3DWindow.renderSurf = VL_CreateScreenSurfaceRGBA(viewwidth, viewheight);
@@ -5184,7 +5190,10 @@ void MapTool::drawView3D(Gl *gl)
 
     SDL_BlitSurface(screenBuffer, NULL, activeView3DWindow.renderSurf, NULL);
 
-    gl->transferSurfPixels(activeView3DWindow.renderSurf, screenWidth - viewwidth,
+    const int mapViewRight = screenWidth -
+        (Imgui::toolLayout() == Imgui::ToolLayout::RightSidebar ?
+         (int)Imgui::reservedToolPanelWidth() : 0);
+    gl->transferSurfPixels(activeView3DWindow.renderSurf, mapViewRight - viewwidth,
                            (screenHeight - viewheight) / 2);
     // glRasterPos2i(screenWidth-viewwidth,(screenHeight-viewheight)/2);
     // glPixelZoom(1.0,-1.0);
@@ -5805,6 +5814,7 @@ void MapTool::draw(Gl *gl)
     gl->pushMatrix();
 
     gl->translateMatrix(lwlib_ExpandVector(priv.pan));
+    gl->translateMatrix((int)Imgui::mapViewOriginX(), 0, 0);
 
     const int grid = priv.grid;
 
@@ -5813,15 +5823,17 @@ void MapTool::draw(Gl *gl)
         if (half == 0)
         {
             glEnable(GL_SCISSOR_TEST);
-            glScissor(0, 0, getActiveViewDims().v[0], getActiveViewDims().v[1]);
+            glScissor((int)Imgui::mapViewOriginX(), 0,
+                      getActiveViewDims().v[0], getActiveViewDims().v[1]);
             gl->pushMatrix();
             priv.nonPodData->drawTilesCb();
         }
         else if (!activeView3DWindow.activeDisplay &&
-                 getActiveViewDims().v[0] < priv.gl->getDims().v[0])
+                 priv.planeEditMode == MapTool_PlaneEditMode::Light)
         {
             glEnable(GL_SCISSOR_TEST);
-            glScissor(getActiveViewDims().v[0], 0, getActiveViewDims().v[0], getActiveViewDims().v[1]);
+            glScissor((int)Imgui::mapViewOriginX() + getActiveViewDims().v[0], 0,
+                      getActiveViewDims().v[0], getActiveViewDims().v[1]);
             gl->pushMatrix();
             gl->translateMatrix(getActiveViewDims().v[0], 0, 0);
             priv.nonPodData->otherDrawTilesCb();
@@ -5895,6 +5907,12 @@ void MapTool::draw(Gl *gl)
 
 void MapTool::drawImgui()
 {
+    static int previousToolPanelWidth = 0;
+    const int toolPanelWidth = (int)Imgui::reservedToolPanelWidth();
+    if (toolPanelWidth != previousToolPanelWidth && activeView3DWindow.activeDisplay)
+        prepare3DView();
+    previousToolPanelWidth = toolPanelWidth;
+
     if (priv.picker->imgui())
     {
         pickerReturned();
@@ -5911,14 +5929,18 @@ void MapTool::drawImgui()
         }
     }
 
-    Imgui::setNextToolWindowGeometryFromRight(272.0f, 44.0f, ImVec2(260.0f, 0.0f),
-                                              ImVec2(230.0f, 240.0f), ImVec2(340.0f, 620.0f));
-    if (ImGui::Begin("Map tools##maptool"))
+    if (Imgui::toolPanelsDocked())
+        Imgui::setNextToolPanelGeometry(Imgui::ToolPanel::MapTools);
+    else
+        Imgui::setNextToolWindowGeometryFromRight(272.0f, 44.0f, ImVec2(260.0f, 0.0f),
+                                                  ImVec2(230.0f, 240.0f), ImVec2(340.0f, 620.0f));
+    if (ImGui::Begin("Map tools##maptool", nullptr, Imgui::toolPanelWindowFlags()))
     {
         drawImguiMapTools();
     }
     ImGui::End();
     drawStatusAndMessages();
+    Imgui::drawToolPanelDivider();
 }
 
 void MapTool::drawImguiMapTools()
@@ -6576,6 +6598,7 @@ lwlib::Point4b MapTool::getLightTileDrawColor(MapTool_LightLevel_t tile, MapTool
 lwlib::Point2i MapTool::getActiveViewDims()
 {
     auto glDims = priv.gl->getDims();
+    glDims.v[0] -= (int)Imgui::reservedToolPanelWidth();
     if (activeView3DWindow.activeDisplay)
         glDims.v[0] -= activeView3DWindow.renderSurf->w;
     else if (priv.planeEditMode == MapTool_PlaneEditMode::Light)

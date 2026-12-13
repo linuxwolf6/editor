@@ -26,7 +26,9 @@
 
 #if LW_IMGUI_ACTIVE
 #include <imgui.h>
+#include <imgui_internal.h>
 #include <cstring>
+#include <cstdio>
 #ifdef USE_GLFW
 #include <imgui_impl_glfw.h>
 #else
@@ -38,6 +40,53 @@
 using namespace lwlib;
 
 #if LW_IMGUI_ACTIVE
+
+static Imgui::ToolLayout g_toolLayout = Imgui::ToolLayout::Floating;
+static float g_toolPanelWidth = 360.0f;
+static bool g_pickerPanelVisible = true;
+static bool g_editPanelVisible = false;
+static int g_toolPanelSettingsEntry;
+
+static void *ToolPanelSettingsReadOpen(ImGuiContext *, ImGuiSettingsHandler *, const char *name)
+{
+	return strcmp(name, "ToolPanels") == 0 ? &g_toolPanelSettingsEntry : nullptr;
+}
+
+static void ToolPanelSettingsReadLine(ImGuiContext *, ImGuiSettingsHandler *, void *,
+	const char *line)
+{
+	int layout;
+	float width;
+	if (sscanf(line, "Layout=%d", &layout) == 1)
+		g_toolLayout = static_cast<Imgui::ToolLayout>(lwlib_CLIP(layout, 0,
+			static_cast<int>(Imgui::ToolLayout::Max) - 1));
+	else if (sscanf(line, "Width=%f", &width) == 1)
+		g_toolPanelWidth = lwlib_CLIP(width, 140.0f, 600.0f);
+}
+
+static void ToolPanelSettingsClearAll(ImGuiContext *, ImGuiSettingsHandler *)
+{
+	g_toolLayout = Imgui::ToolLayout::Floating;
+	g_toolPanelWidth = 360.0f;
+}
+
+static void ToolPanelSettingsWriteAll(ImGuiContext *, ImGuiSettingsHandler *, ImGuiTextBuffer *out)
+{
+	out->appendf("[Wolf3DEditor][ToolPanels]\nLayout=%d\nWidth=%.1f\n\n",
+		static_cast<int>(g_toolLayout), g_toolPanelWidth);
+}
+
+static void RegisterToolPanelSettings()
+{
+	ImGuiSettingsHandler handler;
+	handler.TypeName = "Wolf3DEditor";
+	handler.TypeHash = ImHashStr(handler.TypeName);
+	handler.ClearAllFn = ToolPanelSettingsClearAll;
+	handler.ReadOpenFn = ToolPanelSettingsReadOpen;
+	handler.ReadLineFn = ToolPanelSettingsReadLine;
+	handler.WriteAllFn = ToolPanelSettingsWriteAll;
+	ImGui::AddSettingsHandler(&handler);
+}
 
 bool Imgui::isEnabled()
 {
@@ -125,6 +174,140 @@ void Imgui::setNextToolWindowGeometryFromRight(float rightMargin, float y,
 		minimumSize, minimumMaxSize);
 }
 
+Imgui::ToolLayout Imgui::toolLayout()
+{
+	return g_toolLayout;
+}
+
+bool Imgui::toolPanelsDocked()
+{
+	return g_toolLayout == ToolLayout::RightSidebar || g_toolLayout == ToolLayout::LeftSidebar;
+}
+
+float Imgui::reservedToolPanelWidth()
+{
+	if (!toolPanelsDocked())
+		return 0.0f;
+
+	const float displayWidth = ImGui::GetIO().DisplaySize.x;
+	const float maximumWidth = lwlib_MAX(140.0f, lwlib_MIN(600.0f, displayWidth - 320.0f));
+	g_toolPanelWidth = lwlib_CLIP(g_toolPanelWidth, 140.0f, maximumWidth);
+	return g_toolPanelWidth;
+}
+
+float Imgui::mapViewOriginX()
+{
+	return g_toolLayout == ToolLayout::LeftSidebar ? reservedToolPanelWidth() : 0.0f;
+}
+
+int Imgui::toolPanelWindowFlags()
+{
+	if (!toolPanelsDocked())
+		return 0;
+	return ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize |
+		ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings;
+}
+
+void Imgui::setEditToolPanelVisible(bool visible)
+{
+	g_editPanelVisible = visible;
+}
+
+void Imgui::setPickerToolPanelVisible(bool visible)
+{
+	g_pickerPanelVisible = visible;
+}
+
+void Imgui::setNextToolPanelGeometry(ToolPanel panel)
+{
+	if (!toolPanelsDocked())
+		return;
+
+	const ImVec2 displaySize = ImGui::GetIO().DisplaySize;
+	const float panelWidth = reservedToolPanelWidth();
+	const float statusHeight = statusBarHeight("");
+	const float availableHeight = lwlib_MAX(120.0f, displaySize.y - statusHeight);
+	const bool visible[] = {true, g_pickerPanelVisible, g_editPanelVisible};
+	const float weights[] = {0.34f, 0.38f, 0.28f};
+	float totalWeight = 0.0f;
+	for (int i = 0; i < 3; ++i)
+	{
+		if (visible[i])
+			totalWeight += weights[i];
+	}
+
+	float y = 0.0f;
+	float panelHeight = availableHeight;
+	const int panelIndex = static_cast<int>(panel);
+	for (int i = 0; i < panelIndex; ++i)
+	{
+		if (visible[i])
+			y += availableHeight * weights[i] / totalWeight;
+	}
+	if (visible[panelIndex])
+		panelHeight = availableHeight * weights[panelIndex] / totalWeight;
+	else
+		panelHeight = 1.0f;
+	if (panelIndex == 2 && visible[panelIndex])
+		panelHeight = availableHeight - y;
+
+	const float panelX = g_toolLayout == ToolLayout::LeftSidebar ? 0.0f :
+		displaySize.x - panelWidth;
+	ImGui::SetNextWindowPos(ImVec2(panelX, y), ImGuiCond_Always);
+	ImGui::SetNextWindowSize(ImVec2(panelWidth, panelHeight), ImGuiCond_Always);
+}
+
+void Imgui::drawToolLayoutControl()
+{
+	int layout = static_cast<int>(g_toolLayout);
+	if (ImGui::Combo("Tool layout", &layout,
+		"Floating popups\0Right sidebar\0Left sidebar\0"))
+	{
+		g_toolLayout = static_cast<ToolLayout>(lwlib_CLIP(layout, 0,
+			static_cast<int>(ToolLayout::Max) - 1));
+		ImGui::MarkIniSettingsDirty();
+	}
+}
+
+void Imgui::drawToolPanelDivider()
+{
+	if (!toolPanelsDocked())
+		return;
+
+	const ImVec2 displaySize = ImGui::GetIO().DisplaySize;
+	const float panelWidth = reservedToolPanelWidth();
+	const float height = lwlib_MAX(120.0f, displaySize.y - statusBarHeight(""));
+	constexpr float dividerWidth = 8.0f;
+	const float dividerX = g_toolLayout == ToolLayout::LeftSidebar ?
+		panelWidth - dividerWidth * 0.5f :
+		displaySize.x - panelWidth - dividerWidth * 0.5f;
+	ImGui::SetNextWindowPos(ImVec2(dividerX, 0.0f),
+		ImGuiCond_Always);
+	ImGui::SetNextWindowSize(ImVec2(dividerWidth, height), ImGuiCond_Always);
+	const ImGuiWindowFlags flags = ImGuiWindowFlags_NoDecoration |
+		ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoFocusOnAppearing |
+		ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize |
+		ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoBackground |
+		ImGuiWindowFlags_NoBringToFrontOnFocus;
+	if (ImGui::Begin("##ToolPanelDivider", nullptr, flags))
+	{
+		ImGui::InvisibleButton("##drag", ImVec2(dividerWidth, height));
+		if (ImGui::IsItemHovered() || ImGui::IsItemActive())
+			ImGui::SetMouseCursor(ImGuiMouseCursor_ResizeEW);
+		if (ImGui::IsItemActive() && ImGui::GetIO().MouseDelta.x != 0.0f)
+		{
+			g_toolPanelWidth += (g_toolLayout == ToolLayout::LeftSidebar ? 1.0f : -1.0f) *
+				ImGui::GetIO().MouseDelta.x;
+			ImGui::MarkIniSettingsDirty();
+		}
+		const ImVec2 windowPos = ImGui::GetWindowPos();
+		const float x = windowPos.x + dividerWidth * 0.5f;
+		ImGui::GetWindowDrawList()->AddLine(ImVec2(x, 0.0f), ImVec2(x, height),
+			ImGui::GetColorU32(ImGuiCol_SeparatorHovered), 2.0f);
+	}
+	ImGui::End();
+}
+
 bool Imgui::wantsCaptureMouse()
 {
 	return ImGui::GetIO().WantCaptureMouse;
@@ -156,6 +339,7 @@ void Imgui::init(SDL_Window *window, SDL_GLContext context)
 {
 	IMGUI_CHECKVERSION();
 	ImGui::CreateContext();
+	RegisterToolPanelSettings();
 	ImGui::StyleColorsDark();
 	ImGui::GetIO().Fonts->AddFontDefaultVector();
 
@@ -244,6 +428,51 @@ void Imgui::setNextToolWindowGeometry(const ImVec2 &, const ImVec2 &, const ImVe
 
 void Imgui::setNextToolWindowGeometryFromRight(float, float, const ImVec2 &, const ImVec2 &,
 	const ImVec2 &)
+{
+}
+
+Imgui::ToolLayout Imgui::toolLayout()
+{
+	return ToolLayout::Floating;
+}
+
+bool Imgui::toolPanelsDocked()
+{
+	return false;
+}
+
+float Imgui::reservedToolPanelWidth()
+{
+	return 0.0f;
+}
+
+float Imgui::mapViewOriginX()
+{
+	return 0.0f;
+}
+
+int Imgui::toolPanelWindowFlags()
+{
+	return 0;
+}
+
+void Imgui::setEditToolPanelVisible(bool)
+{
+}
+
+void Imgui::setPickerToolPanelVisible(bool)
+{
+}
+
+void Imgui::setNextToolPanelGeometry(ToolPanel)
+{
+}
+
+void Imgui::drawToolLayoutControl()
+{
+}
+
+void Imgui::drawToolPanelDivider()
 {
 }
 
