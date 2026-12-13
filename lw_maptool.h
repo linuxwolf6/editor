@@ -190,6 +190,8 @@ typedef struct MapTool_CommandSet_s
     Command *ambush;
     Command *toggleGrid;
     Command *saveMaps;
+    Command *mapHistoryUndo;
+    Command *mapHistoryRedo;
     Command *loadMaps;
     Command *exportConfig;
     Command *picker;
@@ -442,6 +444,20 @@ class MapTool : public Tool {
     MapToolDisp disp;
     std::map<int, bool> pfBlockActorMap;
     ActiveView3DWindow activeView3DWindow;
+
+    bool mapHistoryCurrentTarget(std::filesystem::path &target) const;
+    void mapHistorySetEnabled(bool enabled);
+    void mapHistoryOpen(const std::filesystem::path &target);
+    void mapHistoryUpdate();
+    void mapHistoryReconcileCurrent();
+    void mapHistoryApplyCurrentPosition();
+    void mapHistorySave();
+    void mapHistoryCommitCurrent();
+    bool mapHistoryUndo();
+    bool mapHistoryRedo();
+    bool mapHistoryRollback(std::size_t entry);
+    void mapHistoryReset();
+    void drawImguiMapHistory();
 
     void map_UpdateEdit(Edit *edit);
 
