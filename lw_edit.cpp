@@ -2781,7 +2781,10 @@ void Edit::drawImgui(int &fontSizePercent)
 	else
 		Imgui::setNextToolWindowGeometry(ImVec2(20.0f, 40.0f), ImVec2(520.0f, 560.0f),
 			ImVec2(360.0f, 300.0f), ImVec2(560.0f, 620.0f));
-	if (ImGui::Begin("Edit", &priv.active, Imgui::toolPanelWindowFlags()))
+	const bool editWindowVisible = ImGui::Begin("Edit", &priv.active,
+		Imgui::toolPanelWindowFlags());
+	Imgui::setEditToolPanelVisible(priv.active);
+	if (editWindowVisible)
 	{
 		Imgui::drawToolLayoutControl();
 		Imgui::drawFontSizeControl(fontSizePercent);
@@ -2982,6 +2985,7 @@ void Edit::updateFrame()
 void Edit::setActive(bool active)
 {
 	priv.active = active;
+	Imgui::setEditToolPanelVisible(active);
 }
 
 bool Edit::isActive()
