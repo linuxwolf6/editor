@@ -458,7 +458,9 @@ Picker::Picker(
 	persistedObjType = priv.objType;
 	for (int i = 0; i < 9; ++i)
 		priv.boundItemTypes[i] = -1;
-	boundItemsPath = gameSpecificDataPath / "picker-bindings.txt";
+	boundItemsPath = std::filesystem::current_path() / ".editor" /
+		"picker-bindings.txt";
+	legacyBoundItemsPath = gameSpecificDataPath / "picker-bindings.txt";
 
 	priv.keys = keys;
 	priv.gl = gl;
@@ -468,7 +470,7 @@ Picker::Picker(
 	priv.mouse = mouse;
 	priv.palette = palette;
 	priv.delegateAPI = delegateAPI;
-	priv.imguiOpen = true;
+	priv.imguiOpen = Imgui::initialPickerToolPanelVisible();
 	priv.tilesAcross = 4;
 	priv.tilesDown = 1;
 	priv.tileMoveSensitivity = 0.005;
@@ -892,6 +894,7 @@ bool Picker::imgui()
 			ImVec2(280.0f, 240.0f), ImVec2(520.0f, 760.0f));
 	const bool pickerWindowVisible = ImGui::Begin("Picker", &priv.imguiOpen,
 		Imgui::toolPanelWindowFlags());
+	Imgui::setPickerToolPanelVisible(priv.imguiOpen);
 	priv.imguiHovered = ImGui::IsWindowHovered(ImGuiHoveredFlags_RootAndChildWindows);
 	if (!pickerWindowVisible)
 	{
@@ -1183,6 +1186,7 @@ bool Picker::imgui()
 void Picker::toggleImgui()
 {
 	priv.imguiOpen = !priv.imguiOpen;
+	Imgui::setPickerToolPanelVisible(priv.imguiOpen);
 }
 
 bool Picker::imguiOpen() const
@@ -1226,7 +1230,19 @@ void Picker::bindItem(int slot, Picker_ObjType::e type, int tile)
 
 void Picker::loadBoundItems()
 {
-	std::ifstream file(boundItemsPath);
+	std::ifstream file;
+	bool migrateLegacy = false;
+	std::error_code error;
+	if (!std::filesystem::exists(boundItemsPath, error) && !error &&
+		legacyBoundItemsPath != boundItemsPath)
+	{
+		file.open(legacyBoundItemsPath);
+		migrateLegacy = static_cast<bool>(file);
+	}
+	else
+	{
+		file.open(boundItemsPath);
+	}
 	std::string line;
 	while (std::getline(file, line))
 	{
@@ -1278,6 +1294,8 @@ void Picker::loadBoundItems()
 		}
 	}
 	persistedObjType = priv.objType;
+	if (migrateLegacy)
+		saveBoundItems();
 }
 
 void Picker::saveBoundItems()

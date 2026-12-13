@@ -121,6 +121,7 @@ namespace lwlib
             const TilesetPreview* tilesetPreviewPtr;
 		} priv;
 		std::filesystem::path boundItemsPath;
+		std::filesystem::path legacyBoundItemsPath;
 		Picker_ObjType::e persistedObjType;
 
 		Img_t captionImg(const std::string &str);

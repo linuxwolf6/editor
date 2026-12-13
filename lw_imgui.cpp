@@ -29,6 +29,8 @@
 #include <imgui_internal.h>
 #include <cstring>
 #include <cstdio>
+#include <filesystem>
+#include <string>
 #ifdef USE_GLFW
 #include <imgui_impl_glfw.h>
 #else
@@ -46,18 +48,45 @@ static float g_toolPanelWidth = 360.0f;
 static bool g_pickerPanelVisible = true;
 static bool g_editPanelVisible = false;
 static int g_toolPanelSettingsEntry;
+static int g_fontSizeSettingsEntry;
+static int g_fontSizePercent = Imgui::FontSizeDefaultPercent;
+static bool g_fontSizePercentHasSavedValue;
+static bool g_fontSizePercentApplied;
+static std::string g_iniFilename;
 
 static void *ToolPanelSettingsReadOpen(ImGuiContext *, ImGuiSettingsHandler *, const char *name)
 {
-	return strcmp(name, "ToolPanels") == 0 ? &g_toolPanelSettingsEntry : nullptr;
+	if (strcmp(name, "ToolPanels") == 0)
+		return &g_toolPanelSettingsEntry;
+	if (strcmp(name, "FontSize") == 0)
+		return &g_fontSizeSettingsEntry;
+	return nullptr;
 }
 
-static void ToolPanelSettingsReadLine(ImGuiContext *, ImGuiSettingsHandler *, void *,
+static void ToolPanelSettingsReadLine(ImGuiContext *, ImGuiSettingsHandler *, void *entry,
 	const char *line)
 {
 	int layout;
 	float width;
-	if (sscanf(line, "Layout=%d", &layout) == 1)
+	int fontSizePercent;
+	int panelVisible;
+	if (entry == &g_fontSizeSettingsEntry &&
+		sscanf(line, "Percent=%d", &fontSizePercent) == 1 &&
+		fontSizePercent >= Imgui::FontSizeMinPercent &&
+		fontSizePercent <= Imgui::FontSizeMaxPercent)
+	{
+		g_fontSizePercent = fontSizePercent;
+		g_fontSizePercentHasSavedValue = true;
+	}
+	else if (entry == &g_toolPanelSettingsEntry &&
+		sscanf(line, "PickerVisible=%d", &panelVisible) == 1 &&
+		(panelVisible == 0 || panelVisible == 1))
+		g_pickerPanelVisible = panelVisible != 0;
+	else if (entry == &g_toolPanelSettingsEntry &&
+		sscanf(line, "EditVisible=%d", &panelVisible) == 1 &&
+		(panelVisible == 0 || panelVisible == 1))
+		g_editPanelVisible = panelVisible != 0;
+	else if (sscanf(line, "Layout=%d", &layout) == 1)
 		g_toolLayout = static_cast<Imgui::ToolLayout>(lwlib_CLIP(layout, 0,
 			static_cast<int>(Imgui::ToolLayout::Max) - 1));
 	else if (sscanf(line, "Width=%f", &width) == 1)
@@ -68,12 +97,20 @@ static void ToolPanelSettingsClearAll(ImGuiContext *, ImGuiSettingsHandler *)
 {
 	g_toolLayout = Imgui::ToolLayout::Floating;
 	g_toolPanelWidth = 360.0f;
+	g_pickerPanelVisible = true;
+	g_editPanelVisible = false;
+	g_fontSizePercent = Imgui::FontSizeDefaultPercent;
+	g_fontSizePercentHasSavedValue = false;
+	g_fontSizePercentApplied = false;
 }
 
 static void ToolPanelSettingsWriteAll(ImGuiContext *, ImGuiSettingsHandler *, ImGuiTextBuffer *out)
 {
-	out->appendf("[Wolf3DEditor][ToolPanels]\nLayout=%d\nWidth=%.1f\n\n",
-		static_cast<int>(g_toolLayout), g_toolPanelWidth);
+	out->appendf("[Wolf3DEditor][ToolPanels]\nLayout=%d\nWidth=%.1f\n"
+		"PickerVisible=%d\nEditVisible=%d\n\n",
+		static_cast<int>(g_toolLayout), g_toolPanelWidth,
+		g_pickerPanelVisible ? 1 : 0, g_editPanelVisible ? 1 : 0);
+	out->appendf("[Wolf3DEditor][FontSize]\nPercent=%d\n\n", g_fontSizePercent);
 }
 
 static void RegisterToolPanelSettings()
@@ -210,12 +247,30 @@ int Imgui::toolPanelWindowFlags()
 
 void Imgui::setEditToolPanelVisible(bool visible)
 {
-	g_editPanelVisible = visible;
+	if (g_editPanelVisible != visible)
+	{
+		g_editPanelVisible = visible;
+		ImGui::MarkIniSettingsDirty();
+	}
 }
 
 void Imgui::setPickerToolPanelVisible(bool visible)
 {
-	g_pickerPanelVisible = visible;
+	if (g_pickerPanelVisible != visible)
+	{
+		g_pickerPanelVisible = visible;
+		ImGui::MarkIniSettingsDirty();
+	}
+}
+
+bool Imgui::initialEditToolPanelVisible()
+{
+	return g_editPanelVisible;
+}
+
+bool Imgui::initialPickerToolPanelVisible()
+{
+	return g_pickerPanelVisible;
 }
 
 void Imgui::setNextToolPanelGeometry(ToolPanel panel)
@@ -339,7 +394,28 @@ void Imgui::init(SDL_Window *window, SDL_GLContext context)
 {
 	IMGUI_CHECKVERSION();
 	ImGui::CreateContext();
+	std::error_code error;
+	const auto editorDir = std::filesystem::current_path() / ".editor";
+	std::filesystem::create_directories(editorDir, error);
+	const auto iniPath = editorDir / "imgui.ini";
+	if (!error)
+	{
+		std::error_code existsError;
+		if (!std::filesystem::exists(iniPath, existsError) && !existsError)
+		{
+			std::error_code copyError;
+			std::filesystem::copy_file("imgui.ini", iniPath,
+				std::filesystem::copy_options::none, copyError);
+		}
+		g_iniFilename = iniPath.string();
+	}
+	else
+	{
+		g_iniFilename = (std::filesystem::path(".editor") / "imgui.ini").string();
+	}
+	ImGui::GetIO().IniFilename = g_iniFilename.c_str();
 	RegisterToolPanelSettings();
+	ImGui::LoadIniSettingsFromDisk(g_iniFilename.c_str());
 	ImGui::StyleColorsDark();
 	ImGui::GetIO().Fonts->AddFontDefaultVector();
 
@@ -354,6 +430,7 @@ void Imgui::init(SDL_Window *window, SDL_GLContext context)
 
 void Imgui::shutdown()
 {
+	ImGui::SaveIniSettingsToDisk(ImGui::GetIO().IniFilename);
 	ImGui_ImplOpenGL3_Shutdown();
 #ifdef USE_GLFW
 	ImGui_ImplGlfw_Shutdown();
@@ -363,7 +440,7 @@ void Imgui::shutdown()
 	ImGui::DestroyContext();
 }
 
-void Imgui::newFrame(int fontSizePercent)
+void Imgui::newFrame(int &fontSizePercent)
 {
 	ImGui_ImplOpenGL3_NewFrame();
 #ifdef USE_GLFW
@@ -371,14 +448,30 @@ void Imgui::newFrame(int fontSizePercent)
 #else
 	ImGui_ImplSDL2_NewFrame();
 #endif
+	if (!g_fontSizePercentApplied)
+	{
+		if (g_fontSizePercentHasSavedValue)
+			fontSizePercent = g_fontSizePercent;
+		else
+		{
+			g_fontSizePercent = fontSizePercent;
+			ImGui::MarkIniSettingsDirty();
+		}
+		g_fontSizePercentApplied = true;
+	}
 	ImGui::GetStyle().FontScaleMain = fontSizePercent / 100.0f;
 	ImGui::NewFrame();
 }
 
 void Imgui::drawFontSizeControl(int &fontSizePercent)
 {
-	ImGui::SliderInt("Font size", &fontSizePercent, FontSizeMinPercent, FontSizeMaxPercent, "%d%%",
-		ImGuiSliderFlags_AlwaysClamp);
+	if (ImGui::SliderInt("Font size", &fontSizePercent, FontSizeMinPercent,
+		FontSizeMaxPercent, "%d%%", ImGuiSliderFlags_AlwaysClamp))
+	{
+		g_fontSizePercent = fontSizePercent;
+		g_fontSizePercentHasSavedValue = true;
+		ImGui::MarkIniSettingsDirty();
+	}
 }
 
 void Imgui::processEvent(const SDL_Event *event)
@@ -464,6 +557,16 @@ void Imgui::setPickerToolPanelVisible(bool)
 {
 }
 
+bool Imgui::initialEditToolPanelVisible()
+{
+	return false;
+}
+
+bool Imgui::initialPickerToolPanelVisible()
+{
+	return true;
+}
+
 void Imgui::setNextToolPanelGeometry(ToolPanel)
 {
 }
@@ -508,7 +611,7 @@ void Imgui::shutdown()
 {
 }
 
-void Imgui::newFrame(int)
+void Imgui::newFrame(int &)
 {
 }
 

@@ -654,9 +654,6 @@ static void ED_AddToEdit(ED_t ed, lwlib::Edit *edit)
 	edit->addItem_int("lrPack", &priv->lrPack);
 	edit->addItem_string("gameExt", priv->gameExt, sizeof(priv->gameExt));
 	edit->addItem_int("mapPlanes", &priv->mapPlanes);
-	lwlib_Edit_AddGroup(edit, "imgui",
-		edit->addItem_int("fontSizePercent", &priv->fontSizePercent));
-	edit->setItemEnabled("imgui", false);
 	if (priv->fontSizePercent < lwlib::Imgui::FontSizeMinPercent ||
 		priv->fontSizePercent > lwlib::Imgui::FontSizeMaxPercent)
 	{
@@ -809,6 +806,7 @@ ED_t ED_New(const std::filesystem::path &programDataPath, const std::filesystem:
 	priv->font->setGl(priv->gl);
 
 	priv->edit = new lwlib::Edit();
+	priv->edit->setActive(lwlib::Imgui::initialEditToolPanelVisible());
 	priv->edit->setKeys(priv->keys);
 	priv->edit->setFont(priv->font);
 	priv->edit->setStringHistoryFile((gameSpecificDataPath / "edit-history.txt").string().c_str());
@@ -1270,6 +1268,13 @@ static void ED_DarkenBackdrop(ED_t ed)
 
 void ED_LaunchMenu(ED_t ed)
 {
+	lwlib_GetPrivAssert(ED_Priv_t, ed);
+	priv->edit->setActive(lwlib::Imgui::initialEditToolPanelVisible());
+	if (priv->picker->imguiOpen() !=
+		lwlib::Imgui::initialPickerToolPanelVisible())
+	{
+		priv->picker->toggleImgui();
+	}
 	ED_DarkenBackdrop(ed);
 	ED_LoopMenu(ed);
 }

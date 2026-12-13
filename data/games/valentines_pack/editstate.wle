@@ -11778,6 +11778,3 @@ true                     enableDoorThemes
 27                   lrPack
 "wl6"                gameExt
 3                    mapPlanes
-                     [imgui]
-100                      fontSizePercent
-                     [imgui]

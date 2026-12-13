@@ -75,6 +75,8 @@ namespace lwlib
 		int toolPanelWindowFlags();
 		void setEditToolPanelVisible(bool visible);
 		void setPickerToolPanelVisible(bool visible);
+		bool initialEditToolPanelVisible();
+		bool initialPickerToolPanelVisible();
 		void setNextToolPanelGeometry(ToolPanel panel);
 		void drawToolLayoutControl();
 		void drawToolPanelDivider();
@@ -99,7 +101,7 @@ namespace lwlib
 		void shutdown();
 
 		// Begin a new imgui frame; call after event polling.
-		void newFrame(int fontSizePercent);
+		void newFrame(int &fontSizePercent);
 
 #ifdef USE_IMGUI
 		void drawFontSizeControl(int &fontSizePercent);
