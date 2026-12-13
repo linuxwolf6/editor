@@ -958,6 +958,15 @@ bool Picker::imgui()
 
 	ImGui::SetNextItemWidth(-1.0f);
 	ImGui::InputTextWithHint("##pickerFilter", "Filter items", filter, sizeof(filter));
+	if (priv.objType == Picker_ObjType::BoundItems && ImGui::Button("Clear bindings"))
+	{
+		for (int slot = 0; slot < 9; ++slot)
+		{
+			priv.boundItemTypes[slot] = -1;
+			priv.boundItemTiles[slot] = -1;
+		}
+		saveBoundItems();
+	}
 	if (priv.objType == Picker_ObjType::EnemyActor)
 	{
 		int skillFilterIndex = priv.enemySkillFilter < 0 ? 0 : priv.enemySkillFilter;
