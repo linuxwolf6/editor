@@ -23,6 +23,8 @@
 #include <functional>
 #include <fstream>
 #include <cstdio>
+#include <chrono>
+#include <cstdint>
 #include <cstring>
 #include <ctime>
 #include <iomanip>
@@ -994,6 +996,24 @@ struct MapTool::NonPodData
     char singleMapSaveFilename[256] = "map.map";
     int singleMapSaveFormat = 0;
     std::array<SingleMapSource, MapTool_Const::NumMaps> singleMapSources;
+    struct MapHistoryEntry
+    {
+        MapTool_Map_t map{};
+        int64_t timestamp = 0;
+    };
+    std::filesystem::path mapHistoryFile;
+    std::string mapHistoryKey;
+    std::vector<MapHistoryEntry> mapHistoryEntries;
+    MapTool_Map_t mapHistoryObserved{};
+    std::size_t mapHistoryCursor = 0;
+    std::size_t mapHistorySelected = 0;
+    int mapHistoryMaxSizeMb = 64;
+    bool mapHistoryEnabled = false;
+    bool mapHistoryLoaded = false;
+    bool mapHistoryMapLoaded = false;
+    bool mapHistoryHasObserved = false;
+    bool mapHistoryPending = false;
+    std::chrono::steady_clock::time_point mapHistoryLastEdit{};
 };
 
 void MapTool::map_UpdateEdit(Edit *edit)
@@ -1194,6 +1214,7 @@ bool MapTool::loadSingleMapFile(const std::filesystem::path &path)
     source.path = path;
     source.fileFormat = loadedFileFormat;
     source.loaded = true;
+    priv.nonPodData->mapHistoryMapLoaded = true;
     if (loadedMap.secretLevelIndex == 0)
     {
         priv.maps[priv.mapIndex].secretLevelIndex = map_ComputeSecretLevel(&priv.maps[priv.mapIndex]);
@@ -3806,6 +3827,10 @@ void MapTool::commandSet_AddToEdit(Edit *edit)
     lwlib_Edit_AddGroup(edit, "ambush", priv.commandSet.ambush->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "toggleGrid", priv.commandSet.toggleGrid->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "saveMaps", priv.commandSet.saveMaps->addToEdit(edit));
+    lwlib_Edit_AddGroup(edit, "mapHistoryUndo",
+                        priv.commandSet.mapHistoryUndo->addToEdit(edit));
+    lwlib_Edit_AddGroup(edit, "mapHistoryRedo",
+                        priv.commandSet.mapHistoryRedo->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "loadMaps", priv.commandSet.loadMaps->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "exportConfig", priv.commandSet.exportConfig->addToEdit(edit));
     lwlib_Edit_AddGroup(edit, "picker", priv.commandSet.picker->addToEdit(edit));
@@ -4250,6 +4275,10 @@ MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t key
     vec_push(priv.commandSet.all, CommandPtr_t, priv.commandSet.toggleGrid);
     priv.commandSet.saveMaps = new Command();
     vec_push(priv.commandSet.all, CommandPtr_t, priv.commandSet.saveMaps);
+    priv.commandSet.mapHistoryUndo = new Command();
+    vec_push(priv.commandSet.all, CommandPtr_t, priv.commandSet.mapHistoryUndo);
+    priv.commandSet.mapHistoryRedo = new Command();
+    vec_push(priv.commandSet.all, CommandPtr_t, priv.commandSet.mapHistoryRedo);
     priv.commandSet.loadMaps = new Command();
     vec_push(priv.commandSet.all, CommandPtr_t, priv.commandSet.loadMaps);
     priv.commandSet.exportConfig = new Command();
@@ -4644,6 +4673,565 @@ void MapTool::ignoreMButtonsView3D(std::vector<Mouse_Button::e> &v) const
     if (buttonmouse[2] != bt_nobutton) v.push_back(Mouse_Button::Middle);
 }
 
+static constexpr char MapTool_HistoryMagic[] = "LWMHIST1";
+static constexpr uint32_t MapTool_HistoryVersion = 2;
+static constexpr std::size_t MapTool_HistoryDebounceMs = 500;
+
+bool MapTool::mapHistoryCurrentTarget(std::filesystem::path &target) const
+{
+    if (priv.mapIndex < 0 || priv.mapIndex >= MapTool_Const::NumMaps)
+    {
+        return false;
+    }
+
+    const auto &source = priv.nonPodData->singleMapSources[priv.mapIndex];
+    if (source.loaded && !source.path.empty())
+    {
+        target = source.path;
+    }
+    else if (priv.fileFormat == MapTool_FileFormat::Game)
+    {
+        target = std::filesystem::current_path() / (std::string("gamemaps.") + extension);
+    }
+    else if (priv.mapIndex < vec_size(priv.rawMapEntrySeq) &&
+             vec_at(priv.rawMapEntrySeq, priv.mapIndex).rawFileName.v[0] != '\0')
+    {
+        target = priv.nonPodData->rawmapsPath /
+                 vec_at(priv.rawMapEntrySeq, priv.mapIndex).rawFileName.v;
+    }
+    else if (priv.rawFileName[0] != '\0')
+    {
+        target = priv.nonPodData->rawmapsPath / priv.rawFileName.v;
+    }
+    else
+    {
+        return false;
+    }
+
+    std::error_code error;
+    return std::filesystem::is_regular_file(target, error) && !error;
+}
+
+void MapTool::mapHistoryOpen(const std::filesystem::path &target)
+{
+    auto &history = *priv.nonPodData;
+    std::error_code error;
+    const auto absoluteTarget = std::filesystem::absolute(target, error).lexically_normal();
+    const std::string targetKey = (error ? target : absoluteTarget).generic_string() +
+        (priv.fileFormat == MapTool_FileFormat::Game &&
+         !history.singleMapSources[priv.mapIndex].loaded
+             ? "#map=" + std::to_string(priv.mapIndex)
+             : "");
+
+    if (history.mapHistoryKey == targetKey && history.mapHistoryLoaded)
+    {
+        return;
+    }
+
+    uint64_t hash = UINT64_C(14695981039346656037);
+    for (unsigned char character : targetKey)
+    {
+        hash ^= character;
+        hash *= UINT64_C(1099511628211);
+    }
+
+    std::string stem = target.filename().stem().string();
+    for (char &character : stem)
+    {
+        if (!((character >= 'a' && character <= 'z') ||
+              (character >= 'A' && character <= 'Z') ||
+              (character >= '0' && character <= '9') || character == '-' || character == '_'))
+        {
+            character = '_';
+        }
+    }
+    std::ostringstream filename;
+    filename << (stem.empty() ? "map" : stem) << '_' << std::hex << hash << ".history";
+    history.mapHistoryFile = std::filesystem::current_path() / ".map_history" / filename.str();
+    history.mapHistoryKey = targetKey;
+    history.mapHistoryEntries.clear();
+    history.mapHistoryCursor = 0;
+    history.mapHistorySelected = 0;
+    history.mapHistoryPending = false;
+    history.mapHistoryHasObserved = false;
+    history.mapHistoryEnabled = false;
+    history.mapHistoryLoaded = false;
+    history.mapHistoryMaxSizeMb = 64;
+
+    std::ifstream file(history.mapHistoryFile, std::ios::binary);
+    char magic[sizeof(MapTool_HistoryMagic) - 1] = {};
+    uint32_t version = 0;
+    uint32_t mapBytes = 0;
+    uint32_t maxSizeMb = 0;
+    uint32_t entryCount = 0;
+    int32_t cursor = 0;
+    uint8_t enabled = 0;
+    if (file)
+    {
+        file.read(magic, sizeof(magic));
+        file.read(reinterpret_cast<char *>(&version), sizeof(version));
+        file.read(reinterpret_cast<char *>(&mapBytes), sizeof(mapBytes));
+        file.read(reinterpret_cast<char *>(&maxSizeMb), sizeof(maxSizeMb));
+        file.read(reinterpret_cast<char *>(&entryCount), sizeof(entryCount));
+        file.read(reinterpret_cast<char *>(&cursor), sizeof(cursor));
+        const bool supportedVersion = version == 1 || version == MapTool_HistoryVersion;
+        if (file && std::memcmp(magic, MapTool_HistoryMagic, sizeof(magic)) == 0 &&
+            supportedVersion && mapBytes == sizeof(MapTool_Map_t) && entryCount > 0 &&
+            entryCount < 100000 && cursor >= 0 && static_cast<uint32_t>(cursor) < entryCount)
+        {
+            if (version == 1)
+            {
+                // Version 1 history files were only created while history was enabled.
+                enabled = 1;
+            }
+            else
+            {
+                file.read(reinterpret_cast<char *>(&enabled), sizeof(enabled));
+            }
+            if (file)
+            {
+                history.mapHistoryEntries.resize(entryCount);
+                bool valid = true;
+                for (auto &entry : history.mapHistoryEntries)
+                {
+                    file.read(reinterpret_cast<char *>(&entry.timestamp), sizeof(entry.timestamp));
+                    file.read(reinterpret_cast<char *>(&entry.map), sizeof(entry.map));
+                    if (!file)
+                    {
+                        valid = false;
+                        break;
+                    }
+                }
+                if (valid)
+                {
+                    history.mapHistoryCursor = static_cast<std::size_t>(cursor);
+                    history.mapHistorySelected = history.mapHistoryCursor;
+                    history.mapHistoryMaxSizeMb = static_cast<int>(std::clamp<uint32_t>(
+                        maxSizeMb, 1, 1024));
+                    history.mapHistoryEnabled = enabled != 0;
+                }
+                else
+                {
+                    history.mapHistoryEntries.clear();
+                }
+            }
+        }
+    }
+
+    history.mapHistoryLoaded = true;
+    if (history.mapHistoryEnabled)
+    {
+        mapHistoryApplyCurrentPosition();
+    }
+    else
+    {
+        std::memcpy(&history.mapHistoryObserved, &priv.maps[priv.mapIndex],
+                    sizeof(MapTool_Map_t));
+        history.mapHistoryHasObserved = true;
+    }
+}
+
+void MapTool::mapHistorySetEnabled(bool enabled)
+{
+    auto &history = *priv.nonPodData;
+    if (enabled)
+    {
+        std::filesystem::path target;
+        if (!mapHistoryCurrentTarget(target))
+        {
+            return;
+        }
+        mapHistoryOpen(target);
+        history.mapHistoryEnabled = true;
+        mapHistoryReconcileCurrent();
+        return;
+    }
+
+    if (history.mapHistoryPending)
+    {
+        mapHistoryCommitCurrent();
+    }
+    history.mapHistoryEnabled = false;
+    history.mapHistoryPending = false;
+    mapHistorySave();
+}
+
+void MapTool::mapHistoryReconcileCurrent()
+{
+    auto &history = *priv.nonPodData;
+    const auto &currentMap = priv.maps[priv.mapIndex];
+    if (history.mapHistoryEntries.empty())
+    {
+        NonPodData::MapHistoryEntry entry;
+        std::memcpy(&entry.map, &currentMap, sizeof(currentMap));
+        entry.timestamp = std::chrono::duration_cast<std::chrono::milliseconds>(
+            std::chrono::system_clock::now().time_since_epoch()).count();
+        history.mapHistoryEntries.push_back(entry);
+        history.mapHistoryCursor = 0;
+        history.mapHistorySelected = 0;
+    }
+    else
+    {
+        std::size_t matchingEntry = history.mapHistoryEntries.size();
+        for (std::size_t i = history.mapHistoryEntries.size(); i > 0; --i)
+        {
+            if (std::memcmp(&history.mapHistoryEntries[i - 1].map, &currentMap,
+                            sizeof(currentMap)) == 0)
+            {
+                matchingEntry = i - 1;
+                break;
+            }
+        }
+        if (matchingEntry != history.mapHistoryEntries.size())
+        {
+            history.mapHistoryCursor = matchingEntry;
+            history.mapHistorySelected = matchingEntry;
+        }
+        else
+        {
+            history.mapHistoryCursor = std::min(history.mapHistoryCursor,
+                                                history.mapHistoryEntries.size() - 1);
+            mapHistoryCommitCurrent();
+        }
+    }
+
+    std::memcpy(&history.mapHistoryObserved, &currentMap, sizeof(currentMap));
+    history.mapHistoryHasObserved = true;
+    history.mapHistoryPending = false;
+    mapHistorySave();
+}
+
+void MapTool::mapHistoryApplyCurrentPosition()
+{
+    auto &history = *priv.nonPodData;
+    if (history.mapHistoryEntries.empty() ||
+        history.mapHistoryCursor >= history.mapHistoryEntries.size())
+    {
+        return;
+    }
+
+    std::memcpy(&priv.maps[priv.mapIndex],
+                &history.mapHistoryEntries[history.mapHistoryCursor].map,
+                sizeof(MapTool_Map_t));
+    std::memcpy(&history.mapHistoryObserved, &priv.maps[priv.mapIndex],
+                sizeof(MapTool_Map_t));
+    history.mapHistoryHasObserved = true;
+    history.mapHistoryPending = false;
+    history.mapHistorySelected = history.mapHistoryCursor;
+    updatePfMap();
+}
+
+void MapTool::mapHistorySave()
+{
+    auto &history = *priv.nonPodData;
+    if (history.mapHistoryFile.empty() || history.mapHistoryEntries.empty())
+    {
+        return;
+    }
+
+    const uint64_t maxBytes = static_cast<uint64_t>(history.mapHistoryMaxSizeMb) * 1024 * 1024;
+    const uint64_t entryBytes = sizeof(int64_t) + sizeof(MapTool_Map_t);
+    const uint64_t fixedBytes = sizeof(MapTool_HistoryMagic) - 1 + sizeof(uint32_t) * 4 +
+                                sizeof(int32_t) + sizeof(uint8_t);
+    while (history.mapHistoryEntries.size() > 1 &&
+           fixedBytes + entryBytes * history.mapHistoryEntries.size() > maxBytes)
+    {
+        if (history.mapHistoryCursor > 0)
+        {
+            history.mapHistoryEntries.erase(history.mapHistoryEntries.begin());
+            --history.mapHistoryCursor;
+            if (history.mapHistorySelected > 0) --history.mapHistorySelected;
+        }
+        else
+        {
+            history.mapHistoryEntries.pop_back();
+            history.mapHistorySelected = std::min(history.mapHistorySelected,
+                                                  history.mapHistoryEntries.size() - 1);
+        }
+    }
+    history.mapHistoryCursor = std::min(history.mapHistoryCursor,
+                                        history.mapHistoryEntries.size() - 1);
+    history.mapHistorySelected = std::min(history.mapHistorySelected,
+                                          history.mapHistoryEntries.size() - 1);
+
+    std::error_code error;
+    std::filesystem::create_directories(history.mapHistoryFile.parent_path(), error);
+    if (error)
+    {
+        enqueueMessage("Could not create map history directory");
+        return;
+    }
+    std::ofstream file(history.mapHistoryFile, std::ios::binary | std::ios::trunc);
+    const uint32_t version = MapTool_HistoryVersion;
+    const uint32_t mapBytes = sizeof(MapTool_Map_t);
+    const uint32_t maxSizeMb = history.mapHistoryMaxSizeMb;
+    const uint32_t entryCount = static_cast<uint32_t>(history.mapHistoryEntries.size());
+    const int32_t cursor = static_cast<int32_t>(history.mapHistoryCursor);
+    const uint8_t enabled = history.mapHistoryEnabled ? 1 : 0;
+    file.write(MapTool_HistoryMagic, sizeof(MapTool_HistoryMagic) - 1);
+    file.write(reinterpret_cast<const char *>(&version), sizeof(version));
+    file.write(reinterpret_cast<const char *>(&mapBytes), sizeof(mapBytes));
+    file.write(reinterpret_cast<const char *>(&maxSizeMb), sizeof(maxSizeMb));
+    file.write(reinterpret_cast<const char *>(&entryCount), sizeof(entryCount));
+    file.write(reinterpret_cast<const char *>(&cursor), sizeof(cursor));
+    file.write(reinterpret_cast<const char *>(&enabled), sizeof(enabled));
+    for (const auto &entry : history.mapHistoryEntries)
+    {
+        file.write(reinterpret_cast<const char *>(&entry.timestamp), sizeof(entry.timestamp));
+        file.write(reinterpret_cast<const char *>(&entry.map), sizeof(entry.map));
+    }
+    if (!file)
+    {
+        enqueueMessage("Could not write map history file");
+    }
+}
+
+void MapTool::mapHistoryCommitCurrent()
+{
+    auto &history = *priv.nonPodData;
+    if (history.mapHistoryEntries.empty() || priv.mapIndex < 0 ||
+        priv.mapIndex >= MapTool_Const::NumMaps)
+    {
+        return;
+    }
+
+    const auto &currentMap = priv.maps[priv.mapIndex];
+    if (history.mapHistoryCursor < history.mapHistoryEntries.size() &&
+        std::memcmp(&history.mapHistoryEntries[history.mapHistoryCursor].map, &currentMap,
+                    sizeof(currentMap)) == 0)
+    {
+        return;
+    }
+    history.mapHistoryEntries.erase(
+        history.mapHistoryEntries.begin() + history.mapHistoryCursor + 1,
+        history.mapHistoryEntries.end());
+    NonPodData::MapHistoryEntry entry;
+    std::memcpy(&entry.map, &currentMap, sizeof(currentMap));
+    entry.timestamp = std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::system_clock::now().time_since_epoch()).count();
+    history.mapHistoryEntries.push_back(entry);
+    history.mapHistoryCursor = history.mapHistoryEntries.size() - 1;
+    history.mapHistorySelected = history.mapHistoryCursor;
+    std::memcpy(&history.mapHistoryObserved, &currentMap, sizeof(currentMap));
+    history.mapHistoryHasObserved = true;
+    history.mapHistoryPending = false;
+    mapHistorySave();
+}
+
+void MapTool::mapHistoryUpdate()
+{
+    auto &history = *priv.nonPodData;
+    std::filesystem::path target;
+    if (!mapHistoryCurrentTarget(target))
+    {
+        history.mapHistoryKey.clear();
+        history.mapHistoryFile.clear();
+        history.mapHistoryEntries.clear();
+        history.mapHistoryEnabled = false;
+        history.mapHistoryLoaded = false;
+        history.mapHistoryHasObserved = false;
+        history.mapHistoryPending = false;
+        history.mapHistoryMapLoaded = false;
+        return;
+    }
+    mapHistoryOpen(target);
+    if (history.mapHistoryMapLoaded)
+    {
+        if (history.mapHistoryEnabled) mapHistoryApplyCurrentPosition();
+        history.mapHistoryMapLoaded = false;
+    }
+    if (!history.mapHistoryEnabled)
+    {
+        return;
+    }
+
+    const auto &currentMap = priv.maps[priv.mapIndex];
+    const auto now = std::chrono::steady_clock::now();
+    if (!history.mapHistoryHasObserved)
+    {
+        std::memcpy(&history.mapHistoryObserved, &currentMap, sizeof(currentMap));
+        history.mapHistoryHasObserved = true;
+    }
+    if (std::memcmp(&history.mapHistoryObserved, &currentMap, sizeof(currentMap)) != 0)
+    {
+        std::memcpy(&history.mapHistoryObserved, &currentMap, sizeof(currentMap));
+        history.mapHistoryPending = true;
+        history.mapHistoryLastEdit = now;
+    }
+    else if (history.mapHistoryPending &&
+             std::chrono::duration_cast<std::chrono::milliseconds>(
+                 now - history.mapHistoryLastEdit).count() >= MapTool_HistoryDebounceMs)
+    {
+        mapHistoryCommitCurrent();
+    }
+}
+
+bool MapTool::mapHistoryUndo()
+{
+    auto &history = *priv.nonPodData;
+    if (!history.mapHistoryEnabled || history.mapHistoryEntries.empty())
+    {
+        return false;
+    }
+    mapHistoryCommitCurrent();
+    if (history.mapHistoryCursor == 0)
+    {
+        return false;
+    }
+    --history.mapHistoryCursor;
+    history.mapHistorySelected = history.mapHistoryCursor;
+    std::memcpy(&priv.maps[priv.mapIndex],
+                &history.mapHistoryEntries[history.mapHistoryCursor].map,
+                sizeof(MapTool_Map_t));
+    std::memcpy(&history.mapHistoryObserved, &priv.maps[priv.mapIndex], sizeof(MapTool_Map_t));
+    history.mapHistoryPending = false;
+    updatePfMap();
+    mapHistorySave();
+    return true;
+}
+
+bool MapTool::mapHistoryRedo()
+{
+    auto &history = *priv.nonPodData;
+    if (!history.mapHistoryEnabled || history.mapHistoryEntries.empty())
+    {
+        return false;
+    }
+    mapHistoryCommitCurrent();
+    if (history.mapHistoryCursor + 1 >= history.mapHistoryEntries.size())
+    {
+        return false;
+    }
+    ++history.mapHistoryCursor;
+    history.mapHistorySelected = history.mapHistoryCursor;
+    std::memcpy(&priv.maps[priv.mapIndex],
+                &history.mapHistoryEntries[history.mapHistoryCursor].map,
+                sizeof(MapTool_Map_t));
+    std::memcpy(&history.mapHistoryObserved, &priv.maps[priv.mapIndex], sizeof(MapTool_Map_t));
+    history.mapHistoryPending = false;
+    updatePfMap();
+    mapHistorySave();
+    return true;
+}
+
+bool MapTool::mapHistoryRollback(std::size_t entry)
+{
+    auto &history = *priv.nonPodData;
+    if (!history.mapHistoryEnabled || entry >= history.mapHistoryEntries.size())
+    {
+        return false;
+    }
+    history.mapHistoryCursor = entry;
+    history.mapHistorySelected = entry;
+    std::memcpy(&priv.maps[priv.mapIndex], &history.mapHistoryEntries[entry].map,
+                sizeof(MapTool_Map_t));
+    std::memcpy(&history.mapHistoryObserved, &priv.maps[priv.mapIndex], sizeof(MapTool_Map_t));
+    history.mapHistoryHasObserved = true;
+    history.mapHistoryPending = false;
+    updatePfMap();
+    mapHistorySave();
+    return true;
+}
+
+void MapTool::mapHistoryReset()
+{
+    auto &history = *priv.nonPodData;
+    if (!history.mapHistoryEnabled || history.mapHistoryFile.empty())
+    {
+        return;
+    }
+    history.mapHistoryEntries.clear();
+    history.mapHistoryCursor = 0;
+    history.mapHistorySelected = 0;
+    history.mapHistoryPending = false;
+    NonPodData::MapHistoryEntry entry;
+    std::memcpy(&entry.map, &priv.maps[priv.mapIndex], sizeof(entry.map));
+    entry.timestamp = std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::system_clock::now().time_since_epoch()).count();
+    history.mapHistoryEntries.push_back(entry);
+    std::memcpy(&history.mapHistoryObserved, &priv.maps[priv.mapIndex], sizeof(MapTool_Map_t));
+    history.mapHistoryHasObserved = true;
+    mapHistorySave();
+}
+
+void MapTool::drawImguiMapHistory()
+{
+#ifdef USE_IMGUI
+    auto &history = *priv.nonPodData;
+    std::filesystem::path target;
+    const bool hasTarget = mapHistoryCurrentTarget(target);
+    if (hasTarget) mapHistoryOpen(target);
+    ImGui::BeginDisabled(!hasTarget);
+    bool enabled = history.mapHistoryEnabled;
+    if (ImGui::Checkbox("Map history", &enabled))
+    {
+        mapHistorySetEnabled(enabled);
+    }
+    ImGui::EndDisabled();
+
+    if (!hasTarget || !history.mapHistoryEnabled || history.mapHistoryEntries.empty())
+    {
+        return;
+    }
+
+    char preview[96];
+    snprintf(preview, sizeof(preview), "%zu entries, %d MB max",
+             history.mapHistoryEntries.size(), history.mapHistoryMaxSizeMb);
+    if (ImGui::BeginCombo("History file", preview))
+    {
+        ImGui::TextWrapped("%s", history.mapHistoryFile.string().c_str());
+        if (ImGui::Button("Reset history"))
+        {
+            mapHistoryReset();
+        }
+        ImGui::SameLine();
+        ImGui::SetNextItemWidth(130.0f);
+        if (ImGui::InputInt("Maximum size (MB)", &history.mapHistoryMaxSizeMb))
+        {
+            history.mapHistoryMaxSizeMb = std::clamp(history.mapHistoryMaxSizeMb, 1, 1024);
+            mapHistorySave();
+        }
+        ImGui::BeginDisabled(history.mapHistoryCursor == 0);
+        if (ImGui::Button("Undo"))
+        {
+            mapHistoryUndo();
+        }
+        ImGui::EndDisabled();
+        ImGui::SameLine();
+        ImGui::BeginDisabled(history.mapHistoryCursor + 1 >= history.mapHistoryEntries.size());
+        if (ImGui::Button("Redo"))
+        {
+            mapHistoryRedo();
+        }
+        ImGui::EndDisabled();
+
+        ImGui::Text("Current entry: %zu / %zu", history.mapHistoryCursor + 1,
+                    history.mapHistoryEntries.size());
+        if (ImGui::BeginChild("mapHistoryEntries", ImVec2(0.0f, 150.0f), true))
+        {
+            for (std::size_t i = 0; i < history.mapHistoryEntries.size(); ++i)
+            {
+                char label[80];
+                snprintf(label, sizeof(label), "%c Entry %zu",
+                         i == history.mapHistoryCursor ? '*' : ' ', i + 1);
+                if (ImGui::Selectable(label, history.mapHistorySelected == i))
+                {
+                    history.mapHistorySelected = i;
+                }
+            }
+        }
+        ImGui::EndChild();
+        ImGui::BeginDisabled(history.mapHistorySelected == history.mapHistoryCursor);
+        if (ImGui::Button("Roll back to selected entry"))
+        {
+            mapHistoryRollback(history.mapHistorySelected);
+        }
+        ImGui::EndDisabled();
+        ImGui::EndCombo();
+    }
+#endif
+}
+
 void MapTool::updateFrame()
 {
     int tile;
@@ -4660,6 +5248,7 @@ void MapTool::updateFrame()
 
     if (priv.loadMaps)
     {
+        if (priv.nonPodData->mapHistoryEnabled) mapHistoryCommitCurrent();
         priv.loadMaps = false;
         loadFormat = priv.fileFormat;
         // still load once from game files to start with
@@ -4679,6 +5268,7 @@ void MapTool::updateFrame()
         }
         loadMaps(loadFormat);
         updatePfMap();
+        priv.nonPodData->mapHistoryMapLoaded = true;
     }
 
     if (priv.saveMaps)
@@ -4703,6 +5293,15 @@ void MapTool::updateFrame()
         {
             setAreaTile(priv.tilePos);
         }
+    }
+
+    if (priv.commandSet.mapHistoryUndo->pending())
+    {
+        mapHistoryUndo();
+    }
+    if (priv.commandSet.mapHistoryRedo->pending())
+    {
+        mapHistoryRedo();
     }
 
     pruneMessageQueue();
@@ -4899,11 +5498,13 @@ void MapTool::updateFrame()
 
     if (priv.commandSet.nextMap->pending())
     {
+        if (priv.nonPodData->mapHistoryEnabled) mapHistoryCommitCurrent();
         priv.mapIndex = (priv.mapIndex + 1) % NUMMAPS;
         updatePfMap();
     }
     if (priv.commandSet.prevMap->pending())
     {
+        if (priv.nonPodData->mapHistoryEnabled) mapHistoryCommitCurrent();
         priv.mapIndex = (priv.mapIndex + NUMMAPS - 1) % NUMMAPS;
         updatePfMap();
     }
@@ -5137,6 +5738,8 @@ void MapTool::updateFrame()
 #else
     if (view3DHasFocus() && !priv.edit->isActive()) updateView3D();
 #endif
+
+    mapHistoryUpdate();
 
     if (priv.view3D.activeDisplay != activeView3DWindow.activeDisplay ||
         priv.view3D.scale != activeView3DWindow.scale)
@@ -5982,6 +6585,7 @@ void MapTool::drawImguiMapTools()
     MapTool_ImguiCommandGroup("Common", {
         {"Save maps", priv.commandSet.saveMaps}, {"Load maps", priv.commandSet.loadMaps},
     }, true);
+    drawImguiMapHistory();
     if (ImGui::Button("Load single map", ImVec2(-1.0f, 0.0f)))
     {
         priv.nonPodData->selectedSingleMapPath.clear();
