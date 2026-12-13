@@ -2769,16 +2769,21 @@ void Edit::drawImgui(int &fontSizePercent)
 	{
 		priv.active = !priv.active;
 	}
+	Imgui::setEditToolPanelVisible(priv.active);
 	if (!priv.active)
 	{
 		return;
 	}
 
 	Edit_Item_t *pendingVecChange = NULL;
-	Imgui::setNextToolWindowGeometry(ImVec2(20.0f, 40.0f), ImVec2(520.0f, 560.0f),
-		ImVec2(360.0f, 300.0f), ImVec2(560.0f, 620.0f));
-	if (ImGui::Begin("Edit", &priv.active))
+	if (Imgui::toolPanelsDocked())
+		Imgui::setNextToolPanelGeometry(Imgui::ToolPanel::Edit);
+	else
+		Imgui::setNextToolWindowGeometry(ImVec2(20.0f, 40.0f), ImVec2(520.0f, 560.0f),
+			ImVec2(360.0f, 300.0f), ImVec2(560.0f, 620.0f));
+	if (ImGui::Begin("Edit", &priv.active, Imgui::toolPanelWindowFlags()))
 	{
+		Imgui::drawToolLayoutControl();
 		Imgui::drawFontSizeControl(fontSizePercent);
 		ImGui::Checkbox("Show previews", &priv.showVectorPreviews);
 		for (int i = 0; (size_t)i < vec_size(priv.topItem->groupItems); i++)

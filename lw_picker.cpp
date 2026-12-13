@@ -852,6 +852,7 @@ void Picker::drawImgui()
 bool Picker::imgui()
 {
 	bool selectionChanged = false;
+	Imgui::setPickerToolPanelVisible(priv.imguiOpen);
 #ifdef USE_IMGUI
 	priv.imguiHovered = false;
 	if (!priv.imguiOpen)
@@ -884,9 +885,13 @@ bool Picker::imgui()
 	};
 	const bool supportsFloorCeilingPlanes = ED_MapPlanes(ed) >= 3;
 
-	Imgui::setNextToolWindowGeometry(ImVec2(10.0f, 44.0f), ImVec2(390.0f, 520.0f),
-		ImVec2(280.0f, 240.0f), ImVec2(520.0f, 760.0f));
-	const bool pickerWindowVisible = ImGui::Begin("Picker", &priv.imguiOpen);
+	if (Imgui::toolPanelsDocked())
+		Imgui::setNextToolPanelGeometry(Imgui::ToolPanel::Picker);
+	else
+		Imgui::setNextToolWindowGeometry(ImVec2(10.0f, 44.0f), ImVec2(390.0f, 520.0f),
+			ImVec2(280.0f, 240.0f), ImVec2(520.0f, 760.0f));
+	const bool pickerWindowVisible = ImGui::Begin("Picker", &priv.imguiOpen,
+		Imgui::toolPanelWindowFlags());
 	priv.imguiHovered = ImGui::IsWindowHovered(ImGuiHoveredFlags_RootAndChildWindows);
 	if (!pickerWindowVisible)
 	{

@@ -34,6 +34,21 @@ namespace lwlib
 	class Command;
 	namespace Imgui
 	{
+		enum class ToolLayout
+		{
+			Floating,
+			RightSidebar,
+			LeftSidebar,
+			Max
+		};
+
+		enum class ToolPanel
+		{
+			MapTools,
+			Picker,
+			Edit
+		};
+
 		constexpr int FontSizeMinPercent = 75;
 		constexpr int FontSizeMaxPercent = 150;
 		constexpr int FontSizeDefaultPercent = 100;
@@ -53,6 +68,16 @@ namespace lwlib
 		void setNextToolWindowGeometryFromRight(float rightMargin, float y,
 			const ImVec2 &initialSize, const ImVec2 &minimumSize,
 			const ImVec2 &minimumMaxSize);
+		ToolLayout toolLayout();
+		bool toolPanelsDocked();
+		float reservedToolPanelWidth();
+		float mapViewOriginX();
+		int toolPanelWindowFlags();
+		void setEditToolPanelVisible(bool visible);
+		void setPickerToolPanelVisible(bool visible);
+		void setNextToolPanelGeometry(ToolPanel panel);
+		void drawToolLayoutControl();
+		void drawToolPanelDivider();
 
 		// Query after newFrame() and before forwarding input to the editor.
 		bool wantsCaptureMouse();
