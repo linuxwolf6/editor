@@ -72,9 +72,14 @@ namespace lwlib
 		bool toolPanelsDocked();
 		float reservedToolPanelWidth();
 		float mapViewOriginX();
-		int toolPanelWindowFlags();
+		int toolPanelWindowFlags(ToolPanel panel);
+		bool toolPanelFloating(ToolPanel panel);
+	void drawToolPanelFloatingControl(ToolPanel panel);
+	void pushToolPanelContentInset(ToolPanel panel);
+	void popToolPanelContentInset();
 		void setEditToolPanelVisible(bool visible);
 		void setPickerToolPanelVisible(bool visible);
+		void setNextFloatingToolPanelGeometry(ToolPanel panel);
 		bool initialEditToolPanelVisible();
 		bool initialPickerToolPanelVisible();
 		void setNextToolPanelGeometry(ToolPanel panel);
