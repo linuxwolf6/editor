@@ -3,11 +3,16 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cstdio>
+#include <cstdlib>
+#include <cstdint>
 #include <ctime>
 #include <fstream>
 #include <iomanip>
 #include <locale>
+#include <mutex>
 #include <sstream>
+#include <unordered_map>
 
 #ifdef _WIN32
 #include <windows.h>
@@ -24,13 +29,25 @@ namespace
 	namespace fs = std::filesystem;
 	using Clock = std::chrono::steady_clock;
 	constexpr auto captureInterval = std::chrono::seconds(5);
+	constexpr auto diagnosticInterval = std::chrono::seconds(5);
+
+	// SDL diagnostics may come from worker threads. Serialize them with the
+	// editor's session records so the files share one chronological sequence.
+	std::mutex logMutex;
+	SDL_LogOutputFunction previousLogOutput;
+	void *previousLogData;
 
 	fs::path root;
 	std::string sessionName;
 	std::string commandLine;
+	std::string buildId;
 	std::string sessionWarning;
 	std::ofstream timeline;
 	std::ofstream messages;
+	std::ofstream diagnostics;
+	std::unordered_map<std::string, Clock::time_point> recentDiagnostics;
+	Clock::time_point pruneDiagnosticsAt;
+	bool diagnosticWriteFailed;
 	uint64_t sequence;
 	Clock::time_point nextCapture;
 
@@ -99,6 +116,46 @@ namespace
 		return result + '"';
 	}
 
+	// Fingerprint the executable itself so the ID reflects local edits and
+	// build options and stays stable when the same binary is copied or renamed.
+	std::string executableBuildId(const char *launchPath)
+	{
+		std::ifstream executable;
+#ifdef _WIN32
+		std::wstring path(32768, L'\0');
+		const DWORD length = GetModuleFileNameW(nullptr, path.data(), static_cast<DWORD>(path.size()));
+		if (length > 0 && length < path.size())
+			executable.open(fs::path(path.substr(0, length)), std::ios::binary);
+#elif defined(__linux__)
+		executable.open("/proc/self/exe", std::ios::binary);
+#endif
+		if (!executable.is_open() && launchPath && launchPath[0])
+			executable.open(launchPath, std::ios::binary);
+		if (!executable.is_open())
+			return "unavailable";
+
+		uint64_t hash = 14695981039346656037ULL;
+		char buffer[64 * 1024];
+		do
+		{
+			executable.read(buffer, sizeof(buffer));
+			const auto count = executable.gcount();
+			for (std::streamsize i = 0; i < count; ++i)
+			{
+				hash ^= static_cast<unsigned char>(buffer[i]);
+				hash *= 1099511628211ULL;
+			}
+		}
+		while (executable);
+		if (executable.bad() || !executable.eof())
+			return "unavailable";
+
+		std::ostringstream id;
+		id.imbue(std::locale::classic());
+		id << "fnv1a64:" << std::hex << std::setw(16) << std::setfill('0') << hash;
+		return id.str();
+	}
+
 	std::string utcTimestamp()
 	{
 		const auto now = std::chrono::system_clock::now();
@@ -119,24 +176,87 @@ namespace
 		return false;
 	}
 
-	bool record(const char *kind, const std::string &detail = {}, bool message = false)
+	bool writeRecord(const char *kind, const std::string &detail, std::ofstream *copy)
 	{
-		if (!Session::active())
-			return false;
-
 		std::ostringstream line;
 		line.imbue(std::locale::classic());
 		line << ++sequence << ' ' << utcTimestamp() << ' ' << kind;
 		if (!detail.empty())
 			line << ' ' << detail;
 		line << '\n';
-		timeline << line.str() << std::flush;
-		if (message)
-			messages << line.str() << std::flush;
-		if (!timeline || !messages)
-			return warn("Could not write to the session logs.");
+		const auto entry = line.str();
+		timeline << entry << std::flush;
+		if (copy)
+			*copy << entry << std::flush;
+		return timeline && (!copy || *copy);
+	}
 
-		return true;
+	void recordLocked(const char *kind, const std::string &detail = {}, bool message = false)
+	{
+		if (Session::active() && !writeRecord(kind, detail, message ? &messages : nullptr))
+			warn("Could not write to the session logs.");
+	}
+
+	void record(const char *kind, const std::string &detail = {}, bool message = false)
+	{
+		const std::lock_guard<std::mutex> lock(logMutex);
+		recordLocked(kind, detail, message);
+	}
+
+	const char *priorityName(SDL_LogPriority priority)
+	{
+		switch (priority)
+		{
+		case SDL_LOG_PRIORITY_INFO: return "info";
+		case SDL_LOG_PRIORITY_WARN: return "warning";
+		case SDL_LOG_PRIORITY_ERROR: return "error";
+		case SDL_LOG_PRIORITY_CRITICAL: return "critical";
+		default: return "unknown";
+		}
+	}
+
+	void SDLCALL logOutput(void *, int category, SDL_LogPriority priority, const char *message)
+	{
+		if (previousLogOutput)
+			previousLogOutput(previousLogData, category, priority, message);
+
+		if (priority < SDL_LOG_PRIORITY_INFO)
+			return;
+
+		const std::lock_guard<std::mutex> lock(logMutex);
+		if (!Session::active())
+			return;
+
+		const auto now = Clock::now();
+		if (now >= pruneDiagnosticsAt)
+		{
+			for (auto it = recentDiagnostics.begin(); it != recentDiagnostics.end();)
+			{
+				if (now - it->second >= diagnosticInterval)
+					it = recentDiagnostics.erase(it);
+				else
+					++it;
+			}
+			pruneDiagnosticsAt = now + diagnosticInterval;
+		}
+
+		const std::string detail = std::string("level=") + priorityName(priority) +
+			" category=" + std::to_string(category) + " text=" + quote(message);
+		auto [entry, inserted] = recentDiagnostics.try_emplace(detail, now);
+		if (!inserted && now - entry->second < diagnosticInterval)
+			return;
+		entry->second = now;
+
+		if (!writeRecord("diagnostic", detail, &diagnostics) && !diagnosticWriteFailed)
+		{
+			diagnosticWriteFailed = true;
+			std::fputs("Could not write to the session diagnostic log.\n", stderr);
+		}
+	}
+
+	void restoreLogOutput()
+	{
+		SDL_LogSetOutputFunction(previousLogOutput, previousLogData);
 	}
 
 	bool validName(const std::string &name)
@@ -199,17 +319,26 @@ namespace
 	{
 		const auto timelinePath = folder / "session.txt";
 		const auto messagesPath = folder / "messages.log";
+		const auto diagnosticsPath = folder / "diagnostics.log";
 		sequence = 0;
-		if (resume && (!recoverLog(timelinePath) || !recoverLog(messagesPath)))
-			return false;
+		if (resume)
+		{
+			std::error_code error;
+			const bool hasDiagnostics = fs::exists(diagnosticsPath, error);
+			if (error || !recoverLog(timelinePath) || !recoverLog(messagesPath) ||
+				(hasDiagnostics && !recoverLog(diagnosticsPath)))
+				return false;
+		}
 
 		timeline = std::ofstream(timelinePath, std::ios::app | std::ios::binary);
 		messages = std::ofstream(messagesPath, std::ios::app | std::ios::binary);
-		if (timeline && messages)
+		diagnostics = std::ofstream(diagnosticsPath, std::ios::app | std::ios::binary);
+		if (timeline && messages && diagnostics)
 			return true;
 
 		timeline.close();
 		messages.close();
+		diagnostics.close();
 		return false;
 	}
 
@@ -218,14 +347,24 @@ namespace
 		sessionName = name;
 		sessionWarning.clear();
 		nextCapture = Clock::now();
-		record(resume ? "session_resume" : "session_start", quote(name));
-		record("command_line", commandLine);
+		recentDiagnostics.clear();
+		pruneDiagnosticsAt = nextCapture;
+		diagnosticWriteFailed = false;
+		recordLocked(resume ? "session_resume" : "session_start", quote(name));
+		recordLocked("build_id", quote(buildId));
+		recordLocked("command_line", commandLine);
 	}
 }
 
 void Session::init(const fs::path &dataPath, int argc, char *argv[])
 {
+	SDL_LogGetOutputFunction(&previousLogOutput, &previousLogData);
+	SDL_LogSetOutputFunction(logOutput, nullptr);
+	std::atexit(restoreLogOutput);
+
+	const std::lock_guard<std::mutex> lock(logMutex);
 	root = dataPath / "sessions";
+	buildId = executableBuildId(argc > 0 ? argv[0] : nullptr);
 	for (int i = 0; i < argc; ++i)
 	{
 		if (i > 0)
@@ -272,6 +411,7 @@ const std::string &Session::warning()
 
 bool Session::start(const char *name)
 {
+	const std::lock_guard<std::mutex> lock(logMutex);
 	if (active() || !ownsLock)
 		return false;
 	if (!validName(name))
@@ -309,14 +449,17 @@ bool Session::start(const char *name)
 
 	timeline.close();
 	messages.close();
+	diagnostics.close();
 	fs::remove(folder / "session.txt", error);
 	fs::remove(folder / "messages.log", error);
+	fs::remove(folder / "diagnostics.log", error);
 	fs::remove(folder, error);
 	return warn("Could not save the session state or open its logs.");
 }
 
 bool Session::stop()
 {
+	const std::lock_guard<std::mutex> lock(logMutex);
 	if (!active())
 		return false;
 
@@ -326,9 +469,11 @@ bool Session::stop()
 		return warn("Could not clear the saved session state.");
 
 	sessionWarning.clear();
-	record("session_stop");
+	recordLocked("session_stop");
 	timeline.close();
 	messages.close();
+	diagnostics.close();
+	recentDiagnostics.clear();
 	sessionName.clear();
 	return true;
 }
@@ -472,6 +617,7 @@ bool Session::captureDue()
 
 void Session::capture(const unsigned char *pixels, int width, int height, const int *region)
 {
+	const std::lock_guard<std::mutex> lock(logMutex);
 	if (!active())
 		return;
 
@@ -505,7 +651,7 @@ void Session::capture(const unsigned char *pixels, int width, int height, const 
 	{
 		fs::remove(temporary, error);
 		warn("Could not write a session screenshot.");
-		message(sessionWarning.c_str());
+		recordLocked("message", quote(sessionWarning), true);
 	}
 
 	std::ostringstream detail;
@@ -514,12 +660,12 @@ void Session::capture(const unsigned char *pixels, int width, int height, const 
 	if (saved)
 	{
 		detail << " file=" << quote(filename);
-		record("screen", detail.str());
+		recordLocked("screen", detail.str());
 	}
 	if (region)
 	{
 		detail << " x0=" << region[0] << " y0=" << region[1]
 			<< " x1=" << region[2] << " y1=" << region[3] << " origin=top_left";
-		record("region", detail.str());
+		recordLocked("region", detail.str());
 	}
 }

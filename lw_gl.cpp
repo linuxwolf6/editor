@@ -148,14 +148,14 @@ void Gl::setVideoMode(Gl_Screen_t *screen)
 		SDL_WINDOWPOS_UNDEFINED, screen->width, screen->height, flags);
 	if (!sdlWindow)
 	{
-		printf("Unable to create window: %s\n", SDL_GetError());
+		SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Could not create editor window: %s", SDL_GetError());
 		exit(1);
 		return;
 	}
 	sdlGlContext = SDL_GL_CreateContext(sdlWindow);
 	if (!sdlGlContext || SDL_GL_MakeCurrent(sdlWindow, sdlGlContext) < 0)
 	{
-		printf("Unable to create OpenGL context: %s\n", SDL_GetError());
+		SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Could not create OpenGL context: %s", SDL_GetError());
 		exit(1);
 		return;
 	}
@@ -166,7 +166,7 @@ void Gl::setVideoMode(Gl_Screen_t *screen)
 		screen->height, 32, SDL_PIXELFORMAT_RGBA32);
 	if (!screen->screenSurf)
 	{
-		printf("Unable to create screen surface: %s\n", SDL_GetError());
+		SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Could not create editor screen surface: %s", SDL_GetError());
 		exit(1);
 	}
 	screen->isDoubleBuffered = true;

@@ -14,11 +14,18 @@ Names can be up to 80 characters and can contain ASCII letters, digits, spaces, 
 
 | File | Contents |
 | --- | --- |
-| `session.txt` | Append-only ASCII timeline of session lifecycle events, launch arguments, input events, submitted notes, messages, captures, and region bounds. |
+| `session.txt` | Append-only ASCII timeline of session lifecycle events, build IDs, launch arguments, input events, submitted notes, messages, diagnostics, captures, and region bounds. |
 | `messages.log` | ASCII copy of the message entries with their original timeline sequence numbers and timestamps. |
+| `diagnostics.log` | ASCII copy of diagnostic entries with their timeline sequence numbers, UTC timestamps, severity, and SDL category. |
 | `screen-<sequence>.png` | Full editor framebuffer, including ImGui. The sequence number matches the corresponding `screen` entry. |
 
 Each timeline line starts with a sequence number, UTC timestamp, and event type. Sort or merge by sequence number to preserve recording order across restarts. Values such as notes and launch arguments are quoted. Control characters and non-ASCII bytes are escaped, with non-ASCII text represented as escaped UTF-8 bytes. The `command_line` entry preserves the argument boundaries from `argv`, including the executable argument.
+
+Use SDL diagnostics for editor milestones, explicit map edits, and actionable failures that add context to the session. Startup records the profile and resolution in one entry. Ordinary map load and save confirmations use the existing on-screen message path where available. SDL diagnostics at Info severity and above go to the active recording. The recorder keeps one entry per severity, category, and exact message in a five-second window, measured from the last recorded occurrence using a monotonic clock. New text or a different severity or category can be recorded immediately. Filtering starts fresh on start or resume.
+
+MapTool records explicit copy, picker insert, paste, cut, and removal operations, plus clipboard transforms, fills, lighting edits, map clears, and history actions. Entries use one-based map slots and history positions and zero-based tile coordinates. Region entries include dimensions in tiles. Held copy logs once per press, and edits log when map data changes. A cut or fill produces one entry for the command.
+
+A `build_id` entry precedes the launch arguments at session start and whenever the editor launches with an active recording. It contains an FNV-1a 64-bit fingerprint of the executable bytes. Copies of the same executable share an ID, and byte-distinct builds can be correlated even when they share a version label. If the executable cannot be read, the entry reports `unavailable`.
 
 A `region` references its PNG and records the framebuffer width and height along with `x0`, `y0`, `x1`, and `y1`. Coordinates are in pixels from the top left, with exclusive right and bottom edges. The region PNG contains the full frame, so a reader can crop it with those coordinates.
 
@@ -35,5 +42,5 @@ The session root has a `.active-session` marker and a process lock. The marker i
 
 - `make -j6` built the editor. The PNG export test passed. The GLFW and ImGui-disabled integration files passed syntax checks.
 - An SDL/OpenGL run on an isolated Xvfb display used the `valentines_pack` profile. It exercised start, backtick notes and focus retention, notes from the map browser, timed PNG capture, region coordinates, message logging, restart and resume, explicit stop, and the existing-folder warning.
-- A storage check verified quoted arguments, escaped text, and recovery from incomplete final log lines.
+- Storage checks verified quoted arguments, escaped text, and recovery from incomplete final log lines. Diagnostic checks covered concurrent emitters, five-second repeat suppression, and resuming sessions created before `diagnostics.log` was introduced.
 - `make test` stops at an existing compile error in `tests/test_walltileconfig.cpp`. Its assertion compares `nlohmann::ordered_json` with a `double`, which the bundled JSON header does not support.

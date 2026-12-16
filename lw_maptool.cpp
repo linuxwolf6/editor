@@ -970,7 +970,7 @@ struct MapTool::NonPodData
     std::function<void()> lightModeCb;
     std::function<void()> toggleCeilingModeCb;
     std::function<void()> toggleShadedLightModeCb;
-    std::function<void()> yankTileCb;
+    std::function<bool()> yankTileCb;
     std::function<bool()> pasteTileCb;
     std::function<void(int)> numberDownCb;
     std::function<void()> drawTileInfoCb;
@@ -1016,6 +1016,7 @@ struct MapTool::NonPodData
     bool mapHistoryPending = false;
     std::chrono::steady_clock::time_point mapHistoryLastEdit{};
     std::string loggedAgentStatus;
+    bool copyCommandActive = false;
 };
 
 void MapTool::map_UpdateEdit(Edit *edit)
@@ -1207,6 +1208,7 @@ bool MapTool::loadSingleMapFile(const std::filesystem::path &path)
         {
             message = "Invalid map file: %s";
         }
+        SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, message, path.string().c_str());
         enqueueMessage(message, path.filename().string().c_str());
         return false;
     }
@@ -1455,6 +1457,7 @@ bool MapTool::saveMaps_FileFormatRaw(const char *rawFileName)
     fp = fopen(rawpath.c_str(), "wb");
     if (fp == NULL)
     {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Could not open raw map for writing: %s", rawpath.c_str());
         return false;
     }
 
@@ -1468,6 +1471,8 @@ bool MapTool::saveMaps_FileFormatRaw(const char *rawFileName)
     {
         success = false;
     }
+    if (!success)
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Could not write raw map to %s", rawpath.c_str());
     return success;
 }
 
@@ -1482,8 +1487,8 @@ void MapTool::exportTileShooterConfig()
 
     if (!LoadFloorTileTable(exportRoot / "floortiles.json", floorTiles))
     {
-        std::cout << "Failed to load floortiles.json: "
-                  << (exportRoot / "floortiles.json").string() << "\n";
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Could not read export floor tile table: %s",
+                     (exportRoot / "floortiles.json").string().c_str());
         return;
     }
 
@@ -1492,12 +1497,13 @@ void MapTool::exportTileShooterConfig()
     std::filesystem::create_directories(exportPngDir);
     if (!exportConfig.saveConfig((exportRoot / "config.json").string()))
     {
-        std::cout << "Failed to export config.json: " << (exportRoot / "config.json").string()
-                  << "\n";
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Could not export tile configuration: %s",
+                     (exportRoot / "config.json").string().c_str());
     }
     if (!ExportWallTexturePages(exportPngDir))
     {
-        std::cout << "Failed to export wall texture PNGs: " << exportPngDir.string() << "\n";
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Could not export wall texture PNGs to %s",
+                     exportPngDir.string().c_str());
     }
 }
 
@@ -1718,6 +1724,7 @@ bool MapTool::saveMaps_FileFormatCE(const char *ceFileName)
     fp = fopen(rawpath.c_str(), "wb");
     if (fp == NULL)
     {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Could not open ChaosEdit map for writing: %s", rawpath.c_str());
         return false;
     }
 
@@ -1755,6 +1762,8 @@ bool MapTool::saveMaps_FileFormatCE(const char *ceFileName)
     {
         success = false;
     }
+    if (!success)
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Could not write ChaosEdit map to %s", rawpath.c_str());
     return success;
 }
 
@@ -1784,7 +1793,8 @@ void MapTool::saveMaps_FileFormatTileShooter(const char *tsFileName)
     auto floorTilesPath = exportRoot / "floortiles.json";
     if (!LoadFloorTileTable(floorTilesPath, floorTiles))
     {
-        std::cout << "Failed to load floortiles.json: " << floorTilesPath.string() << "\n";
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Could not read export floor tile table: %s",
+                     floorTilesPath.string().c_str());
         return;
     }
 
@@ -1799,7 +1809,8 @@ void MapTool::saveMaps_FileFormatTileShooter(const char *tsFileName)
     if (!SaveFloorTileTable(floorTilesPath, floorTiles))
     {
         fclose(fp);
-        std::cout << "Failed to write floortiles.json: " << floorTilesPath.string() << "\n";
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Could not write export floor tile table: %s",
+                     floorTilesPath.string().c_str());
         return;
     }
 
@@ -2207,7 +2218,7 @@ void MapTool::setYankMode(MapTool_YankMode::e yankMode)
     }
 }
 
-void MapTool::yankTile()
+bool MapTool::yankTile()
 {
     Point2i pos;
     Vector2i span;
@@ -2277,9 +2288,10 @@ void MapTool::yankTile()
         priv.yank.height.v[priv.yank.height.FLOOR] = CURMAPHEIGHT(true);
         priv.yank.height.v[priv.yank.height.CEIL] = CURMAPHEIGHT(false);
     }
+    return true;
 }
 
-void MapTool::yankTileLightMode()
+bool MapTool::yankTileLightMode()
 {
     Point2i pos;
     Vector2i span;
@@ -2309,6 +2321,7 @@ void MapTool::yankTileLightMode()
         setYankMode(MapTool_YankMode::LightLevel);
         priv.yank.light = CURLIGHTSPOT();
     }
+    return true;
 }
 
 void MapTool::lockEditTile()
@@ -2681,6 +2694,7 @@ void MapTool::flipXyTileBox()
     FlipXyMapHeights(yank, lwlib_X(span) + 1, lwlib_Y(span) + 1);
     std::swap(span.v[0], span.v[1]);
     yank->tileBox.p[1] = vec_add(yank->tileBox.p[0], span);
+    logClipboardOperation("Transposed clipboard", false);
 }
 
 void MapTool::flipXTileBox()
@@ -2697,6 +2711,7 @@ void MapTool::flipXTileBox()
     FlipXPlane(yank->floorplane, lwlib_X(span) + 1, lwlib_Y(span) + 1);
     FlipXPlane(yank->lightplane, lwlib_X(span) + 1, lwlib_Y(span) + 1);
     FlipXMapHeights(yank, lwlib_X(span) + 1, lwlib_Y(span) + 1);
+    logClipboardOperation("Flipped clipboard horizontally", false);
 }
 
 void MapTool::flipYTileBox()
@@ -2713,6 +2728,7 @@ void MapTool::flipYTileBox()
     FlipYPlane(yank->floorplane, lwlib_X(span) + 1, lwlib_Y(span) + 1);
     FlipYPlane(yank->lightplane, lwlib_X(span) + 1, lwlib_Y(span) + 1);
     FlipYMapHeights(yank, lwlib_X(span) + 1, lwlib_Y(span) + 1);
+    logClipboardOperation("Flipped clipboard vertically", false);
 }
 
 void MapTool::removeTile()
@@ -2731,10 +2747,72 @@ void MapTool::removeTile()
     }
 }
 
+// Compare once at the user command boundary. Some tools also update
+// neighboring tiles, and the paste callbacks return flood-fill traversal rules.
+template <typename Edit>
+static bool MapTool_ApplyMapEdit(const MapTool_Map_t &map, const Edit &edit)
+{
+    unsigned char before[sizeof(map)];
+    std::memcpy(before, &map, sizeof(map));
+    edit();
+    return std::memcmp(before, &map, sizeof(map)) != 0;
+}
+
+void MapTool::logTileOperation(const char *action, Point2i position, int width, int height) const
+{
+    const char *mode = priv.tilesetMode ? "tileset" :
+        (priv.planeEditMode == MapTool_PlaneEditMode::Light ? "lighting" : "tiles");
+    SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
+                "MapTool: %s map=%d x=%d y=%d width=%d height=%d mode=%s",
+                action, priv.mapIndex + 1, position.v[0], position.v[1], width, height, mode);
+}
+
+void MapTool::logClipboardOperation(const char *action, bool paste) const
+{
+    if (priv.tilesetMode)
+    {
+        logTileOperation(action, tilesetCorner(),
+                         priv.tilesetBounds.p[1].v[0], priv.tilesetBounds.p[1].v[1]);
+    }
+    else if (priv.yank.mode == MapTool_YankMode::TileBox)
+    {
+        const auto span = box_span(priv.yank.tileBox);
+        const auto position = paste ? priv.tilePos : lwlib_box_lower(priv.yank.tileBox);
+        const int width = paste ? std::min(span.v[0] + 1, MAPSIZE - position.v[0]) : span.v[0] + 1;
+        const int height = paste ? std::min(span.v[1] + 1, MAPSIZE - position.v[1]) : span.v[1] + 1;
+        logTileOperation(action, position, width, height);
+    }
+    else
+    {
+        logTileOperation(action, priv.tilePos);
+    }
+}
+
+void MapTool::logPickerInsert(Picker_ObjType::e type, int tile) const
+{
+    const char *item;
+    switch (type)
+    {
+        case Picker_ObjType::Wall: item = "wall"; break;
+        case Picker_ObjType::Floor: item = "floor"; break;
+        case Picker_ObjType::Ceiling: item = "ceiling"; break;
+        case Picker_ObjType::WallPatch: item = "wall patch"; break;
+        case Picker_ObjType::StatActor: item = "static actor"; break;
+        case Picker_ObjType::EnemyActor: item = "enemy actor"; break;
+        case Picker_ObjType::Door: item = "door"; break;
+        case Picker_ObjType::Area: item = "area"; break;
+        default: item = "picker item"; break;
+    }
+
+    SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, "MapTool: Inserted %s item=%d map=%d x=%d y=%d",
+                item, tile, priv.mapIndex + 1, priv.tilePos.v[0], priv.tilePos.v[1]);
+}
+
 void MapTool::cutTile()
 {
     yankTile();
-    removeTile();
+    if (MapTool_ApplyMapEdit(priv.maps[priv.mapIndex], [this] { removeTile(); }))
+        logTileOperation("Cut tile", priv.tilePos);
 }
 
 void MapTool::tileManip()
@@ -2748,13 +2826,28 @@ void MapTool::tileManip()
 
     map = &priv.maps[priv.mapIndex];
 
+    auto &copyCommandActive = priv.nonPodData->copyCommandActive;
     if (priv.commandSet.yankTile->pending())
     {
-        priv.nonPodData->yankTileCb();
+        if (priv.nonPodData->yankTileCb() && !copyCommandActive)
+        {
+            logClipboardOperation("Copied", false);
+            copyCommandActive = true;
+        }
     }
-    if (priv.commandSet.pasteTile->pending())
+    else
     {
-        priv.nonPodData->pasteTileCb();
+        copyCommandActive = false;
+    }
+
+    if (priv.commandSet.pasteTile->pending() &&
+        MapTool_ApplyMapEdit(*map, [this] { priv.nonPodData->pasteTileCb(); }))
+    {
+        if (!priv.tilesetMode && priv.planeEditMode == MapTool_PlaneEditMode::Normal &&
+            priv.yank.mode == MapTool_YankMode::Picker)
+            logPickerInsert(priv.picker->getObjType(), priv.picker->tileSelector());
+        else
+            logClipboardOperation("Pasted", true);
     }
     if (priv.commandSet.lockEditTile->pending())
     {
@@ -2764,21 +2857,26 @@ void MapTool::tileManip()
     {
         unlockEditTile();
     }
-    if (priv.commandSet.fillPasteTile->pending())
+    if (priv.commandSet.fillPasteTile->pending() &&
+        MapTool_ApplyMapEdit(*map, [this] { fillPasteTile(); }))
     {
-        fillPasteTile();
+        SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, "MapTool: Filled map=%d seed=(%d,%d)",
+                    priv.mapIndex + 1, priv.tilePos.v[0], priv.tilePos.v[1]);
     }
-    if (priv.commandSet.fixUpFloors->pending())
+    if (priv.commandSet.fixUpFloors->pending() &&
+        MapTool_ApplyMapEdit(*map, [this] { fixUpFloors(); }))
     {
-        fixUpFloors();
+        logTileOperation("Fixed floors and ceilings", vec2i(0, 0), map->width, map->height);
     }
-    if (priv.commandSet.pushWall->pending())
+    if (priv.commandSet.pushWall->pending() && CURMAPSPOT(1) != PUSHABLETILE)
     {
         CURMAPSPOT(1) = PUSHABLETILE;
+        logTileOperation("Set pushwall", priv.tilePos);
     }
-    if (priv.commandSet.ambush->pending())
+    if (priv.commandSet.ambush->pending() && CURMAPSPOT(0) != AMBUSHTILE)
     {
         CURMAPSPOT(0) = AMBUSHTILE;
+        logTileOperation("Set ambush tile", priv.tilePos);
     }
     if (priv.commandSet.flipXyTileBox->pending())
     {
@@ -3929,11 +4027,18 @@ void MapTool::view3D_AddToEdit(Edit *edit)
 
 void MapTool::shiftTile(int x, int y)
 {
-    yankTile();
-    removeTile();
-    lwlib_X(priv.tilePos) += x;
-    lwlib_Y(priv.tilePos) += y;
-    pasteTile();
+    const auto source = priv.tilePos;
+    if (MapTool_ApplyMapEdit(priv.maps[priv.mapIndex], [this, x, y] {
+            yankTile();
+            removeTile();
+            lwlib_X(priv.tilePos) += x;
+            lwlib_Y(priv.tilePos) += y;
+            pasteTile();
+        }))
+    {
+        SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, "MapTool: Shifted tile map=%d from=(%d,%d) to=(%d,%d)",
+                    priv.mapIndex + 1, source.v[0], source.v[1], priv.tilePos.v[0], priv.tilePos.v[1]);
+    }
 }
 
 void MapTool::checkTileReplace()
@@ -4634,7 +4739,8 @@ void MapTool::prepare3DView()
     screenBuffer = SDL_CreateRGBSurface(0, viewwidth, viewheight, 8, 0, 0, 0, 0);
     if (!screenBuffer)
     {
-        printf("Unable to create screen buffer surface: %s\n", SDL_GetError());
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Could not create map view surface: %s",
+                     SDL_GetError());
         exit(1);
     }
     SDL_SetPaletteColors(screenBuffer->format->palette, gamepal, 0, 256);
@@ -5099,6 +5205,8 @@ bool MapTool::mapHistoryUndo()
     history.mapHistoryPending = false;
     updatePfMap();
     mapHistorySave();
+    SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, "MapTool: Undid map edit map=%d history_entry=%zu",
+                priv.mapIndex + 1, history.mapHistoryCursor + 1);
     return true;
 }
 
@@ -5123,6 +5231,8 @@ bool MapTool::mapHistoryRedo()
     history.mapHistoryPending = false;
     updatePfMap();
     mapHistorySave();
+    SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, "MapTool: Redid map edit map=%d history_entry=%zu",
+                priv.mapIndex + 1, history.mapHistoryCursor + 1);
     return true;
 }
 
@@ -5142,6 +5252,8 @@ bool MapTool::mapHistoryRollback(std::size_t entry)
     history.mapHistoryPending = false;
     updatePfMap();
     mapHistorySave();
+    SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, "MapTool: Restored map history map=%d history_entry=%zu",
+                priv.mapIndex + 1, history.mapHistoryCursor + 1);
     return true;
 }
 
@@ -5418,10 +5530,9 @@ void MapTool::updateFrame()
 #endif
     }
 
-    if (priv.commandSet.removeTile->pending())
-    {
-        removeTile();
-    }
+    if (priv.commandSet.removeTile->pending() &&
+        MapTool_ApplyMapEdit(*map, [this] { removeTile(); }))
+        logTileOperation("Removed tile", priv.tilePos);
 
     if (priv.commandSet.nextDir->pending())
     {
@@ -5485,12 +5596,12 @@ void MapTool::updateFrame()
         }
     }
 
-    if (priv.commandSet.clearMap->pending())
-    {
-        lwlib_Zero(map->planes);
-        lwlib_Zero(map->floorplane);
-        lwlib_Zero(map->lightplane);
-    }
+    if (priv.commandSet.clearMap->pending() && MapTool_ApplyMapEdit(*map, [map] {
+            lwlib_Zero(map->planes);
+            lwlib_Zero(map->floorplane);
+            lwlib_Zero(map->lightplane);
+        }))
+        logTileOperation("Cleared map", vec2i(0, 0), map->width, map->height);
 
     if (priv.commandSet.cutTile->pending() && !inLightMode)
     {
@@ -6044,7 +6155,8 @@ void MapTool::agentFinish()
                 }
             } catch (const std::exception &e)
             {
-                printf("AGENT: Error parsing ops JSON: %s\n", e.what());
+                SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Could not parse editor agent operations: %s",
+                             e.what());
             }
         }
         
@@ -7136,8 +7248,9 @@ void MapTool::insertBoundPickerItem(int numberDown)
     }
 
     pickerReturned(type, tile);
-    if (type != Picker_ObjType::Tileset)
-        insertPicked(type, tile);
+    if (type != Picker_ObjType::Tileset &&
+        MapTool_ApplyMapEdit(priv.maps[priv.mapIndex], [this, type, tile] { insertPicked(type, tile); }))
+        logPickerInsert(type, tile);
 }
 
 void MapTool::toggleCeilingMode()
@@ -7209,7 +7322,14 @@ void MapTool::setTileLightLevel(int numberDown)
         const uint8_t shapeid = 1;
         level.at(priv.lightTileComponent) = std::make_pair(value, shapeid);
     }
-    CURLIGHTSPOT() = level;
+    if (CURLIGHTSPOT() != level)
+    {
+        CURLIGHTSPOT() = level;
+        SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
+                    "MapTool: Set %s light level=%d map=%d x=%d y=%d",
+                    MapTool_LightTileComponent_Str[priv.lightTileComponent], value,
+                    priv.mapIndex + 1, priv.tilePos.v[0], priv.tilePos.v[1]);
+    }
 }
 
 lwlib::Point4b MapTool::getLightTileDrawColor(MapTool_LightLevel_t tile, MapTool_LightTileComponent::e component)
@@ -7684,7 +7804,7 @@ void MapTool::leaveTilesetMode()
     priv.tilesetBounds = Box2i{vec2i_zero(), vec2i(1, 1)};
 }
 
-void MapTool::yankTileset()
+bool MapTool::yankTileset()
 {
     MapTool_Map_t *map;
     lwlib_MapTool_Yank_t *yank;
@@ -7696,10 +7816,9 @@ void MapTool::yankTileset()
     const auto tileset_bounds = priv.tilesetBounds;
     const int tileset_w = tileset_bounds.p[1].v[0];
     const int tileset_h = tileset_bounds.p[1].v[1];
-    if (tileset_corner.v[0] + tileset_w > MapTool_Const::MapSize)
-        return;
-    if (tileset_corner.v[1] + tileset_h > MapTool_Const::MapSize)
-        return;
+    if (tileset_corner.v[0] + tileset_w > MapTool_Const::MapSize ||
+        tileset_corner.v[1] + tileset_h > MapTool_Const::MapSize)
+        return false;
     for (int i = 0; i < MapTool_TilesetLayer::Max; ++i)
     {
         MapTool_Word_t *plane = nullptr;
@@ -7719,7 +7838,7 @@ void MapTool::yankTileset()
     }
 
     yank->tilesetTargetLayers.fill(true);
-    //yank->tilesetTargetLayers[MapTool_TilesetLayer::Walls] = true;
+    return true;
 }
 
 void MapTool::flipXTileset()
@@ -7738,6 +7857,7 @@ void MapTool::flipXTileset()
             }
         }
     }
+    logClipboardOperation("Flipped clipboard horizontally", false);
 }
 
 void MapTool::flipYTileset()
@@ -7756,6 +7876,7 @@ void MapTool::flipYTileset()
             }
         }
     }
+    logClipboardOperation("Flipped clipboard vertically", false);
 }
 
 void MapTool::flipXyTileset()
@@ -7779,6 +7900,7 @@ void MapTool::flipXyTileset()
             }
         }
     }
+    logClipboardOperation("Transposed clipboard", false);
 }
 
 bool MapTool::pasteTileset()
