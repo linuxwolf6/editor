@@ -887,6 +887,12 @@ void Imgui::drawSessionWindow(bool canHighlightRegion)
 	ImGui::EndPopup();
 }
 
+void Imgui::drawSessionButton()
+{
+	if (ImGui::Button("Session (`)", ImVec2(-1.0f, 0.0f)))
+		sessionWindowOpen = true;
+}
+
 void Imgui::drawUi()
 {
 	if (messageWindowDrawnFrame != ImGui::GetFrameCount())
@@ -897,22 +903,7 @@ void Imgui::drawUi()
 		drawRegionSelector();
 		return;
 	}
-
-	const ImVec2 size = ImGui::GetIO().DisplaySize;
-	ImGui::SetNextWindowPos(ImVec2(size.x * 0.5f, 6.0f), ImGuiCond_Always, ImVec2(0.5f, 0));
-	const ImGuiWindowFlags flags = ImGuiWindowFlags_NoDecoration |
-		ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_AlwaysAutoResize |
-		ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoBackground;
-	ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(4, 4));
-	const bool visible = ImGui::Begin("##SessionControl", nullptr, flags);
-	ImGui::PopStyleVar();
-	if (visible)
-	{
-		if (ImGui::Button("Session"))
-			sessionWindowOpen = true;
-		drawSessionWindow();
-	}
-	ImGui::End();
+	drawSessionWindow();
 }
 
 void Imgui::render()
@@ -1050,6 +1041,10 @@ void Imgui::drawMessages(const char *const *, int, float)
 }
 
 void Imgui::drawSessionWindow(bool)
+{
+}
+
+void Imgui::drawSessionButton()
 {
 }
 

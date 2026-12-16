@@ -109,6 +109,7 @@ namespace lwlib
 
 		// Build the editor's imgui UI; call between newFrame and render.
 		void drawUi();
+		void drawSessionButton();
 		void drawSessionWindow(bool canHighlightRegion = true);
 		void drawMessages(const char *const *messages, int count, float reservedBottom);
 
