@@ -887,21 +887,24 @@ bool Picker::imgui()
 	};
 	const bool supportsFloorCeilingPlanes = ED_MapPlanes(ed) >= 3;
 
-	if (Imgui::toolPanelsDocked())
+	if (Imgui::toolPanelsDocked() &&
+		!Imgui::toolPanelFloating(Imgui::ToolPanel::Picker))
 		Imgui::setNextToolPanelGeometry(Imgui::ToolPanel::Picker);
 	else
-		Imgui::setNextToolWindowGeometry(ImVec2(10.0f, 44.0f), ImVec2(390.0f, 520.0f),
-			ImVec2(280.0f, 240.0f), ImVec2(520.0f, 760.0f));
+		Imgui::setNextFloatingToolPanelGeometry(Imgui::ToolPanel::Picker);
+	Imgui::pushToolPanelContentInset(Imgui::ToolPanel::Picker);
 	const bool pickerWindowVisible = ImGui::Begin("Picker", &priv.imguiOpen,
-		Imgui::toolPanelWindowFlags());
+		Imgui::toolPanelWindowFlags(Imgui::ToolPanel::Picker));
 	Imgui::setPickerToolPanelVisible(priv.imguiOpen);
 	priv.imguiHovered = ImGui::IsWindowHovered(ImGuiHoveredFlags_RootAndChildWindows);
 	if (!pickerWindowVisible)
 	{
 		ImGui::End();
+		Imgui::popToolPanelContentInset();
 		return false;
 	}
 
+	Imgui::drawToolPanelFloatingControl(Imgui::ToolPanel::Picker);
 	const int categoryColumns = lwlib_CLIP(
 		(int)(ImGui::GetContentRegionAvail().x / 54.0f), 1, 6);
 	if (ImGui::BeginTable("pickerCategories", categoryColumns,
@@ -1179,6 +1182,7 @@ bool Picker::imgui()
 		}
 	}
 	ImGui::End();
+	Imgui::popToolPanelContentInset();
 #endif
 	return selectionChanged;
 }

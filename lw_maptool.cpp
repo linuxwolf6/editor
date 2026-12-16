@@ -6627,16 +6627,19 @@ void MapTool::drawImgui()
         }
     }
 
-    if (Imgui::toolPanelsDocked())
+    if (Imgui::toolPanelsDocked() &&
+        !Imgui::toolPanelFloating(Imgui::ToolPanel::MapTools))
         Imgui::setNextToolPanelGeometry(Imgui::ToolPanel::MapTools);
     else
-        Imgui::setNextToolWindowGeometryFromRight(272.0f, 44.0f, ImVec2(260.0f, 0.0f),
-                                                  ImVec2(230.0f, 240.0f), ImVec2(340.0f, 620.0f));
-    if (ImGui::Begin("Map tools##maptool", nullptr, Imgui::toolPanelWindowFlags()))
+        Imgui::setNextFloatingToolPanelGeometry(Imgui::ToolPanel::MapTools);
+    Imgui::pushToolPanelContentInset(Imgui::ToolPanel::MapTools);
+    if (ImGui::Begin("Map tools##maptool", nullptr,
+                     Imgui::toolPanelWindowFlags(Imgui::ToolPanel::MapTools)))
     {
         drawImguiMapTools();
     }
     ImGui::End();
+    Imgui::popToolPanelContentInset();
     drawStatusAndMessages();
     Imgui::drawToolPanelDivider();
 }
@@ -6644,6 +6647,7 @@ void MapTool::drawImgui()
 void MapTool::drawImguiMapTools()
 {
 #ifdef USE_IMGUI
+    Imgui::drawToolPanelFloatingControl(Imgui::ToolPanel::MapTools);
     ImGui::Text("Map %d   Cursor %d, %d", priv.mapIndex + 1, priv.tilePos.v[0],
                 priv.tilePos.v[1]);
     ImGui::Text("Map clicks: Left: %s   Right: %s",
