@@ -6,7 +6,8 @@
 2. Launch the editor with a game profile. Press backtick to toggle the **Session** window, or open it from the button near the top of the editor. Enter a unique name. **Start session** creates `data/sessions/<name>/` under the same data directory the editor uses for its assets. An existing folder triggers a warning in the popup.
 3. While recording, the editor message area shows **Session active** and the session name. Open **Session**, type in the **Note** field, and press **Enter** or click **Save note**. The Session window also opens from inside a map file dialog.
 4. With map file dialogs closed, choose **Highlight region**, then drag a rectangle over the editor. Release the mouse button to save the bounds and an accompanying PNG. Press **Esc** to cancel the selection.
-5. Choose **Stop session** to finish. To continue an existing session, enter its name and choose **Resume session**. Leave the name blank to resume a session that was still recording when the editor exited.
+5. Choose **Stop session** to finish. To continue a recording, including one interrupted when the editor exited, choose it from **Saved sessions** and click **Resume session**.
+6. To remove an inactive recording, choose it from **Saved sessions**, click **Delete session...**, and confirm. This removes that recording's notes, logs, and screenshots.
 
 Names can be up to 80 characters and can contain ASCII letters, digits, spaces, hyphens, and underscores. Start with a letter or digit and omit trailing spaces. The recorder takes a PNG at start or resume and then every five seconds while the editor is rendering. Region captures also produce a PNG when a drag completes.
 
