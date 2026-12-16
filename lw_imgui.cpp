@@ -458,6 +458,8 @@ namespace
 {
 	char sessionNameInput[81];
 	char noteInput[4096];
+	std::vector<std::string> savedSessions;
+	std::string selectedSession;
 	bool sessionWindowOpen;
 	int sessionWindowDrawnFrame = -1;
 	int messageWindowDrawnFrame = -1;
@@ -739,6 +741,62 @@ void Imgui::drawMessages(const char *const *messages, int count, float reservedB
 	ImGui::PopStyleVar();
 }
 
+static void refreshSavedSessions()
+{
+	savedSessions = Session::savedNames();
+	if (std::find(savedSessions.begin(), savedSessions.end(), selectedSession) == savedSessions.end())
+		selectedSession.clear();
+}
+
+static void drawSavedSessions()
+{
+	ImGui::SetNextItemWidth(280.0f);
+	ImGui::BeginDisabled(savedSessions.empty());
+	const char *preview = savedSessions.empty() ? "No saved sessions" :
+		selectedSession.empty() ? "Select a session" : selectedSession.c_str();
+	if (ImGui::BeginCombo("Saved sessions", preview))
+	{
+		for (const auto &name : savedSessions)
+		{
+			const bool selected = selectedSession == name;
+			if (ImGui::Selectable(name.c_str(), selected))
+				selectedSession = name;
+			if (selected)
+				ImGui::SetItemDefaultFocus();
+		}
+		ImGui::EndCombo();
+	}
+	ImGui::EndDisabled();
+
+	ImGui::BeginDisabled(selectedSession.empty() || Session::active());
+	if (ImGui::Button("Resume session"))
+		Session::resume(selectedSession.c_str());
+	ImGui::EndDisabled();
+	ImGui::SameLine();
+	ImGui::BeginDisabled(selectedSession.empty() || selectedSession == Session::name());
+	if (ImGui::Button("Delete session..."))
+		ImGui::OpenPopup("Delete session?");
+	ImGui::EndDisabled();
+
+	if (ImGui::BeginPopupModal("Delete session?", nullptr,
+		ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings))
+	{
+		ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 365.0f);
+		ImGui::Text("Permanently delete \"%s\" and its logs and screenshots?", selectedSession.c_str());
+		ImGui::PopTextWrapPos();
+		if (ImGui::Button("Cancel"))
+			ImGui::CloseCurrentPopup();
+		ImGui::SameLine();
+		if (ImGui::Button("Delete session"))
+		{
+			Session::deleteSaved(selectedSession.c_str());
+			refreshSavedSessions();
+			ImGui::CloseCurrentPopup();
+		}
+		ImGui::EndPopup();
+	}
+}
+
 void Imgui::drawSessionWindow(bool canHighlightRegion)
 {
 	// Draw inside an open file dialog so toggling Session leaves that dialog in place.
@@ -747,7 +805,10 @@ void Imgui::drawSessionWindow(bool canHighlightRegion)
 	sessionWindowDrawnFrame = ImGui::GetFrameCount();
 
 	if (sessionWindowOpen && !ImGui::IsPopupOpen("Session"))
+	{
+		refreshSavedSessions();
 		ImGui::OpenPopup("Session");
+	}
 
 	const ImVec2 size = ImGui::GetIO().DisplaySize;
 	ImGui::SetNextWindowPos(ImVec2(size.x * 0.5f, size.y * 0.5f),
@@ -783,7 +844,8 @@ void Imgui::drawSessionWindow(bool canHighlightRegion)
 		if (ImGui::Button("Stop session") && Session::stop())
 		{
 			noteInput[0] = '\0';
-			std::snprintf(sessionNameInput, sizeof(sessionNameInput), "%s", name);
+			if (selectedSession.empty())
+				selectedSession = name;
 		}
 		if (Session::active())
 		{
@@ -801,16 +863,16 @@ void Imgui::drawSessionWindow(bool canHighlightRegion)
 	}
 	else
 	{
-		if (ImGui::InputText("Session name", sessionNameInput, sizeof(sessionNameInput)))
+		if (ImGui::InputText("New session name", sessionNameInput, sizeof(sessionNameInput)))
 			Session::rememberName(sessionNameInput);
-		if (ImGui::Button("Start session"))
-			Session::start(sessionNameInput);
-		ImGui::SameLine();
+		if (ImGui::Button("Start session") && Session::start(sessionNameInput))
+		{
+			selectedSession = Session::name();
+			refreshSavedSessions();
+		}
 	}
-	ImGui::BeginDisabled(Session::active());
-	if (ImGui::Button("Resume session"))
-		Session::resume(sessionNameInput);
-	ImGui::EndDisabled();
+	ImGui::Separator();
+	drawSavedSessions();
 
 	if (!Session::warning().empty())
 	{

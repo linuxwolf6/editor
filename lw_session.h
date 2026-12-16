@@ -4,6 +4,7 @@
 #include <SDL.h>
 #include <filesystem>
 #include <string>
+#include <vector>
 
 namespace lwlib
 {
@@ -13,7 +14,9 @@ namespace Session
 	bool active();
 	std::string rememberedName();
 	void rememberName(const char *name);
+	std::vector<std::string> savedNames();
 	bool resume(const char *name);
+	bool deleteSaved(const char *name);
 	const std::string &name();
 	const std::string &warning();
 	bool start(const char *name);

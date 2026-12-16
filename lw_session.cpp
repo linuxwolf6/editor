@@ -292,6 +292,13 @@ namespace
 		return root / ".active-session";
 	}
 
+	bool isSavedSession(const fs::path &folder)
+	{
+		std::error_code error;
+		return fs::is_directory(fs::symlink_status(folder, error)) &&
+			fs::is_regular_file(fs::symlink_status(folder / "session.txt", error));
+	}
+
 	bool saveName(const fs::path &path, const std::string &name)
 	{
 		auto temporary = path;
@@ -379,7 +386,7 @@ namespace
 	{
 		sessionName = name;
 		sessionWarning.clear();
-		if (!saveName(root / ".session-name", name))
+		if (!resume && !saveName(root / ".session-name", name))
 			warn("Could not remember the session name.");
 		nextCapture = Clock::now();
 		nextMousePosition = nextCapture + mousePositionInterval;
@@ -443,24 +450,36 @@ void Session::rememberName(const char *name)
 		warn("Could not remember the session name.");
 }
 
+std::vector<std::string> Session::savedNames()
+{
+	const std::lock_guard<std::mutex> lock(logMutex);
+	std::vector<std::string> names;
+	if (root.empty())
+		return names;
+
+	std::error_code error;
+	for (fs::directory_iterator entry(root, error), end; !error && entry != end; entry.increment(error))
+	{
+		const auto name = entry->path().filename().u8string();
+		if (validName(name) && isSavedSession(entry->path()))
+			names.push_back(name);
+	}
+	std::sort(names.begin(), names.end());
+	return names;
+}
+
 bool Session::resume(const char *name)
 {
 	const std::lock_guard<std::mutex> lock(logMutex);
 	if (active() || !ownsLock)
 		return false;
 
-	std::string savedName = name;
-	if (savedName.empty())
-	{
-		std::ifstream state(activePath(), std::ios::binary);
-		if (!std::getline(state, savedName))
-			return warn("Enter the name of an existing session to resume.");
-	}
+	const std::string savedName = name;
 	if (!validName(savedName))
 		return warn("The session name is invalid.");
 
-	std::error_code error;
-	if (!fs::is_directory(root / savedName, error) || !openLogs(root / savedName, true))
+	const auto folder = root / savedName;
+	if (!isSavedSession(folder) || !openLogs(folder, true))
 		return warn("Could not resume the saved session.");
 	if (!saveName(activePath(), savedName))
 	{
@@ -470,6 +489,45 @@ bool Session::resume(const char *name)
 		return warn("Could not save the resumed session state.");
 	}
 	begin(savedName, true);
+	return true;
+}
+
+bool Session::deleteSaved(const char *name)
+{
+	const std::lock_guard<std::mutex> lock(logMutex);
+	if (!ownsLock)
+		return warn("The session directory is unavailable or is in use by another editor.");
+	if (!validName(name))
+		return warn("The session name is invalid.");
+	const auto folder = root / name;
+	if (!isSavedSession(folder))
+		return warn("The selected session is no longer available.");
+
+	std::error_code error;
+	if (active())
+	{
+		if (fs::equivalent(folder, root / sessionName, error))
+			return warn("Stop the recording before deleting this session.");
+		if (error)
+			return warn("Could not verify that the selected session is inactive.");
+	}
+	else if (fs::exists(activePath(), error))
+	{
+		std::string savedName;
+		std::ifstream state(activePath(), std::ios::binary);
+		if (!std::getline(state, savedName))
+			return warn("Could not read the saved session state.");
+		state.close();
+		if (validName(savedName) && (savedName == name || fs::equivalent(folder, root / savedName, error)))
+			fs::remove(activePath(), error);
+	}
+	if (error)
+		return warn("Could not check or clear the saved session state.");
+
+	fs::remove_all(folder, error);
+	if (error)
+		return warn("Could not delete all files in the selected session.");
+	sessionWarning.clear();
 	return true;
 }
 
