@@ -4248,55 +4248,12 @@ void MapTool::drawMessageQueue()
 void MapTool::drawStatusAndMessages()
 {
 #ifdef USE_IMGUI
-    const ImGuiIO &io = ImGui::GetIO();
-    const ImGuiStyle &style = ImGui::GetStyle();
-    const float statusHeight = Imgui::statusBarHeight(priv.tileInfoBuffer);
-    const int queueSize = (int)vec_size(priv.messageQueue);
-    if (queueSize > 0)
-    {
-        const float maxMessageWidth = lwlib_MAX(120.0f, io.DisplaySize.x - 24.0f);
-        float messageWidth = 0.0f;
-        for (int i = 0; i < queueSize; ++i)
-        {
-            const char *message = vec_at(priv.messageQueue, i).text.v;
-            messageWidth = lwlib_MAX(messageWidth, ImGui::CalcTextSize(message).x);
-        }
-        messageWidth = lwlib_MIN(messageWidth, lwlib_MIN(640.0f, maxMessageWidth));
-        const float messageContentWidth = lwlib_MAX(1.0f, messageWidth);
-        float messageContentHeight = 0.0f;
-        for (int i = 0; i < queueSize; ++i)
-        {
-            const char *message = vec_at(priv.messageQueue, i).text.v;
-            messageContentHeight += ImGui::CalcTextSize(message, nullptr, false,
-                                                        messageContentWidth).y;
-        }
-        messageContentHeight += style.ItemSpacing.y * lwlib_MAX(0, queueSize - 1);
+    const int count = (int)vec_size(priv.messageQueue);
+    const char *messages[MapTool_MessageQueueMaxItems];
+    for (int i = 0; i < count; ++i)
+        messages[i] = vec_at(priv.messageQueue, i).text.v;
 
-        const ImVec2 messagePadding(10.0f, 6.0f);
-        const float messageWindowWidth = messageContentWidth + 2.0f * messagePadding.x;
-        const float messageWindowHeight = messageContentHeight + 2.0f * messagePadding.y;
-        ImGui::SetNextWindowPos(ImVec2(12.0f,
-            io.DisplaySize.y - statusHeight - messageWindowHeight - 8.0f), ImGuiCond_Always);
-        ImGui::SetNextWindowSize(ImVec2(messageWindowWidth, messageWindowHeight), ImGuiCond_Always);
-        ImGui::SetNextWindowBgAlpha(0.48f);
-        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, messagePadding);
-        const ImGuiWindowFlags messageFlags = ImGuiWindowFlags_NoDecoration |
-            ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoSavedSettings |
-            ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoNav |
-            ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar;
-        if (ImGui::Begin("##MapToolMessages", nullptr, messageFlags))
-        {
-            for (int i = 0; i < queueSize; ++i)
-            {
-                ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + messageContentWidth);
-                ImGui::TextUnformatted(vec_at(priv.messageQueue, i).text.v);
-                ImGui::PopTextWrapPos();
-            }
-        }
-        ImGui::End();
-        ImGui::PopStyleVar();
-    }
-
+    Imgui::drawMessages(messages, count, Imgui::statusBarHeight(priv.tileInfoBuffer));
     Imgui::drawStatusBar(priv.tileInfoBuffer);
 #endif
 }
@@ -6720,7 +6677,7 @@ void MapTool::drawImguiMapTools()
     if (ImGui::BeginPopupModal("Load single map##fileDialog", &fileDialogOpen,
                                ImGuiWindowFlags_NoSavedSettings))
     {
-        Imgui::drawSessionNote();
+        Imgui::drawSessionWindow(false);
         auto &directory = priv.nonPodData->singleMapDialogDirectory;
         auto &selectedPath = priv.nonPodData->selectedSingleMapPath;
         if (ImGui::Button("Parent folder"))
@@ -6915,7 +6872,7 @@ void MapTool::drawImguiMapTools()
     if (ImGui::BeginPopupModal("Save single map##fileDialog", &saveDialogOpen,
                                ImGuiWindowFlags_NoSavedSettings))
     {
-        Imgui::drawSessionNote();
+        Imgui::drawSessionWindow(false);
         auto &directory = priv.nonPodData->singleMapDialogDirectory;
         auto &selectedPath = priv.nonPodData->selectedSingleMapPath;
         if (ImGui::Button("Parent folder"))
