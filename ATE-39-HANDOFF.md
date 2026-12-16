@@ -6,7 +6,7 @@
 2. Launch the editor with a game profile. Press backtick to toggle the **Session** window, or open it from the button near the top of the editor. Enter a unique name. **Start session** creates `data/sessions/<name>/` under the same data directory the editor uses for its assets. An existing folder triggers a warning in the popup.
 3. While recording, the editor message area shows **Session active** and the session name. Open **Session**, type in the **Note** field, and press **Enter** or click **Save note**. The Session window also opens from inside a map file dialog.
 4. With map file dialogs closed, choose **Highlight region**, then drag a rectangle over the editor. Release the mouse button to save the bounds and an accompanying PNG. Press **Esc** to cancel the selection.
-5. Choose **Stop session** to finish. To resume on the next launch, exit the editor while the session is still recording.
+5. Choose **Stop session** to finish. To continue an existing session, enter its name and choose **Resume session**. Leave the name blank to resume a session that was still recording when the editor exited.
 
 Names can be up to 80 characters and can contain ASCII letters, digits, spaces, hyphens, and underscores. Start with a letter or digit and omit trailing spaces. The recorder takes a PNG at start or resume and then every five seconds while the editor is rendering. Region captures also produce a PNG when a drag completes.
 
@@ -29,7 +29,7 @@ A `build_id` entry precedes the launch arguments at session start and whenever t
 
 A `region` references its PNG and records the framebuffer width and height along with `x0`, `y0`, `x1`, and `y1`. Coordinates are in pixels from the top left, with exclusive right and bottom edges. The region PNG contains the full frame, so a reader can crop it with those coordinates.
 
-The session root has a `.active-session` marker and a process lock. The marker is created on start and removed on stop. On relaunch the recorder recovers complete log lines, appends a resume entry and the new invocation, and continues the sequence. One editor process at a time can record in a given data directory. Session files are ignored by Git and can contain typed text, screenshots, and launch arguments.
+The session root has a `.active-session` marker and a process lock. The marker is saved on start or resume and removed on stop. On resume the recorder recovers complete log lines, appends a resume entry and the current invocation, and continues the sequence. One editor process at a time can record in a given data directory. Session files are ignored by Git and can contain typed text, screenshots, and launch arguments.
 
 ## Code entry points
 

@@ -286,6 +286,24 @@ namespace
 		return root / ".active-session";
 	}
 
+	bool saveName(const fs::path &path, const std::string &name)
+	{
+		auto temporary = path;
+		temporary += ".tmp";
+		std::ofstream state(temporary, std::ios::binary | std::ios::trunc);
+		state << name << '\n';
+		state.close();
+		std::error_code error;
+		if (state)
+		{
+			fs::rename(temporary, path, error);
+			if (!error)
+				return true;
+		}
+		fs::remove(temporary, error);
+		return false;
+	}
+
 	// A process can exit partway through a write. Recover the last complete
 	// line and preserve the sequence shared by both logs across launches.
 	bool recoverLog(const fs::path &path)
@@ -346,6 +364,8 @@ namespace
 	{
 		sessionName = name;
 		sessionWarning.clear();
+		if (!saveName(root / ".session-name", name))
+			warn("Could not remember the session name.");
 		nextCapture = Clock::now();
 		recentDiagnostics.clear();
 		pruneDiagnosticsAt = nextCapture;
@@ -375,28 +395,65 @@ void Session::init(const fs::path &dataPath, int argc, char *argv[])
 	std::error_code error;
 	fs::create_directories(root, error);
 	if (error || !(ownsLock = sessionLock.acquire(root / ".lock")))
-	{
 		warn("The session directory is unavailable or is in use by another editor.");
-		return;
-	}
-
-	if (!fs::exists(activePath(), error) && !error)
-		return;
-
-	std::ifstream state(activePath(), std::ios::binary);
-	std::string name;
-	if (!std::getline(state, name) || !validName(name) ||
-		!fs::is_directory(root / name, error) || !openLogs(root / name, true))
-	{
-		warn("Could not resume the saved session.");
-		return;
-	}
-	begin(name, true);
 }
 
 bool Session::active()
 {
 	return !sessionName.empty();
+}
+
+std::string Session::rememberedName()
+{
+	if (root.empty())
+		return {};
+
+	std::string name;
+	std::ifstream saved(root / ".session-name", std::ios::binary);
+	if (std::getline(saved, name))
+		return name;
+
+	std::ifstream state(activePath(), std::ios::binary);
+	if (std::getline(state, name) && validName(name))
+		return name;
+	return {};
+}
+
+void Session::rememberName(const char *name)
+{
+	const std::lock_guard<std::mutex> lock(logMutex);
+	if (ownsLock && !saveName(root / ".session-name", name))
+		warn("Could not remember the session name.");
+}
+
+bool Session::resume(const char *name)
+{
+	const std::lock_guard<std::mutex> lock(logMutex);
+	if (active() || !ownsLock)
+		return false;
+
+	std::string savedName = name;
+	if (savedName.empty())
+	{
+		std::ifstream state(activePath(), std::ios::binary);
+		if (!std::getline(state, savedName))
+			return warn("Enter the name of an existing session to resume.");
+	}
+	if (!validName(savedName))
+		return warn("The session name is invalid.");
+
+	std::error_code error;
+	if (!fs::is_directory(root / savedName, error) || !openLogs(root / savedName, true))
+		return warn("Could not resume the saved session.");
+	if (!saveName(activePath(), savedName))
+	{
+		timeline.close();
+		messages.close();
+		diagnostics.close();
+		return warn("Could not save the resumed session state.");
+	}
+	begin(savedName, true);
+	return true;
 }
 
 const std::string &Session::name()
@@ -429,22 +486,10 @@ bool Session::start(const char *name)
 		return warn("Could not create the session folder.");
 	}
 
-	if (openLogs(folder, false))
+	if (openLogs(folder, false) && saveName(activePath(), name))
 	{
-		const auto temporary = root / ".active-session.tmp";
-		std::ofstream state(temporary, std::ios::binary | std::ios::trunc);
-		state << name << '\n';
-		state.close();
-		if (state)
-		{
-			fs::rename(temporary, activePath(), error);
-			if (!error)
-			{
-				begin(name, false);
-				return true;
-			}
-		}
-		fs::remove(temporary, error);
+		begin(name, false);
+		return true;
 	}
 
 	timeline.close();
