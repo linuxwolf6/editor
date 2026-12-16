@@ -612,6 +612,7 @@ void Imgui::init(SDL_Window *window, SDL_GLContext context)
 	ImGui::GetIO().IniFilename = g_iniFilename.c_str();
 	RegisterToolPanelSettings();
 	ImGui::LoadIniSettingsFromDisk(g_iniFilename.c_str());
+	std::snprintf(sessionNameInput, sizeof(sessionNameInput), "%s", Session::rememberedName().c_str());
 	ImGui::StyleColorsDark();
 	ImGui::GetIO().Fonts->AddFontDefaultVector();
 
@@ -780,7 +781,10 @@ void Imgui::drawSessionWindow(bool canHighlightRegion)
 		ImGui::EndDisabled();
 
 		if (ImGui::Button("Stop session") && Session::stop())
+		{
 			noteInput[0] = '\0';
+			std::snprintf(sessionNameInput, sizeof(sessionNameInput), "%s", name);
+		}
 		if (Session::active())
 		{
 			ImGui::SameLine();
@@ -797,10 +801,16 @@ void Imgui::drawSessionWindow(bool canHighlightRegion)
 	}
 	else
 	{
-		ImGui::InputText("Session name", sessionNameInput, sizeof(sessionNameInput));
+		if (ImGui::InputText("Session name", sessionNameInput, sizeof(sessionNameInput)))
+			Session::rememberName(sessionNameInput);
 		if (ImGui::Button("Start session"))
 			Session::start(sessionNameInput);
+		ImGui::SameLine();
 	}
+	ImGui::BeginDisabled(Session::active());
+	if (ImGui::Button("Resume session"))
+		Session::resume(sessionNameInput);
+	ImGui::EndDisabled();
 
 	if (!Session::warning().empty())
 	{

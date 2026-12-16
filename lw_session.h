@@ -11,6 +11,9 @@ namespace Session
 {
 	void init(const std::filesystem::path &dataPath, int argc, char *argv[]);
 	bool active();
+	std::string rememberedName();
+	void rememberName(const char *name);
+	bool resume(const char *name);
 	const std::string &name();
 	const std::string &warning();
 	bool start(const char *name);
