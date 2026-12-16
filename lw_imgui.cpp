@@ -458,9 +458,9 @@ namespace
 {
 	char sessionNameInput[81];
 	char noteInput[4096];
-	bool noteEditing;
-	bool focusNote;
-	int noteDrawnFrame = -1;
+	bool sessionWindowOpen;
+	int sessionWindowDrawnFrame = -1;
+	int messageWindowDrawnFrame = -1;
 	bool selectingRegion;
 	bool draggingRegion;
 	bool regionReady;
@@ -561,12 +561,12 @@ namespace
 
 bool Imgui::wantsCaptureMouse()
 {
-	return selectingRegion || noteEditing || ImGui::GetIO().WantCaptureMouse;
+	return selectingRegion || sessionWindowOpen || ImGui::GetIO().WantCaptureMouse;
 }
 
 bool Imgui::wantsCaptureKeyboard()
 {
-	return selectingRegion || noteEditing || ImGui::GetIO().WantCaptureKeyboard;
+	return selectingRegion || sessionWindowOpen || ImGui::GetIO().WantCaptureKeyboard;
 }
 
 void Imgui::setMouseCursorChanges(bool enabled)
@@ -657,10 +657,9 @@ void Imgui::newFrame(int &fontSizePercent)
 	}
 	ImGui::GetStyle().FontScaleMain = fontSizePercent / 100.0f;
 	ImGui::NewFrame();
-	if (Session::active() && !noteEditing &&
-		ImGui::IsKeyPressed(ImGuiKey_GraveAccent, false))
+	if (ImGui::IsKeyPressed(ImGuiKey_GraveAccent, false))
 	{
-		noteEditing = focusNote = true;
+		sessionWindowOpen = !sessionWindowOpen;
 		selectingRegion = draggingRegion = false;
 		auto &characters = ImGui::GetIO().InputQueueCharacters;
 		for (int i = 0; i < characters.Size; ++i)
@@ -694,39 +693,133 @@ void Imgui::processEvent(const SDL_Event *event)
 #endif
 }
 
-void Imgui::drawSessionNote()
+void Imgui::drawMessages(const char *const *messages, int count, float reservedBottom)
 {
-	if (!noteEditing || noteDrawnFrame == ImGui::GetFrameCount())
+	messageWindowDrawnFrame = ImGui::GetFrameCount();
+	const std::string sessionStatus = Session::active() ?
+		"Session active: " + Session::name() : std::string();
+	const int lineCount = count + (sessionStatus.empty() ? 0 : 1);
+	if (lineCount == 0)
 		return;
 
-	noteDrawnFrame = ImGui::GetFrameCount();
-	if (!ImGui::IsPopupOpen("Session note"))
-		ImGui::OpenPopup("Session note");
+	const auto messageAt = [&](int line) {
+		return line < count ? messages[line] : sessionStatus.c_str();
+	};
+	const ImGuiIO &io = ImGui::GetIO();
+	const float maxWidth = std::clamp(io.DisplaySize.x - 24.0f, 120.0f, 640.0f);
+	float width = 1.0f;
+	for (int line = 0; line < lineCount; ++line)
+		width = std::max(width, ImGui::CalcTextSize(messageAt(line)).x);
+	width = std::min(width, maxWidth);
 
-	if (ImGui::BeginPopupModal("Session note", nullptr,
-		ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings))
+	float height = ImGui::GetStyle().ItemSpacing.y * (lineCount - 1);
+	for (int line = 0; line < lineCount; ++line)
+		height += ImGui::CalcTextSize(messageAt(line), nullptr, false, width).y;
+
+	const ImVec2 padding(10.0f, 6.0f);
+	const ImVec2 size(width + 2.0f * padding.x, height + 2.0f * padding.y);
+	ImGui::SetNextWindowPos(ImVec2(12.0f, io.DisplaySize.y - reservedBottom - size.y - 8.0f));
+	ImGui::SetNextWindowSize(size);
+	ImGui::SetNextWindowBgAlpha(0.48f);
+	ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, padding);
+	const ImGuiWindowFlags flags = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoInputs |
+		ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoFocusOnAppearing |
+		ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar;
+	if (ImGui::Begin("##EditorMessages", nullptr, flags))
 	{
-		// Keep Escape from clearing the draft or returning focus to the editor.
-		ImGui::SetKeyOwner(ImGuiKey_Escape, ImGuiKeyOwner_NoOwner, ImGuiInputFlags_LockThisFrame);
-		if (focusNote || !ImGui::IsAnyItemActive())
-			ImGui::SetKeyboardFocusHere();
-		focusNote = false;
-		ImGui::SetNextItemWidth(420.0f);
-		if (ImGui::InputText("##note", noteInput, sizeof(noteInput),
-			ImGuiInputTextFlags_EnterReturnsTrue))
+		for (int line = 0; line < lineCount; ++line)
+		{
+			ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + width);
+			ImGui::TextUnformatted(messageAt(line));
+			ImGui::PopTextWrapPos();
+		}
+	}
+	ImGui::End();
+	ImGui::PopStyleVar();
+}
+
+void Imgui::drawSessionWindow(bool canHighlightRegion)
+{
+	// Draw inside an open file dialog so toggling Session leaves that dialog in place.
+	if (sessionWindowDrawnFrame == ImGui::GetFrameCount())
+		return;
+	sessionWindowDrawnFrame = ImGui::GetFrameCount();
+
+	if (sessionWindowOpen && !ImGui::IsPopupOpen("Session"))
+		ImGui::OpenPopup("Session");
+
+	const ImVec2 size = ImGui::GetIO().DisplaySize;
+	ImGui::SetNextWindowPos(ImVec2(size.x * 0.5f, size.y * 0.5f),
+		ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
+	if (!ImGui::BeginPopupModal("Session", nullptr,
+		ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings))
+		return;
+
+	if (!sessionWindowOpen)
+	{
+		ImGui::CloseCurrentPopup();
+		ImGui::EndPopup();
+		return;
+	}
+
+	ImGui::SetNextItemWidth(280.0f);
+	if (Session::active())
+	{
+		char name[sizeof(sessionNameInput)];
+		std::snprintf(name, sizeof(name), "%s", Session::name().c_str());
+		ImGui::InputText("Session name", name, sizeof(name), ImGuiInputTextFlags_ReadOnly);
+		ImGui::SetNextItemWidth(280.0f);
+		const bool noteSubmitted = ImGui::InputText("Note", noteInput, sizeof(noteInput),
+			ImGuiInputTextFlags_EnterReturnsTrue);
+		ImGui::BeginDisabled(noteInput[0] == '\0');
+		if ((ImGui::Button("Save note") || noteSubmitted) && noteInput[0] != '\0')
 		{
 			Session::note(noteInput);
 			noteInput[0] = '\0';
-			noteEditing = false;
-			ImGui::CloseCurrentPopup();
 		}
-		ImGui::TextUnformatted("Press Enter to save.");
-		ImGui::EndPopup();
+		ImGui::EndDisabled();
+
+		if (ImGui::Button("Stop session") && Session::stop())
+			noteInput[0] = '\0';
+		if (Session::active())
+		{
+			ImGui::SameLine();
+			ImGui::BeginDisabled(!canHighlightRegion);
+			if (ImGui::Button("Highlight region"))
+			{
+				selectingRegion = true;
+				sessionWindowOpen = false;
+			}
+			ImGui::EndDisabled();
+			if (!canHighlightRegion && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+				ImGui::SetTooltip("Close the map file dialog to highlight a region.");
+		}
 	}
+	else
+	{
+		ImGui::InputText("Session name", sessionNameInput, sizeof(sessionNameInput));
+		if (ImGui::Button("Start session"))
+			Session::start(sessionNameInput);
+	}
+
+	if (!Session::warning().empty())
+	{
+		ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 365.0f);
+		ImGui::TextColored(ImVec4(1.0f, 0.70f, 0.30f, 1.0f), "%s", Session::warning().c_str());
+		ImGui::PopTextWrapPos();
+	}
+	if (ImGui::Button("Close"))
+		sessionWindowOpen = false;
+	if (!sessionWindowOpen)
+		ImGui::CloseCurrentPopup();
+	ImGui::EndPopup();
 }
 
 void Imgui::drawUi()
 {
+	if (messageWindowDrawnFrame != ImGui::GetFrameCount())
+		drawMessages(nullptr, 0, 0.0f);
+
 	if (selectingRegion)
 	{
 		drawRegionSelector();
@@ -743,57 +836,9 @@ void Imgui::drawUi()
 	ImGui::PopStyleVar();
 	if (visible)
 	{
-		const char *label = Session::active() ? "Session (recording)" : "Session";
-		if (ImGui::Button(label))
-			ImGui::OpenPopup("Session");
-
-		const ImVec2 center(size.x * 0.5f, size.y * 0.5f);
-		ImGui::SetNextWindowPos(center, ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
-		if (ImGui::BeginPopupModal("Session", nullptr,
-			ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings))
-		{
-			ImGui::SetNextItemWidth(280.0f);
-			if (Session::active())
-			{
-				char name[sizeof(sessionNameInput)];
-				std::snprintf(name, sizeof(name), "%s", Session::name().c_str());
-				ImGui::InputText("Session name", name, sizeof(name), ImGuiInputTextFlags_ReadOnly);
-				ImGui::TextUnformatted("Recording. Press ` to add a note.");
-				if (ImGui::Button("Stop session"))
-					Session::stop();
-				else
-				{
-					ImGui::SameLine();
-					if (ImGui::Button("Highlight region"))
-					{
-						selectingRegion = true;
-						ImGui::CloseCurrentPopup();
-					}
-					ImGui::SameLine();
-					if (ImGui::Button("Add note"))
-						noteEditing = focusNote = true;
-				}
-			}
-			else
-			{
-				ImGui::InputText("Session name", sessionNameInput, sizeof(sessionNameInput));
-				if (ImGui::Button("Start session"))
-					Session::start(sessionNameInput);
-			}
-
-			if (!Session::warning().empty())
-			{
-				ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 365.0f);
-				ImGui::TextColored(ImVec4(1.0f, 0.70f, 0.30f, 1.0f), "%s",
-					Session::warning().c_str());
-				ImGui::PopTextWrapPos();
-			}
-			if (ImGui::Button("Close"))
-				ImGui::CloseCurrentPopup();
-			drawSessionNote();
-			ImGui::EndPopup();
-		}
-		drawSessionNote();
+		if (ImGui::Button("Session"))
+			sessionWindowOpen = true;
+		drawSessionWindow();
 	}
 	ImGui::End();
 }
@@ -928,7 +973,11 @@ void Imgui::newFrame(int &)
 {
 }
 
-void Imgui::drawSessionNote()
+void Imgui::drawMessages(const char *const *, int, float)
+{
+}
+
+void Imgui::drawSessionWindow(bool)
 {
 }
 
