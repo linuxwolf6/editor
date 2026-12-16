@@ -546,10 +546,12 @@ void TileViewer::exportTile()
 			}
 		}
 
-		SDL_SaveBMP(surf, path.c_str());
+		if (SDL_SaveBMP(surf, path.c_str()) == 0)
+			printf("exportTile: wrote %s\n", path.c_str());
+		else
+			SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Could not export tile %d to %s: %s",
+				priv.tileSelector, path.c_str(), SDL_GetError());
 		SDL_FreeSurface(surf);
-
-		printf("exportTile: wrote %s\n", path.c_str());
 	}
 
 	free(source);

@@ -512,9 +512,9 @@ class MapTool : public Tool {
 
     void setYankMode(MapTool_YankMode::e yankMode);
 
-    void yankTile();
+    bool yankTile();
 
-    void yankTileLightMode();
+    bool yankTileLightMode();
 
     void lockEditTile();
 
@@ -549,6 +549,9 @@ class MapTool : public Tool {
     void removeTile();
 
     void tileManip();
+    void logTileOperation(const char *action, Point2i position, int width = 1, int height = 1) const;
+    void logClipboardOperation(const char *action, bool paste) const;
+    void logPickerInsert(Picker_ObjType::e type, int tile) const;
 
     void drawTileInfo();
 
@@ -660,7 +663,7 @@ class MapTool : public Tool {
 
     void leaveTilesetMode();
 
-    void yankTileset();
+    bool yankTileset();
 
     bool pasteTileset();
 

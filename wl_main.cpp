@@ -1357,7 +1357,7 @@ static void SdlMediaFw::InitMediaFw()
     // initialize SDL
     if(SDL_Init(sdlFlags) < 0)
     {
-        printf("Unable to init SDL: %s\n", SDL_GetError());
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "SDL initialization failed: %s", SDL_GetError());
         exit(1);
     }
     atexit(SDL_Quit);
@@ -1391,7 +1391,7 @@ static void GlfwMediaFw::InitMediaFw()
     // initialize SDL for timers and audio
     if(SDL_Init(sdlFlags) < 0)
     {
-        printf("Unable to init SDL: %s\n", SDL_GetError());
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "SDL initialization failed: %s", SDL_GetError());
         exit(1);
     }
 
@@ -2167,6 +2167,8 @@ int main (int argc, char *argv[])
 
 	if (param_editmode)
 	{
+		SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, "Editor ready at %dx%d with profile data at %s",
+			screenWidth, screenHeight, gameSpecificDataPath.string().c_str());
 		ED_LaunchMenu(ed);
 		Quit(NULL);
 	}

@@ -162,8 +162,7 @@ namespace lwlib
 
 static void Glfw::error_callback(int error, const char* description)
 {
-	fprintf(stderr, "Error: %s\n", description);
-	Session::message(description);
+	SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "GLFW error %d: %s", error, description);
 }
 
 static void Glfw::key_callback(GLFWwindow* window, int key, int scancode, int action, int mods)
