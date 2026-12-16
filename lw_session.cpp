@@ -1,5 +1,8 @@
 #include "lw_session.h"
 #include "lw_pngwrite.h"
+#ifdef USE_GLFW
+#include "lw_glfw.h"
+#endif
 
 #include <algorithm>
 #include <chrono>
@@ -30,6 +33,7 @@ namespace
 	using Clock = std::chrono::steady_clock;
 	constexpr auto captureInterval = std::chrono::seconds(5);
 	constexpr auto diagnosticInterval = std::chrono::seconds(5);
+	constexpr auto mousePositionInterval = std::chrono::milliseconds(500);
 
 	// SDL diagnostics may come from worker threads. Serialize them with the
 	// editor's session records so the files share one chronological sequence.
@@ -50,6 +54,8 @@ namespace
 	bool diagnosticWriteFailed;
 	uint64_t sequence;
 	Clock::time_point nextCapture;
+	Clock::time_point nextMousePosition;
+	int lastMouseX, lastMouseY;
 
 	// The OS releases the lock on exit, including after an unclean shutdown.
 	class SessionLock
@@ -360,6 +366,15 @@ namespace
 		return false;
 	}
 
+	void getMousePosition(int &x, int &y)
+	{
+#ifdef USE_GLFW
+		Glfw::getCursorPos(x, y);
+#else
+		SDL_GetMouseState(&x, &y);
+#endif
+	}
+
 	void begin(const std::string &name, bool resume)
 	{
 		sessionName = name;
@@ -367,6 +382,8 @@ namespace
 		if (!saveName(root / ".session-name", name))
 			warn("Could not remember the session name.");
 		nextCapture = Clock::now();
+		nextMousePosition = nextCapture + mousePositionInterval;
+		getMousePosition(lastMouseX, lastMouseY);
 		recentDiagnostics.clear();
 		pruneDiagnosticsAt = nextCapture;
 		diagnosticWriteFailed = false;
@@ -535,7 +552,7 @@ void Session::input(const std::string &event)
 
 void Session::input(const SDL_Event &event)
 {
-	if (!active())
+	if (!active() || event.type == SDL_MOUSEMOTION)
 		return;
 
 	std::ostringstream text;
@@ -564,11 +581,6 @@ void Session::input(const SDL_Event &event)
 				<< event.editExt.start << " length=" << event.editExt.length;
 		break;
 #endif
-	case SDL_MOUSEMOTION:
-		text << " mouse_move x=" << event.motion.x << " y=" << event.motion.y
-			<< " dx=" << event.motion.xrel << " dy=" << event.motion.yrel
-			<< " buttons=" << event.motion.state;
-		break;
 	case SDL_MOUSEBUTTONDOWN:
 	case SDL_MOUSEBUTTONUP:
 		text << (event.type == SDL_MOUSEBUTTONDOWN ? " mouse_down" : " mouse_up")
@@ -642,6 +654,31 @@ void Session::input(const SDL_Event &event)
 		break;
 	}
 	input(text.str());
+}
+
+void Session::sampleMousePosition()
+{
+	if (!active())
+		return;
+
+	const auto now = Clock::now();
+	if (now < nextMousePosition)
+		return;
+	nextMousePosition = now + mousePositionInterval;
+
+	int x, y;
+	getMousePosition(x, y);
+	if (x == lastMouseX && y == lastMouseY)
+		return;
+	lastMouseX = x;
+	lastMouseY = y;
+
+#ifdef USE_GLFW
+	const char *backend = "glfw";
+#else
+	const char *backend = "sdl";
+#endif
+	input(std::string(backend) + " mouse_position x=" + std::to_string(x) + " y=" + std::to_string(y));
 }
 
 void Session::message(const char *text)

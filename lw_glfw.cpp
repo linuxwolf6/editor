@@ -206,16 +206,6 @@ static void Glfw::key_callback(GLFWwindow* window, int key, int scancode, int ac
 }
 
 // ImGui chains the callbacks registered before Imgui::init().
-static void cursor_pos_callback(GLFWwindow *, double x, double y)
-{
-	if (Session::active())
-	{
-		char text[128];
-		snprintf(text, sizeof(text), "glfw mouse_move x=%.17g y=%.17g", x, y);
-		Session::input(text);
-	}
-}
-
 static void mousebutton_callback(GLFWwindow *window, int button, int action, int mods)
 {
 	if (Session::active())
@@ -292,7 +282,6 @@ void Glfw::createWindow(int w, int h)
 	glfwSetCursorEnterCallback(window, cursor_enter_callback);
 	glfwSetWindowFocusCallback(window, window_focus_callback);
 	glfwSetMouseButtonCallback(window, mousebutton_callback);
-	glfwSetCursorPosCallback(window, cursor_pos_callback);
 	glfwSetScrollCallback(window, scroll_callback);
 	glfwSetCharCallback(window, char_callback);
 

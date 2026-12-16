@@ -22,6 +22,7 @@ namespace Session
 
 	void input(const SDL_Event &event);
 	void input(const std::string &event);
+	void sampleMousePosition();
 	void message(const char *text);
 	void note(const char *text);
 

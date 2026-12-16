@@ -392,6 +392,7 @@ void IN_ProcessEvents()
 #else
     SdlMediaFw::IN_ProcessEvents();
 #endif
+    lwlib::Session::sampleMousePosition();
 }
 
 
