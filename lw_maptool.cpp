@@ -6649,6 +6649,7 @@ void MapTool::drawImguiMapTools()
     ImGui::Text("Map clicks: Left: %s   Right: %s",
                 priv.leftMapClickCommandName != NULL ? priv.leftMapClickCommandName : "Unbound",
                 priv.rightMapClickCommandName != NULL ? priv.rightMapClickCommandName : "Unbound");
+    Imgui::drawSessionButton();
     const std::string pickerButtonLabel = priv.commandSet.picker->labelWithHotkey("Picker");
     const float paneButtonWidth = (ImGui::GetContentRegionAvail().x -
                                    ImGui::GetStyle().ItemSpacing.x) * 0.5f;
