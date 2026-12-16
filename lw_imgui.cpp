@@ -53,6 +53,8 @@ static Imgui::ToolLayout g_toolLayout = Imgui::ToolLayout::Floating;
 static float g_toolPanelWidth = 360.0f;
 static float g_toolPanelHeightWeights[] = {0.34f, 0.38f, 0.28f};
 static bool g_pickerPanelVisible = true;
+static bool g_toolPanelFloating[] = {false, false, false};
+static bool g_toolPanelFloatingPositionPending[] = {false, false, false};
 static bool g_editPanelVisible = false;
 static int g_toolPanelSettingsEntry;
 static int g_fontSizeSettingsEntry;
@@ -77,6 +79,7 @@ static void ToolPanelSettingsReadLine(ImGuiContext *, ImGuiSettingsHandler *, vo
 	float width;
 	int fontSizePercent;
 	int panelVisible;
+	int panelFloating;
 	float panelHeight;
 	if (entry == &g_fontSizeSettingsEntry &&
 		sscanf(line, "Percent=%d", &fontSizePercent) == 1 &&
@@ -86,6 +89,21 @@ static void ToolPanelSettingsReadLine(ImGuiContext *, ImGuiSettingsHandler *, vo
 		g_fontSizePercent = fontSizePercent;
 		g_fontSizePercentHasSavedValue = true;
 	}
+	else if (entry == &g_toolPanelSettingsEntry &&
+		sscanf(line, "MapToolsFloating=%d", &panelFloating) == 1 &&
+		(panelFloating == 0 || panelFloating == 1))
+		g_toolPanelFloating[static_cast<int>(Imgui::ToolPanel::MapTools)] =
+			panelFloating != 0;
+	else if (entry == &g_toolPanelSettingsEntry &&
+		sscanf(line, "PickerFloating=%d", &panelFloating) == 1 &&
+		(panelFloating == 0 || panelFloating == 1))
+		g_toolPanelFloating[static_cast<int>(Imgui::ToolPanel::Picker)] =
+			panelFloating != 0;
+	else if (entry == &g_toolPanelSettingsEntry &&
+		sscanf(line, "EditFloating=%d", &panelFloating) == 1 &&
+		(panelFloating == 0 || panelFloating == 1))
+		g_toolPanelFloating[static_cast<int>(Imgui::ToolPanel::Edit)] =
+			panelFloating != 0;
 	else if (entry == &g_toolPanelSettingsEntry &&
 		sscanf(line, "PickerVisible=%d", &panelVisible) == 1 &&
 		(panelVisible == 0 || panelVisible == 1))
@@ -121,6 +139,11 @@ static void ToolPanelSettingsClearAll(ImGuiContext *, ImGuiSettingsHandler *)
 	g_toolPanelHeightWeights[1] = 0.38f;
 	g_toolPanelHeightWeights[2] = 0.28f;
 	g_pickerPanelVisible = true;
+	for (int i = 0; i < static_cast<int>(Imgui::ToolPanel::Edit) + 1; ++i)
+	{
+		g_toolPanelFloating[i] = false;
+		g_toolPanelFloatingPositionPending[i] = false;
+	}
 	g_editPanelVisible = false;
 	g_fontSizePercent = Imgui::FontSizeDefaultPercent;
 	g_fontSizePercentHasSavedValue = false;
@@ -131,11 +154,16 @@ static void ToolPanelSettingsWriteAll(ImGuiContext *, ImGuiSettingsHandler *, Im
 {
 	out->appendf("[Wolf3DEditor][ToolPanels]\nLayout=%d\nWidth=%.1f\n"
 		"MapToolsHeight=%.4f\nPickerHeight=%.4f\nEditHeight=%.4f\n"
-		"PickerVisible=%d\nEditVisible=%d\n\n",
+		"PickerVisible=%d\nMapToolsFloating=%d\nPickerFloating=%d\n"
+		"EditFloating=%d\nEditVisible=%d\n\n",
 		static_cast<int>(g_toolLayout), g_toolPanelWidth,
 		g_toolPanelHeightWeights[0], g_toolPanelHeightWeights[1],
 		g_toolPanelHeightWeights[2],
-		g_pickerPanelVisible ? 1 : 0, g_editPanelVisible ? 1 : 0);
+		g_pickerPanelVisible ? 1 : 0,
+		g_toolPanelFloating[static_cast<int>(Imgui::ToolPanel::MapTools)] ? 1 : 0,
+		g_toolPanelFloating[static_cast<int>(Imgui::ToolPanel::Picker)] ? 1 : 0,
+		g_toolPanelFloating[static_cast<int>(Imgui::ToolPanel::Edit)] ? 1 : 0,
+		g_editPanelVisible ? 1 : 0);
 	out->appendf("[Wolf3DEditor][FontSize]\nPercent=%d\n\n", g_fontSizePercent);
 }
 
@@ -251,6 +279,14 @@ float Imgui::reservedToolPanelWidth()
 {
 	if (!toolPanelsDocked())
 		return 0.0f;
+	const bool hasDockedPanel =
+		!g_toolPanelFloating[static_cast<int>(ToolPanel::MapTools)] ||
+		(g_pickerPanelVisible &&
+			!g_toolPanelFloating[static_cast<int>(ToolPanel::Picker)]) ||
+		(g_editPanelVisible &&
+			!g_toolPanelFloating[static_cast<int>(ToolPanel::Edit)]);
+	if (!hasDockedPanel)
+		return 0.0f;
 
 	const float displayWidth = ImGui::GetIO().DisplaySize.x;
 	const float maximumWidth = lwlib_MAX(140.0f, lwlib_MIN(600.0f, displayWidth - 320.0f));
@@ -263,9 +299,9 @@ float Imgui::mapViewOriginX()
 	return g_toolLayout == ToolLayout::LeftSidebar ? reservedToolPanelWidth() : 0.0f;
 }
 
-int Imgui::toolPanelWindowFlags()
+int Imgui::toolPanelWindowFlags(ToolPanel panel)
 {
-	if (!toolPanelsDocked())
+	if (!toolPanelsDocked() || toolPanelFloating(panel))
 		return 0;
 	return ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize |
 		ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings |
@@ -290,6 +326,135 @@ void Imgui::setPickerToolPanelVisible(bool visible)
 	}
 }
 
+bool Imgui::toolPanelFloating(ToolPanel panel)
+{
+	return g_toolPanelFloating[static_cast<int>(panel)];
+}
+
+void Imgui::drawToolPanelFloatingControl(ToolPanel panel)
+{
+	if (!toolPanelsDocked())
+		return;
+
+	const int index = static_cast<int>(panel);
+	const bool isFloating = g_toolPanelFloating[index];
+	ImGui::PushID(index);
+	const bool activated = ImGui::Button("##floatPanel", ImVec2(24.0f, 24.0f));
+	const ImVec2 buttonMin = ImGui::GetItemRectMin();
+	const ImVec2 buttonMax = ImGui::GetItemRectMax();
+	const ImU32 iconColor = ImGui::GetColorU32(ImGuiCol_Text);
+	ImDrawList *drawList = ImGui::GetWindowDrawList();
+	if (isFloating)
+	{
+		drawList->AddRect(ImVec2(buttonMin.x + 4.0f, buttonMin.y + 5.0f),
+			ImVec2(buttonMax.x - 4.0f, buttonMax.y - 5.0f), iconColor, 0.0f, 0, 1.2f);
+		drawList->AddLine(ImVec2(buttonMin.x + 10.0f, buttonMin.y + 5.0f),
+			ImVec2(buttonMin.x + 10.0f, buttonMax.y - 5.0f), iconColor, 1.2f);
+		drawList->AddLine(ImVec2(buttonMin.x + 5.0f, buttonMin.y + 9.0f),
+			ImVec2(buttonMin.x + 9.0f, buttonMin.y + 9.0f), iconColor, 1.2f);
+	}
+	else
+	{
+		drawList->AddRect(ImVec2(buttonMin.x + 4.0f, buttonMin.y + 10.0f),
+			ImVec2(buttonMax.x - 9.0f, buttonMax.y - 4.0f), iconColor, 0.0f, 0, 1.2f);
+		drawList->AddLine(ImVec2(buttonMin.x + 10.0f, buttonMin.y + 14.0f),
+			ImVec2(buttonMax.x - 3.0f, buttonMin.y + 5.0f), iconColor, 1.2f);
+		drawList->AddLine(ImVec2(buttonMax.x - 8.0f, buttonMin.y + 5.0f),
+			ImVec2(buttonMax.x - 3.0f, buttonMin.y + 5.0f), iconColor, 1.2f);
+		drawList->AddLine(ImVec2(buttonMax.x - 3.0f, buttonMin.y + 5.0f),
+			ImVec2(buttonMax.x - 3.0f, buttonMin.y + 10.0f), iconColor, 1.2f);
+	}
+	if (ImGui::IsItemHovered(ImGuiHoveredFlags_ForTooltip))
+		ImGui::SetTooltip("%s this panel", isFloating ? "Dock" : "Float");
+	ImGui::PopID();
+	if (activated)
+	{
+		g_toolPanelFloating[index] = !isFloating;
+		g_toolPanelFloatingPositionPending[index] = g_toolPanelFloating[index];
+		ImGui::MarkIniSettingsDirty();
+	}
+}
+
+void Imgui::pushToolPanelContentInset(ToolPanel panel)
+{
+	ImVec2 padding = ImGui::GetStyle().WindowPadding;
+	if (toolPanelsDocked() && g_toolLayout == ToolLayout::RightSidebar &&
+		!toolPanelFloating(panel))
+		padding.x += 12.0f;
+	ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, padding);
+}
+
+void Imgui::popToolPanelContentInset()
+{
+	ImGui::PopStyleVar();
+}
+
+void Imgui::setNextFloatingToolPanelGeometry(ToolPanel panel)
+{
+	const int index = static_cast<int>(panel);
+	const ImVec2 displaySize = ImGui::GetIO().DisplaySize;
+	ImVec2 position;
+	ImVec2 initialSize;
+	ImVec2 minimumSize;
+	ImVec2 minimumMaxSize;
+	if (!toolPanelsDocked())
+	{
+		switch (panel)
+		{
+		case ToolPanel::MapTools:
+			position = ImVec2(displaySize.x - 272.0f - 260.0f, 44.0f);
+			initialSize = ImVec2(260.0f, 0.0f);
+			minimumSize = ImVec2(230.0f, 240.0f);
+			minimumMaxSize = ImVec2(340.0f, 620.0f);
+			break;
+		case ToolPanel::Picker:
+			position = ImVec2(10.0f, 44.0f);
+			initialSize = ImVec2(390.0f, 520.0f);
+			minimumSize = ImVec2(280.0f, 240.0f);
+			minimumMaxSize = ImVec2(520.0f, 760.0f);
+			break;
+		case ToolPanel::Edit:
+			position = ImVec2(20.0f, 40.0f);
+			initialSize = ImVec2(520.0f, 560.0f);
+			minimumSize = ImVec2(360.0f, 300.0f);
+			minimumMaxSize = ImVec2(560.0f, 620.0f);
+			break;
+		}
+	}
+	else
+	{
+		const float mapOrigin = mapViewOriginX();
+		switch (panel)
+		{
+		case ToolPanel::MapTools:
+			position = ImVec2(mapOrigin + 10.0f, 44.0f);
+			initialSize = ImVec2(260.0f, 0.0f);
+			minimumSize = ImVec2(230.0f, 240.0f);
+			minimumMaxSize = ImVec2(340.0f, 620.0f);
+			break;
+		case ToolPanel::Picker:
+			position = ImVec2(mapOrigin + 290.0f, 44.0f);
+			initialSize = ImVec2(390.0f, 520.0f);
+			minimumSize = ImVec2(280.0f, 240.0f);
+			minimumMaxSize = ImVec2(520.0f, 760.0f);
+			break;
+		case ToolPanel::Edit:
+			position = ImVec2(mapOrigin + 20.0f, 500.0f);
+			initialSize = ImVec2(520.0f, 560.0f);
+			minimumSize = ImVec2(360.0f, 300.0f);
+			minimumMaxSize = ImVec2(560.0f, 620.0f);
+			break;
+		}
+	}
+	setNextToolWindowGeometry(position, initialSize, minimumSize, minimumMaxSize);
+	if (g_toolPanelFloatingPositionPending[index])
+	{
+		ImGui::SetNextWindowPos(position, ImGuiCond_Always);
+		ImGui::SetNextWindowSize(initialSize, ImGuiCond_Always);
+		g_toolPanelFloatingPositionPending[index] = false;
+	}
+}
+
 bool Imgui::initialEditToolPanelVisible()
 {
 	return g_editPanelVisible;
@@ -304,12 +469,17 @@ void Imgui::setNextToolPanelGeometry(ToolPanel panel)
 {
 	if (!toolPanelsDocked())
 		return;
+	if (toolPanelFloating(panel))
+		return;
 
 	const ImVec2 displaySize = ImGui::GetIO().DisplaySize;
 	const float panelWidth = reservedToolPanelWidth();
 	const float statusHeight = statusBarHeight("");
 	const float availableHeight = lwlib_MAX(120.0f, displaySize.y - statusHeight);
-	const bool visible[] = {true, g_pickerPanelVisible, g_editPanelVisible};
+	const bool visible[] = {
+		!g_toolPanelFloating[static_cast<int>(ToolPanel::MapTools)],
+		g_pickerPanelVisible && !g_toolPanelFloating[static_cast<int>(ToolPanel::Picker)],
+		g_editPanelVisible && !g_toolPanelFloating[static_cast<int>(ToolPanel::Edit)]};
 	float totalWeight = 0.0f;
 	for (int i = 0; i < 3; ++i)
 	{
@@ -346,22 +516,24 @@ void Imgui::drawToolLayoutControl()
 	{
 		g_toolLayout = static_cast<ToolLayout>(lwlib_CLIP(layout, 0,
 			static_cast<int>(ToolLayout::Max) - 1));
+		for (int i = 0; i < static_cast<int>(ToolPanel::Edit) + 1; ++i)
+			g_toolPanelFloatingPositionPending[i] = true;
 		ImGui::MarkIniSettingsDirty();
 	}
 }
 
 void Imgui::drawToolPanelDivider()
 {
-	if (!toolPanelsDocked())
+	if (!toolPanelsDocked() || reservedToolPanelWidth() <= 0.0f)
 		return;
 
 	const ImVec2 displaySize = ImGui::GetIO().DisplaySize;
 	const float panelWidth = reservedToolPanelWidth();
 	const float height = lwlib_MAX(120.0f, displaySize.y - statusBarHeight(""));
 	constexpr float dividerWidth = 12.0f;
-	const float dividerX = g_toolLayout == ToolLayout::LeftSidebar ?
-		panelWidth - dividerWidth * 0.5f :
-		displaySize.x - panelWidth - dividerWidth * 0.5f;
+	const bool leftSidebar = g_toolLayout == ToolLayout::LeftSidebar;
+	const float dividerX = leftSidebar ? panelWidth :
+		displaySize.x - panelWidth - dividerWidth;
 	ImGui::SetNextWindowPos(ImVec2(dividerX, 0.0f),
 		ImGuiCond_Always);
 	ImGui::SetNextWindowSize(ImVec2(dividerWidth, height), ImGuiCond_Always);
@@ -384,14 +556,17 @@ void Imgui::drawToolPanelDivider()
 			ImGui::MarkIniSettingsDirty();
 		}
 		const ImVec2 windowPos = ImGui::GetWindowPos();
-		const float x = windowPos.x + dividerWidth * 0.5f;
+		const float x = leftSidebar ? windowPos.x : windowPos.x + dividerWidth;
 		ImGui::GetWindowDrawList()->AddLine(ImVec2(x, 0.0f), ImVec2(x, height),
 			ImGui::GetColorU32(ImGuiCol_SeparatorHovered), 2.0f);
 	}
 	ImGui::End();
 	ImGui::PopStyleVar();
 
-	const bool visible[] = {true, g_pickerPanelVisible, g_editPanelVisible};
+	const bool visible[] = {
+		!g_toolPanelFloating[static_cast<int>(ToolPanel::MapTools)],
+		g_pickerPanelVisible && !g_toolPanelFloating[static_cast<int>(ToolPanel::Picker)],
+		g_editPanelVisible && !g_toolPanelFloating[static_cast<int>(ToolPanel::Edit)]};
 	float totalWeight = 0.0f;
 	for (int i = 0; i < 3; ++i)
 	{
@@ -965,9 +1140,26 @@ float Imgui::mapViewOriginX()
 	return 0.0f;
 }
 
-int Imgui::toolPanelWindowFlags()
+int Imgui::toolPanelWindowFlags(ToolPanel)
 {
 	return 0;
+}
+
+bool Imgui::toolPanelFloating(ToolPanel)
+{
+	return false;
+}
+
+void Imgui::drawToolPanelFloatingControl(ToolPanel)
+{
+}
+
+void Imgui::pushToolPanelContentInset(ToolPanel)
+{
+}
+
+void Imgui::popToolPanelContentInset()
+{
 }
 
 void Imgui::setEditToolPanelVisible(bool)
@@ -975,6 +1167,10 @@ void Imgui::setEditToolPanelVisible(bool)
 }
 
 void Imgui::setPickerToolPanelVisible(bool)
+{
+}
+
+void Imgui::setNextFloatingToolPanelGeometry(ToolPanel)
 {
 }
 

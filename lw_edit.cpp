@@ -2776,16 +2776,18 @@ void Edit::drawImgui(int &fontSizePercent)
 	}
 
 	Edit_Item_t *pendingVecChange = NULL;
-	if (Imgui::toolPanelsDocked())
+	if (Imgui::toolPanelsDocked() &&
+		!Imgui::toolPanelFloating(Imgui::ToolPanel::Edit))
 		Imgui::setNextToolPanelGeometry(Imgui::ToolPanel::Edit);
 	else
-		Imgui::setNextToolWindowGeometry(ImVec2(20.0f, 40.0f), ImVec2(520.0f, 560.0f),
-			ImVec2(360.0f, 300.0f), ImVec2(560.0f, 620.0f));
+		Imgui::setNextFloatingToolPanelGeometry(Imgui::ToolPanel::Edit);
+	Imgui::pushToolPanelContentInset(Imgui::ToolPanel::Edit);
 	const bool editWindowVisible = ImGui::Begin("Edit", &priv.active,
-		Imgui::toolPanelWindowFlags());
+		Imgui::toolPanelWindowFlags(Imgui::ToolPanel::Edit));
 	Imgui::setEditToolPanelVisible(priv.active);
 	if (editWindowVisible)
 	{
+		Imgui::drawToolPanelFloatingControl(Imgui::ToolPanel::Edit);
 		Imgui::drawToolLayoutControl();
 		Imgui::drawFontSizeControl(fontSizePercent);
 		ImGui::Checkbox("Show previews", &priv.showVectorPreviews);
@@ -2795,6 +2797,7 @@ void Edit::drawImgui(int &fontSizePercent)
 		}
 	}
 	ImGui::End();
+	Imgui::popToolPanelContentInset();
 
 	// Rebuilding a vector invalidates its item tree and element value pointers.
 	if (pendingVecChange != NULL)
