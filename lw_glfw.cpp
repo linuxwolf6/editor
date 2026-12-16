@@ -23,6 +23,7 @@
 #include "sdl_compat.h"
 #include "lw_glfw.h"
 #include "lw_imgui.h"
+#include "lw_session.h"
 
 using namespace lwlib;
 
@@ -162,11 +163,21 @@ namespace lwlib
 static void Glfw::error_callback(int error, const char* description)
 {
 	fprintf(stderr, "Error: %s\n", description);
+	Session::message(description);
 }
 
 static void Glfw::key_callback(GLFWwindow* window, int key, int scancode, int action, int mods)
 {
-	if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS)
+	if (Session::active())
+	{
+		char text[160];
+		snprintf(text, sizeof(text), "glfw key=%d scan=%d action=%d mods=%d",
+			key, scancode, action, mods);
+		Session::input(text);
+	}
+
+	if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS &&
+		(!Session::active() || !Imgui::wantsCaptureKeyboard()))
 		glfwSetWindowShouldClose(window, 1);
 
 	SDLKey sdlSym = SDLK_UNKNOWN;
@@ -195,22 +206,53 @@ static void Glfw::key_callback(GLFWwindow* window, int key, int scancode, int ac
 	}
 }
 
-//static void Glfw::mousebutton_callback(GLFWwindow* window, int button, int action, int mods)
-//{
-//	int mask = 0;
-//
-//	switch (button)
-//	{
-//	case GLFW_MOUSE_BUTTON_LEFT:
-//		mask = SDL_BUTTON(SDL_BUTTON_LEFT);
-//		sdlButtons &= ~mask;
-//		sdlButtons |= (action == GLFW_PRESS ? mask : 0);
-//		break;
-//	}
-//}
+// ImGui chains the callbacks registered before Imgui::init().
+static void cursor_pos_callback(GLFWwindow *, double x, double y)
+{
+	if (Session::active())
+	{
+		char text[128];
+		snprintf(text, sizeof(text), "glfw mouse_move x=%.17g y=%.17g", x, y);
+		Session::input(text);
+	}
+}
+
+static void mousebutton_callback(GLFWwindow *window, int button, int action, int mods)
+{
+	if (Session::active())
+	{
+		double x, y;
+		glfwGetCursorPos(window, &x, &y);
+		char text[160];
+		snprintf(text, sizeof(text), "glfw mouse_button=%d action=%d mods=%d x=%.17g y=%.17g",
+			button, action, mods, x, y);
+		Session::input(text);
+	}
+}
+
+static void scroll_callback(GLFWwindow *, double x, double y)
+{
+	if (Session::active())
+	{
+		char text[128];
+		snprintf(text, sizeof(text), "glfw scroll x=%.17g y=%.17g", x, y);
+		Session::input(text);
+	}
+}
+
+static void char_callback(GLFWwindow *, unsigned int codepoint)
+{
+	if (Session::active())
+	{
+		char text[64];
+		snprintf(text, sizeof(text), "glfw text codepoint=U+%04X", codepoint);
+		Session::input(text);
+	}
+}
 
 static void Glfw::cursor_enter_callback(GLFWwindow* window, int entered)
 {
+	Session::input(entered ? "glfw cursor_enter" : "glfw cursor_leave");
 	SDL_Event sdlEvent;
 	memset(&sdlEvent, 0, sizeof(sdlEvent));
 	sdlEvent.type = SDL_WINDOWEVENT;
@@ -221,6 +263,7 @@ static void Glfw::cursor_enter_callback(GLFWwindow* window, int entered)
 
 static void Glfw::window_focus_callback(GLFWwindow* window, int focused)
 {
+	Session::input(focused ? "glfw focus_gain" : "glfw focus_loss");
 	SDL_Event sdlEvent;
 	memset(&sdlEvent, 0, sizeof(sdlEvent));
 	sdlEvent.type = SDL_WINDOWEVENT;
@@ -249,7 +292,10 @@ void Glfw::createWindow(int w, int h)
 	glfwSetKeyCallback(window, key_callback);
 	glfwSetCursorEnterCallback(window, cursor_enter_callback);
 	glfwSetWindowFocusCallback(window, window_focus_callback);
-	//glfwSetMouseButtonCallback(window, mousebutton_callback);
+	glfwSetMouseButtonCallback(window, mousebutton_callback);
+	glfwSetCursorPosCallback(window, cursor_pos_callback);
+	glfwSetScrollCallback(window, scroll_callback);
+	glfwSetCharCallback(window, char_callback);
 
 	glfwMakeContextCurrent(window);
 	gladLoadGLLoader((GLADloadproc) glfwGetProcAddress);

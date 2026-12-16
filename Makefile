@@ -263,6 +263,7 @@ SRCS += lw_glfw.cpp
 endif
 ifeq ($(USE_IMGUI),y)
 SRCS += lw_imgui.cpp
+SRCS += lw_session.cpp
 SRCS += $(IMGUI_SRCS)
 endif
 

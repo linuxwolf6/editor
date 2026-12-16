@@ -10,6 +10,8 @@
 
 #include "lw_glfw.h"
 #include "wl_def.h"
+#include "lw_imgui.h"
+#include "lw_session.h"
 #include "lw.h"
 #pragma hdrstop
 #include "wl_atmos.h"
@@ -1609,10 +1611,12 @@ void Quit (const char *errorStr, ...)
     {
         va_list vlist;
         va_start(vlist, errorStr);
-        vsprintf(error, errorStr, vlist);
+        vsnprintf(error, sizeof(error), errorStr, vlist);
         va_end(vlist);
+        lwlib::Session::message(error);
     }
     else error[0] = 0;
+    lwlib::Session::editorExit();
 
     if (!pictable)  // don't try to display the red box before it's loaded
     {
@@ -2152,6 +2156,8 @@ int main (int argc, char *argv[])
     {
         gameSpecificDataPath = gameSpecificDataPath / "games"/ param_game;
     }
+    if (param_editmode && lwlib::Imgui::isEnabled())
+        lwlib::Session::init(parentPath / "data", argc, argv);
     ed = ED_New(parentPath / "data", gameSpecificDataPath);
 
     CheckForEpisodes();

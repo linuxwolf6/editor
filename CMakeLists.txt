@@ -71,6 +71,7 @@ set(SRCS
     lw_picviewer.cpp
     lw_gl.cpp
     lw_imgui.cpp
+    lw_session.cpp
     lw_mouse.cpp
     lw_picker.cpp
     lw_command.cpp

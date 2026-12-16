@@ -14,6 +14,7 @@
 #endif
 
 #include "wl_def.h"
+#include "lw_session.h"
 #pragma hdrstop
 
 extern int lastgamemusicoffset;
@@ -4572,6 +4573,7 @@ GetYorN (int x, int y, int pic)
 void
 Message (const char *string)
 {
+    lwlib::Session::message(string);
     int h = 0, w = 0, mw = 0, i, len = (int) strlen(string);
     fontstruct *font;
 

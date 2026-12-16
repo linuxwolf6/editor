@@ -109,6 +109,7 @@ namespace lwlib
 
 		// Build the editor's imgui UI; call between newFrame and render.
 		void drawUi();
+		void drawSessionNote();
 
 		// Render imgui draw data; call before buffer swap.
 		void render();
