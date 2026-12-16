@@ -1101,6 +1101,7 @@ static void ED_PollEvents(void)
 		ED_PendingEvents.push_back(event);
 	}
 #endif
+	lwlib::Session::sampleMousePosition();
 }
 
 static void ED_UpdateInputCapture(ED_t ed)
