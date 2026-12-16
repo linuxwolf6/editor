@@ -1,0 +1,525 @@
+#include "lw_session.h"
+#include "lw_pngwrite.h"
+
+#include <algorithm>
+#include <chrono>
+#include <ctime>
+#include <fstream>
+#include <iomanip>
+#include <locale>
+#include <sstream>
+
+#ifdef _WIN32
+#include <windows.h>
+#else
+#include <fcntl.h>
+#include <sys/file.h>
+#include <unistd.h>
+#endif
+
+using namespace lwlib;
+
+namespace
+{
+	namespace fs = std::filesystem;
+	using Clock = std::chrono::steady_clock;
+	constexpr auto captureInterval = std::chrono::seconds(5);
+
+	fs::path root;
+	std::string sessionName;
+	std::string commandLine;
+	std::string sessionWarning;
+	std::ofstream timeline;
+	std::ofstream messages;
+	uint64_t sequence;
+	Clock::time_point nextCapture;
+
+	// The OS releases the lock on exit, including after an unclean shutdown.
+	class SessionLock
+	{
+	public:
+		bool acquire(const fs::path &path)
+		{
+#ifdef _WIN32
+			handle = CreateFileW(path.c_str(), GENERIC_WRITE, 0, nullptr,
+				OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+			return handle != INVALID_HANDLE_VALUE;
+#else
+			fd = open(path.c_str(), O_WRONLY | O_CREAT | O_CLOEXEC, 0666);
+			return fd >= 0 && flock(fd, LOCK_EX | LOCK_NB) == 0;
+#endif
+		}
+
+		~SessionLock()
+		{
+#ifdef _WIN32
+			if (handle != INVALID_HANDLE_VALUE)
+				CloseHandle(handle);
+#else
+			if (fd >= 0)
+				close(fd);
+#endif
+		}
+
+	private:
+#ifdef _WIN32
+		HANDLE handle = INVALID_HANDLE_VALUE;
+#else
+		int fd = -1;
+#endif
+	};
+
+	SessionLock sessionLock;
+	bool ownsLock;
+
+	std::string quote(const std::string &value)
+	{
+		static const char hex[] = "0123456789ABCDEF";
+		std::string result = "\"";
+		for (unsigned char c : value)
+		{
+			switch (c)
+			{
+			case '\\': result += "\\\\"; break;
+			case '"': result += "\\\""; break;
+			case '\n': result += "\\n"; break;
+			case '\r': result += "\\r"; break;
+			case '\t': result += "\\t"; break;
+			default:
+				if (c >= 32 && c < 127)
+					result += static_cast<char>(c);
+				else
+				{
+					result += "\\x";
+					result += hex[c >> 4];
+					result += hex[c & 15];
+				}
+			}
+		}
+		return result + '"';
+	}
+
+	std::string utcTimestamp()
+	{
+		const auto now = std::chrono::system_clock::now();
+		const auto epoch = std::chrono::duration_cast<std::chrono::milliseconds>(
+			now.time_since_epoch());
+		const auto seconds = std::chrono::duration_cast<std::chrono::seconds>(epoch);
+		const std::time_t time = static_cast<std::time_t>(seconds.count());
+		std::ostringstream text;
+		text.imbue(std::locale::classic());
+		text << std::put_time(std::gmtime(&time), "%Y-%m-%dT%H:%M:%S") << '.'
+			<< std::setw(3) << std::setfill('0') << (epoch - seconds).count() << 'Z';
+		return text.str();
+	}
+
+	bool warn(const char *text)
+	{
+		sessionWarning = text;
+		return false;
+	}
+
+	bool record(const char *kind, const std::string &detail = {}, bool message = false)
+	{
+		if (!Session::active())
+			return false;
+
+		std::ostringstream line;
+		line.imbue(std::locale::classic());
+		line << ++sequence << ' ' << utcTimestamp() << ' ' << kind;
+		if (!detail.empty())
+			line << ' ' << detail;
+		line << '\n';
+		timeline << line.str() << std::flush;
+		if (message)
+			messages << line.str() << std::flush;
+		if (!timeline || !messages)
+			return warn("Could not write to the session logs.");
+
+		return true;
+	}
+
+	bool validName(const std::string &name)
+	{
+		const auto alphanumeric = [](char c) {
+			return (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') ||
+				(c >= 'a' && c <= 'z');
+		};
+		if (name.empty() || name.size() > 80 || !alphanumeric(name.front()) ||
+			name.back() == ' ')
+			return false;
+
+		std::string upper;
+		for (char c : name)
+		{
+			if (!alphanumeric(c) && c != ' ' && c != '-' && c != '_')
+				return false;
+			upper += (c >= 'a' && c <= 'z') ? c - 'a' + 'A' : c;
+		}
+		return upper != "CON" && upper != "PRN" && upper != "AUX" && upper != "NUL" &&
+			!(upper.size() == 4 && (upper.compare(0, 3, "COM") == 0 ||
+				upper.compare(0, 3, "LPT") == 0) && upper[3] >= '0' && upper[3] <= '9');
+	}
+
+	fs::path activePath()
+	{
+		return root / ".active-session";
+	}
+
+	// A process can exit partway through a write. Recover the last complete
+	// line and preserve the sequence shared by both logs across launches.
+	bool recoverLog(const fs::path &path)
+	{
+		std::ifstream previous(path, std::ios::binary);
+		if (!previous)
+			return false;
+
+		uintmax_t completeBytes = 0;
+		std::string line;
+		while (std::getline(previous, line) && !previous.eof())
+		{
+			completeBytes += line.size() + 1;
+			std::istringstream entry(line);
+			entry.imbue(std::locale::classic());
+			uint64_t number;
+			if (entry >> number)
+				sequence = std::max(sequence, number);
+		}
+		if (previous.bad())
+			return false;
+		previous.close();
+
+		std::error_code error;
+		if (fs::file_size(path, error) > completeBytes && !error)
+			fs::resize_file(path, completeBytes, error);
+		return !error;
+	}
+
+	bool openLogs(const fs::path &folder, bool resume)
+	{
+		const auto timelinePath = folder / "session.txt";
+		const auto messagesPath = folder / "messages.log";
+		sequence = 0;
+		if (resume && (!recoverLog(timelinePath) || !recoverLog(messagesPath)))
+			return false;
+
+		timeline = std::ofstream(timelinePath, std::ios::app | std::ios::binary);
+		messages = std::ofstream(messagesPath, std::ios::app | std::ios::binary);
+		if (timeline && messages)
+			return true;
+
+		timeline.close();
+		messages.close();
+		return false;
+	}
+
+	void begin(const std::string &name, bool resume)
+	{
+		sessionName = name;
+		sessionWarning.clear();
+		nextCapture = Clock::now();
+		record(resume ? "session_resume" : "session_start", quote(name));
+		record("command_line", commandLine);
+	}
+}
+
+void Session::init(const fs::path &dataPath, int argc, char *argv[])
+{
+	root = dataPath / "sessions";
+	for (int i = 0; i < argc; ++i)
+	{
+		if (i > 0)
+			commandLine += ' ';
+		commandLine += quote(argv[i]);
+	}
+
+	std::error_code error;
+	fs::create_directories(root, error);
+	if (error || !(ownsLock = sessionLock.acquire(root / ".lock")))
+	{
+		warn("The session directory is unavailable or is in use by another editor.");
+		return;
+	}
+
+	if (!fs::exists(activePath(), error) && !error)
+		return;
+
+	std::ifstream state(activePath(), std::ios::binary);
+	std::string name;
+	if (!std::getline(state, name) || !validName(name) ||
+		!fs::is_directory(root / name, error) || !openLogs(root / name, true))
+	{
+		warn("Could not resume the saved session.");
+		return;
+	}
+	begin(name, true);
+}
+
+bool Session::active()
+{
+	return !sessionName.empty();
+}
+
+const std::string &Session::name()
+{
+	return sessionName;
+}
+
+const std::string &Session::warning()
+{
+	return sessionWarning;
+}
+
+bool Session::start(const char *name)
+{
+	if (active() || !ownsLock)
+		return false;
+	if (!validName(name))
+		return warn("Use 1-80 letters, digits, spaces, hyphens or underscores. Start with a letter or digit.");
+
+	std::error_code error;
+	const auto folder = root / name;
+	if (fs::exists(activePath(), error) || error)
+		return warn("A saved session could not be resumed. Its state must be resolved before starting another.");
+
+	if (!fs::create_directory(folder, error))
+	{
+		if (!error || error == std::errc::file_exists)
+			return warn("A session folder with this name already exists.");
+		return warn("Could not create the session folder.");
+	}
+
+	if (openLogs(folder, false))
+	{
+		const auto temporary = root / ".active-session.tmp";
+		std::ofstream state(temporary, std::ios::binary | std::ios::trunc);
+		state << name << '\n';
+		state.close();
+		if (state)
+		{
+			fs::rename(temporary, activePath(), error);
+			if (!error)
+			{
+				begin(name, false);
+				return true;
+			}
+		}
+		fs::remove(temporary, error);
+	}
+
+	timeline.close();
+	messages.close();
+	fs::remove(folder / "session.txt", error);
+	fs::remove(folder / "messages.log", error);
+	fs::remove(folder, error);
+	return warn("Could not save the session state or open its logs.");
+}
+
+bool Session::stop()
+{
+	if (!active())
+		return false;
+
+	std::error_code error;
+	fs::remove(activePath(), error);
+	if (error)
+		return warn("Could not clear the saved session state.");
+
+	sessionWarning.clear();
+	record("session_stop");
+	timeline.close();
+	messages.close();
+	sessionName.clear();
+	return true;
+}
+
+void Session::editorExit()
+{
+	record("editor_exit");
+}
+
+void Session::input(const std::string &event)
+{
+	record("input", event);
+}
+
+void Session::input(const SDL_Event &event)
+{
+	if (!active())
+		return;
+
+	std::ostringstream text;
+	text.imbue(std::locale::classic());
+	text << "sdl type=" << event.type << " ticks=" << event.common.timestamp;
+	switch (event.type)
+	{
+	case SDL_KEYDOWN:
+	case SDL_KEYUP:
+		text << (event.type == SDL_KEYDOWN ? " key_down" : " key_up")
+			<< " key=" << quote(SDL_GetKeyName(event.key.keysym.sym))
+			<< " code=" << event.key.keysym.sym << " scan=" << event.key.keysym.scancode
+			<< " mods=" << event.key.keysym.mod << " repeat=" << int(event.key.repeat);
+		break;
+	case SDL_TEXTINPUT:
+		text << " text=" << quote(event.text.text);
+		break;
+	case SDL_TEXTEDITING:
+		text << " composition=" << quote(event.edit.text) << " start=" << event.edit.start
+			<< " length=" << event.edit.length;
+		break;
+#if SDL_VERSION_ATLEAST(2, 0, 22)
+	case SDL_TEXTEDITING_EXT:
+		if (event.editExt.text)
+			text << " composition=" << quote(event.editExt.text) << " start="
+				<< event.editExt.start << " length=" << event.editExt.length;
+		break;
+#endif
+	case SDL_MOUSEMOTION:
+		text << " mouse_move x=" << event.motion.x << " y=" << event.motion.y
+			<< " dx=" << event.motion.xrel << " dy=" << event.motion.yrel
+			<< " buttons=" << event.motion.state;
+		break;
+	case SDL_MOUSEBUTTONDOWN:
+	case SDL_MOUSEBUTTONUP:
+		text << (event.type == SDL_MOUSEBUTTONDOWN ? " mouse_down" : " mouse_up")
+			<< " button=" << int(event.button.button) << " x=" << event.button.x
+			<< " y=" << event.button.y << " clicks=" << int(event.button.clicks);
+		break;
+	case SDL_MOUSEWHEEL:
+		text << " scroll x=" << event.wheel.x << " y=" << event.wheel.y
+			<< " direction=" << event.wheel.direction;
+#if SDL_VERSION_ATLEAST(2, 0, 18)
+		text << " precise_x=" << event.wheel.preciseX << " precise_y=" << event.wheel.preciseY;
+#endif
+		break;
+	case SDL_JOYAXISMOTION:
+		text << " joystick_axis id=" << event.jaxis.which << " axis="
+			<< int(event.jaxis.axis) << " value=" << event.jaxis.value;
+		break;
+	case SDL_JOYBUTTONDOWN:
+	case SDL_JOYBUTTONUP:
+		text << " joystick_button id=" << event.jbutton.which << " button="
+			<< int(event.jbutton.button) << " state=" << int(event.jbutton.state);
+		break;
+	case SDL_JOYHATMOTION:
+		text << " joystick_hat id=" << event.jhat.which << " hat="
+			<< int(event.jhat.hat) << " value=" << int(event.jhat.value);
+		break;
+	case SDL_JOYBALLMOTION:
+		text << " joystick_ball id=" << event.jball.which << " ball="
+			<< int(event.jball.ball) << " dx=" << event.jball.xrel << " dy=" << event.jball.yrel;
+		break;
+	case SDL_CONTROLLERAXISMOTION:
+		text << " controller_axis id=" << event.caxis.which << " axis="
+			<< int(event.caxis.axis) << " value=" << event.caxis.value;
+		break;
+	case SDL_CONTROLLERBUTTONDOWN:
+	case SDL_CONTROLLERBUTTONUP:
+		text << " controller_button id=" << event.cbutton.which << " button="
+			<< int(event.cbutton.button) << " state=" << int(event.cbutton.state);
+		break;
+#if SDL_VERSION_ATLEAST(2, 0, 14)
+	case SDL_CONTROLLERTOUCHPADDOWN:
+	case SDL_CONTROLLERTOUCHPADMOTION:
+	case SDL_CONTROLLERTOUCHPADUP:
+		text << " controller_touch id=" << event.ctouchpad.which
+			<< " pad=" << event.ctouchpad.touchpad << " finger=" << event.ctouchpad.finger
+			<< " x=" << event.ctouchpad.x << " y=" << event.ctouchpad.y
+			<< " pressure=" << event.ctouchpad.pressure;
+		break;
+	case SDL_CONTROLLERSENSORUPDATE:
+		text << " controller_sensor id=" << event.csensor.which
+			<< " sensor=" << event.csensor.sensor << " data=" << event.csensor.data[0]
+			<< ',' << event.csensor.data[1] << ',' << event.csensor.data[2];
+		break;
+#endif
+	case SDL_FINGERDOWN:
+	case SDL_FINGERUP:
+	case SDL_FINGERMOTION:
+		text << " touch id=" << event.tfinger.touchId << " finger=" << event.tfinger.fingerId
+			<< " x=" << event.tfinger.x << " y=" << event.tfinger.y
+			<< " dx=" << event.tfinger.dx << " dy=" << event.tfinger.dy
+			<< " pressure=" << event.tfinger.pressure;
+		break;
+	case SDL_DROPFILE:
+	case SDL_DROPTEXT:
+		if (event.drop.file)
+			text << " drop=" << quote(event.drop.file);
+		break;
+	case SDL_WINDOWEVENT:
+		text << " window event=" << int(event.window.event) << " data1=" << event.window.data1
+			<< " data2=" << event.window.data2;
+		break;
+	}
+	input(text.str());
+}
+
+void Session::message(const char *text)
+{
+	if (active() && text && text[0])
+		record("message", quote(text), true);
+}
+
+void Session::note(const char *text)
+{
+	record("note", quote(text));
+}
+
+bool Session::captureDue()
+{
+	return active() && Clock::now() >= nextCapture;
+}
+
+void Session::capture(const unsigned char *pixels, int width, int height, const int *region)
+{
+	if (!active())
+		return;
+
+	const auto now = Clock::now();
+	if (now >= nextCapture)
+		nextCapture = now + captureInterval - (now - nextCapture) % captureInterval;
+
+	const auto folder = root / sessionName;
+	std::string filename;
+	std::error_code error;
+	do
+	{
+		std::ostringstream name;
+		name.imbue(std::locale::classic());
+		name << "screen-" << std::setw(12) << std::setfill('0') << sequence + 1 << ".png";
+		filename = name.str();
+		if (!fs::exists(folder / filename, error))
+			break;
+		++sequence;
+	}
+	while (!error);
+
+	const auto temporary = folder / ".screen.tmp";
+	bool saved = !error && WriteTrueColorPng(temporary, pixels, width, height, width * 3);
+	if (saved)
+	{
+		fs::rename(temporary, folder / filename, error);
+		saved = !error;
+	}
+	if (!saved)
+	{
+		fs::remove(temporary, error);
+		warn("Could not write a session screenshot.");
+		message(sessionWarning.c_str());
+	}
+
+	std::ostringstream detail;
+	detail.imbue(std::locale::classic());
+	detail << "width=" << width << " height=" << height;
+	if (saved)
+	{
+		detail << " file=" << quote(filename);
+		record("screen", detail.str());
+	}
+	if (region)
+	{
+		detail << " x0=" << region[0] << " y0=" << region[1]
+			<< " x1=" << region[2] << " y1=" << region[3] << " origin=top_left";
+		record("region", detail.str());
+	}
+}

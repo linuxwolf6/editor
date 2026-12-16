@@ -17,6 +17,7 @@
 
 #include "lw_imgui.h"
 #include "lw_command.h"
+#include "lw_session.h"
 
 #ifdef USE_IMGUI
 #define LW_IMGUI_ACTIVE 1
@@ -27,13 +28,18 @@
 #if LW_IMGUI_ACTIVE
 #include <imgui.h>
 #include <imgui_internal.h>
+#include <algorithm>
+#include <cmath>
 #include <cstring>
 #include <cstdio>
 #include <filesystem>
 #include <string>
+#include <vector>
 #ifdef USE_GLFW
+#include <glad/glad.h>
 #include <imgui_impl_glfw.h>
 #else
+#include <GL/gl.h>
 #include <imgui_impl_sdl2.h>
 #endif
 #include <imgui_impl_opengl3.h>
@@ -448,14 +454,119 @@ void Imgui::drawToolPanelDivider()
 	}
 }
 
+namespace
+{
+	char sessionNameInput[81];
+	char noteInput[4096];
+	bool noteEditing;
+	bool focusNote;
+	int noteDrawnFrame = -1;
+	bool selectingRegion;
+	bool draggingRegion;
+	bool regionReady;
+	ImVec2 regionStart;
+	ImVec2 regionEnd;
+
+	void drawRegionSelector()
+	{
+		const ImVec2 size = ImGui::GetIO().DisplaySize;
+		ImGui::SetNextWindowPos(ImVec2(0, 0));
+		ImGui::SetNextWindowSize(size);
+		const ImGuiWindowFlags flags = ImGuiWindowFlags_NoDecoration |
+			ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoBackground |
+			ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoMove;
+		ImGui::Begin("##SessionRegion", nullptr, flags);
+		ImGui::BringWindowToDisplayFront(ImGui::GetCurrentWindow());
+		ImGui::SetMouseCursor(ImGuiMouseCursor_ResizeAll);
+		ImGui::TextUnformatted("Drag to highlight a region. Press Esc to cancel.");
+
+		if (ImGui::IsKeyPressed(ImGuiKey_Escape, false))
+		{
+			selectingRegion = draggingRegion = false;
+		}
+		else if (ImGui::IsMousePosValid())
+		{
+			const ImVec2 mouse = ImGui::GetMousePos();
+			const ImVec2 point(std::clamp(mouse.x, 0.0f, size.x),
+				std::clamp(mouse.y, 0.0f, size.y));
+			if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && ImGui::IsWindowHovered())
+			{
+				regionStart = point;
+				draggingRegion = true;
+			}
+
+			if (draggingRegion)
+			{
+				const ImVec2 low(std::min(regionStart.x, point.x), std::min(regionStart.y, point.y));
+				const ImVec2 high(std::max(regionStart.x, point.x), std::max(regionStart.y, point.y));
+				ImDrawList *overlay = ImGui::GetForegroundDrawList();
+				overlay->AddRectFilled(low, high, IM_COL32(66, 164, 255, 50));
+				overlay->AddRect(low, high, IM_COL32(66, 164, 255, 255), 0.0f, 2.0f);
+
+				if (ImGui::IsMouseReleased(ImGuiMouseButton_Left))
+				{
+					draggingRegion = false;
+					if (low.x < high.x && low.y < high.y)
+					{
+						regionStart = low;
+						regionEnd = high;
+						regionReady = true;
+						selectingRegion = false;
+					}
+				}
+			}
+		}
+		else if (!ImGui::IsMouseDown(ImGuiMouseButton_Left))
+		{
+			draggingRegion = false;
+		}
+		ImGui::End();
+	}
+
+	void captureSessionFrame(const ImDrawData &drawData)
+	{
+		if (!regionReady && !Session::captureDue())
+			return;
+
+		const ImVec2 scale = drawData.FramebufferScale;
+		const int width = static_cast<int>(drawData.DisplaySize.x * scale.x);
+		const int height = static_cast<int>(drawData.DisplaySize.y * scale.y);
+		if (width <= 0 || height <= 0)
+			return;
+
+		const size_t stride = static_cast<size_t>(width) * 3;
+		std::vector<unsigned char> pixels(stride * height);
+		GLint packAlignment;
+		glGetIntegerv(GL_PACK_ALIGNMENT, &packAlignment);
+		glPixelStorei(GL_PACK_ALIGNMENT, 1);
+		glReadPixels(0, 0, width, height, GL_RGB, GL_UNSIGNED_BYTE, pixels.data());
+		glPixelStorei(GL_PACK_ALIGNMENT, packAlignment);
+		for (int y = 0; y < height / 2; ++y)
+		{
+			auto *row = pixels.data() + y * stride;
+			std::swap_ranges(row, row + stride, pixels.data() + (height - y - 1) * stride);
+		}
+
+		// End coordinates are exclusive and use the PNG's top-left origin.
+		int region[4] = {
+			std::clamp(static_cast<int>(std::floor(regionStart.x * scale.x)), 0, width),
+			std::clamp(static_cast<int>(std::floor(regionStart.y * scale.y)), 0, height),
+			std::clamp(static_cast<int>(std::ceil(regionEnd.x * scale.x)), 0, width),
+			std::clamp(static_cast<int>(std::ceil(regionEnd.y * scale.y)), 0, height)
+		};
+		Session::capture(pixels.data(), width, height, regionReady ? region : nullptr);
+		regionReady = false;
+	}
+}
+
 bool Imgui::wantsCaptureMouse()
 {
-	return ImGui::GetIO().WantCaptureMouse;
+	return selectingRegion || noteEditing || ImGui::GetIO().WantCaptureMouse;
 }
 
 bool Imgui::wantsCaptureKeyboard()
 {
-	return ImGui::GetIO().WantCaptureKeyboard;
+	return selectingRegion || noteEditing || ImGui::GetIO().WantCaptureKeyboard;
 }
 
 void Imgui::setMouseCursorChanges(bool enabled)
@@ -546,6 +657,21 @@ void Imgui::newFrame(int &fontSizePercent)
 	}
 	ImGui::GetStyle().FontScaleMain = fontSizePercent / 100.0f;
 	ImGui::NewFrame();
+	if (Session::active() && !noteEditing &&
+		ImGui::IsKeyPressed(ImGuiKey_GraveAccent, false))
+	{
+		noteEditing = focusNote = true;
+		selectingRegion = draggingRegion = false;
+		auto &characters = ImGui::GetIO().InputQueueCharacters;
+		for (int i = 0; i < characters.Size; ++i)
+		{
+			if (characters[i] == '`' || characters[i] == '~')
+			{
+				characters.erase(characters.Data + i);
+				break;
+			}
+		}
+	}
 }
 
 void Imgui::drawFontSizeControl(int &fontSizePercent)
@@ -568,14 +694,116 @@ void Imgui::processEvent(const SDL_Event *event)
 #endif
 }
 
+void Imgui::drawSessionNote()
+{
+	if (!noteEditing || noteDrawnFrame == ImGui::GetFrameCount())
+		return;
+
+	noteDrawnFrame = ImGui::GetFrameCount();
+	if (!ImGui::IsPopupOpen("Session note"))
+		ImGui::OpenPopup("Session note");
+
+	if (ImGui::BeginPopupModal("Session note", nullptr,
+		ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings))
+	{
+		// Keep Escape from clearing the draft or returning focus to the editor.
+		ImGui::SetKeyOwner(ImGuiKey_Escape, ImGuiKeyOwner_NoOwner, ImGuiInputFlags_LockThisFrame);
+		if (focusNote || !ImGui::IsAnyItemActive())
+			ImGui::SetKeyboardFocusHere();
+		focusNote = false;
+		ImGui::SetNextItemWidth(420.0f);
+		if (ImGui::InputText("##note", noteInput, sizeof(noteInput),
+			ImGuiInputTextFlags_EnterReturnsTrue))
+		{
+			Session::note(noteInput);
+			noteInput[0] = '\0';
+			noteEditing = false;
+			ImGui::CloseCurrentPopup();
+		}
+		ImGui::TextUnformatted("Press Enter to save.");
+		ImGui::EndPopup();
+	}
+}
+
 void Imgui::drawUi()
 {
+	if (selectingRegion)
+	{
+		drawRegionSelector();
+		return;
+	}
+
+	const ImVec2 size = ImGui::GetIO().DisplaySize;
+	ImGui::SetNextWindowPos(ImVec2(size.x * 0.5f, 6.0f), ImGuiCond_Always, ImVec2(0.5f, 0));
+	const ImGuiWindowFlags flags = ImGuiWindowFlags_NoDecoration |
+		ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_AlwaysAutoResize |
+		ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoBackground;
+	ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(4, 4));
+	const bool visible = ImGui::Begin("##SessionControl", nullptr, flags);
+	ImGui::PopStyleVar();
+	if (visible)
+	{
+		const char *label = Session::active() ? "Session (recording)" : "Session";
+		if (ImGui::Button(label))
+			ImGui::OpenPopup("Session");
+
+		const ImVec2 center(size.x * 0.5f, size.y * 0.5f);
+		ImGui::SetNextWindowPos(center, ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
+		if (ImGui::BeginPopupModal("Session", nullptr,
+			ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings))
+		{
+			ImGui::SetNextItemWidth(280.0f);
+			if (Session::active())
+			{
+				char name[sizeof(sessionNameInput)];
+				std::snprintf(name, sizeof(name), "%s", Session::name().c_str());
+				ImGui::InputText("Session name", name, sizeof(name), ImGuiInputTextFlags_ReadOnly);
+				ImGui::TextUnformatted("Recording. Press ` to add a note.");
+				if (ImGui::Button("Stop session"))
+					Session::stop();
+				else
+				{
+					ImGui::SameLine();
+					if (ImGui::Button("Highlight region"))
+					{
+						selectingRegion = true;
+						ImGui::CloseCurrentPopup();
+					}
+					ImGui::SameLine();
+					if (ImGui::Button("Add note"))
+						noteEditing = focusNote = true;
+				}
+			}
+			else
+			{
+				ImGui::InputText("Session name", sessionNameInput, sizeof(sessionNameInput));
+				if (ImGui::Button("Start session"))
+					Session::start(sessionNameInput);
+			}
+
+			if (!Session::warning().empty())
+			{
+				ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 365.0f);
+				ImGui::TextColored(ImVec4(1.0f, 0.70f, 0.30f, 1.0f), "%s",
+					Session::warning().c_str());
+				ImGui::PopTextWrapPos();
+			}
+			if (ImGui::Button("Close"))
+				ImGui::CloseCurrentPopup();
+			drawSessionNote();
+			ImGui::EndPopup();
+		}
+		drawSessionNote();
+	}
+	ImGui::End();
 }
 
 void Imgui::render()
 {
 	ImGui::Render();
-	ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+	ImDrawData *drawData = ImGui::GetDrawData();
+	ImGui_ImplOpenGL3_RenderDrawData(drawData);
+	captureSessionFrame(*drawData);
 }
 
 #else
@@ -697,6 +925,10 @@ void Imgui::shutdown()
 }
 
 void Imgui::newFrame(int &)
+{
+}
+
+void Imgui::drawSessionNote()
 {
 }
 

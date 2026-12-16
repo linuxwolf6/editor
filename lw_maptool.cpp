@@ -54,6 +54,7 @@
 #include "lw_agent.h"
 #include "lw_command.h"
 #include "lw_imgui.h"
+#include "lw_session.h"
 #include "lw_maptool.h"
 #include "lw_pngwrite.h"
 #include "lw_nbmap.h"
@@ -1014,6 +1015,7 @@ struct MapTool::NonPodData
     bool mapHistoryHasObserved = false;
     bool mapHistoryPending = false;
     std::chrono::steady_clock::time_point mapHistoryLastEdit{};
+    std::string loggedAgentStatus;
 };
 
 void MapTool::map_UpdateEdit(Edit *edit)
@@ -2884,6 +2886,15 @@ void MapTool::drawTileInfo()
         MapTool_AppendTileInfo(priv.tileInfoBuffer, sizeof(priv.tileInfoBuffer),
                                "agent: %s\n", priv.agentStatusBuffer);
     }
+
+    auto &loggedStatus = priv.nonPodData->loggedAgentStatus;
+    if (!Session::active())
+        loggedStatus.clear();
+    else if (loggedStatus != priv.agentStatusBuffer)
+    {
+        loggedStatus = priv.agentStatusBuffer;
+        Session::message(loggedStatus.c_str());
+    }
 }
 
 void MapTool::drawTileInfoLightMode()
@@ -4079,6 +4090,7 @@ void MapTool::enqueueMessage(const char *format, ...)
         i++;
     }
 
+    Session::message(entry.text.v);
     entry.createdAt = Timer();
     vec_push(priv.messageQueue, MapTool_MessageQueueEntry_t, entry);
 
@@ -6537,7 +6549,7 @@ void MapTool::drawImgui()
 
     const ImGuiIO &io = ImGui::GetIO();
     if (priv.planeEditMode != MapTool_PlaneEditMode::Light && !view3DHasFocus() &&
-        !priv.picker->imguiHovered() && !io.WantTextInput && !io.KeyMods)
+        !priv.picker->imguiHovered() && !Imgui::wantsCaptureKeyboard() && !io.KeyMods)
     {
         for (int slot = 0; slot < 9; ++slot)
         {
@@ -6596,6 +6608,7 @@ void MapTool::drawImguiMapTools()
     if (ImGui::BeginPopupModal("Load single map##fileDialog", &fileDialogOpen,
                                ImGuiWindowFlags_NoSavedSettings))
     {
+        Imgui::drawSessionNote();
         auto &directory = priv.nonPodData->singleMapDialogDirectory;
         auto &selectedPath = priv.nonPodData->selectedSingleMapPath;
         if (ImGui::Button("Parent folder"))
@@ -6790,6 +6803,7 @@ void MapTool::drawImguiMapTools()
     if (ImGui::BeginPopupModal("Save single map##fileDialog", &saveDialogOpen,
                                ImGuiWindowFlags_NoSavedSettings))
     {
+        Imgui::drawSessionNote();
         auto &directory = priv.nonPodData->singleMapDialogDirectory;
         auto &selectedPath = priv.nonPodData->selectedSingleMapPath;
         if (ImGui::Button("Parent folder"))

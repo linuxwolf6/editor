@@ -1,6 +1,7 @@
 // WL_DRAW.C
 
 #include "wl_def.h"
+#include "lw_session.h"
 #pragma hdrstop
 
 #include "wl_cloudsky.h"
@@ -2136,6 +2137,7 @@ void    ThreeDRefresh (void)
 
 void GetMessageDisp (const char *lastmessage)
 {
+    lwlib::Session::message(lastmessage);
     messagetime = 200; // time for message to display
 
     strcpy(gamestate.message, lastmessage);

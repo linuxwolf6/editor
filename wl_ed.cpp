@@ -14,6 +14,7 @@
 #include <vector>
 #include "lw_glfw.h"
 #include "lw_imgui.h"
+#include "lw_session.h"
 #include "lw.h"
 #include "lw_agent.h"
 #include "lw_nbmap.h"
@@ -1095,6 +1096,7 @@ static void ED_PollEvents(void)
 	ED_PendingEvents.clear();
 	while (SDL_PollEvent(&event))
 	{
+		lwlib::Session::input(event);
 		lwlib::Imgui::processEvent(&event);
 		ED_PendingEvents.push_back(event);
 	}
@@ -1183,7 +1185,8 @@ static void ED_SendKeyEvents(ED_t ed)
 			break;
 		}
 
-		if (event.type != SDL_KEYDOWN && event.type != SDL_KEYUP)
+		if (event.type != SDL_KEYDOWN && event.type != SDL_KEYUP &&
+			(event.type != SDL_MOUSEWHEEL || !lwlib::Imgui::wantsCaptureMouse()))
 		{
 			IN_ProcessEvent(&event);
 		}
@@ -1238,12 +1241,12 @@ static void ED_LoopMenu(ED_t ed)
 
 		ED_Draw(ed);
 
-		lwlib::Imgui::drawUi();
 		if (priv->activeTool >= 0 && (size_t)priv->activeTool <
 			vec_size(priv->toolPtrs))
 		{
 			vec_at(priv->toolPtrs, priv->activeTool)->drawImgui();
 		}
+		lwlib::Imgui::drawUi();
 		lwlib::Imgui::render();
 
 		priv->gl->updateScreen();

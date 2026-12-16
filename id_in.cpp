@@ -19,6 +19,7 @@
 
 #include "lw_glfw.h"
 #include "wl_def.h"
+#include "lw_session.h"
 
 
 /*
@@ -331,6 +332,9 @@ void IN_ProcessEvent(SDL_Event *event)
 
 static void processEvent(SDL_Event *event)
 {
+#ifndef USE_GLFW
+    lwlib::Session::input(*event);
+#endif
     IN_ProcessEvent(event);
 }
 
