@@ -19,6 +19,8 @@ When editing files preserve existing line endings, do not convert line endings.
 ## Testing Guidelines
 There is no dedicated automated test suite in the repository. Validate changes by building the project and exercising the relevant editor flow or map path manually. When a change affects map loading, saving, or rendering, verify it against a known fixture in `data/rawmaps/` or a profile under `data/games/`.
 
+Run editor checks on an isolated display. For checks that can run headlessly, launch the editor with `env -u DISPLAY -u WAYLAND_DISPLAY SDL_VIDEODRIVER=offscreen` before the usual editor command. For checks that need an X11 window, X11 input, or an X11 screenshot, use a private display such as `Xvfb` when available. Use the live desktop only when the user asks for a check there.
+
 ## Commit & Pull Request Guidelines
 Commit with an informative summary line as well as commit body.
 
