@@ -872,18 +872,20 @@ bool Picker::imgui()
 	{
 		Picker_ObjType::e type;
 		const char *label;
+		ImGuiKey hotkey;
+		const char *keyName;
 	} types[] = {
-		{Picker_ObjType::Wall, "Walls"},
-		{Picker_ObjType::Floor, "Floors"},
-		{Picker_ObjType::Ceiling, "Ceilings"},
-		{Picker_ObjType::WallPatch, "Wall patches"},
-		{Picker_ObjType::StatActor, "Static actors"},
-		{Picker_ObjType::EnemyActor, "Enemies"},
-		{Picker_ObjType::Door, "Doors"},
-		{Picker_ObjType::Area, "Areas"},
-		{Picker_ObjType::ColorIndex, "Color indices"},
-		{Picker_ObjType::Tileset, "Tilesets"},
-		{Picker_ObjType::BoundItems, "Bound items"},
+		{Picker_ObjType::Wall, "Walls", ImGuiKey_W, "w"},
+		{Picker_ObjType::Floor, "Floors", ImGuiKey_F, "f"},
+		{Picker_ObjType::Ceiling, "Ceilings", ImGuiKey_C, "c"},
+		{Picker_ObjType::WallPatch, "Wall patches", ImGuiKey_P, "p"},
+		{Picker_ObjType::StatActor, "Static actors", ImGuiKey_S, "s"},
+		{Picker_ObjType::EnemyActor, "Enemies", ImGuiKey_E, "e"},
+		{Picker_ObjType::Door, "Doors", ImGuiKey_D, "d"},
+		{Picker_ObjType::Area, "Areas", ImGuiKey_A, "a"},
+		{Picker_ObjType::ColorIndex, "Color indices", ImGuiKey_I, "i"},
+		{Picker_ObjType::Tileset, "Tilesets", ImGuiKey_T, "t"},
+		{Picker_ObjType::BoundItems, "Bound items", ImGuiKey_None, nullptr},
 	};
 	const bool supportsFloorCeilingPlanes = ED_MapPlanes(ed) >= 3;
 
@@ -897,6 +899,14 @@ bool Picker::imgui()
 		Imgui::toolPanelWindowFlags(Imgui::ToolPanel::Picker));
 	Imgui::setPickerToolPanelVisible(priv.imguiOpen);
 	priv.imguiHovered = ImGui::IsWindowHovered(ImGuiHoveredFlags_RootAndChildWindows);
+	const bool pickerHadKeyboardFocus =
+		ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows);
+	if (priv.imguiHovered && !pickerHadKeyboardFocus)
+		ImGui::SetWindowFocus();
+	else if (!priv.imguiHovered && pickerHadKeyboardFocus)
+		ImGui::SetWindowFocus(nullptr);
+	const bool pickerHasKeyboardFocus =
+		ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows);
 	if (!pickerWindowVisible)
 	{
 		ImGui::End();
@@ -942,9 +952,17 @@ bool Picker::imgui()
 			{
 				activated = ImGui::Button("?", ImVec2(48.0f, 48.0f));
 			}
+			const bool keyboardActivated = pickerHasKeyboardFocus &&
+				!ImGui::GetIO().WantTextInput && type.hotkey != ImGuiKey_None &&
+				ImGui::IsKeyPressed(type.hotkey, false);
 			if (ImGui::IsItemHovered())
-				ImGui::SetTooltip("%s", type.label);
-			if (activated && !selected)
+			{
+				if (type.keyName != nullptr)
+					ImGui::SetTooltip("%s (%s)", type.label, type.keyName);
+				else
+					ImGui::SetTooltip("%s", type.label);
+			}
+			if ((activated || keyboardActivated) && !selected)
 			{
 				priv.objType = type.type;
 				saveBoundItems();
@@ -1119,10 +1137,16 @@ bool Picker::imgui()
 				const ImTextureRef texture((ImTextureID)(uintptr_t)img->texId());
 				const bool selected = item.type == priv.curObjType && item.tile == priv.tileSelector;
 				if (selected)
+				{
+					const ImVec4 activeColor = ImGui::GetStyleColorVec4(ImGuiCol_ButtonActive);
 					ImGui::PushStyleColor(ImGuiCol_Button,
-						ImGui::GetStyleColorVec4(ImGuiCol_ButtonActive));
+						activeColor);
+					ImGui::PushStyleColor(ImGuiCol_ButtonHovered, activeColor);
+					ImGui::PushStyleColor(ImGuiCol_ButtonActive, activeColor);
+				}
 				const ImVec2 imageMin = ImGui::GetCursorScreenPos();
-				if (ImGui::ImageButton("##preview", texture, imageSize))
+				const bool imageActivated = ImGui::ImageButton("##preview", texture, imageSize);
+				if (imageActivated || ImGui::IsItemClicked(ImGuiMouseButton_Left))
 				{
 					selectionChanged = selectionChanged ||
 						priv.curObjType != item.type || priv.tileSelector != item.tile;
@@ -1160,7 +1184,7 @@ bool Picker::imgui()
 						IM_COL32(255, 255, 255, 255), boundNumbers.c_str());
 				}
 				if (selected)
-					ImGui::PopStyleColor();
+					ImGui::PopStyleColor(3);
 				ImGui::TextWrapped("%s", label.c_str());
 				ImGui::PopID();
 				ImGui::PopID();
