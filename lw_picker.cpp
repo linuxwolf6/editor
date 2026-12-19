@@ -922,6 +922,8 @@ bool Picker::imgui()
 	}
 
 	Imgui::drawToolPanelFloatingControl(Imgui::ToolPanel::Picker);
+	std::optional<Picker_ObjType::e> clickedCategory;
+	std::optional<Picker_ObjType::e> shortcutCategory;
 	const int categoryColumns = lwlib_CLIP(
 		(int)(ImGui::GetContentRegionAvail().x / 54.0f), 1, 6);
 	if (ImGui::BeginTable("pickerCategories", categoryColumns,
@@ -960,9 +962,9 @@ bool Picker::imgui()
 				activated = ImGui::Button("?", ImVec2(48.0f, 48.0f));
 			}
 			activated = activated || ImGui::IsItemClicked(ImGuiMouseButton_Left);
-			const bool keyboardActivated = pickerHasKeyboardFocus &&
-				!ImGui::GetIO().WantTextInput && type.hotkey != ImGuiKey_None &&
-				ImGui::IsKeyPressed(type.hotkey, false);
+			if (pickerHasKeyboardFocus && type.hotkey != ImGuiKey_None &&
+				ImGui::IsKeyPressed(type.hotkey, false) && !selected)
+				shortcutCategory = type.type;
 			if (ImGui::IsItemHovered())
 			{
 				if (type.keyName != nullptr)
@@ -970,17 +972,8 @@ bool Picker::imgui()
 				else
 					ImGui::SetTooltip("%s", type.label);
 			}
-			if ((activated || keyboardActivated) && !selected)
-			{
-				priv.objType = type.type;
-				saveBoundItems();
-				if (type.type != Picker_ObjType::BoundItems)
-				{
-					priv.curObjType = type.type;
-					priv.tileSelector = 0;
-					selectionChanged = true;
-				}
-			}
+			if (activated && !selected)
+				clickedCategory = type.type;
 			if (selected)
 				ImGui::PopStyleColor(3);
 			ImGui::PopID();
@@ -990,6 +983,19 @@ bool Picker::imgui()
 
 	ImGui::SetNextItemWidth(-1.0f);
 	ImGui::InputTextWithHint("##pickerFilter", "Filter items", filter, sizeof(filter));
+	const bool editingText = ImGui::IsItemActive() || ImGui::GetIO().WantTextInput;
+	const auto category = editingText || clickedCategory ? clickedCategory : shortcutCategory;
+	if (category)
+	{
+		priv.objType = *category;
+		saveBoundItems();
+		if (priv.objType != Picker_ObjType::BoundItems)
+		{
+			priv.curObjType = priv.objType;
+			priv.tileSelector = 0;
+			selectionChanged = true;
+		}
+	}
 	if (priv.objType == Picker_ObjType::BoundItems && ImGui::Button("Clear bindings"))
 	{
 		for (int slot = 0; slot < 9; ++slot)
@@ -1205,8 +1211,7 @@ bool Picker::imgui()
 	}
 	ImGui::EndChild();
 	ImGui::PopStyleVar(2);
-	if (priv.imguiHovered &&
-		!ImGui::GetIO().WantTextInput)
+	if (priv.imguiHovered && !editingText)
 	{
 		const Picker_ObjType::e bindType = hasHoveredItem ? hoveredItemType : priv.curObjType;
 		const int bindTile = hasHoveredItem ? hoveredItemTile : priv.tileSelector;
