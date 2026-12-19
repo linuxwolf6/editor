@@ -987,8 +987,9 @@ void Imgui::drawSessionWindow(bool canHighlightRegion)
 		return;
 
 	const ImVec2 size = ImGui::GetIO().DisplaySize;
-	ImGui::SetNextWindowPos(ImVec2(size.x * 0.5f, size.y * 0.5f),
-		ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
+	const float sessionWindowX = lwlib_MAX(8.0f,
+		size.x - Imgui::reservedToolPanelWidth() - 500.0f);
+	ImGui::SetNextWindowPos(ImVec2(sessionWindowX, 8.0f), ImGuiCond_Appearing);
 	if (!ImGui::Begin("Session", &sessionWindowOpen,
 		ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings))
 	{

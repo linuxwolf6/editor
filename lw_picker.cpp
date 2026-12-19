@@ -901,10 +901,17 @@ bool Picker::imgui()
 	priv.imguiHovered = ImGui::IsWindowHovered(ImGuiHoveredFlags_RootAndChildWindows);
 	const bool pickerHadKeyboardFocus =
 		ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows);
-	if (priv.imguiHovered && !pickerHadKeyboardFocus)
-		ImGui::SetWindowFocus();
-	else if (!priv.imguiHovered && pickerHadKeyboardFocus)
-		ImGui::SetWindowFocus(nullptr);
+	const bool pickerHasActiveMouseInteraction =
+		ImGui::IsMouseDown(ImGuiMouseButton_Left) ||
+		ImGui::IsMouseReleased(ImGuiMouseButton_Left) ||
+		ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId);
+	if (!pickerHasActiveMouseInteraction)
+	{
+		if (priv.imguiHovered && !pickerHadKeyboardFocus)
+			ImGui::SetWindowFocus();
+		else if (!priv.imguiHovered && pickerHadKeyboardFocus)
+			ImGui::SetWindowFocus(nullptr);
+	}
 	const bool pickerHasKeyboardFocus =
 		ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows);
 	if (!pickerWindowVisible)
@@ -1088,6 +1095,8 @@ bool Picker::imgui()
 	bool hasHoveredItem = false;
 	Picker_ObjType::e hoveredItemType = priv.curObjType;
 	int hoveredItemTile = priv.tileSelector;
+	ImGui::PushStyleVar(ImGuiStyleVar_ScrollbarSize, 24.0f);
+	ImGui::PushStyleVar(ImGuiStyleVar_GrabMinSize, 48.0f);
 	if (ImGui::BeginChild("pickerItems", ImVec2(0.0f, 0.0f), ImGuiChildFlags_Borders))
 	{
 		if (ImGui::BeginTable("pickerGrid", columns, ImGuiTableFlags_SizingStretchSame))
@@ -1195,6 +1204,7 @@ bool Picker::imgui()
 		}
 	}
 	ImGui::EndChild();
+	ImGui::PopStyleVar(2);
 	if (priv.imguiHovered &&
 		!ImGui::GetIO().WantTextInput)
 	{
