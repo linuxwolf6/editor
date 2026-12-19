@@ -637,6 +637,7 @@ namespace
 	std::vector<std::string> savedSessions;
 	std::string selectedSession;
 	bool sessionWindowOpen;
+	bool sessionWindowWasOpen;
 	int sessionWindowDrawnFrame = -1;
 	int messageWindowDrawnFrame = -1;
 	bool selectingRegion;
@@ -739,12 +740,12 @@ namespace
 
 bool Imgui::wantsCaptureMouse()
 {
-	return selectingRegion || sessionWindowOpen || ImGui::GetIO().WantCaptureMouse;
+	return selectingRegion || ImGui::GetIO().WantCaptureMouse;
 }
 
 bool Imgui::wantsCaptureKeyboard()
 {
-	return selectingRegion || sessionWindowOpen || ImGui::GetIO().WantCaptureKeyboard;
+	return selectingRegion || ImGui::GetIO().WantCaptureKeyboard;
 }
 
 void Imgui::setMouseCursorChanges(bool enabled)
@@ -975,28 +976,23 @@ static void drawSavedSessions()
 
 void Imgui::drawSessionWindow(bool canHighlightRegion)
 {
-	// Draw inside an open file dialog so toggling Session leaves that dialog in place.
 	if (sessionWindowDrawnFrame == ImGui::GetFrameCount())
 		return;
 	sessionWindowDrawnFrame = ImGui::GetFrameCount();
 
-	if (sessionWindowOpen && !ImGui::IsPopupOpen("Session"))
-	{
+	if (sessionWindowOpen && !sessionWindowWasOpen)
 		refreshSavedSessions();
-		ImGui::OpenPopup("Session");
-	}
+	sessionWindowWasOpen = sessionWindowOpen;
+	if (!sessionWindowOpen)
+		return;
 
 	const ImVec2 size = ImGui::GetIO().DisplaySize;
 	ImGui::SetNextWindowPos(ImVec2(size.x * 0.5f, size.y * 0.5f),
 		ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
-	if (!ImGui::BeginPopupModal("Session", nullptr,
+	if (!ImGui::Begin("Session", &sessionWindowOpen,
 		ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings))
-		return;
-
-	if (!sessionWindowOpen)
 	{
-		ImGui::CloseCurrentPopup();
-		ImGui::EndPopup();
+		ImGui::End();
 		return;
 	}
 
@@ -1058,9 +1054,7 @@ void Imgui::drawSessionWindow(bool canHighlightRegion)
 	}
 	if (ImGui::Button("Close"))
 		sessionWindowOpen = false;
-	if (!sessionWindowOpen)
-		ImGui::CloseCurrentPopup();
-	ImGui::EndPopup();
+	ImGui::End();
 }
 
 void Imgui::drawSessionButton()

@@ -952,6 +952,7 @@ bool Picker::imgui()
 			{
 				activated = ImGui::Button("?", ImVec2(48.0f, 48.0f));
 			}
+			activated = activated || ImGui::IsItemClicked(ImGuiMouseButton_Left);
 			const bool keyboardActivated = pickerHasKeyboardFocus &&
 				!ImGui::GetIO().WantTextInput && type.hotkey != ImGuiKey_None &&
 				ImGui::IsKeyPressed(type.hotkey, false);
