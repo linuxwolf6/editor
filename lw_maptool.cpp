@@ -2916,10 +2916,12 @@ void MapTool::drawTileInfo()
 
     priv.tileInfoBuffer[0] = '\0';
 
+#ifndef USE_IMGUI
     if (priv.edit->isActive())
     {
         return;
     }
+#endif
 
     map = &priv.maps[priv.mapIndex];
 
@@ -3001,10 +3003,12 @@ void MapTool::drawTileInfoLightMode()
 
     priv.tileInfoBuffer[0] = '\0';
 
+#ifndef USE_IMGUI
     if (priv.edit->isActive())
     {
         return;
     }
+#endif
 
     map = &priv.maps[priv.mapIndex];
 
