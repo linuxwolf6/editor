@@ -290,8 +290,8 @@ float Imgui::reservedToolPanelWidth()
 
 	const float displayWidth = ImGui::GetIO().DisplaySize.x;
 	const float maximumWidth = lwlib_MAX(140.0f, lwlib_MIN(600.0f, displayWidth - 320.0f));
-	g_toolPanelWidth = lwlib_CLIP(g_toolPanelWidth, 140.0f, maximumWidth);
-	return g_toolPanelWidth;
+	// Keep the saved width so a temporary viewport constraint does not persist.
+	return lwlib_CLIP(g_toolPanelWidth, 140.0f, maximumWidth);
 }
 
 float Imgui::mapViewOriginX()
@@ -551,7 +551,8 @@ void Imgui::drawToolPanelDivider()
 			ImGui::SetMouseCursor(ImGuiMouseCursor_ResizeEW);
 		if (ImGui::IsItemActive() && ImGui::GetIO().MouseDelta.x != 0.0f)
 		{
-			g_toolPanelWidth += (g_toolLayout == ToolLayout::LeftSidebar ? 1.0f : -1.0f) *
+			g_toolPanelWidth = panelWidth +
+				(g_toolLayout == ToolLayout::LeftSidebar ? 1.0f : -1.0f) *
 				ImGui::GetIO().MouseDelta.x;
 			ImGui::MarkIniSettingsDirty();
 		}
