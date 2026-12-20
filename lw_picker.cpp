@@ -989,12 +989,6 @@ bool Picker::imgui()
 	{
 		priv.objType = *category;
 		saveBoundItems();
-		if (priv.objType != Picker_ObjType::BoundItems)
-		{
-			priv.curObjType = priv.objType;
-			priv.tileSelector = 0;
-			selectionChanged = true;
-		}
 	}
 	if (priv.objType == Picker_ObjType::BoundItems && ImGui::Button("Clear bindings"))
 	{
@@ -1221,6 +1215,8 @@ bool Picker::imgui()
 				bindItem(slot, bindType, bindTile);
 		}
 	}
+	if (selectionChanged)
+		saveBoundItems();
 	ImGui::End();
 	Imgui::popToolPanelContentInset();
 #endif
@@ -1287,6 +1283,10 @@ void Picker::loadBoundItems()
 	{
 		file.open(boundItemsPath);
 	}
+#ifdef USE_IMGUI
+	Picker_ObjType::e selectedType = Picker_ObjType::Wall;
+	int selectedTile = -1;
+#endif
 	std::string line;
 	while (std::getline(file, line))
 	{
@@ -1323,6 +1323,20 @@ void Picker::loadBoundItems()
 			continue;
 		}
 
+#ifdef USE_IMGUI
+		if (entryType == "selection")
+		{
+			int type;
+			int tile;
+			if (row >> type >> tile && type >= Picker_ObjType::Wall &&
+				type < Picker_ObjType::BoundItems && tile >= 0)
+			{
+				selectedType = (Picker_ObjType::e)type;
+				selectedTile = tile;
+			}
+			continue;
+		}
+#endif
 		int slot;
 		int type;
 		int tile;
@@ -1337,6 +1351,13 @@ void Picker::loadBoundItems()
 			priv.boundItemTiles[slot] = tile;
 		}
 	}
+#ifdef USE_IMGUI
+	if (selectedTile >= 0)
+	{
+		priv.curObjType = selectedType;
+		priv.tileSelector = selectedTile;
+	}
+#endif
 	persistedObjType = priv.objType;
 	if (migrateLegacy)
 		saveBoundItems();
@@ -1353,6 +1374,9 @@ void Picker::saveBoundItems()
 	if (!file)
 		return;
 	file << "category " << (int)priv.objType << '\n';
+#ifdef USE_IMGUI
+	file << "selection " << (int)priv.curObjType << ' ' << priv.tileSelector << '\n';
+#endif
 	file << "enemySkillFilter " << priv.enemySkillFilter << '\n';
 	file << "enemyDirectionFilter " << priv.enemyDirectionFilter << '\n';
 	for (int slot = 0; slot < 9; ++slot)
