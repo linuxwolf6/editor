@@ -655,8 +655,6 @@ class MapTool : public Tool {
 
     void clearTilesets();
 
-    void matchTilesetDims(Picker_ObjType::e pickerObjType, int pickerTile);
-
     void updateFrameTileset();
 
     Img_t tilesetImage(const MapTool_LayeredTileset &tileset, Point2i dims, int doorThemeTile);
@@ -693,7 +691,7 @@ public:
     bool pickerPending();
 
     void pickerReturned();
-    void pickerReturned(Picker_ObjType::e pickerObjType, int pickerTile);
+    bool pickerReturned(Picker_ObjType::e pickerObjType, int pickerTile);
 
     int getPickerDoorThemeTile();
 

@@ -7163,46 +7163,43 @@ void MapTool::pickerReturned()
     pickerReturned(priv.picker->getObjType(), priv.picker->tileSelector());
 }
 
-void MapTool::pickerReturned(Picker_ObjType::e pickerObjType, int pickerTile)
+bool MapTool::pickerReturned(Picker_ObjType::e pickerObjType, int pickerTile)
 {
-    setYankMode(MapTool_YankMode::Picker);
-
-    if (pickerObjType == Picker_ObjType::Tileset)
+    if (pickerObjType != Picker_ObjType::Tileset)
     {
-        matchTilesetDims(pickerObjType, pickerTile);
-        enterTilesetMode();
-    }
-    else if (priv.tilesetMode)
-    {
-        leaveTilesetMode();
-    }
-
-    if (priv.yank.mode != MapTool_YankMode::Picker ||
-        pickerObjType != Picker_ObjType::Tileset)
-    {
-        return;
+        setYankMode(MapTool_YankMode::Picker);
+        if (priv.tilesetMode)
+        {
+            leaveTilesetMode();
+        }
+        return true;
     }
 
     const auto &tilesets = priv.nonPodData->tilesets;
-    const auto tilesetIt = tilesets.find(pickerTile);
-    const auto &dims = priv.nonPodData->tilesetDimsByIdRange;
-    const auto tileset_bounds = priv.tilesetBounds;
-    const auto it = std::find_if(std::begin(dims), std::end(dims),
-                                 [pickerTile, tileset_dims = tileset_bounds.p[1]](auto value) {
-                                     const auto id = static_cast<std::size_t>(pickerTile);
-                                     const auto range = value.first;
-                                     return id >= range.first && id < range.second &&
-                                         vec_equal(tileset_dims, value.second, {});
-                                 });
-    if (tilesetIt != std::end(tilesets) && it != std::end(dims))
-    {
-        priv.yank.tileset = tilesetIt->second;
-        priv.yank.tilesetTargetLayers.fill(true);
-    }
-    else
+    const auto id = static_cast<std::size_t>(pickerTile);
+    const auto tileset = tilesets.find(id);
+    const auto &dimsByIdRange = priv.nonPodData->tilesetDimsByIdRange;
+    const auto dims = std::find_if(dimsByIdRange.begin(), dimsByIdRange.end(),
+                                   [id](const auto &entry) {
+                                       return id >= entry.first.first && id < entry.first.second;
+                                   });
+    if (tileset == tilesets.end() || dims == dimsByIdRange.end())
     {
         enqueueMessage("Cannot use tileset %d from picker", pickerTile);
+        return false;
     }
+
+    if (!vec_equal(dims->second, priv.tilesetDims, {}))
+    {
+        priv.tilesetDims = dims->second;
+        enqueueMessage("Changed tileset dims to (%d,%d)", priv.tilesetDims.v[0],
+                       priv.tilesetDims.v[1]);
+    }
+    setYankMode(MapTool_YankMode::Picker);
+    enterTilesetMode();
+    priv.yank.tileset = tileset->second;
+    priv.yank.tilesetTargetLayers.fill(true);
+    return true;
 }
 
 int MapTool::getPickerDoorThemeTile()
@@ -7261,10 +7258,22 @@ void MapTool::insertBoundPickerItem(int numberDown)
         return;
     }
 
-    pickerReturned(type, tile);
-    if (type != Picker_ObjType::Tileset &&
-        MapTool_ApplyMapEdit(priv.maps[priv.mapIndex], [this, type, tile] { insertPicked(type, tile); }))
+    if (!pickerReturned(type, tile))
+    {
+        return;
+    }
+
+    auto &map = priv.maps[priv.mapIndex];
+    if (type == Picker_ObjType::Tileset)
+    {
+        if (MapTool_ApplyMapEdit(map, [this] { pasteTileset(); }))
+            logClipboardOperation("Pasted", true);
+    }
+    else if (TILEINMAP(lwlib_X(priv.tilePos), lwlib_Y(priv.tilePos)) &&
+             MapTool_ApplyMapEdit(map, [this, type, tile] { insertPicked(type, tile); }))
+    {
         logPickerInsert(type, tile);
+    }
 }
 
 void MapTool::toggleCeilingMode()
@@ -7576,25 +7585,6 @@ void MapTool::clearTilesets()
     enqueueMessage("Cleared tilesets");
 }
 
-void MapTool::matchTilesetDims(Picker_ObjType::e pickerObjType, int pickerTile)
-{
-    if (pickerObjType == Picker_ObjType::Tileset)
-    {
-        const auto &dims = priv.nonPodData->tilesetDimsByIdRange;
-        auto it = std::find_if(std::begin(dims), std::end(dims), [pickerTile](auto value) {
-            const auto id = static_cast<std::size_t>(pickerTile);
-            const auto range = value.first;
-            return id >= range.first && id < range.second;
-        });
-        if (it != std::end(dims) && !vec_equal(it->second, priv.tilesetDims, {}))
-        {
-            priv.tilesetDims = it->second;
-            enqueueMessage("Changed tileset dims to (%d,%d)", priv.tilesetDims.v[0],
-                           priv.tilesetDims.v[1]);
-        }
-    }
-}
-
 void MapTool::updateFrameTileset()
 {
     if (!vec_equal(priv.tilesetAdjust, priv.tilesetBounds.p[0], {}))
@@ -7812,6 +7802,24 @@ Img_t MapTool::tilesetImage(const MapTool_LayeredTileset &tileset, Point2i dims,
 
 void MapTool::enterTilesetMode()
 {
+    const Point2i adjust = vec2i(priv.tilesetAdjust.v[0] % priv.tilesetDims.v[0],
+                                 priv.tilesetAdjust.v[1] % priv.tilesetDims.v[1]);
+    const Box2i bounds{adjust, priv.tilesetDims};
+    if (priv.tilesetMode)
+    {
+        if (vec_pair_equal(priv.tilesetBounds, bounds, {}))
+        {
+            return;
+        }
+
+        const auto corner = tilesetCorner();
+        for (int axis = 0; axis < 2; ++axis)
+        {
+            priv.tilePos.v[axis] = corner.v[axis] +
+                static_cast<int>(priv.tileMove.v[axis] * priv.tilesetBounds.p[1].v[axis]);
+        }
+    }
+
     auto data = priv.nonPodData;
     data->tilesetModeCb = std::bind(&MapTool::leaveTilesetMode, this);
     data->updateFrameTilesetCb = std::bind(&MapTool::updateFrameTileset, this);
@@ -7822,7 +7830,7 @@ void MapTool::enterTilesetMode()
     data->flipYTileBoxCb = std::bind(&MapTool::flipYTileset, this);
     data->flipXyTileBoxCb = std::bind(&MapTool::flipXyTileset, this);
     priv.tilesetMode = true;
-    priv.tilesetBounds = Box2i{priv.tilesetAdjust, priv.tilesetDims};
+    priv.tilesetBounds = bounds;
     priv.tilePos = tilesetPos();
 }
 
@@ -7950,6 +7958,9 @@ bool MapTool::pasteTileset()
     const auto tileset_bounds = priv.tilesetBounds;
     const int tileset_w = tileset_bounds.p[1].v[0];
     const int tileset_h = tileset_bounds.p[1].v[1];
+    if (!TILEINMAP(tileset_corner.v[0], tileset_corner.v[1]) ||
+        !TILEINMAP(tileset_corner.v[0] + tileset_w - 1, tileset_corner.v[1] + tileset_h - 1))
+        return false;
 
     map = &priv.maps[priv.mapIndex];
     yank = &priv.yank;
