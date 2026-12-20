@@ -3138,9 +3138,8 @@ void MapTool::drawTiles()
     map = &priv.drawCache;
     yank = &priv.yank;
 
-    const bool isTilesetMap =
-        priv.mapIndex >= 0 && priv.mapIndex < vec_size(priv.rawMapEntrySeq) &&
-        vec_at(priv.rawMapEntrySeq, priv.mapIndex).isTileset;
+    Point2i tilesetDims;
+    const bool isTilesetMap = tilesetMapDimensions(priv.mapIndex, tilesetDims);
 
     const bool inLightMode = (priv.planeEditMode == MapTool_PlaneEditMode::Light);
 
@@ -6548,16 +6547,7 @@ void MapTool::draw(Gl *gl)
         if (grid > 0)
         {
             Point2i tileset_dims = priv.tilesetDims;
-            bool tileset_map = false;
-            if (priv.mapIndex >= 0 && priv.mapIndex < vec_size(priv.rawMapEntrySeq))
-            {
-                const auto &entry = vec_at(priv.rawMapEntrySeq, priv.mapIndex);
-                tileset_map = entry.isTileset;
-                if (entry.isTileset)
-                {
-                    tileset_dims = entry.tilesetDims;
-                }
-            }
+            const bool tileset_map = tilesetMapDimensions(priv.mapIndex, tileset_dims);
 
             if (tileset_map || priv.tilesetMode)
             {
