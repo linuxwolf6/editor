@@ -79,9 +79,9 @@ std::string Command::inputHint() const
 	return hint.empty() ? "No hotkey assigned" : hint;
 }
 
-void Command::processEvents(lwlib_Keys_t keys, Mouse_t mouse)
+void Command::processEvents(lwlib_Keys_t keys, Mouse_t mouse, bool processKeyboard)
 {
-	if (lwlib_Keys_CheckEvent(keys, priv.key, priv.event))
+	if (processKeyboard && lwlib_Keys_CheckEvent(keys, priv.key, priv.event))
 	{
 		priv.go = true;
 	}

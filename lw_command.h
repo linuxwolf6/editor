@@ -45,7 +45,7 @@ public:
 
     void reset();
 
-    void processEvents(lwlib_Keys_t keys, Mouse_t mouse);
+    void processEvents(lwlib_Keys_t keys, Mouse_t mouse, bool processKeyboard = true);
 };
 
 typedef Command *CommandPtr_t;

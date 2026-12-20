@@ -5413,7 +5413,13 @@ void MapTool::updateFrame()
             priv.mouse->setIgnoreMButtons(&ignoreMButtons);
         }
 
-        vec_repeat(priv.commandSet.all, CommandPtr_t, x->processEvents(priv.keys, priv.mouse));
+        bool processKeyboard = true;
+#ifdef USE_IMGUI
+        processKeyboard = !Imgui::wantsCaptureKeyboard() && !Imgui::wantsCaptureMouse() &&
+            !priv.picker->imguiHovered();
+#endif
+        vec_repeat(priv.commandSet.all, CommandPtr_t,
+                   x->processEvents(priv.keys, priv.mouse, processKeyboard));
 
 #ifdef USE_IMGUI
         if (inLightMode)
