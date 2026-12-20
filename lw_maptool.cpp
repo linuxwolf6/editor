@@ -975,8 +975,6 @@ struct MapTool::NonPodData
     std::function<void(int)> numberDownCb;
     std::function<void()> drawTileInfoCb;
     std::function<void()> tilesetModeCb;
-    std::function<void()> prepareTilesetCb;
-    std::function<void()> clearTilesetCb;
     std::function<void()> updateFrameTilesetCb;
     std::function<void()> cutTileCb;
     std::function<void()> flipXTileBoxCb;
@@ -997,6 +995,8 @@ struct MapTool::NonPodData
     char singleMapSaveFilename[256] = "map.map";
     int singleMapSaveFormat = 0;
     std::array<SingleMapSource, MapTool_Const::NumMaps> singleMapSources;
+    int tilesetToolsMapIndex = -1;
+    bool tilesetToolsOpen = false;
     struct MapHistoryEntry
     {
         MapTool_Map_t map{};
@@ -1218,6 +1218,7 @@ bool MapTool::loadSingleMapFile(const std::filesystem::path &path)
     source.path = path;
     source.fileFormat = loadedFileFormat;
     source.loaded = true;
+    priv.nonPodData->tilesetToolsMapIndex = -1;
     priv.nonPodData->mapHistoryMapLoaded = true;
     if (loadedMap.secretLevelIndex == 0)
     {
@@ -4300,8 +4301,6 @@ MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t key
                                  std::placeholders::_1);
     auto drawTileInfoCb = std::bind(&MapTool::drawTileInfo, this);
     auto tilesetModeCb = std::bind(&MapTool::enterTilesetMode, this);
-    auto prepareTilesetCb = []{};
-    auto clearTilesetCb = []{};
     auto updateFrameTilesetCb = []{};
     auto cutTileCb = std::bind(&MapTool::cutTile, this);
     auto flipXTileBoxCb = std::bind(&MapTool::flipXTileBox, this);
@@ -4315,7 +4314,7 @@ MapTool::MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t key
                        drawTilesCb,         otherDrawTilesCb,
                        lightModeCb,     toggleCeilingModeCb, toggleShadedLightModeCb,
                        yankTileCb,      pasteTileCb,         numberDownCb,
-                       drawTileInfoCb, tilesetModeCb, prepareTilesetCb, clearTilesetCb, updateFrameTilesetCb,
+                       drawTileInfoCb, tilesetModeCb, updateFrameTilesetCb,
                        cutTileCb, flipXTileBoxCb, flipYTileBoxCb, flipXyTileBoxCb};
     priv.nonPodData->singleMapDialogDirectory = std::filesystem::current_path();
 
@@ -5716,17 +5715,23 @@ void MapTool::updateFrame()
 
     if (priv.commandSet.tilesetMode->pending())
     {
+        if (!priv.tilesetMode)
+        {
+            tilesetMapDimensions(priv.mapIndex, priv.tilesetDims);
+        }
         priv.nonPodData->tilesetModeCb();
     }
 
+    Point2i tilesetDims;
     if (priv.commandSet.prepareTileset->pending())
     {
-        priv.nonPodData->prepareTilesetCb();
+        prepareTilesets();
     }
 
-    if (priv.commandSet.clearTileset->pending())
+    if (priv.commandSet.clearTileset->pending() &&
+        (priv.tilesetMode || tilesetMapDimensions(priv.mapIndex, tilesetDims)))
     {
-        priv.nonPodData->clearTilesetCb();
+        clearTilesets();
     }
     if (priv.commandSet.regenerateTilesets->pending())
     {
@@ -6644,6 +6649,7 @@ void MapTool::drawImgui()
     }
     ImGui::End();
     Imgui::popToolPanelContentInset();
+    drawImguiTilesetTools();
     drawStatusAndMessages();
     Imgui::drawToolPanelDivider();
 }
@@ -7085,15 +7091,67 @@ void MapTool::drawImguiMapTools()
     MapTool_ImguiCommandGroup("Views and tools", {
         {"Toggle 3D view", priv.commandSet.toggle3DView},
         {"3D view captures input", priv.commandSet.toggle3DViewCaptureInput},
-        {"Tileset mode", priv.commandSet.tilesetMode},
-        {"Prepare tilesets", priv.commandSet.prepareTileset},
-        {"Clear tilesets", priv.commandSet.clearTileset},
-        {"Regenerate tilesets", priv.commandSet.regenerateTilesets},
 #ifdef USE_NBHEIGHTS
         {"Raise height", priv.commandSet.nbRaiseHeight},
         {"Lower height", priv.commandSet.nbLowerHeight},
 #endif
     });
+#endif
+}
+
+void MapTool::drawImguiTilesetTools()
+{
+#ifdef USE_IMGUI
+    auto &data = *priv.nonPodData;
+    Point2i dims;
+    if (!tilesetMapDimensions(priv.mapIndex, dims))
+    {
+        data.tilesetToolsMapIndex = -1;
+        return;
+    }
+
+    if (data.tilesetToolsMapIndex != priv.mapIndex)
+    {
+        data.tilesetToolsMapIndex = priv.mapIndex;
+        data.tilesetToolsOpen = true;
+        ImGui::SetNextWindowCollapsed(false);
+    }
+    if (!data.tilesetToolsOpen)
+    {
+        return;
+    }
+
+    const std::pair<const char *, Command *> commands[] = {
+        {priv.tilesetMode ? "Exit tileset mode" : "Enter tileset mode", priv.commandSet.tilesetMode},
+        {"Prepare tilesets", priv.commandSet.prepareTileset},
+        {"Clear tilesets", priv.commandSet.clearTileset},
+        {"Regenerate tilesets", priv.commandSet.regenerateTilesets},
+    };
+    float labelWidth = 0.0f;
+    for (const auto &entry : commands)
+    {
+        const auto label = entry.second->labelWithHotkey(entry.first);
+        labelWidth = std::max(labelWidth, ImGui::CalcTextSize(label.c_str()).x);
+    }
+    const auto &style = ImGui::GetStyle();
+    const float minimumWidth = labelWidth + 2.0f * (style.WindowPadding.x + style.FramePadding.x)
+                               + style.ScrollbarSize;
+    const float initialWidth = std::max(320.0f, minimumWidth);
+    const float mapRight = ImGui::GetIO().DisplaySize.x - Imgui::reservedToolPanelWidth();
+    Imgui::setNextToolWindowGeometry(ImVec2(std::max(0.0f, mapRight - 12.0f - initialWidth), 12.0f),
+                                     ImVec2(initialWidth, 0.0f),
+                                     ImVec2(minimumWidth, style.WindowMinSize.y),
+                                     ImVec2(initialWidth, style.WindowMinSize.y));
+    if (ImGui::Begin("Tileset operations", &data.tilesetToolsOpen,
+                     ImGuiWindowFlags_NoFocusOnAppearing))
+    {
+        ImGui::Text("Tileset size %d x %d", dims.v[0], dims.v[1]);
+        for (const auto &entry : commands)
+        {
+            MapTool_ImguiCommandButton(entry.first, entry.second);
+        }
+    }
+    ImGui::End();
 #endif
 }
 
@@ -7326,27 +7384,55 @@ lwlib::Point2i MapTool::getActiveViewDims()
     return glDims;
 }
 
+bool MapTool::tilesetMapDimensions(int mapIndex, Point2i &dims) const
+{
+    if (mapIndex < 0 || mapIndex >= MapTool_Const::NumMaps)
+    {
+        return false;
+    }
+    const auto &source = priv.nonPodData->singleMapSources[mapIndex];
+    if (source.loaded)
+    {
+        const std::string name = source.path.filename().string();
+        return ParseTilesetDimensions(name, IsTilesetMapName(name), dims);
+    }
+    if (mapIndex < vec_size(priv.rawMapEntrySeq))
+    {
+        const auto &entry = vec_at(priv.rawMapEntrySeq, mapIndex);
+        if (entry.isTileset)
+        {
+            dims = entry.tilesetDims;
+            return true;
+        }
+    }
+    return false;
+}
+
 void MapTool::prepareTilesets()
 {
-    prepareTilesetsForMap(&priv.maps[priv.mapIndex], priv.tilesetBounds.p[1]);
+    Point2i dims = priv.tilesetBounds.p[1];
+    if (tilesetMapDimensions(priv.mapIndex, dims) || priv.tilesetMode)
+    {
+        prepareTilesetsForMap(&priv.maps[priv.mapIndex], dims);
+    }
 }
 
 void MapTool::prepareTilesetsFromEntries()
 {
-    for (std::size_t i = 0; i < vec_size(priv.rawMapEntrySeq); ++i)
+    for (int i = 0; i < MapTool_Const::NumMaps; ++i)
     {
-        auto &entry = vec_at(priv.rawMapEntrySeq, i);
-        if (!entry.isTileset)
+        const auto &source = priv.nonPodData->singleMapSources[i];
+        if (!source.loaded && (i >= vec_size(priv.rawMapEntrySeq) ||
+                               !vec_at(priv.rawMapEntrySeq, i).loadable))
         {
             continue;
         }
 
-        if (!entry.loadable)
+        Point2i dims;
+        if (tilesetMapDimensions(i, dims))
         {
-            continue;
+            prepareTilesetsForMap(&priv.maps[i], dims);
         }
-
-        prepareTilesetsForMap(&priv.maps[i], entry.tilesetDims);
     }
 }
 
@@ -7738,8 +7824,6 @@ void MapTool::enterTilesetMode()
 {
     auto data = priv.nonPodData;
     data->tilesetModeCb = std::bind(&MapTool::leaveTilesetMode, this);
-    data->prepareTilesetCb = std::bind(&MapTool::prepareTilesets, this);
-    data->clearTilesetCb = std::bind(&MapTool::clearTilesets, this);
     data->updateFrameTilesetCb = std::bind(&MapTool::updateFrameTileset, this);
     data->yankTileCb = std::bind(&MapTool::yankTileset, this);
     data->pasteTileCb = std::bind(&MapTool::pasteTileset, this);
@@ -7756,8 +7840,6 @@ void MapTool::leaveTilesetMode()
 {
     auto data = priv.nonPodData;
     data->tilesetModeCb = std::bind(&MapTool::enterTilesetMode, this);
-    data->prepareTilesetCb = {};
-    data->clearTilesetCb = {};
     data->updateFrameTilesetCb = []{};
     data->yankTileCb = std::bind(&MapTool::yankTile, this);
     data->pasteTileCb = std::bind(&MapTool::pasteTile, this);

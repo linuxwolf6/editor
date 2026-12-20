@@ -645,6 +645,8 @@ class MapTool : public Tool {
 
     lwlib::Point2i getActiveViewDims();
 
+    bool tilesetMapDimensions(int mapIndex, Point2i &dims) const;
+
     void prepareTilesets();
 
     void prepareTilesetsForMap(MapTool_Map_t *map, Point2i dims);
@@ -668,6 +670,8 @@ class MapTool : public Tool {
     bool pasteTileset();
 
     void drawImguiMapTools();
+
+    void drawImguiTilesetTools();
 
 public:
     MapTool(Gl *gl, TileViewer *tileViewer, Mouse_t mouse, lwlib_Keys_t keys, Edit *edit,
