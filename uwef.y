@@ -114,6 +114,7 @@ int yyuweferror (char *s)
 {
     fprintf(stderr, "Failed to parse UWEF document: %s\n", s);
     UwefDoc::doc = NULL;
+    return 0;
 }
 
 namespace UwefDoc

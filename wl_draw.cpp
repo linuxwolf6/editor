@@ -1898,8 +1898,11 @@ void    ThreeDRefresh (void)
             US_Print(" fps");
         }
 #endif
-        SDL_BlitSurface(screenBuffer, NULL, screenSurf, NULL);
-        SDL_UpdateRect(screenSurf, 0, 0, 0, 0);
+		if (screenSurf)
+		{
+			SDL_BlitSurface(screenBuffer, NULL, screenSurf, NULL);
+			SDL_UpdateRect(screenSurf, 0, 0, 0, 0);
+		}
     }
 
 #ifndef REMDEBUG

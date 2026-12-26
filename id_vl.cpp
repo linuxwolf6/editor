@@ -267,12 +267,18 @@ void VL_SetColor	(int color, int red, int green, int blue)
     curpal[color] = col;
 
     if(screenBits == 8)
-        SDL_SetPalette(screenSurf, SDL_PHYSPAL, &col, color, 1);
+    {
+        if (screenSurf)
+            SDL_SetPalette(screenSurf, SDL_PHYSPAL, &col, color, 1);
+    }
     else
     {
         SDL_SetPalette(curSurface, SDL_LOGPAL, &col, color, 1);
-        SDL_BlitSurface(curSurface, NULL, screenSurf, NULL);
-        SDL_UpdateRect(screenSurf, 0, 0, 0, 0);
+        if (screenSurf)
+        {
+            SDL_BlitSurface(curSurface, NULL, screenSurf, NULL);
+            SDL_UpdateRect(screenSurf, 0, 0, 0, 0);
+        }
     }
 }
 
@@ -309,12 +315,18 @@ void VL_SetPalette (SDL_Color *palette)
     memcpy(curpal, palette, sizeof(SDL_Color) * 256);
 
     if(screenBits == 8)
-        SDL_SetPalette(screenSurf, SDL_PHYSPAL, palette, 0, 256);
+    {
+        if (screenSurf)
+            SDL_SetPalette(screenSurf, SDL_PHYSPAL, palette, 0, 256);
+    }
     else
     {
         SDL_SetPalette(curSurface, SDL_LOGPAL, palette, 0, 256);
-        SDL_BlitSurface(curSurface, NULL, screenSurf, NULL);
-        SDL_UpdateRect(screenSurf, 0, 0, 0, 0);
+        if (screenSurf)
+        {
+            SDL_BlitSurface(curSurface, NULL, screenSurf, NULL);
+            SDL_UpdateRect(screenSurf, 0, 0, 0, 0);
+        }
     }
 }
 

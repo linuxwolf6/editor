@@ -257,6 +257,7 @@ triggerprop:    'x' '=' TOK_NUM ';'                    { UwmfDoc::trigger->x = $
 int yyuwmferror (char *s)
 {
     fprintf(stderr, "%s\n", s);
+    return 0;
 }
 
 namespace UwmfDoc

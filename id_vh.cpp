@@ -117,8 +117,11 @@ void VW_MeasurePropString (const char *string, word *width, word *height)
 
 void VH_UpdateScreen()
 {
-	SDL_BlitSurface(screenBuffer, NULL, screenSurf, NULL);
-	SDL_UpdateRect(screenSurf, 0, 0, 0, 0);
+	if (screenSurf)
+	{
+		SDL_BlitSurface(screenBuffer, NULL, screenSurf, NULL);
+		SDL_UpdateRect(screenSurf, 0, 0, 0, 0);
+	}
 }
 
 
@@ -355,6 +358,9 @@ boolean FizzleFade (SDL_Surface *source, SDL_Surface *dest,	int x1, int y1,
 	unsigned x,y,p,frame,pixperframe;
 	int32_t  rndval;
 
+	if (dest == NULL)
+		return false;
+
 	rndval = 0;
 	pixperframe = width * height / frames;
 
@@ -367,8 +373,11 @@ boolean FizzleFade (SDL_Surface *source, SDL_Surface *dest,	int x1, int y1,
 		if (abortable && IN_CheckAck ())
 		{
 		    VL_UnlockSurface(source);
-            SDL_BlitSurface(screenBuffer, NULL, screenSurf, NULL);
-            SDL_UpdateRect(screenSurf, 0, 0, 0, 0);
+			if (screenSurf)
+			{
+				SDL_BlitSurface(screenBuffer, NULL, screenSurf, NULL);
+				SDL_UpdateRect(screenSurf, 0, 0, 0, 0);
+			}
 			return true;
 		}
 
